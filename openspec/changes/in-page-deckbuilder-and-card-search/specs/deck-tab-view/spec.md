@@ -4,7 +4,7 @@
 
 ### Requirement: Toolbar icon opens the full-tab view for the active LigaMagic deck
 **Reason**: The deckbuilder no longer opens in a separate tab. It renders over the LigaMagic page itself.
-**Migration**: See `in-page-deckbuilder`: "Toolbar icon toggles the deckbuilder on a matching page".
+**Migration**: See `in-page-deckbuilder`: "Extension needs no toolbar interaction". The deckbuilder appears on the deck page itself, and its controls are on the page.
 
 ### Requirement: Full-tab view replaces the in-page overlay
 **Reason**: The deckbuilder now lives on the LigaMagic page itself, at full viewport size rather than as the old 320px overlay.

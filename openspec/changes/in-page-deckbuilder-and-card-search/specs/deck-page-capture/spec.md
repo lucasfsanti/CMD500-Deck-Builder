@@ -16,3 +16,12 @@ The extension SHALL detect whether the active tab is a LigaMagic deck editor pag
 #### Scenario: User is on an unrelated page
 - **WHEN** the active tab is not a LigaMagic deck or collection page
 - **THEN** the extension performs no scraping and shows no UI
+
+## ADDED Requirements
+
+### Requirement: Sideboard origin is recorded
+A card captured into the Maybeboard zone from under a LigaMagic Sideboard header SHALL be marked as coming from LigaMagic's Sideboard, so a later save can return it there (see `ligamagic-deck-save`). A card captured from LigaMagic's own maybeboard SHALL NOT carry that mark.
+
+#### Scenario: Deck has cards under a Sideboard header and a Maybe header
+- **WHEN** the open LigaMagic deck page lists one card under a Sideboard header and another under a Maybeboard header
+- **THEN** both are captured into the Maybeboard zone, and only the first is marked as coming from LigaMagic's Sideboard
