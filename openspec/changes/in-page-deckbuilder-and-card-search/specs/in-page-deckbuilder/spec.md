@@ -54,7 +54,7 @@ The user's latest choice between the deckbuilder view and the original page SHAL
 - **THEN** the original page is shown, with the floating "Abrir CMD500" button
 
 ### Requirement: Each page's deckbuilder is scoped to that page's deck
-When several LigaMagic deck pages are open in different tabs, each tab's deckbuilder SHALL show only its own page's deck, with no data shared between them other than global preferences (theme, name language, view choice).
+When several LigaMagic deck pages are open in different tabs, each tab's deckbuilder SHALL show only its own page's deck, with no data shared between them other than global preferences (such as name language and view choice).
 
 #### Scenario: Two deck pages open at once
 - **WHEN** the user has two different LigaMagic deck pages open in two tabs
