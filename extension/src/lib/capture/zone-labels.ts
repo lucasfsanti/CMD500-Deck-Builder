@@ -18,3 +18,8 @@ const ZONE_LABELS: Record<string, Zone> = {
 export function zoneForHeaderLabel(label: string): Zone | undefined {
   return ZONE_LABELS[label.trim()];
 }
+
+/** Whether a zone header is LigaMagic's Sideboard (folded into Maybeboard, origin recorded). */
+export function isSideboardHeaderLabel(label: string): boolean {
+  return label.trim() === "Sideboard";
+}

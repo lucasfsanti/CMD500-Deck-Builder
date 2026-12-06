@@ -7,19 +7,20 @@ import {
   reorderWithinGroup as reorderWithinGroupInState,
   clearCustomOrder as clearCustomOrderInState,
 } from "../lib/organizer/deck-state";
-import type { DeckCard, Format, GroupingAxis, Zone } from "../lib/deck/types";
+import type { DeckCard, GroupingAxis, Zone } from "../lib/deck/types";
+import { COMMANDER_500, type FormatRules } from "../lib/format/formats";
 import { buildMockDeck } from "./mock-deck";
 
 /**
- * Same read/write surface as `useTabDeck` (extension/src/tab/use-tab-deck.ts),
+ * Same read/write surface as `useDeck` (extension/src/deckbuilder/use-deck.ts),
  * but seeded from the static offline mock decklist instead of a relayed
  * LigaMagic capture + Scryfall enrichment — this is what makes the GitHub
- * Pages demo interactive (drag-and-drop, quantity/price edits, format
- * switch) without any chrome.* API or network dependency.
+ * Pages demo interactive (drag-and-drop, quantity/price edits) without any chrome.* API or network dependency.
  */
 export function useDemoDeck() {
   const [cards, setCards] = useState<DeckCard[]>(() => buildMockDeck());
-  const [format, setFormat] = useState<Format>("commander500");
+  // The demo deck is a Commander 500 deck.
+  const format: FormatRules = COMMANDER_500;
   const [zoneError, setZoneError] = useState<{ zone: Zone; message: string } | undefined>();
 
   function moveCard(cardId: string, toZone: Zone) {
@@ -56,7 +57,6 @@ export function useDemoDeck() {
     cards,
     pageStatus: "ok" as const,
     format,
-    setFormat,
     zoneError,
     moveCard,
     setQuantity,

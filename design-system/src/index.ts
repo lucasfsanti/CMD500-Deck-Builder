@@ -12,7 +12,11 @@ export { CardVisualTile } from "../../extension/src/ui/components/CardVisualTile
 export type { CardVisualTileProps } from "../../extension/src/ui/components/CardVisualTile";
 
 export { ZoneSection } from "../../extension/src/ui/components/ZoneSection";
-export type { ZoneSectionProps, ViewMode } from "../../extension/src/ui/components/ZoneSection";
+export type { ZoneSectionProps, ViewMode, LeadGroup } from "../../extension/src/ui/components/ZoneSection";
+export { DeckToolbar } from "../../extension/src/ui/components/DeckToolbar";
+export { DeckFooter } from "../../extension/src/ui/components/DeckFooter";
+export type { DeckStatus } from "../../extension/src/ui/components/DeckFooter";
+export { DeckCharts } from "../../extension/src/ui/components/charts/DeckCharts";
 
 export { QuantityStepper } from "../../extension/src/ui/components/QuantityStepper";
 export type { QuantityStepperProps } from "../../extension/src/ui/components/QuantityStepper";
@@ -32,8 +36,9 @@ export type { CardCountGaugeProps } from "../../extension/src/ui/components/Card
 export { LegalitySummary } from "../../extension/src/ui/components/LegalitySummary";
 export type { LegalitySummaryProps } from "../../extension/src/ui/components/LegalitySummary";
 
-export { ExportMenu } from "../../extension/src/ui/components/ExportMenu";
-export type { ExportMenuProps } from "../../extension/src/ui/components/ExportMenu";
+
+export { CardPreview } from "../../extension/src/ui/components/CardPreview";
+export type { CardPreviewProps } from "../../extension/src/ui/components/CardPreview";
 
 export { BarChart } from "../../extension/src/ui/components/charts/BarChart";
 export type { BarChartProps } from "../../extension/src/ui/components/charts/BarChart";

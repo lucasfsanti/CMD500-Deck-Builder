@@ -1,0 +1,69 @@
+<!--
+  Reduced from a maintainer capture of their own deck view page, ?view=dks/deck&id=<deckId>
+  (2026-12-03). The deck id is replaced with 99002, the author nick with "exemplo", the deck name
+  with a neutral one, and the delete token with zeros. The account menu, header search and
+  third-party scripts are dropped; the `#deck-header` menu keeps its real structure and order.
+
+  Facts this fixture pins (see design.md, "Recorded from the maintainer captures"):
+  - The owner's menu, `#deck-header .menu-opcoes`, has an "Editar Deck" link to
+    `?view=dks/editar&id=<deckId>` and an owner-only "Excluir Deck" entry.
+  - The copy link, `?view=dks/novo&tipo=2&copy=<deckId>`, is also in the menu and must not match.
+  - Price fonts carry the deck id: `pdeck_preco_2_<deckId>`.
+-->
+<div id="deck-header">
+  <div class="leftblock">
+    <div class="title">
+      <div class="menu">
+        <img src="menu.png" width="18" onclick="viewdeck.menuShow(99002,event);">
+        <div class="menu-opcoes" id="menu_99002" style="display:none;">
+          <div onclick="viewdeck.buy(99002, '');">Comprar Deck</div>
+          <a href="https://www.ligamagic.com.br/?view=dks/editar&amp;id=99002" onmouseup="viewdeck.menuMouseup(event);"><div>Editar Deck</div></a>
+          <a rel="nofollow" href="https://www.ligamagic.com.br/?view=dks/novo&amp;tipo=2&amp;copy=99002" onmouseup="viewdeck.menuMouseup(event);"><div>Copiar Deck</div></a>
+          <div onclick="viewdeck.share(99002, '');">Compartilhar Deck</div>
+          <div onclick="simulation.openModal(99002, '');">Simular Mão</div>
+          <a rel="nofollow" href="https://www.ligamagic.com.br/?view=dks/comparar&amp;idDeck=99002" target="_blank" onmouseup="viewdeck.menuMouseup(event);"><div>Comparar Deck</div></a>
+          <div class="sub" onclick="event.stopPropagation();">Exportar <span class="arrow"></span>
+            <div class="menu_sub">
+              <a rel="nofollow" href="https://www.ligamagic.com.br/?view=dks/exportar&amp;type=4&amp;id=99002" target="_blank" onmouseup="viewdeck.menuMouseup(event);"><div>Arquivo de Texto</div></a>
+            </div>
+          </div>
+          <div onclick="viewdeck.language(99002,1);">Alterar idioma para Português</div>
+          <div onclick="viewdeck.delete(99002,'00000000');" class="last">Excluir Deck</div>
+        </div>
+      </div>
+      <span>[500] Deck de Exemplo</span><a name="99002" id="99002"></a>
+    </div>
+    <div class="format"><a href="https://www.ligamagic.com.br/?view=dks/decks&amp;filtro_formato=35">Commander 500</a></div>
+    <div class="createdby">Por <a href="https://www.ligamagic.com.br/?view=user&amp;nick=exemplo">exemplo</a></div>
+  </div>
+</div>
+
+<div id="dk-val-1-99002">
+  <div class="pdeck-block">
+    <div class="deck-line"><div class="deck-type deck-type-first">Comandante <i>(1)</i></div></div>
+    <div class="deck-line">
+      <div class="deck-box-left">
+        <div class="deck-qty">1&nbsp;&nbsp;</div>
+        <div class="deck-card"><a class="sticky_lazy dk-link-mobile" data-lc-id="29451" data-lc-name="Yisan, o Bardo Andarilho" href="https://www.ligamagic.com.br/?view=cards/card&amp;card=Yisan%2C+the+Wanderer+Bard">Yisan, the Wanderer Bard</a></div>
+        <div class="deck-edi"></div>
+      </div>
+      <div class="deck-box-right">
+        <div class="deck-cmc"><span class="txt-mana"><abbr class="mtg-symbol mtg-symbol-dois">&nbsp;</abbr><abbr class="mtg-symbol mtg-symbol-g">&nbsp;</abbr></span></div>
+        <div class="deck-price"><font class="pdeck_preco_2_99002">0,00</font><font class="pdeck_preco_3_99002" style="display:none;">0,00</font><font class="pdeck_preco_4_99002" style="display:none;">0,00</font></div>
+      </div>
+    </div>
+
+    <div class="deck-line"><div class="deck-type">Artefatos <i>(1)</i></div></div>
+    <div class="deck-line">
+      <div class="deck-box-left">
+        <div class="deck-qty">1&nbsp;&nbsp;</div>
+        <div class="deck-card"><a class="sticky_lazy dk-link-mobile" data-lc-id="16117" data-lc-name="Anel Solar" href="https://www.ligamagic.com.br/?view=cards/card&amp;card=Sol+Ring">Sol Ring</a></div>
+        <div class="deck-edi"></div>
+      </div>
+      <div class="deck-box-right">
+        <div class="deck-cmc"><span class="txt-mana"><abbr class="mtg-symbol mtg-symbol-um">&nbsp;</abbr></span></div>
+        <div class="deck-price"><font class="pdeck_preco_2_99002">6,84</font><font class="pdeck_preco_3_99002" style="display:none;">72,69</font><font class="pdeck_preco_4_99002" style="display:none;">7.999,00</font></div>
+      </div>
+    </div>
+  </div>
+</div>

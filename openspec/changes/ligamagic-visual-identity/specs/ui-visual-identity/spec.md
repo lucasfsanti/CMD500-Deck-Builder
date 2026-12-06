@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the deckbuilder's visual language so it reads as part of the LigaMagic page it renders on: LigaMagic's light palette, typeface and component proportions, under CMD500's own name and logo, with a contrast floor every color pairing must meet.
+Defines the deckbuilder's visual language so it reads as part of the LigaMagic page it renders on: LigaMagic's light palette, typeface and component proportions, under the extension's own title, with a contrast floor every color pairing must meet.
 
 ## ADDED Requirements
 
@@ -35,12 +35,19 @@ Buttons, text inputs, selects, menus, zone headers and card rows SHALL follow Li
 - **WHEN** the user focuses the card search field or a quantity or price field
 - **THEN** the field shows a visible focus ring in the primary color family, like LigaMagic's own inputs
 
-### Requirement: Header is CMD500-branded in LigaMagic's header style
-The deckbuilder header SHALL be an orange bar in LigaMagic's header style showing the CMD500 Deck Builder name and logo. It SHALL NOT show LigaMagic's logo or imply it is a LigaMagic product.
+### Requirement: Header is titled in LigaMagic's header style
+The deckbuilder header SHALL be an orange bar in LigaMagic's header style whose page heading reads "LigaMagic Deckbuilder Enhancer" in white bold. The header SHALL NOT show a logo mark, neither the extension's nor LigaMagic's, and SHALL NOT use any LigaMagic logo, icon or illustration.
 
 #### Scenario: User opens the deckbuilder
 - **WHEN** the deckbuilder is shown on a deck page
-- **THEN** its header is an orange bar with the CMD500 Deck Builder name and logo, and no LigaMagic logo
+- **THEN** its header is an orange bar whose heading reads "LigaMagic Deckbuilder Enhancer", with no logo mark
+
+### Requirement: Floating view toggle shares one style
+The floating "Ver página original" button inside the deckbuilder and the floating "Abrir CMD500" button over LigaMagic's page SHALL share one style from the deckbuilder's palette: a white label on the darker primary orange, a darker shade on hover, and the primary-colored focus ring.
+
+#### Scenario: User switches views
+- **WHEN** the user clicks "Ver página original" and the "Abrir CMD500" button appears
+- **THEN** both buttons have the same colors, shape and typeface
 
 ### Requirement: Color identity signals remain distinct
 Card rows and tiles SHALL keep their color-identity rail, and charts SHALL keep one distinct color per mana identity plus lands. Mana colors SHALL remain distinguishable from each other and from the status colors on the white canvas.

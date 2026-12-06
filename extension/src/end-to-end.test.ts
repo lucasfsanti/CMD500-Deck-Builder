@@ -5,8 +5,8 @@ import { parseDeckPage } from "./lib/capture/deck-page-parser";
 import { groupCardsByZone, groupAndSortZone } from "./lib/organizer/group-sort";
 import { calculateBudget } from "./lib/budget/calculate-budget";
 import { checkLegality } from "./lib/legality/check-legality";
-import { generateLigaMagicExport, generateReadableExport } from "./lib/export/generate-decklist";
 import type { CardEnrichment, DeckCard } from "./lib/deck/types";
+import { formatById } from "./lib/format/formats";
 
 // A hand-built enrichment table standing in for Scryfall, so this test stays
 // fast and deterministic (the live-network path was already exercised
@@ -108,7 +108,7 @@ function enrich(captured: ReturnType<typeof parseDeckPage>): DeckCard[] {
   });
 }
 
-describe("end-to-end: capture → organize → budget → legality → export (task 8.1)", () => {
+describe("end-to-end: capture → organize → budget → legality (task 8.1)", () => {
   const html = readFileSync(path.join(process.cwd(), "test/fixtures/ligamagic-deck-full.html"), "utf8");
   const doc = new DOMParser().parseFromString(html, "text/html");
   const captured = parseDeckPage(doc);
@@ -120,9 +120,9 @@ describe("end-to-end: capture → organize → budget → legality → export (t
     expect(byZone.comandante).toHaveLength(1);
     expect(byZone.comandanteParceiro).toHaveLength(1);
     expect(byZone.mainDeck.length).toBeGreaterThan(0);
-    // The fixture's Sideboard-headed card folds into Maybeboard alongside
-    // the card already under a Maybeboard header.
-    expect(byZone.maybeboard).toHaveLength(2);
+    // The fixture's two Sideboard-headed cards fold into Maybeboard
+    // alongside the card already under a Maybeboard header.
+    expect(byZone.maybeboard).toHaveLength(3);
   });
 
   it("organizes Main Deck cards by type/color/CMC", () => {
@@ -142,20 +142,11 @@ describe("end-to-end: capture → organize → budget → legality → export (t
   });
 
   it("flags Sol Ring as illegal under Commander 500 Duel but not under Commander 500", () => {
-    expect(checkLegality(cards, "commander500").illegalCardIds.has(
+    expect(checkLegality(cards, formatById("35")!).illegalCardIds.has(
       cards.find((c) => c.name === "Sol Ring")!.id,
     )).toBe(false);
-    expect(checkLegality(cards, "commander500Duel").illegalCardIds.has(
+    expect(checkLegality(cards, formatById("31")!).illegalCardIds.has(
       cards.find((c) => c.name === "Sol Ring")!.id,
     )).toBe(true);
-  });
-
-  it("exports both formats, reflecting the same captured deck", () => {
-    const ligaExport = generateLigaMagicExport(cards);
-    const readableExport = generateReadableExport(cards);
-    expect(ligaExport).toContain("Xyris, the Writhing Storm");
-    expect(ligaExport).not.toContain("Comandante");
-    expect(readableExport).toContain("Comandante\n1 Xyris, the Writhing Storm");
-    expect(readableExport).toContain("Maybeboard");
   });
 });

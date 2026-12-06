@@ -1,5 +1,6 @@
 import type { DeckCard } from "../deck/types";
 
+/** Commander's limit (100 cards minus the commander), the default when no cap is given. */
 export const CARD_COUNT_CAP = 99;
 
 const CARD_COUNT_ZONES = new Set(["mainDeck", "comandanteParceiro"]);
@@ -16,27 +17,30 @@ export function isCardCountCounted(card: DeckCard): boolean {
 }
 
 export interface CardCountResult {
+  /** The limit the total was checked against. */
+  cap: number;
   total: number;
   isOverCap: boolean;
   overAmount: number;
 }
 
 /**
- * Computes the deck's card count against Commander's 99-card limit, per
- * deck-size-limit's spec: counts only Main Deck and Comandante Parceiro,
+ * Computes the deck's card count against its format's limit (99 for
+ * Commander, 59 for Brawl…), per deck-size-limit's spec: counts only Main Deck and Comandante Parceiro,
  * summing each card's quantity.
  */
-export function calculateCardCount(cards: DeckCard[]): CardCountResult {
+export function calculateCardCount(cards: DeckCard[], cap: number = CARD_COUNT_CAP): CardCountResult {
   let total = 0;
   for (const card of cards) {
     if (!isCardCountCounted(card)) continue;
     total += card.quantity;
   }
 
-  const isOverCap = total > CARD_COUNT_CAP;
+  const isOverCap = total > cap;
   return {
+    cap,
     total,
     isOverCap,
-    overAmount: isOverCap ? total - CARD_COUNT_CAP : 0,
+    overAmount: isOverCap ? total - cap : 0,
   };
 }

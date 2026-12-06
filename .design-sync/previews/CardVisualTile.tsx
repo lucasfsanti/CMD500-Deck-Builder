@@ -33,15 +33,6 @@ export function Grid() {
   );
 }
 
-/** The Commander hero block: a much larger tile with its name captioned below the art. */
-export function Hero() {
-  return (
-    <Tiles cards={[commander]}>
-      <CardVisualTile card={commander} nameLanguage="pt" size="hero" onQuantityChange={() => {}} onRemove={() => {}} onPriceChange={() => {}} />
-    </Tiles>
-  );
-}
-
 export function BasicLand() {
   return (
     <Tiles cards={[forest]}>

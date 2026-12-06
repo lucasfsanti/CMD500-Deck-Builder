@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { LegalitySummary } from "./LegalitySummary";
 import { commander500DuelBanlistAsOf } from "../../lib/banlist/commander-500-duel";
+import { formatById } from "../../lib/format/formats";
 
 describe("LegalitySummary as-of date (verification finding #2)", () => {
   it("shows the bundled Commander 500 Duel dataset's as-of date when that format is active", () => {
     render(
       <LegalitySummary
         legality={{ status: "ok", illegalCardIds: new Set() }}
-        format="commander500Duel"
+        format={formatById("31")!}
       />,
     );
     expect(
@@ -20,7 +21,7 @@ describe("LegalitySummary as-of date (verification finding #2)", () => {
     render(
       <LegalitySummary
         legality={{ status: "ok", illegalCardIds: new Set(["a"]) }}
-        format="commander500Duel"
+        format={formatById("31")!}
       />,
     );
     expect(
@@ -33,7 +34,7 @@ describe("LegalitySummary as-of date (verification finding #2)", () => {
     render(
       <LegalitySummary
         legality={{ status: "ok", illegalCardIds: new Set() }}
-        format="commander500"
+        format={formatById("35")!}
       />,
     );
     expect(screen.queryByText(new RegExp(commander500DuelBanlistAsOf))).toBeNull();

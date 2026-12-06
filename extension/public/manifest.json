@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CMD500 Deck Builder - LigaMagic Deck Enhancer",
   "version": "0.1.0",
-  "description": "Orçamento, legalidade e organização para decks Commander 500 e Commander 500 Duel no LigaMagic.",
+  "description": "Legalidade, orçamento e organização para decks de qualquer formato no LigaMagic.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -12,25 +12,33 @@
     "service_worker": "background.js",
     "type": "module"
   },
-  "action": {
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
-    },
-    "default_title": "Abrir o CMD500 Deck Builder"
-  },
   "content_scripts": [
     {
       "matches": [
         "https://www.ligamagic.com.br/*",
         "https://ligamagic.com.br/*"
       ],
-      "js": ["content.js"],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
-  "permissions": ["storage"],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "ui.js"
+      ],
+      "matches": [
+        "https://www.ligamagic.com.br/*",
+        "https://ligamagic.com.br/*"
+      ],
+      "use_dynamic_url": true
+    }
+  ],
+  "permissions": [
+    "storage"
+  ],
   "host_permissions": [
     "https://api.scryfall.com/*",
     "https://www.ligamagic.com.br/*",

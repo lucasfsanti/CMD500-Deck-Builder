@@ -1,27 +1,26 @@
 /*
-  Design system for the Commander 500 deckbuilder's full-tab view.
+  Design system for the Commander 500 deckbuilder.
 
-  Concept: "Night Ledger" — a budget ledger whose own accent palette
-  doubles as Magic's five-color mana pie, rather than two competing color
-  systems. Muted forest green is both the "good" status color (under
-  budget, legal) AND green mana; muted rust is both "bad" status (over
-  budget, illegal) AND red mana ("in the red," literally); muted brass is
-  both the price/foil accent AND multicolor (a real Magic card's gold
-  frame). Only white, blue, and black are net-new tokens. The signature is
-  two-part: the ledger tape (a full-width strip fusing budget/count/
-  legality/export into one quiet toolbar) carries the numbers, and a
-  colored left-edge rail on every card — echoing a real card's frame
-  border — carries color identity.
+  Concept: native to LigaMagic, branded CMD500 (ligamagic-visual-identity).
+  The deckbuilder renders on LigaMagic's own deck page and hands off to its
+  editor to save, so it speaks the site's visual language: a white canvas,
+  light gray surfaces and hairlines, near-black text, LigaMagic's orange as
+  the primary accent, its green for positive status and its red for errors,
+  in Open Sans. Only values are matched (colors, the font family name,
+  radii, sizes); no LigaMagic stylesheet, logo or icon is used, and the
+  header carries CMD500's own name and mark.
 
-  Near-black, cool-neutral canvas with desaturated accents — a deliberate
-  pivot from an earlier warm-parchment direction that, however considered,
-  still read as a generic AI-design default. Minimalism here means
-  removing decoration (no serif, no ledger-tape divider lines, lower
-  saturation) so the functional color — the rail, the gauges, price — is
-  the only thing that reads as an accent. One grotesk carries every text
-  role; a tabular monospace stack is kept only for numerals, so R$ figures
-  line up like a real accounting column. Both are system-font stacks — no
-  bundled or CDN-loaded typeface.
+  Two signature elements carry over from the earlier "Night Ledger"
+  identity: the ledger tape (budget, count and legality, now fused into the
+  deck bar with the deck's name and the view controls) and a colored left-edge rail on every card carrying its
+  color identity. Mana colors are now their own hues, decoupled from the
+  status colors, so a red or green rail never reads as a warning.
+
+  Contrast floor (tested by src/ui/contrast.test.ts): text 4.5:1 against
+  every surface it sits on; large text and non-text marks 3:1. LigaMagic's
+  exact orange (#ff5a00) is 3.13:1 against white, so it is used for the
+  header bar, large text and non-text accents, and a darker shade of the
+  same hue (--c500-primary-strong) for small text and small-label buttons.
 */
 
 :host,
@@ -32,127 +31,73 @@
 
 :host,
 :root {
-  --c500-text: #e8e6e3;
-  --c500-text-soft: #8f8d89;
-  --c500-bg: #17171b;
-  --c500-bg-raised: #1f1f24;
-  --c500-line: #2c2c32;
+  --c500-text: #212529;
+  /* LigaMagic's #6c757d, darkened slightly so it holds 4.5:1 on --c500-bg-raised. */
+  --c500-text-soft: #5f666d;
+  --c500-bg: #ffffff;
+  --c500-bg-raised: #f7f7f7;
+  --c500-bg-hover: #f0f0f0;
+  --c500-line: #dee2e6;
+  /* Input and secondary-button borders, as on LigaMagic's own forms. */
+  --c500-line-strong: #ced4da;
+
+  /* LigaMagic orange. --c500-primary is the exact site color (header bar,
+     focus rings, active indicators); --c500-primary-strong and its hover
+     carry small white labels at >=4.5:1. */
+  --c500-primary: #ff5a00;
+  --c500-primary-strong: #c74600;
+  --c500-primary-hover: #b84100;
+  --c500-focus-ring: 0 0 0 0.2rem rgba(255, 90, 0, 0.35);
+
+  /* Status: LigaMagic's green and red. Text uses the darker green; the
+     brighter green (LigaMagic's #22b14c, nudged darker to reach 3:1 on white) is for non-text fills such as gauge arcs and dots. Red is
+     Bootstrap's darker danger shade so it holds 4.5:1 on --c500-bg-raised. */
+  --c500-status-good: #137430;
+  --c500-status-good-fill: #1a9641;
+  --c500-status-bad: #c82333;
+  --c500-status-warn: #b07800;
+  --c500-status-good-soft: rgba(34, 177, 76, 0.12);
+  --c500-status-bad-soft: rgba(220, 53, 69, 0.1);
 
   /*
-    Mana-identity colors, muted/desaturated for a quieter, more minimal
-    read than a saturated palette. Green/Red/Gold are the ledger's own
-    accents wearing a second meaning (see file header); White/Blue/Black
-    are the only genuinely new hues. All seven tuned for >=4.5:1 text
-    contrast against both --c500-bg and --c500-bg-raised.
+    Mana-identity colors for rails and the "Cor" chart, tuned for a white
+    canvas and validated with the dataviz skill's palette validator in chart
+    order (C, W, U, B, R, G, multicolor, lands): every hue >=3:1 against
+    white, adjacent pairs >=15 ΔE for normal vision and >=8 under color-
+    vision deficiencies. Colorless is a deliberate gray (it means "no
+    color"); the chart's text labels carry its identity.
   */
-  --c500-mana-w: #cfc6b8;
-  --c500-mana-u: #7897b3;
-  /* Lightened past a literal near-black a Swamp card would suggest (an
-     initial #6b5b73 measured only ~2.9:1 against --c500-bg — the same
-     problem --c500-mana-w had against the old light background, mirrored).
-     The rail element's keyline (CardRow/CardVisualTile) is what actually
-     guarantees legibility at a glance (task 10.2). */
-  --c500-mana-b: #9b87a8;
-  --c500-mana-r: #c17662;
-  --c500-mana-g: #6b9080;
-  --c500-mana-gold: #c9a463;
-  --c500-mana-c: #9a958a;
-  /* Terrenos (deck-analytics's dedicated land bucket): distinct from
-     --c500-mana-c since colorless spells/artifacts and lands are different
-     categories now sitting as separate bars in the same chart — sharing a
-     color would make the two indistinguishable at a glance (task 12.7). */
-  --c500-mana-land: #a68a6b;
+  --c500-mana-c: #6c707a;
+  --c500-mana-w: #b2843a;
+  --c500-mana-u: #3383d8;
+  --c500-mana-b: #66417e;
+  --c500-mana-r: #c33b27;
+  --c500-mana-g: #16907f;
+  --c500-mana-gold: #9c8400;
+  /* Terrenos (deck-analytics's dedicated land bucket). */
+  --c500-mana-land: #924a18;
 
-  /* Dedicated price color, kept decoupled from --c500-mana-gold even
-     though gold itself now clears text contrast comfortably — price and
-     "this card is multicolor" are different concerns that happen to share
-     a color family, and decoupling means a future tune to either can't
-     drag the other along. */
-  --c500-price: #d1a866;
+  /* Card prices: near-black like LigaMagic's own price columns, so the
+     orange stays reserved for actions and the over-budget red stands out. */
+  --c500-price: #212529;
 
-  /* Soft tints for status backgrounds: low-alpha overlays of the good/bad
-     mana hues above, not solid pastels — a pastel reads as washed-out
-     rather than quiet on a near-black base. */
-  --c500-status-good-soft: rgba(107, 144, 128, 0.16);
-  --c500-status-bad-soft: rgba(193, 118, 98, 0.16);
+  --c500-radius: 0.25rem;
+  --c500-radius-card: 8px;
+  --c500-shadow-menu: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 
-  --c500-font-body: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --c500-font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  /* LigaMagic's typeface. The page already loads it; @font-face rules from
+     the document apply inside the shadow tree, so the extension never
+     fetches it. The system stack is the fallback. */
+  --c500-font-body: "Open Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  /* Approximate single-row rendered height of .c500-tab__ledger-tape, used
-     to offset the sticky analytics column so it clears the sticky tape
-     without a gap or overlap (task 11.2) — both reference this one value
-     rather than guessing the same number twice. */
-  --c500-tape-height: 64px;
-
-  color-scheme: dark;
-}
-
-/*
-  Light theme (panel-theming): a fresh design pass in the same "Night
-  Ledger" hue language, re-tuned for a light canvas — not a revival of the
-  pre-redesign "Ledger, Reforged" palette. All tokens contrast-checked at
-  >=4.5:1 against both --c500-bg and --c500-bg-raised, the same bar the
-  dark palette holds itself to (see design.md's token table).
-
-  Two layers, both applying the same token set:
-  - OS-preference layer: applies when the browser prefers light and no
-    manual choice has been made (:not([data-theme="dark"]) guards against
-    a manual dark choice on a light-OS machine).
-  - Manual-override layer: applies unconditionally once useThemePreference
-    sets data-theme="light" on <html>, regardless of OS preference. There
-    is no matching [data-theme="dark"] token block — dark is already the
-    unguarded base above; that attribute value only exists so the
-    OS-preference layer's :not() guard has something to check against.
-*/
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]),
-  :host:not([data-theme="dark"]) {
-    --c500-text: #1a1a1d;
-    --c500-text-soft: #6b6a68;
-    --c500-bg: #ecebe7;
-    --c500-bg-raised: #ffffff;
-    --c500-line: #d8d6d1;
-
-    --c500-mana-w: #726451;
-    --c500-mana-u: #3f6a8a;
-    --c500-mana-b: #5b4a66;
-    --c500-mana-r: #a1503c;
-    --c500-mana-g: #3f6d5a;
-    --c500-mana-gold: #7f5e26;
-    --c500-mana-c: #6e6a60;
-    --c500-mana-land: #7a5f43;
-
-    --c500-price: #7a5b19;
-
-    --c500-status-good-soft: rgba(63, 109, 90, 0.14);
-    --c500-status-bad-soft: rgba(161, 80, 60, 0.14);
-
-    color-scheme: light;
-  }
-}
-
-:root[data-theme="light"],
-:host[data-theme="light"] {
-  --c500-text: #1a1a1d;
-  --c500-text-soft: #6b6a68;
-  --c500-bg: #ecebe7;
-  --c500-bg-raised: #ffffff;
-  --c500-line: #d8d6d1;
-
-  --c500-mana-w: #726451;
-  --c500-mana-u: #3f6a8a;
-  --c500-mana-b: #5b4a66;
-  --c500-mana-r: #a1503c;
-  --c500-mana-g: #3f6d5a;
-  --c500-mana-gold: #7f5e26;
-  --c500-mana-c: #6e6a60;
-  --c500-mana-land: #7a5f43;
-
-  --c500-price: #7a5b19;
-
-  --c500-status-good-soft: rgba(63, 109, 90, 0.14);
-  --c500-status-bad-soft: rgba(161, 80, 60, 0.14);
+  /* Approximate rendered height of the sticky deck bar (.c500-deckbar),
+     used to offset the sticky side column so it clears the bar. */
+  --c500-bar-height: 64px;
+  /* One height for every control in the deck bar and toolbar: search,
+     filter, selects, toggles and "Salvar". */
+  --c500-control-height: 32px;
+  /* The fixed footer's height (.c500-footer). */
+  --c500-footer-height: 56px;
 
   color-scheme: light;
 }
@@ -163,17 +108,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 8px;
-  border-radius: 6px;
-  background: var(--c500-bg-raised);
-  margin-bottom: 2px;
+  padding: 6px 8px;
+  border-radius: 0;
+  background: var(--c500-bg);
+  margin-bottom: 0;
   cursor: grab;
-  border: 1px solid transparent;
-  /* The color-identity rail: 3px regardless of hover state. Its color comes
-     from an inline style (border-left-color), which — being a longhand
-     inline declaration — always wins over this class's border-color
-     shorthand below, on hover or otherwise. */
-  border-left-width: 3px;
+  border: none;
+  border-bottom: 1px solid var(--c500-bg-hover);
+  font-size: 14px;
   /* Without these, a pointer-down-and-move on the row starts the browser's
      native text/drag selection instead of dnd-kit's drag gesture. */
   user-select: none;
@@ -182,7 +124,7 @@
 }
 
 .c500-card:hover {
-  border-color: var(--c500-line);
+  background: var(--c500-bg-raised);
 }
 
 /*
@@ -207,7 +149,8 @@
 .c500-drag-overlay {
   opacity: 0.85;
   cursor: grabbing;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--c500-shadow-menu);
+  border: 1px solid var(--c500-line);
   transform: scale(1.03);
 }
 
@@ -229,11 +172,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--c500-line);
-  border-radius: 4px;
+  border: 1px solid var(--c500-line-strong);
+  border-radius: var(--c500-radius);
   background: var(--c500-bg);
   color: var(--c500-text);
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
@@ -241,12 +185,11 @@
 }
 
 .c500-qty-stepper__btn:hover {
-  background: var(--c500-bg-raised);
-  border-color: var(--c500-text-soft);
+  background: var(--c500-bg-hover);
 }
 
 .c500-qty-stepper__input {
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
   width: 4ch;
@@ -254,8 +197,8 @@
   text-align: center;
   color: var(--c500-text);
   background: var(--c500-bg);
-  border: 1px solid var(--c500-line);
-  border-radius: 4px;
+  border: 1px solid var(--c500-line-strong);
+  border-radius: var(--c500-radius);
   cursor: text;
   flex-shrink: 0;
 }
@@ -266,7 +209,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .c500-mana-cost {
@@ -285,13 +228,14 @@
 /* Separates per-face cost groups (double-faced/split/adventure cards) — the
    same "//" LigaMagic's and Scryfall's own names for these cards already use. */
 .c500-mana-cost__divider {
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--c500-text-soft);
 }
 
 .c500-card__price {
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--c500-price);
@@ -300,7 +244,7 @@
 }
 
 .c500-price-input {
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
   width: 4.6em;
@@ -308,8 +252,8 @@
   text-align: right;
   color: var(--c500-text);
   background: var(--c500-bg);
-  border: 1px solid var(--c500-line);
-  border-radius: 4px;
+  border: 1px solid var(--c500-line-strong);
+  border-radius: var(--c500-radius);
   cursor: text;
   flex-shrink: 0;
 }
@@ -332,12 +276,13 @@ input[type="number"] {
 }
 
 .c500-card__price--unknown {
-  color: var(--c500-mana-r);
+  color: var(--c500-status-bad);
   font-style: italic;
 }
 
 .c500-card__price--over-budget {
-  color: var(--c500-mana-r);
+  color: var(--c500-status-bad);
+  font-weight: 600;
   text-decoration: underline;
   text-decoration-style: dotted;
   text-underline-offset: 2px;
@@ -351,19 +296,18 @@ input[type="number"] {
 }
 
 .c500-card__badge--illegal {
-  background: var(--c500-mana-r);
+  background: var(--c500-status-bad);
 }
 
 /*
-  Hover-revealed removal control (deck-organizer): stays in the flex flow at
-  zero opacity so it never shifts layout, and only becomes clickable once
-  the row is hovered (pointer-events follows opacity so the invisible
-  control can't steal a drag-start attempt over its spot).
+  Card menu button "⋮" (deck-organizer): always visible on every row and
+  tile, at the row's right end; it opens the same menu as a right-click. It
+  stops pointerdown itself, so pressing it never starts a drag.
 */
-.c500-card__remove {
+.c500-card__menu {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -371,23 +315,17 @@ input[type="number"] {
   border-radius: 50%;
   background: transparent;
   color: var(--c500-text-soft);
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.1s ease, background 0.1s ease, color 0.1s ease;
+  transition: background 0.1s ease, color 0.1s ease;
 }
 
-.c500-card:hover .c500-card__remove,
-.c500-card__remove:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.c500-card__remove:hover {
-  background: var(--c500-mana-r);
-  color: var(--c500-bg);
+.c500-card__menu:hover,
+.c500-card__menu:focus-visible {
+  background: var(--c500-bg-hover);
+  color: var(--c500-text);
 }
 
 /*
@@ -405,7 +343,7 @@ input[type="number"] {
   overflow: hidden;
   border: 1px solid var(--c500-line);
   background: var(--c500-bg);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--c500-shadow-menu);
   pointer-events: none;
   z-index: 2000;
 }
@@ -433,25 +371,10 @@ input[type="number"] {
   position: relative;
   width: 210px;
   height: 294px;
-  border-radius: 8px;
+  border-radius: var(--c500-radius-card);
   overflow: hidden;
   border: 1px solid var(--c500-line);
-  background: var(--c500-bg);
-  /* Color-identity rail (see .c500-card's border-left-width comment — same
-     inline-style-wins mechanism applies here). */
-  border-left-width: 3px;
-}
-
-/* Commander hero variant (TabRoot's hero block): a much larger tile that
-   fills its flex container's width instead of the fixed small-tile size. */
-.c500-tile--hero {
-  width: 100%;
-}
-
-.c500-tile--hero .c500-tile__art {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 5 / 7;
+  background: var(--c500-bg-raised);
 }
 
 .c500-tile__img {
@@ -475,10 +398,10 @@ input[type="number"] {
 
 .c500-tile__placeholder--unresolved {
   font-style: italic;
-  color: var(--c500-mana-r);
+  color: var(--c500-status-bad);
 }
 
-.c500-tile__remove {
+.c500-tile__menu {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -489,37 +412,23 @@ input[type="number"] {
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background: rgba(23, 23, 27, 0.85);
-  color: var(--c500-text-soft);
-  font-size: 15px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--c500-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.1s ease, background 0.1s ease, color 0.1s ease;
+  transition: background 0.1s ease, color 0.1s ease;
 }
 
-.c500-tile:hover .c500-tile__remove,
-.c500-tile__remove:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.c500-tile__remove:hover {
-  background: var(--c500-mana-r);
-  color: var(--c500-bg);
-}
-
-.c500-tile__caption {
-  margin-top: 4px;
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.c500-tile__menu:hover,
+.c500-tile__menu:focus-visible {
+  background: #ffffff;
 }
 
 .c500-tile__price {
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--c500-price);
@@ -552,11 +461,13 @@ input[type="number"] {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 6px;
-  padding: 10px 14px 4px;
+  padding: 10px 14px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--c500-line);
   font-family: var(--c500-font-body);
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  color: var(--c500-text);
 }
 
 .c500-zone__title {
@@ -569,7 +480,8 @@ input[type="number"] {
 }
 
 .c500-zone__count {
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--c500-text-soft);
   font-weight: 400;
@@ -593,33 +505,14 @@ input[type="number"] {
 }
 
 .c500-zone__toggle:hover {
-  background: var(--c500-bg-raised);
+  background: var(--c500-bg-hover);
   color: var(--c500-text);
-}
-
-.c500-zone__filter {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: center;
-  font-family: var(--c500-font-body);
-  font-size: 12px;
-  font-weight: 400;
-  width: 9.5em;
-  padding: 3px 7px;
-  color: var(--c500-text);
-  background: var(--c500-bg);
-  border: 1px solid var(--c500-line);
-  border-radius: 4px;
-}
-
-.c500-zone__filter::placeholder {
-  color: var(--c500-text-soft);
 }
 
 .c500-zone__dropzone {
   min-height: 28px;
   padding: 0 8px 8px;
-  border-radius: 6px;
+  border-radius: var(--c500-radius);
   transition: background 0.15s ease;
 }
 
@@ -632,140 +525,130 @@ input[type="number"] {
 */
 .c500-zone__dropzone--collapsed {
   min-height: 36px;
-  border: 1px dashed var(--c500-line);
+  border: 1px dashed var(--c500-line-strong);
 }
 
 .c500-zone__dropzone--active {
-  background: var(--c500-status-good-soft);
+  background: rgba(255, 90, 0, 0.08);
 }
 
 /*
-  Deck Principal's List view (Moxfield-style): each group flows into its own
-  column instead of the whole zone stacking as one long vertical list.
-  break-inside: avoid-column on each group's own wrapper (the dropzone's
-  direct children) keeps a group from splitting across columns, so a column
-  boundary only ever falls between groups, never inside one.
+  List view (Moxfield-style): the groups flow through as many ~300px
+  columns as the card is wide, balanced, so the whole width is used. A
+  long group continues into the next column rather than leaving the rest
+  of the card empty; a group title never ends a column, and a row is never
+  split.
 */
 .c500-zone__dropzone--columns {
-  column-width: 230px;
-  column-gap: 20px;
+  column-width: 300px;
+  column-gap: 24px;
+  column-fill: balance;
 }
 
-.c500-zone__dropzone--columns > div {
+.c500-zone__dropzone--columns .c500-group {
+  margin-bottom: 12px;
+}
+
+.c500-zone__dropzone--columns .c500-group__label {
+  break-after: avoid-column;
   break-inside: avoid-column;
-  margin-bottom: 10px;
+}
+
+.c500-zone__dropzone--columns .c500-card {
+  break-inside: avoid-column;
+}
+
+/* Comandante or Companheiro as a group inside Main Deck: its own drop target. */
+.c500-group--lead {
+  border-radius: var(--c500-radius);
+  transition: background 0.15s ease;
+}
+
+.c500-group--active {
+  background: rgba(255, 90, 0, 0.08);
+}
+
+/* Mid-drag, the pointer is on a card of another group in the dragged card's
+   own zone: a drop there changes nothing (a card's group comes from the
+   card), so the group is greyed with a note beside its title. */
+.c500-group--blocked {
+  background: var(--c500-bg-raised);
+  outline: 1px dashed var(--c500-line-strong);
+  outline-offset: -1px;
+}
+
+.c500-group--blocked .c500-group__cards,
+.c500-group--blocked .c500-tile-grid {
+  opacity: 0.55;
+}
+
+/* The slot a card from another zone opens in its own group there, where
+   the drop will put it: the same empty space a reorder within a group
+   leaves, one row (or one tile) tall. */
+.c500-insert-gap {
+  height: 34px;
+  border-bottom: 1px solid var(--c500-bg-hover);
+  break-inside: avoid-column;
+}
+
+.c500-insert-gap--tile {
+  /* A tile's width; the grid's flex line stretches it to the tiles' height. */
+  width: 210px;
+  height: auto;
+  min-height: 120px;
+  border: none;
+  border-radius: var(--c500-radius);
+  background: rgba(255, 90, 0, 0.06);
+}
+
+.c500-group__hint {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--c500-text-soft);
+}
+
+.c500-zone__dropzone--visual .c500-group {
+  margin-bottom: 8px;
 }
 
 .c500-zone__error {
   margin: 0 14px 8px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--c500-radius);
   background: var(--c500-status-bad-soft);
-  color: var(--c500-mana-r);
-  font-size: 11px;
+  color: var(--c500-status-bad);
+  font-size: 12px;
 }
 
+/* A group's title, with a rule below it as on Moxfield. */
 .c500-group__label {
   display: flex;
   align-items: baseline;
   gap: 6px;
   font-size: 14px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--c500-text);
-  padding: 8px 6px 3px;
+  padding: 8px 8px 4px;
+  border-bottom: 1px solid var(--c500-line-strong);
 }
 
 .c500-group__count {
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 400;
-  text-transform: none;
-  letter-spacing: normal;
   color: var(--c500-text-soft);
-}
-
-/*
-  Commander hero variant (TabRoot's hero block): Comandante and Comandante
-  Parceiro render here instead of a narrow side column, since the commander
-  defines a Commander deck's whole identity. Reuses ZoneSection unchanged
-  (drag-and-drop, grouping, error display all still work) — only the
-  container styling and tile size differ, via the `hero` prop.
-*/
-.c500-zone--hero {
-  border: 1px solid var(--c500-line);
-  border-radius: 10px;
-  background: var(--c500-bg-raised);
-  padding: 10px;
-}
-
-.c500-zone--hero.c500-zone {
-  border-bottom: 1px solid var(--c500-line);
-}
-
-.c500-zone--hero .c500-zone__header {
-  font-size: 17px;
-  padding: 0 0 8px;
-}
-
-.c500-zone--hero .c500-zone__dropzone {
-  min-height: 200px;
-  padding: 0;
-  /* An empty hero slot (no partner commander yet) should still read as an
-     intentional drop target, not dead space. */
-  border: 1px dashed transparent;
-  transition: min-height 0.15s ease;
-}
-
-.c500-zone--hero .c500-zone__dropzone:empty {
-  border-color: var(--c500-line);
-}
-
-/*
-  A collapsed hero zone (Comandante/Comandante Parceiro) needs its own
-  override — .c500-zone--hero's own dropzone rule above reserves 200px for
-  hero art, which would otherwise outrank the base .c500-zone__dropzone
-  --collapsed rule's smaller min-height (equal specificity, source order
-  decides). Placed before the hero-empty rule below so that an empty hero
-  zone's existing slim-hint treatment still wins over this when both apply,
-  per deck-organizer's "collapsing doesn't change the empty-hero treatment"
-  requirement.
-*/
-.c500-zone--hero .c500-zone__dropzone--collapsed {
-  min-height: 36px;
-}
-
-.c500-zone--hero .c500-tile-grid {
-  padding: 0;
-}
-
-/*
-  Companheiro (comandanteParceiro) with no card yet: collapses to a slim
-  "drop a partner here" hint instead of reserving full hero-art height.
-  Driven by ZoneSection's `cards.length === 0` check, not CSS :empty, since
-  the dropzone still contains a (childless) group-cards wrapper div even
-  with zero cards.
-*/
-.c500-zone--hero-empty {
-  padding: 8px 10px;
-}
-
-.c500-zone--hero-empty .c500-zone__header {
-  font-size: 14px;
-  padding: 0 0 4px;
-}
-
-.c500-zone--hero-empty .c500-zone__dropzone {
-  min-height: 28px;
 }
 
 /* ---------- Charts (deck-analytics) ---------- */
 
+/* The three charts share one compact card (DeckCharts), so the side
+   column fits in the viewport. A standalone chart keeps its own card. */
 .c500-chart {
   border: 1px solid var(--c500-line);
-  border-radius: 10px;
-  background: var(--c500-bg-raised);
+  border-radius: var(--c500-radius-card);
+  background: var(--c500-bg);
   padding: 12px 14px;
 }
 
@@ -773,8 +656,46 @@ input[type="number"] {
   font-family: var(--c500-font-body);
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--c500-line);
+}
+
+.c500-charts {
+  border: 1px solid var(--c500-line);
+  border-radius: var(--c500-radius-card);
+  background: var(--c500-bg);
+  padding: 8px 12px;
+}
+
+.c500-charts .c500-chart {
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.c500-charts .c500-chart + .c500-chart {
+  margin-top: 8px;
+}
+
+.c500-charts .c500-chart__title {
+  font-size: 12px;
+  margin-bottom: 4px;
+  padding-bottom: 2px;
+}
+
+.c500-charts .c500-chart__rows {
+  gap: 1px;
+}
+
+.c500-charts .c500-chart__label,
+.c500-charts .c500-chart__count {
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.c500-charts .c500-chart__track {
+  height: 8px;
 }
 
 .c500-chart__empty {
@@ -808,7 +729,7 @@ input[type="number"] {
 .c500-chart__track {
   height: 10px;
   border-radius: 5px;
-  background: var(--c500-bg);
+  background: var(--c500-bg-hover);
 }
 
 .c500-chart__bar {
@@ -822,7 +743,7 @@ input[type="number"] {
 }
 
 .c500-chart__count {
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--c500-text-soft);
@@ -838,22 +759,56 @@ input[type="number"] {
 
 .c500-tab {
   min-height: 100vh;
+  /* Room for the fixed footer, so the deck's last rows aren't under it. */
+  padding-bottom: var(--c500-footer-height);
   font-family: var(--c500-font-body);
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--c500-text);
   background: var(--c500-bg);
+}
+
+/* Controls never pick up a UA font; focus looks like LigaMagic's inputs. */
+.c500-tab button,
+.c500-tab input,
+.c500-tab select {
+  font-family: var(--c500-font-body);
+}
+
+.c500-tab input:focus,
+.c500-tab select:focus,
+.c500-tab button:focus-visible {
+  outline: none;
+  border-color: var(--c500-primary);
+  box-shadow: var(--c500-focus-ring);
 }
 
 .c500-tab__header {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--c500-line);
-  background: var(--c500-bg-raised);
+  flex-wrap: wrap;
+  padding: 10px 24px;
+  background: var(--c500-primary);
+  color: #ffffff;
 }
 
-.c500-tab__mark {
-  flex-shrink: 0;
+/* On the orange bar the focus ring needs a white edge to show. */
+.c500-tab__header input:focus,
+.c500-tab__header select:focus,
+.c500-tab__header button:focus-visible {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.6);
+}
+
+/* The header's title (h1): white bold, large text (>=18.66px bold, so 3:1
+   on --c500-primary is enough). */
+.c500-tab__wordmark {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
 }
 
 .c500-tab__title {
@@ -880,37 +835,501 @@ input[type="number"] {
   border: 0;
 }
 
-.c500-tab__format-select {
-  margin-left: auto;
-  font-family: var(--c500-font-body);
-  font-size: 12px;
-  border: 1px solid var(--c500-line);
-  border-radius: 6px;
+/* White chips on the orange bar, orange-strong labels (4.88:1). */
+.c500-tab__name-language-toggle {
+  border: 1px solid transparent;
+  border-radius: var(--c500-radius);
   background: var(--c500-bg);
-  color: var(--c500-text);
-  padding: 3px 6px;
-}
-
-.c500-tab__theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 8px;
-  border: 1px solid var(--c500-line);
-  border-radius: 6px;
-  background: var(--c500-bg);
-  color: var(--c500-text);
-  padding: 5px 7px;
+  color: var(--c500-primary-strong);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 10px;
   cursor: pointer;
 }
 
-.c500-tab__unsynced {
-  margin-left: 12px;
-  font-size: 13px;
-  color: var(--c500-mana-gold);
-  border: 1px solid var(--c500-mana-gold);
-  border-radius: 6px;
+.c500-tab__name-language-toggle:hover {
+  background: var(--c500-bg-raised);
+}
+
+/* The demo page's "Live Demo" badge (src/demo/DemoRoot.tsx). */
+.c500-demo__badge {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c500-primary-strong);
+  background: var(--c500-bg);
+  border-radius: var(--c500-radius);
   padding: 2px 8px;
+}
+
+/* The footer: whether the deck is valid (budget, card count, legality),
+   always in view at the bottom of the viewport, with "Ver página original"
+   at its right end. Fixed inside the host's own stacking context, so
+   LigaMagic's dialogs still open over it. */
+.c500-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  height: var(--c500-footer-height);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 20px 0 24px;
+  border-top: 1px solid var(--c500-line);
+  background: var(--c500-bg);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+  font-family: var(--c500-font-body);
+  font-size: 14px;
+  color: var(--c500-text);
+}
+
+.c500-footer__action {
+  margin-left: auto;
+}
+
+/* "Ver página original": at the footer's right end, in the same spot and
+   style as the page's "Deckbuilder Enhancer" button (content/open-button.ts),
+   so the two read as one toggle. White on --c500-primary-strong (4.88:1). */
+.c500-floating-action {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+  background: var(--c500-primary-strong);
+  border: 1px solid var(--c500-primary-strong);
+  border-radius: 999px;
+  padding: 10px 16px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.c500-floating-action:hover {
+  background: var(--c500-primary-hover);
+  border-color: var(--c500-primary-hover);
+}
+
+.c500-floating-action:focus-visible {
+  outline: none;
+  box-shadow: var(--c500-focus-ring), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Right-click menu on a card (CardContextMenu): move to another zone or
+   remove. Above the hover preview (z-index 2000). */
+.c500-context-menu {
+  position: fixed;
+  z-index: 2100;
+  min-width: 200px;
+  max-width: 280px;
+  padding: 4px 0;
+  background: var(--c500-bg);
+  border: 1px solid var(--c500-line);
+  border-radius: var(--c500-radius);
+  box-shadow: var(--c500-shadow-menu);
+  font-size: 13px;
+}
+
+.c500-context-menu__title {
+  padding: 6px 12px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c500-text-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c500-context-menu__item {
+  display: block;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: var(--c500-text);
+  background: none;
+  border: 0;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.c500-context-menu__item:hover,
+.c500-context-menu__item:focus-visible {
+  outline: none;
+  background: var(--c500-bg-hover);
+}
+
+.c500-context-menu__item--danger {
+  color: var(--c500-status-bad);
+}
+
+.c500-context-menu__separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--c500-line);
+}
+
+/* Unsaved-changes indicator, save notice and "Salvar no LigaMagic"
+   (ligamagic-deck-save). */
+.c500-tab__unsaved,
+.c500-tab__saved {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--c500-bg);
+}
+
+.c500-tab__unsaved {
+  color: var(--c500-status-bad);
+}
+
+.c500-tab__saved {
+  color: var(--c500-status-good);
+}
+
+.c500-tab__save {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--c500-radius);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: var(--c500-primary-strong);
+  color: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.c500-tab__save:hover:not(:disabled) {
+  background: var(--c500-primary-hover);
+}
+
+/* Disabled: a muted white chip rather than a faded orange one, so the
+   label keeps its contrast. */
+.c500-tab__save:disabled {
+  cursor: default;
+  background: rgba(255, 255, 255, 0.85);
+  border-color: transparent;
+  color: var(--c500-text-soft);
+}
+
+/* The deck bar (ligamagic-native-chrome): replaces the orange header inside
+   the extension, since LigaMagic's own orange header now sits right above
+   the deckbuilder. White, like LigaMagic's deck header: its "☰" menu, the
+   deck's name in bold and the saved format below it, then the controls.
+   The demo keeps the orange .c500-tab__header, having no LigaMagic header. */
+.c500-deckbar {
+  display: flex;
+  align-items: center;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--c500-line);
+  background: var(--c500-bg);
+  /* One bar for the deck and its numbers: it stays visible while the deck
+     list (routinely ~90-100 rows) scrolls past. Opaque, so nothing shows
+     through. */
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.c500-deckbar > * {
+  flex-shrink: 0;
+}
+
+.c500-deckbar__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 320px;
+  flex-shrink: 1;
+  margin-right: auto;
+}
+
+.c500-deckbar__name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--c500-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c500-deckbar__format {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c500-text-soft);
+}
+
+/* On the white bar, chips get a border instead of sitting on orange. */
+.c500-deckbar .c500-tab__name-language-toggle,
+.c500-deckbar .c500-search__input,
+.c500-deckbar .c500-tab__unsaved,
+.c500-deckbar .c500-tab__saved {
+  border: 1px solid var(--c500-line-strong);
+}
+
+.c500-deckbar .c500-tab__name-language-toggle:hover {
+  background: var(--c500-bg-hover);
+}
+
+.c500-deckbar .c500-tab__save {
+  border-color: var(--c500-primary-strong);
+}
+
+/* "Salvar" stays orange with nothing to save; the save state beside it
+   ("Salvo" / "Alterações não salvas") says whether there is anything to save. */
+.c500-deckbar .c500-tab__save:disabled {
+  background: var(--c500-primary-strong);
+  border-color: var(--c500-primary-strong);
+  color: #ffffff;
+}
+
+/* LigaMagic's deck menu, mirrored (DeckMenu.tsx). */
+.c500-deck-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.c500-deck-menu__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--c500-radius);
+  background: none;
+  color: var(--c500-text-soft);
+  cursor: pointer;
+}
+
+.c500-deck-menu__button:hover,
+.c500-deck-menu__button[aria-expanded="true"] {
+  background: var(--c500-bg-hover);
+  color: var(--c500-text);
+}
+
+.c500-deck-menu__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 240px;
+  padding: 0;
+  background: var(--c500-bg-raised);
+  border: 1px solid var(--c500-line);
+  border-radius: var(--c500-radius);
+  box-shadow: var(--c500-shadow-menu);
+}
+
+.c500-deck-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--c500-text);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--c500-line);
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.c500-deck-menu__item:hover,
+.c500-deck-menu__item:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background: var(--c500-bg-hover);
+}
+
+.c500-deck-menu__group:last-child > .c500-deck-menu__item,
+.c500-deck-menu__list > .c500-deck-menu__item:last-child {
+  border-bottom: 0;
+}
+
+.c500-deck-menu__sub {
+  background: var(--c500-bg);
+  border-bottom: 1px solid var(--c500-line);
+}
+
+.c500-deck-menu__sub .c500-deck-menu__item {
+  padding-left: 28px;
+  font-weight: 400;
+}
+
+.c500-deck-menu__arrow {
+  color: var(--c500-text-soft);
+}
+
+.c500-deck-menu__empty {
+  padding: 9px 14px;
+  font-size: 13px;
+  color: var(--c500-text-soft);
+}
+
+/* Card search (card-search spec): only on decks the user can edit. The
+   results panel drops below the field, over the deck. */
+.c500-search {
+  position: relative;
+  flex: 1 1 360px;
+  max-width: 560px;
+}
+
+.c500-search__input {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  color: var(--c500-text);
+  background: var(--c500-bg);
+  border: 1px solid transparent;
+  border-radius: var(--c500-radius);
+}
+
+.c500-search__panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--c500-bg);
+  color: var(--c500-text);
+  border: 1px solid var(--c500-line);
+  border-radius: var(--c500-radius);
+  box-shadow: var(--c500-shadow-menu);
+}
+
+.c500-search__results {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.c500-search__result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.c500-search__names {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.c500-search__add {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.c500-search__zone,
+.c500-search__add-button {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 6px;
+  color: var(--c500-text);
+  background: var(--c500-bg);
+  border: 1px solid var(--c500-line-strong);
+  border-radius: var(--c500-radius);
+}
+
+/* Adding a card is the positive action here: LigaMagic's green. */
+.c500-search__add-button {
+  cursor: pointer;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--c500-status-good);
+  border-color: var(--c500-status-good);
+}
+
+.c500-search__add-button:hover {
+  background: #0f5f27;
+}
+
+.c500-search__feedback {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+  border-top: 1px solid var(--c500-line);
+  color: var(--c500-text-soft);
+}
+
+.c500-search__feedback--duplicate,
+.c500-search__feedback--rejected {
+  color: var(--c500-text);
+  background: var(--c500-status-bad-soft);
+}
+
+.c500-search__result + .c500-search__result {
+  border-top: 1px solid var(--c500-line);
+}
+
+.c500-search__name-secondary {
+  font-size: 12px;
+  color: var(--c500-text-soft);
+}
+
+/* Where a result already is in the deck, and how many. */
+.c500-search__presence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.c500-search__in-deck {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c500-status-good);
+  background: var(--c500-status-good-soft);
+  border-radius: var(--c500-radius);
+  padding: 0 6px;
+}
+
+.c500-search__message {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--c500-text-soft);
+}
+
+.c500-search__message p {
+  margin: 0 0 6px;
+}
+
+.c500-search__message--warning {
+  color: var(--c500-text);
+  background: var(--c500-status-bad-soft);
+}
+
+.c500-search__show-original {
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 8px;
+  color: var(--c500-text);
+  background: var(--c500-bg);
+  border: 1px solid var(--c500-line-strong);
+  border-radius: var(--c500-radius);
+  cursor: pointer;
 }
 
 .c500-tab__status {
@@ -919,68 +1338,13 @@ input[type="number"] {
   font-size: 16px;
 }
 
-.c500-tab__footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 14px 24px;
-  border-top: 1px solid var(--c500-line);
-  color: var(--c500-text-soft);
-  font-size: 12px;
-}
-
-.c500-tab__footer a {
-  color: var(--c500-text-soft);
-}
-
-.c500-tab__footer-version {
-  color: var(--c500-text-soft);
-}
-
 .c500-tab__body {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  /* Narrower side padding and a wider max-width than a two-column layout
-     needed, to comfortably fit the third (analytics) column. */
-  padding: 16px 12px;
+  gap: 12px;
+  padding: 12px 12px 16px;
   max-width: 1680px;
   margin: 0 auto;
-}
-
-/* ---------- Ledger tape (signature element, part 1) ---------- */
-
-/*
-  Fuses budget, card count, legality, view/grouping controls, and export
-  into one full-width strip — a quiet toolbar, not a segmented receipt:
-  spacing alone separates each item, no divider lines. Each child is an
-  unchanged, independently-tested component (BudgetGauge, CardCountGauge,
-  LegalitySummary, ExportMenu); only the container and each component's own
-  compact-inline styling changed.
-*/
-.c500-tab__ledger-tape {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  border: 1px solid var(--c500-line);
-  border-radius: 10px;
-  background: var(--c500-bg-raised);
-  /* Stays visible while Deck Principal (routinely ~90-100 rows) scrolls
-     past it. The background above is already opaque, so scrolling content
-     doesn't show through once it passes underneath. */
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.c500-tab__ledger-tape > * {
-  padding: 10px 20px;
-  flex-shrink: 0;
-}
-
-.c500-tab__ledger-tape .c500-export {
-  margin-left: auto;
 }
 
 .c500-gauge {
@@ -1001,14 +1365,14 @@ input[type="number"] {
 
 .c500-gauge__arc-fill {
   fill: none;
-  stroke: var(--c500-mana-g);
+  stroke: var(--c500-status-good-fill);
   stroke-width: 6;
   stroke-linecap: round;
   transition: stroke-dasharray 0.25s ease, stroke 0.25s ease;
 }
 
 .c500-gauge--over .c500-gauge__arc-fill {
-  stroke: var(--c500-mana-r);
+  stroke: var(--c500-status-bad);
 }
 
 .c500-gauge__body {
@@ -1016,14 +1380,14 @@ input[type="number"] {
 }
 
 .c500-gauge__amount {
-  font-family: var(--c500-font-mono);
+  font-family: var(--c500-font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 16px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 .c500-gauge--over .c500-gauge__amount {
-  color: var(--c500-mana-r);
+  color: var(--c500-status-bad);
 }
 
 .c500-gauge__cap {
@@ -1035,7 +1399,7 @@ input[type="number"] {
   margin-top: 2px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--c500-mana-r);
+  color: var(--c500-status-bad);
 }
 
 .c500-gauge__incomplete-note {
@@ -1056,16 +1420,25 @@ input[type="number"] {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--c500-mana-g);
+  background: var(--c500-status-good-fill);
   flex-shrink: 0;
 }
 
 .c500-legality--illegal .c500-legality__dot {
-  background: var(--c500-mana-r);
+  background: var(--c500-status-bad);
 }
 
 .c500-legality--unknown .c500-legality__dot {
-  background: var(--c500-mana-gold);
+  background: var(--c500-status-warn);
+}
+
+/* A format with no legality data (all-ligamagic-formats): neutral, not "all legal". */
+.c500-legality--unchecked {
+  color: var(--c500-text-soft);
+}
+
+.c500-legality--unchecked .c500-legality__dot {
+  background: var(--c500-text-soft);
 }
 
 .c500-legality__as-of {
@@ -1089,18 +1462,22 @@ input[type="number"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--c500-line);
-  border-radius: 6px;
+  border: 1px solid var(--c500-line-strong);
+  border-radius: var(--c500-radius);
   background: var(--c500-bg);
   color: var(--c500-text);
   padding: 5px 7px;
   cursor: pointer;
 }
 
+.c500-tab__view-toggle button:hover {
+  background: var(--c500-bg-hover);
+}
+
 .c500-tab__view-toggle button[aria-pressed="true"] {
-  background: var(--c500-mana-g);
-  border-color: var(--c500-mana-g);
-  color: var(--c500-bg-raised);
+  background: var(--c500-primary-strong);
+  border-color: var(--c500-primary-strong);
+  color: #ffffff;
 }
 
 .c500-tab__grouping {
@@ -1113,137 +1490,163 @@ input[type="number"] {
 
 .c500-tab__grouping select {
   font-family: var(--c500-font-body);
-  font-size: 12px;
-  border: 1px solid var(--c500-line);
-  border-radius: 6px;
+  font-size: 13px;
+  border: 1px solid var(--c500-line-strong);
+  border-radius: var(--c500-radius);
   background: var(--c500-bg);
   color: var(--c500-text);
   padding: 4px 8px;
 }
 
-.c500-export {
+/* ---------- Toolbar: filter and view controls (scrolls away) ---------- */
+
+.c500-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 10px 24px;
 }
 
-.c500-export__format {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--c500-font-body);
-  font-size: 12px;
-  border: 1px solid var(--c500-line);
-  border-radius: 6px;
-  background: var(--c500-bg);
+.c500-toolbar__filter {
+  flex: 0 1 320px;
+  min-width: 200px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 10px;
   color: var(--c500-text);
-  padding: 3px 6px;
-}
-
-.c500-export__button {
-  font-family: var(--c500-font-body);
-  font-size: 12px;
-  border: 1px solid var(--c500-line);
-  border-radius: 6px;
   background: var(--c500-bg);
-  color: var(--c500-text);
-  padding: 4px 8px;
-  cursor: pointer;
+  border: 1px solid var(--c500-line-strong);
+  border-radius: var(--c500-radius);
 }
 
-.c500-export__button:hover {
-  border-color: var(--c500-mana-g);
+/* The filter on the left; view, grouping, sort and language on the right. */
+.c500-toolbar__filter + * {
+  margin-left: auto;
 }
 
-.c500-export__feedback {
-  font-size: 12px;
-  color: var(--c500-mana-g);
+.c500-toolbar__filter::placeholder {
+  color: var(--c500-text-soft);
 }
 
-/* ---------- Main content row: Commander/Maybeboard column + Deck Principal ---------- */
+.c500-toolbar .c500-tab__name-language-toggle {
+  border: 1px solid var(--c500-line-strong);
+}
+
+/* Deck bar and toolbar controls share one height, so the two text fields
+   don't stand taller than the buttons beside them. */
+.c500-deckbar .c500-search__input,
+.c500-deckbar .c500-tab__save,
+.c500-toolbar__filter,
+.c500-toolbar select,
+.c500-toolbar .c500-tab__view-toggle button,
+.c500-toolbar .c500-tab__name-language-toggle,
+.c500-toolbar .c500-tab__resync-sort {
+  box-sizing: border-box;
+  height: var(--c500-control-height);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.c500-deckbar .c500-search__input,
+.c500-toolbar__filter {
+  font-size: 13px;
+}
+
+.c500-toolbar .c500-tab__view-toggle button {
+  width: var(--c500-control-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Main content row (Moxfield's deck view) ---------- */
 
 /*
-  Deck Principal (~90-100 cards) needs to be visible without scrolling, so
-  it sits beside the hero column from the very top of the main content
-  area — not below a full-width hero+analytics row, which pushed it below
-  the fold (see design.md's live-review follow-up decisions). A third
-  column holds the analytics band, so it stays reachable without leaving
-  this row too. Each column gets its own natural height (align-items:
-  start), since the hero column (Commander + Companheiro + Maybeboard) and
-  the analytics column are both far shorter than Deck Principal.
+  A side column with the card under the pointer and the charts beneath it,
+  beside the deck list (Comandante and Companheiro on top, then Main Deck,
+  then Maybeboard). The side column is Moxfield's: 251px for the card image
+  plus a 21px gutter.
 */
 .c500-tab__main-row {
   display: grid;
-  grid-template-columns: minmax(280px, 400px) 1fr minmax(240px, 300px);
-  gap: 16px;
+  grid-template-columns: 251px minmax(0, 1fr);
+  gap: 21px;
   align-items: start;
-}
-
-@media (max-width: 1200px) {
-  .c500-tab__main-row {
-    grid-template-columns: minmax(280px, 400px) 1fr;
-  }
-
-  /* Not enough width left for a third column — analytics drops to a
-     full-width row of its own instead of squeezing in beside Deck Principal. */
-  .c500-tab__main-row > .c500-tab__analytics {
-    grid-column: 1 / -1;
-  }
 }
 
 @media (max-width: 900px) {
   .c500-tab__main-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.c500-tab__hero-column {
+.c500-tab__side {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* Comandante, then Companheiro beneath it — stacked, not side by side. */
-.c500-tab__hero {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* Sticky beside the long deck list, just under the sticky deck bar. The
+   preview and the compact charts card fit between the bar and the footer. */
+@media (min-width: 901px) {
+  .c500-tab__side {
+    position: sticky;
+    top: calc(var(--c500-bar-height) + 16px);
+  }
 }
 
-.c500-tab__main-row .c500-zone:not(.c500-zone--hero) {
-  border: 1px solid var(--c500-line);
-  border-radius: 10px;
+/* Moxfield's preview: 251×350, a card's corner radius. */
+.c500-preview {
+  margin: 0;
+  width: 251px;
+  height: 350px;
+  border-radius: 4.75% / 3.5%;
+  overflow: hidden;
   background: var(--c500-bg-raised);
-  border-bottom: 1px solid var(--c500-line);
 }
 
-/* ---------- Analytics column: Curva/Cor/Tipo ---------- */
+.c500-preview__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-/*
-  A third grid column beside Deck Principal — supporting information, still
-  reachable without leaving the main content row, but no longer competing
-  for the horizontal room a full-width band would need. The three charts
-  stack vertically (column direction's default cross-axis stretch already
-  fills each to the column's width, no extra sizing needed).
-*/
+.c500-preview__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 16px;
+  border: 1px dashed var(--c500-line-strong);
+  border-radius: inherit;
+  text-align: center;
+  font-size: 14px;
+  color: var(--c500-text-soft);
+}
+
+.c500-preview__placeholder--unresolved {
+  font-style: italic;
+  color: var(--c500-status-bad);
+}
+
 .c500-tab__analytics {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/*
-  Sticky only above the 1200px breakpoint, where analytics is a real third
-  column beside Deck Principal (the existing max-width: 1200px rule above
-  already drops it to a full-width block otherwise, with nothing tall
-  beside it to scroll past). --c500-tape-height + the 20px gap between
-  .c500-tab__body's children clears the sticky ledger tape without a gap
-  or overlap; align-self: start matches .c500-tab__main-row's own
-  align-items: start so this rule doesn't depend on that not changing.
-*/
-@media (min-width: 1201px) {
-  .c500-tab__analytics {
-    position: sticky;
-    top: calc(var(--c500-tape-height) + 20px);
-    align-self: start;
-  }
+.c500-tab__deck-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.c500-tab__deck-list .c500-zone {
+  border: 1px solid var(--c500-line);
+  border-radius: var(--c500-radius-card);
+  background: var(--c500-bg);
+  overflow: hidden;
 }

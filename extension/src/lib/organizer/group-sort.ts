@@ -43,6 +43,19 @@ export const TYPE_DISPLAY_LABELS: Record<(typeof TYPE_ORDER)[number], string> = 
   Other: "Outro",
 };
 
+/** The same types in the plural, for the organizer's group titles (as on Moxfield). */
+export const TYPE_GROUP_LABELS: Record<(typeof TYPE_ORDER)[number], string> = {
+  Creature: "Criaturas",
+  Planeswalker: "Planeswalkers",
+  Instant: "Mágicas Instantâneas",
+  Sorcery: "Feitiços",
+  Artifact: "Artefatos",
+  Enchantment: "Encantamentos",
+  Battle: "Batalhas",
+  Land: "Terrenos",
+  Other: "Outros",
+};
+
 export const COLOR_GROUP_DISPLAY_LABELS: Record<string, string> = {
   Colorless: "Incolor",
   White: "Branco",
@@ -105,7 +118,7 @@ function typeOf(card: DeckCard): (typeof TYPE_ORDER)[number] {
 /**
  * The group key a card falls under for a given grouping axis — the same
  * key `groupAndSortZone` would put it under as `CardGroup.type`. Exported
- * so a caller that isn't rendering a full zone (e.g. TabRoot's drag-end
+ * so a caller that isn't rendering a full zone (e.g. DeckbuilderRoot's drag-end
  * handler, deciding whether a dragged card and its drop target share a
  * group) can classify a single card without re-deriving this logic.
  */

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  Reduced from a maintainer capture of https://www.ligamagic.com.br/?view=cards%2Fcard&card=Sol+Ring&tipo=1
+  (2026-12-03). Only the parts the price lookup reads are kept, in the shape the server sends
+  before LigaMagic's scripts run:
+  - The page title.
+  - The inline data script with `cards_editions`, `cards_stock` and `cards_stores`, trimmed to a
+    few entries. The Commander 2015 edition (70593) was added later from a logged-out fetch of
+    the same page, so the fixture holds the edition of listing 34417519. Store names are neutral and edition image URLs are dropped; edition and listing
+    values are as captured.
+  - The empty `#container-show-price` that `mpcard`/`avgpricecard` fill client-side.
+  The header, account menu, comments widget and third-party scripts are dropped.
+
+  Facts this fixture pins (see design.md, "Recorded from the maintainer captures"):
+  - The deck page showed Sol Ring at 6,84, which is listing 34417519's `precoFinal` (the first,
+    cheapest listing).
+  - Most listings carry no readable price, only `precoCss`: class names that LigaMagic's script
+    turns into slices of a digit image. Decision 7 never reads listing prices.
+  - `cards_editions[].price` is either an object keyed by extras id ("0" normal, "2" foil, "31"
+    etched) or an array, each entry `{ p, m, g }` = lowest/average/highest price of that edition
+    and extras. Decision 7 reads `p` when the search returns the card page. Compared with the
+    results list at the same moment, the per-idcard minimum `p` matched 18 of 21 ids and was
+    higher on the other 3.
+-->
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Anel Solar / Sol Ring - Busca de Cartas - LigaMagic</title>
+</head>
+<body>
+<div class="container-show-price-mkp" id="container-show-price"></div>
+<div id="marketplace-stores"></div>
+<script type="text/javascript">
+                var cards_editions = [{"id":70593,"idkey":"70593_268","idcard":16117,"name":"Commander 2015","code":"c15","rarid":{"code":2,"label":"Incomum","acron":"U","symbol":"//repositorio.sbrauble.com/arquivos/up/ed_mtg/C15_U.gif"},"num":"268","artist":"Mike Bierek","ntl":0,"date":"2015-11-03 00:00:00","teap":70593,"price":[{"p":"6.84","m":"14.33","g":"20.00"}]},{"id":481104,"idkey":"481104_499","idcard":16117,"name":"Star Trek Commander","code":"trc","rarid":{"code":2,"label":"Incomum","acron":"U","symbol":"\/\/repositorio.sbrauble.com\/arquivos\/up\/ed_mtg\/TRC_U.gif"},"num":"499","artist":"Hector Ortiz","ntl":0,"date":"2026-11-13 00:00:00","price":{"0":{"p":"6.90","m":"10.73","g":"14.99"},"31":{"p":"11.95","m":"17.80","g":"39.99"},"2":{"p":"18.85","m":"41.53","g":"49.90"}}},{"id":481067,"idkey":"481067_21","idcard":16117,"name":"Reality Fracture Commander","code":"frc","rarid":{"code":2,"label":"Incomum","acron":"U","symbol":"\/\/repositorio.sbrauble.com\/arquivos\/up\/ed_mtg\/FRC_U.gif"},"num":"21","artist":"Titus Lunter","ntl":0,"date":"2026-10-02 00:00:00","price":[{"p":"7.70","m":"10.39","g":"15.00"}]},{"id":480533,"idkey":"480533_129","idcard":16117,"name":"Bloomburrow Commander","code":"blc","rarid":{"code":2,"label":"Incomum","acron":"U","symbol":"\/\/repositorio.sbrauble.com\/arquivos\/up\/ed_mtg\/BLC_U.gif"},"num":"129","artist":"Volkan Baǵa","ntl":0,"date":"2024-08-02 00:00:00","price":[{"p":"6.90","m":"10.10","g":"15.66"}]}];
+                var cards_stock = [{"id":34417519,"idEdicao":"70593","num":"268","preco":"8.05","precoFinal":"6.84","qualid":"2","idioma":"2","extras":0,"foto":0,"prevEnvio":null,"lj_id":70915,"lj_uf":"SP","lj_ref":"5","lj_rastreio":"1","p":0,"sellType":1,"lj_tipo":2,"quantCss":"wSeOt tEkRmZ dPoIg","is_graded":0},{"id":33905947,"idEdicao":"481104","num":"499","qualid":"2","idioma":"2","extras":0,"foto":0,"prevEnvio":null,"lj_id":25716,"lj_uf":"SP","lj_ref":"5","lj_rastreio":"1","p":1,"sellType":1,"lj_tipo":10,"quantFilter":30,"precoCss":"dToGd xOfYw lWnPc;V;yRtHb dToGd lWnPc;dToGd lWnPc kQcNm","quantCss":"dPoIg gMmErZ wSeOt","is_graded":0},{"id":33607170,"idEdicao":"480533","num":"129","qualid":"2","idioma":"2","extras":0,"foto":0,"prevEnvio":null,"lj_id":270308,"lj_uf":"SP","lj_ref":"5","lj_rastreio":"1","p":2,"sellType":1,"lj_tipo":10,"quantFilter":2,"precoCss":"xOfYw dToGd lWnPc;V;yRtHb dToGd lWnPc;kQcNm lWnPc dToGd","quantCss":"oXoQmZ wSeOt dPoIg","is_graded":0},{"id":33940761,"idEdicao":"481067","num":"21","preco":"11.00","precoFinal":"7.70","qualid":"2","idioma":"2","extras":0,"foto":0,"prevEnvio":null,"lj_id":63172,"lj_uf":"PE","lj_ref":"5","lj_rastreio":"2","p":13,"sellType":1,"lj_tipo":2,"quantFilter":30,"quantCss":"gClNuZ dPoIg wSeOt","is_graded":0}];
+                var cards_stores = {"70915":{"lj_name":"Loja Exemplo A","lj_uf":"SP"},"25716":{"lj_name":"Loja Exemplo B","lj_uf":"SP"},"270308":{"lj_name":"Loja Exemplo C","lj_uf":"SP"},"63172":{"lj_name":"Loja Exemplo D","lj_uf":"PE"}};
+                var param = {"tabShow":1,"tcg":1,"card":{"id":"16117","edition":"","num":""},"isLogged":1,"eddefault":481104,"eddefaultKey":"481104_499","horizontal":0,"othersideHorizontal":0,"group":1};
+                $(document).ready(function() {
+                    mpcard.init(param, cards_editions, cards_stock, cards_stores);
+                });
+</script>
+</body>
+</html>

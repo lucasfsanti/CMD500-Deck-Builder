@@ -1,8 +1,11 @@
 import { isBasicLand, type DeckCard } from "../deck/types";
 
+/** Commander 500's cap, the default when no cap is given. */
 export const BUDGET_CAP = 500;
 
 export interface BudgetResult {
+  /** The cap the total was checked against, in BRL. */
+  cap: number;
   total: number;
   isOverCap: boolean;
   overAmount: number;
@@ -13,7 +16,7 @@ export interface BudgetResult {
 const BUDGET_COUNTED_ZONES = new Set(["mainDeck", "comandanteParceiro"]);
 
 /**
- * Whether a card counts toward the Commander 500 budget total at all: only
+ * Whether a card counts toward a budget format's total at all: only
  * Main Deck and the partner commander (Comandante Parceiro) count — the
  * primary Comandante stays free, and Maybeboard isn't part of the submitted
  * decklist at all. Basic lands never count, in either zone.
@@ -23,13 +26,13 @@ export function isBudgetCounted(card: DeckCard): boolean {
 }
 
 /**
- * Computes the deck's Commander 500 budget total, per budget-tracking's
- * spec: counts only Main Deck and Comandante Parceiro, excludes basic
+ * Computes the deck's budget total against its format's cap (R$500 for
+ * Commander 500, R$250 for Commander 250…), per budget-tracking's spec: counts only Main Deck and Comandante Parceiro, excludes basic
  * lands, sums the lowest LigaMagic price across remaining cards, and flags
  * the total as incomplete rather than silently treating an unresolved price
  * as R$0.
  */
-export function calculateBudget(cards: DeckCard[]): BudgetResult {
+export function calculateBudget(cards: DeckCard[], cap: number = BUDGET_CAP): BudgetResult {
   let total = 0;
   const cardsMissingPrice: DeckCard[] = [];
 
@@ -43,11 +46,12 @@ export function calculateBudget(cards: DeckCard[]): BudgetResult {
     total += card.pageLowestPrice * card.quantity;
   }
 
-  const isOverCap = total > BUDGET_CAP;
+  const isOverCap = total > cap;
   return {
+    cap,
     total,
     isOverCap,
-    overAmount: isOverCap ? total - BUDGET_CAP : 0,
+    overAmount: isOverCap ? total - cap : 0,
     isComplete: cardsMissingPrice.length === 0,
     cardsMissingPrice,
   };

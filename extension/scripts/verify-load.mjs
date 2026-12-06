@@ -1,67 +1,306 @@
-import { chromium } from "playwright";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Task 1.4: the extension loads, and the deckbuilder appears inside its
+// shadow root on deck pages (?view=dks/deck) only, from the lazily loaded
+// ui.js: never on the deck list (?view=dks/decks) or a collection page.
+import {
+  launchWithFixtures, openPage, deckbuilderShown, waitForDeckbuilder, createReport, fixture, withDeckFormat,
+  DECK_URL, COLLECTION_URL, UNRELATED_URL, HOST_ID,
+} from "./lib/fixture-harness.mjs";
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const extensionPath = path.join(root, "dist");
-const userDataDir = mkdtempSync(path.join(tmpdir(), "c500-ext-"));
-
-const context = await chromium.launchPersistentContext(userDataDir, {
-  headless: false, // MV3 extensions require the "new" headless mode or headed mode
-  args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
+const report = createReport("verify-load");
+const OWN_DECK_URL = "https://www.ligamagic.com.br/?view=dks/deck&id=99002";
+const DECK_LIST_URL = "https://www.ligamagic.com.br/?view=dks/decks&tipo=1";
+const { context, errors } = await launchWithFixtures({
+  pages: {
+    [DECK_URL]: withDeckFormat(fixture("ligamagic-deck-full.html")),
+    [OWN_DECK_URL]: fixture("ligamagic-deck-own/deck.html"),
+    [COLLECTION_URL]: fixture("ligamagic-collection.html"),
+    [DECK_LIST_URL]: fixture("ligamagic-deck-full.html"),
+    [UNRELATED_URL]: "<!doctype html><html><body><p>Fórum</p></body></html>",
+  },
 });
 
-const errors = [];
-context.on("weberror", (webError) => errors.push(String(webError.error())));
-context.on("console", (msg) => {
-  if (msg.type() === "error") errors.push(msg.text());
+report.check("extension loaded", context.extensionId, context.extensionId);
+
+const deck = await openPage(context, DECK_URL);
+await waitForDeckbuilder(deck, { enrichment: false });
+report.check("deckbuilder shown on a deck page", await deckbuilderShown(deck));
+report.check(
+  "deck page's cards rendered inside the shadow root",
+  await deck.evaluate((id) => document.getElementById(id).shadowRoot.textContent.includes("Llanowar Elves"), HOST_ID),
+);
+report.check(
+  "ui.js was loaded from the extension",
+  deck.uiRequests.length > 0,
+  deck.uiRequests.join(", "),
+);
+report.check("LigaMagic's page is kept underneath", await deck.evaluate(() => Boolean(document.querySelector(".pdeck-block"))));
+
+// ligamagic-native-chrome: LigaMagic's header stays, live, above the
+// deckbuilder; only its content is hidden; the page scrolls normally.
+const chrome = await deck.evaluate((id) => {
+  const host = document.getElementById(id);
+  const header = document.getElementById("main-header");
+  const main = document.querySelector("body > main");
+  return {
+    headerVisible: header.getBoundingClientRect().height > 0 && getComputedStyle(header).visibility === "visible",
+    hostBelowHeader: Math.round(host.getBoundingClientRect().top) >= Math.round(header.getBoundingClientRect().bottom),
+    mainHidden: main.getBoundingClientRect().height === 0 && getComputedStyle(main).visibility === "hidden",
+    hostAfterMain: main.nextElementSibling === host,
+    overflow: document.documentElement.style.overflow,
+    headerText: header.textContent,
+  };
+}, HOST_ID);
+report.check("LigaMagic's header stays visible, above the deckbuilder", chrome.headerVisible && chrome.hostBelowHeader, JSON.stringify(chrome));
+report.check("LigaMagic's content is hidden in place, deckbuilder after it", chrome.mainHidden && chrome.hostAfterMain);
+report.check("the page keeps scrolling", chrome.overflow === "");
+report.check("nothing is added to LigaMagic's header", !chrome.headerText.includes("Deckbuilder Enhancer"));
+
+// The header's own dropdowns open over the deckbuilder.
+await deck.locator("#main-header .account").hover();
+const accountOnTop = await deck.evaluate(() => {
+  const menu = document.getElementById("account-menu");
+  const r = menu.getBoundingClientRect();
+  return document.elementFromPoint(r.left + r.width / 2, r.bottom - 5) === menu;
 });
+report.check("LigaMagic's account dropdown opens over the deckbuilder", accountOnTop);
+await deck.mouse.move(5, 500);
 
-// Give the service worker a moment to start and register.
-await new Promise((resolve) => setTimeout(resolve, 1500));
+// Task 2.2 / ligamagic-visual-identity: the single light token set applies
+// inside the shadow root, in a real browser, with no theme toggle left.
+const look = await deck.evaluate((id) => {
+  const host = document.getElementById(id);
+  const root = host.shadowRoot;
+  const style = (selector) => {
+    const el = root.querySelector(selector);
+    return el ? getComputedStyle(el) : undefined;
+  };
+  return {
+    bg: getComputedStyle(host).getPropertyValue("--c500-bg").trim(),
+    hostTheme: host.dataset.theme,
+    toggle: Boolean(root.querySelector(".c500-tab__theme-toggle")),
+    title: root.querySelector("h1")?.textContent.trim(),
+    formatSelect: Boolean(root.querySelector("select.c500-tab__format-select")),
+    exportMenu: Boolean(root.querySelector(".c500-export")),
+    rowFont: style(".c500-card")?.fontFamily,
+    priceNumerals: style(".c500-card__price")?.fontVariantNumeric,
+  };
+}, HOST_ID);
+report.check("light tokens apply inside the shadow root", look.bg === "#ffffff", look.bg);
+report.check("no theme toggle and no data-theme on the host", !look.toggle && look.hostTheme === undefined);
+report.check("deckbuilder heading is Deckbuilder Enhancer", look.title === "Deckbuilder Enhancer", look.title);
+report.check("no format select and no export menu", !look.formatSelect && !look.exportMenu);
+report.check("card rows use Open Sans first", /^"?Open Sans"?,/.test(look.rowFont ?? ""), look.rowFont);
+report.check("prices use tabular numerals", look.priceNumerals === "tabular-nums", look.priceNumerals);
+report.check("LigaMagic's <html> has no data-theme", (await deck.evaluate(() => document.documentElement.dataset.theme)) === undefined);
 
-const workers = context.serviceWorkers();
-const backgroundWorker = workers.find((w) => w.url().endsWith("background.js"));
+const filter = deck.locator(".c500-toolbar__filter");
+await filter.focus();
+const ring = await filter.evaluate((el) => getComputedStyle(el).boxShadow);
+report.check("focused input shows the orange focus ring", ring.includes("rgba(255, 90, 0"), ring);
 
-console.log("Service workers registered:", workers.map((w) => w.url()));
-console.log("Background service worker found:", Boolean(backgroundWorker));
+// "Ver página original" sits bottom-right, in the fixed footer, where
+// "Deckbuilder Enhancer" sits on LigaMagic's page.
+const floating = await deck.evaluate((id) => {
+  const button = document.getElementById(id).shadowRoot.querySelector(".c500-floating-action");
+  if (!button) return undefined;
+  const rect = button.getBoundingClientRect();
+  return {
+    text: button.textContent.trim(),
+    right: Math.round(window.innerWidth - rect.right),
+    bottom: Math.round(window.innerHeight - rect.bottom),
+    bg: getComputedStyle(button).backgroundColor,
+    inFooter: Boolean(button.closest("footer.c500-footer")),
+  };
+}, HOST_ID);
+report.check(
+  "'Ver página original' at the bottom-right, in the footer, in the dark orange",
+  floating?.text === "Ver página original" && floating.right === 20 && floating.inFooter && floating.bottom > 0 && floating.bottom < 20 && floating.bg === "rgb(199, 70, 0)",
+  JSON.stringify(floating),
+);
 
-const page = await context.newPage();
+// Moxfield-style layout: the deck bar (sticky); the toolbar (filter, view
+// controls) below it; a side column with the card preview at Moxfield's
+// size and the charts beneath it, in one card; the Main Deck card, whose
+// first groups are Comandante and Companheiro (each only while filled), then
+// Maybeboard; and a fixed footer with the deck's validity.
+const layout = await deck.evaluate((id) => {
+  const root = document.getElementById(id).shadowRoot;
+  const rect = (el) => el?.getBoundingClientRect();
+  const preview = rect(root.querySelector(".c500-preview"));
+  const charts = rect(root.querySelector(".c500-charts"));
+  const footer = root.querySelector("footer.c500-footer");
+  const main = root.querySelector(".c500-zone[data-zone='mainDeck']");
+  const columns = main.querySelector(".c500-zone__dropzone--columns");
+  const cards = Array.from(columns.querySelectorAll(".c500-card")).map(rect);
+  const columnLefts = new Set(cards.map((r) => Math.round(r.left)));
+  const rightmost = Math.max(...cards.map((r) => r.right));
+  return {
+    bars: root.querySelectorAll(".c500-deckbar").length,
+    barSticky: getComputedStyle(root.querySelector(".c500-deckbar")).position,
+    barHasNumbers: Boolean(root.querySelector(".c500-deckbar .c500-legality, .c500-deckbar select")),
+    toolbarBelowBar: rect(root.querySelector(".c500-toolbar")).top >= rect(root.querySelector(".c500-deckbar")).bottom,
+    toolbarSticky: getComputedStyle(root.querySelector(".c500-toolbar")).position,
+    footerFixed: footer && getComputedStyle(footer).position,
+    footerAtBottom: footer && Math.round(window.innerHeight - rect(footer).bottom),
+    footerHasValidity: Boolean(footer?.querySelector(".c500-legality") && footer.querySelectorAll(".c500-gauge").length === 2),
+    preview: preview && { w: Math.round(preview.width), h: Math.round(preview.height) },
+    chartsBelowPreview: Boolean(preview && charts && charts.top >= preview.bottom && Math.abs(charts.left - preview.left) < 2),
+    chartCards: root.querySelectorAll(".c500-charts").length,
+    zones: Array.from(root.querySelectorAll(".c500-tab__deck-list > .c500-zone")).map((z) => z.dataset.zone),
+    firstGroup: main.querySelector(".c500-group")?.dataset.zone,
+    // This deck has a partner: Companheiro shows as Main Deck's second group.
+    groups: Array.from(main.querySelectorAll(".c500-group--lead")).map((g) => g.dataset.zone),
+    columns: columnLefts.size,
+    emptyRight: Math.round(rect(columns).right - rightmost),
+    railColor: getComputedStyle(columns.querySelector(".c500-card")).borderLeftWidth,
+    // Every row, the Comandante's included, shows its "⋮" menu button.
+    menuButtons: columns.querySelectorAll(".c500-card__menu").length === columns.querySelectorAll(".c500-card").length &&
+      getComputedStyle(columns.querySelector(".c500-card__menu")).opacity === "1",
+    columnWidth: Math.round(rect(columns.querySelector(".c500-card")).width),
+    groupRule: getComputedStyle(columns.querySelector(".c500-group__label")).borderBottomStyle,
+  };
+}, HOST_ID);
+report.check("one sticky deck bar, with no numbers or view controls in it", layout.bars === 1 && layout.barSticky === "sticky" && !layout.barHasNumbers, JSON.stringify(layout));
+report.check("filter and view controls below the bar, not sticky", layout.toolbarBelowBar && layout.toolbarSticky === "static");
+report.check("a fixed footer at the bottom with budget, card count and legality", layout.footerFixed === "fixed" && layout.footerAtBottom === 0 && layout.footerHasValidity);
+report.check("card preview at Moxfield's 251×350", layout.preview?.w === 251 && layout.preview?.h === 350, JSON.stringify(layout.preview));
+report.check("charts in one card, beneath the preview", layout.chartsBelowPreview && layout.chartCards === 1);
+report.check(
+  "Main Deck then Maybeboard; Comandante and Companheiro are Main Deck's first groups",
+  layout.zones.join() === "mainDeck,maybeboard" && layout.firstGroup === "comandante" && layout.groups.join() === "comandante,comandanteParceiro",
+);
+report.check("List view fills the card's width with columns", layout.columns >= 3 && layout.emptyRight < 360, `${layout.columns} columns, ${layout.emptyRight}px empty`);
+report.check("a ⋮ menu button visible on every row without hovering", layout.menuButtons);
+report.check("card columns at least 300px wide", layout.columnWidth >= 300, `${layout.columnWidth}px`);
+report.check("no color rail on rows; group titles have a rule below", layout.railColor === "0px" && layout.groupRule === "solid", `${layout.railColor} / ${layout.groupRule}`);
 
-async function panelIsInjected() {
-  return page.evaluate(() => {
-    const host = document.getElementById("commander-500-deckbuilder-root");
-    if (!host?.shadowRoot) return false;
-    return host.shadowRoot.textContent.includes("Commander 500");
-  });
+
+// At the bottom of the page, the fixed footer stays above LigaMagic's own
+// footer (positioned, after the host), not behind it.
+await deck.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+await deck.waitForTimeout(300);
+const footerOnTop = await deck.evaluate((id) => {
+  const f = document.getElementById(id).shadowRoot.querySelector("footer.c500-footer").getBoundingClientRect();
+  const hit = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2);
+  return hit?.id === id;
+}, HOST_ID);
+report.check("footer stays above LigaMagic's footer at the bottom of the page", footerOnTop);
+await deck.evaluate(() => window.scrollTo(0, 0));
+
+
+// Right-click a Main Deck card: one move per other zone, plus removal.
+// After enrichment, which re-sorts (and so re-mounts) the rows.
+await waitForDeckbuilder(deck);
+// The page scrolls normally now, and the menu closes on scroll: bring the
+// row into view first, so the scroll doesn't land after the menu opens.
+const mainDeckRow = deck.locator(".c500-zone[data-zone='mainDeck'] .c500-group:not(.c500-group--lead) .c500-card").first();
+await mainDeckRow.scrollIntoViewIfNeeded();
+await deck.waitForTimeout(300);
+await mainDeckRow.click({ button: "right" });
+const menuItems = await deck.getByRole("menuitem").allTextContents();
+report.check(
+  "right-click opens the card menu with moves and removal",
+  JSON.stringify(menuItems) ===
+    JSON.stringify(["Mover para Comandante", "Mover para Companheiro", "Mover para Maybeboard", "Excluir"]),
+  JSON.stringify(menuItems),
+);
+await deck.keyboard.press("Escape");
+report.check("Escape closes the card menu", (await deck.getByRole("menu").count()) === 0);
+
+// The row's "⋮" button opens the same menu, just below the button.
+const menuButton = mainDeckRow.locator(".c500-card__menu");
+await menuButton.click();
+const buttonBox = await menuButton.boundingBox();
+const menuBox = await deck.getByRole("menu").boundingBox();
+const buttonItems = await deck.getByRole("menuitem").allTextContents();
+report.check(
+  "the ⋮ button opens the same menu below it",
+  JSON.stringify(buttonItems) === JSON.stringify(menuItems) && menuBox && buttonBox && menuBox.y >= buttonBox.y + buttonBox.height - 1,
+  JSON.stringify({ buttonItems, buttonBox, menuBox }),
+);
+await deck.keyboard.press("Escape");
+
+await waitForDeckbuilder(deck);
+report.check(
+  "cards enriched from Scryfall (legality known)",
+  (await deck.locator(".c500-legality--unknown").count()) === 0,
+  (await deck.locator(".c500-legality").textContent())?.trim(),
+);
+// After enrichment, so the rows no longer re-render under the pointer.
+const hovered = deck.locator(".c500-zone[data-zone='mainDeck'] .c500-group:not(.c500-group--lead) .c500-card").first();
+await hovered.scrollIntoViewIfNeeded();
+await deck.waitForTimeout(300);
+await hovered.hover();
+await deck.waitForTimeout(300);
+// The preview follows the pointer: compare with the row under it now (a
+// scroll can move another row under a still pointer, as on Moxfield).
+const box = await hovered.boundingBox();
+const hover = await deck.evaluate(
+  ({ id, x, y }) => {
+    const root = document.getElementById(id).shadowRoot;
+    const preview = root.querySelector(".c500-preview");
+    return {
+      // A card without artwork shows its name in the preview instead.
+      shown: preview.querySelector("img")?.alt ?? preview.textContent.trim(),
+      under: root.elementFromPoint(x, y)?.closest(".c500-card")?.querySelector(".c500-card__name")?.textContent.trim(),
+    };
+  },
+  { id: HOST_ID, x: box.x + box.width / 2, y: box.y + box.height / 2 },
+);
+report.check("hovering a card shows it in the side preview", Boolean(hover.under) && hover.shown === hover.under, JSON.stringify(hover));
+await deck.mouse.move(5, 500);
+await deck.screenshot({ path: "verify-load-deck.png" });
+
+// The deck's saved format and LigaMagic's own deck menu.
+const own = await openPage(context, OWN_DECK_URL);
+await waitForDeckbuilder(own, { enrichment: false });
+report.check(
+  "deck bar shows the deck's name and LigaMagic's saved format",
+  (await own.locator(".c500-deckbar__name").textContent()) === "[500] Deck de Exemplo" &&
+    (await own.locator(".c500-deckbar__format").textContent()) === "Commander 500",
+);
+// Every deck bar and toolbar control has the same height.
+const heights = await own.evaluate((id) => {
+  const root = document.getElementById(id).shadowRoot;
+  const sel = [".c500-search__input", ".c500-tab__save", ".c500-toolbar__filter", ".c500-toolbar select", ".c500-toolbar .c500-tab__view-toggle button", ".c500-toolbar .c500-tab__name-language-toggle"];
+  return Object.fromEntries(sel.map((s) => [s, root.querySelector(s) && Math.round(root.querySelector(s).getBoundingClientRect().height)]));
+}, HOST_ID);
+const present = Object.values(heights).filter((h) => h != null);
+report.check("search, filter, selects, toggles and Salvar share one height", present.length === 6 && new Set(present).size === 1, JSON.stringify(heights));
+
+await own.getByRole("button", { name: "Menu do deck" }).click();
+const deckMenu = await own.getByRole("menuitem").allTextContents();
+report.check(
+  "deck menu mirrors LigaMagic's entries",
+  JSON.stringify(deckMenu.map((t) => t.replace(/[›▾]/g, "").trim())) ===
+    JSON.stringify(["Comprar Deck", "Editar Deck", "Copiar Deck", "Compartilhar Deck", "Simular Mão", "Comparar Deck", "Exportar", "Alterar idioma para Português", "Excluir Deck"]),
+  JSON.stringify(deckMenu),
+);
+await own.getByRole("menuitem", { name: "Simular Mão" }).click();
+await own.waitForTimeout(200);
+const dialog = await own.evaluate(() => {
+  const modal = document.querySelector(".jquery-modal .modal");
+  if (!modal) return { opened: window.__dialogs };
+  const r = modal.getBoundingClientRect();
+  return { opened: window.__dialogs, onTop: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === modal };
+});
+report.check(
+  "a deck-menu entry runs LigaMagic's own action, and its dialog shows over the deckbuilder",
+  dialog.opened?.includes("simulation") && dialog.onTop === true,
+  JSON.stringify(dialog),
+);
+
+// Only ?view=dks/deck: the deck list (even with deck-like markup), a
+// collection page and any other page get nothing.
+for (const [label, url] of [["the deck list (dks/decks)", DECK_LIST_URL], ["a collection page", COLLECTION_URL], ["an unrelated LigaMagic page", UNRELATED_URL]]) {
+  const other = await openPage(context, url);
+  await other.waitForTimeout(1000);
+  report.check(
+    `nothing injected on ${label}`,
+    await other.evaluate(() => !document.getElementById("commander-500-deckbuilder-root") && !document.getElementById("commander-500-open-button")),
+  );
+  report.check(`ui.js not loaded on ${label}`, other.uiRequests.length === 0);
 }
-
-await page.goto("https://www.ligamagic.com.br/?view=colecao/colecao", {
-  waitUntil: "domcontentloaded",
-});
-await page.waitForTimeout(500);
-const injectedOnCollection = await panelIsInjected();
-
-await page.goto("https://www.ligamagic.com.br/?view=dks/deck&id=10174508", {
-  waitUntil: "domcontentloaded",
-});
-await page.waitForTimeout(8000);
-await page.screenshot({ path: "verify-load-deck-panel.png" });
-
-await page.goto("https://www.ligamagic.com.br/?view=forum/mensagem&id=1", {
-  waitUntil: "domcontentloaded",
-});
-await page.waitForTimeout(500);
-const injectedOnUnrelatedPage = await panelIsInjected();
-
-console.log("Panel injected on collection page:", injectedOnCollection);
-console.log("Panel injected on unrelated LigaMagic page:", injectedOnUnrelatedPage);
-console.log("Console/page errors observed:", errors.length ? errors : "none");
 
 await context.close();
-
-if (!backgroundWorker || errors.length > 0 || !injectedOnCollection || injectedOnUnrelatedPage) {
-  process.exit(1);
-}
+report.finish(errors);

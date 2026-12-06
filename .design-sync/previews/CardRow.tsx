@@ -25,7 +25,7 @@ export function Default() {
   );
 }
 
-/** Multiple rows, showing every mana-identity rail color side by side. */
+/** Multiple rows, as in a zone list. */
 export function ZoneList() {
   const cards = [solRing, counterspell, invasionOfIkoria, timeWalk];
   return (

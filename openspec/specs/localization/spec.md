@@ -10,7 +10,7 @@ Renders all user-facing UI text and both project READMEs in Brazilian Portuguese
 All user-facing strings in the deckbuilder UI — labels, headings, buttons, status and error messages, and tooltips — SHALL render in Brazilian Portuguese. Captured card names are exempt from this UI-text rule: they render in English by default and switch to LigaMagic's own Portuguese names only when the user activates the name-language toggle (see `card-name-language`), independent of the surrounding UI text's language.
 
 #### Scenario: User views the deckbuilder UI
-- **WHEN** the user opens the full-tab deckbuilder view
+- **WHEN** the user opens the deckbuilder view
 - **THEN** every label, heading, button, and status or error message is rendered in Brazilian Portuguese
 
 #### Scenario: Card names stay untranslated

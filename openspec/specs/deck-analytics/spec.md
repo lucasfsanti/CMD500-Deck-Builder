@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Shows charts summarizing the Main Deck zone's composition — mana curve, color distribution, and type distribution — so the user can see the deck's shape at a glance in the extra room the full-tab view provides.
+Shows charts summarizing the Main Deck zone's composition — mana curve, color distribution, and type distribution — so the user can see the deck's shape at a glance in the deckbuilder.
 
 ## Requirements
 
 ### Requirement: Mana curve chart
-The full-tab view SHALL show a chart of the Main Deck's non-land card count grouped by converted mana cost (0, 1, 2, 3, ... and up), counting each non-land card's full quantity rather than counting each distinct card once. Land cards SHALL be excluded from every bucket.
+The deckbuilder view SHALL show a chart of the Main Deck's non-land card count grouped by converted mana cost (0, 1, 2, 3, ... and up), counting each non-land card's full quantity rather than counting each distinct card once. Land cards SHALL be excluded from every bucket.
 
 #### Scenario: Main Deck has multiple copies of cards at different mana costs
 - **WHEN** the Main Deck contains, for example, 4 copies of a 2-mana-cost card and 1 copy of a 4-mana-cost card
@@ -18,7 +18,7 @@ The full-tab view SHALL show a chart of the Main Deck's non-land card count grou
 - **THEN** none of those land cards' quantities are counted in any mana curve bucket
 
 ### Requirement: Color-distribution chart
-The full-tab view SHALL show a chart of the Main Deck's non-land card count grouped by color identity (colorless, each single color, and multicolor), using the same color grouping convention as the deck organizer, counting each non-land card's full quantity, plus a separate "Terrenos" bucket counting every land card's full quantity regardless of that land's own color identity.
+The deckbuilder view SHALL show a chart of the Main Deck's non-land card count grouped by color identity (colorless, each single color, and multicolor), using the same color grouping convention as the deck organizer, counting each non-land card's full quantity, plus a separate "Terrenos" bucket counting every land card's full quantity regardless of that land's own color identity.
 
 #### Scenario: Main Deck has cards of multiple color identities
 - **WHEN** the Main Deck contains colorless, mono-colored, and multicolored non-land cards
@@ -29,7 +29,7 @@ The full-tab view SHALL show a chart of the Main Deck's non-land card count grou
 - **THEN** all of those land cards' quantities are counted together in a single "Terrenos" bucket, and none of them are counted in any color-identity bucket
 
 ### Requirement: Type-distribution chart
-The full-tab view SHALL show a chart of the Main Deck's card count grouped by primary card type (the same type grouping the deck organizer already uses: Creature, Planeswalker, Instant, Sorcery, Artifact, Enchantment, Battle, Land, Other), counting each card's full quantity.
+The deckbuilder view SHALL show a chart of the Main Deck's card count grouped by primary card type (the same type grouping the deck organizer already uses: Creature, Planeswalker, Instant, Sorcery, Artifact, Enchantment, Battle, Land, Other), counting each card's full quantity.
 
 #### Scenario: Main Deck has cards of multiple types
 - **WHEN** the Main Deck contains creatures, instants, and lands

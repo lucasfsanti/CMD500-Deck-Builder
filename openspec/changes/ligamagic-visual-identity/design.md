@@ -63,8 +63,8 @@ All of these are retuned for a white canvas: `--c500-mana-w/u/b/r/g/gold/c/land`
 
 The color rail stays on rows and tiles.
 
-### 6. Header: orange bar, CMD500 mark in white
-The in-page header uses `--c500-primary` as background, with the existing CMD500 logo in a white/monochrome variant and the product name in white bold at 18.66px or larger, which passes 3:1 as large text. Small controls in the bar use white text over `--c500-primary-strong` chips, or white outlined buttons, to keep 4.5:1. LigaMagic's logo and icons are never used.
+### 6. Header: orange bar with the title, no logo
+The in-page header uses `--c500-primary` as background. Its `h1` is the visible title, "LigaMagic Deckbuilder Enhancer", in white bold at 20px, which passes 3:1 as large text. The header has no logo mark: the maintainer dropped the white-badge CMD500 mark after the first review. Small controls in the bar use `--c500-primary-strong` text on white chips to keep 4.5:1. LigaMagic's logo and icons are never used.
 
 ### 7. Theme code removal
 The following are deleted: the theme toggle button, `use-theme-preference` and its test, the `data-theme` attribute, and the stored theme key. The key is removed once with `chrome.storage.local.remove` on load. The README and `localization`/`card-name-language` copy that mentions the theme are updated.
@@ -75,14 +75,21 @@ The following are deleted: the theme toggle button, `use-theme-preference` and i
 ### 9. Design-system docs and assets
 `night-ledger.md` is rewritten as the new identity doc. The concept becomes "native to LigaMagic, branded CMD500", and the doc records the token table, the contrast rationale for the two orange shades, and the light-only decision. The design-system bundle needs no code change, since it imports the real `panel.css`. Re-syncing to claude.ai/design is a maintainer step because it publishes outside the repo. The README banner, store screenshots and Brand Guidelines PDF screenshots are re-captured from the new UI.
 
+### 10. Floating view toggle in one spot
+"Ver página original" moves out of the header into a `position: fixed` pill at `right: 20px; bottom: 20px`, the exact spot of the "Abrir CMD500" button that `content/open-button.ts` shows over LigaMagic's page. Switching views then never moves the control. Both use white text on `--c500-primary-strong` (4.88:1), `--c500-primary-hover` on hover and the orange focus ring. `open-button.ts` lives in its own shadow root without `panel.css`, so it inlines those values.
+
+### 11. Right-click card menu
+`CardContextMenu` is owned by `DeckbuilderRoot` (one open menu at a time) and opened through an `onContextMenu` handler threaded from `ZoneSection` to `CardRow`/`CardVisualTile`. It lists `ZONES` minus the card's zone, then "Remover do deck" unless the card is in `comandante`, matching deck-organizer's "Explicit card removal" rule. Moves go through the same `moveCard` path as drag-and-drop, so zone errors and auto-expanding a collapsed zone behave the same. dnd-kit's pointer sensor only reacts to the primary button, so a right-click never starts a drag. The menu is `position: fixed` and clamped inside the viewport, sits above the hover preview, follows the ARIA menu pattern (focus on the first item, arrows, Home/End, Escape/Tab close) and opens at the card when triggered from the keyboard, which reports no pointer position.
+
 ## Risks / Trade-offs
 
 - [Two oranges look slightly off from LigaMagic's exact `#ff5a00` on small buttons] → Same hue family, and the header and accents use the exact color. Accessibility wins over pixel parity.
 - [Open Sans missing (for example if LigaMagic stops loading it)] → The system stack fallback, which is today's look in type.
 - [LigaMagic restyles its site] → Values are copied rather than linked, so the deckbuilder won't break. It may drift visually and can be re-aligned in a follow-up.
+- [The floating "Ver página original" can cover the bottom-right of the content] → Only the last few pixels of the analytics column or the footer at the end of the scroll, and the footer's text is centered.
 - [Users who liked dark mode lose it] → Called out as breaking in the release notes. It was the maintainer's explicit choice to match the site.
-- [Order with `in-page-deckbuilder-and-card-search`, which modifies `panel-theming`'s requirement wording] → Archive that change first. This change's REMOVED headers match the requirement names, which that change leaves unchanged.
+- [`panel-theming` was last reworded by `in-page-deckbuilder-and-card-search`, now archived] → This change's REMOVED headers match the requirement names in `openspec/specs/panel-theming/spec.md` as they stand.
 
 ## Migration Plan
 
-Implement after `in-page-deckbuilder-and-card-search` (task group 2 of that change at minimum). Ship together with it or in the next version. Rollback means reinstalling the previous build, and the cleared theme key is simply re-created by the old version.
+`in-page-deckbuilder-and-card-search` is archived, so this change can be implemented now. Ship it in the same release as the in-page deckbuilder or the next one. Rollback means reinstalling the previous build, and the cleared theme key is simply re-created by the old version.

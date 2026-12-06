@@ -29,11 +29,11 @@ extension's real components is picked up automatically on the next
 
 ## Known render warns
 
-- `[FONT_MISSING]` for "Cascadia Code": `--c500-font-mono` is a **system
-  font stack by design** (`panel.css`'s own header comment: "Both are
-  system-font stacks — no bundled or CDN-loaded typeface"). No `@font-face`
-  should ever be added for this — the DS pane rendering it with system
-  fonts is the correct, intended behavior. Not a gap to fix on re-sync.
+- `[FONT_MISSING]` for "Open Sans": `--c500-font-body` names LigaMagic's
+  typeface, which the extension inherits from LigaMagic's own page and
+  never downloads (ligamagic-visual-identity design Decision 4). No
+  `@font-face` should ever be added for this. The DS pane rendering it with
+  the system fallback is the intended behavior, not a gap to fix on re-sync.
 
 ## Previews
 
@@ -52,7 +52,7 @@ extension's real components is picked up automatically on the next
   grading both passed with real network access to that host; if a future
   re-sync runs somewhere without outbound network, those icons will show
   broken-image glyphs instead of a component defect.
-- `cfg.overrides`: `ZoneSection`, `ExportMenu`, `CardRow` are all
+- `cfg.overrides`: `ZoneSection` and `CardRow` are both
   `cardMode: "column"` — they're full-width components that overflowed the
   product's grid cells at the default card width ([GRID_OVERFLOW]). Any
   new component in the same "wide row" family should probably get the same

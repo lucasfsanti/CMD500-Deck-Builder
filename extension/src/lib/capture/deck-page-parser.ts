@@ -1,6 +1,6 @@
 import type { CapturedCard, Zone } from "../deck/types";
 import { parseBrlPrice } from "./price-parsing";
-import { zoneForHeaderLabel } from "./zone-labels";
+import { isSideboardHeaderLabel, zoneForHeaderLabel } from "./zone-labels";
 import { extractPageImageUrl } from "./page-image";
 import { extractManaCost } from "./mana-cost";
 
@@ -67,6 +67,10 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
   for (const block of blocks) {
     let fallbackZone: Zone = "mainDeck";
     let currentZone: Zone = fallbackZone;
+    // Sideboard origin follows the same scoping as the zone: a block opened
+    // by a Sideboard header marks every card in it, subheaders included.
+    let fallbackFromSideboard = false;
+    let currentFromSideboard = false;
     let isFirstHeader = true;
 
     for (const line of block.querySelectorAll(":scope > .deck-line")) {
@@ -76,6 +80,7 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
         const zone = zoneForHeaderLabel(label);
         if (zone) {
           currentZone = zone;
+          currentFromSideboard = isSideboardHeaderLabel(label);
           // Maybeboard (including cards under a Sideboard header, which
           // folds into Maybeboard — the extension keeps no separate
           // Sideboard zone) fully defines its block's fallback zone, since
@@ -86,9 +91,11 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
           // falls back to Main Deck, not back to the commander zone.
           if (isFirstHeader && zone === "maybeboard") {
             fallbackZone = zone;
+            fallbackFromSideboard = currentFromSideboard;
           }
         } else {
           currentZone = fallbackZone;
+          currentFromSideboard = fallbackFromSideboard;
         }
         isFirstHeader = false;
         continue;
@@ -123,6 +130,7 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
         pageImageUrl,
         pageManaCostSymbols,
         pageNamePt,
+        ...(currentFromSideboard ? { fromSideboard: true as const } : {}),
       });
     }
   }

@@ -77,6 +77,21 @@ describe("parseDeckPage (tasks 3.1, 3.3)", () => {
     expect(card).toMatchObject({ zone: "maybeboard", pageLowestPrice: 92.25 });
   });
 
+  it("marks cards under a Sideboard header, subheaders included, as coming from LigaMagic's Sideboard (Sideboard origin is recorded)", () => {
+    if (result.status !== "ok") throw new Error("expected ok");
+    expect(byName(result.cards, "Chalice of the Void")).toMatchObject({ zone: "maybeboard", fromSideboard: true });
+    expect(byName(result.cards, "Ponder")).toMatchObject({ zone: "maybeboard", fromSideboard: true });
+  });
+
+  it("does not mark LigaMagic's own maybeboard cards, or any other zone, as Sideboard origin", () => {
+    if (result.status !== "ok") throw new Error("expected ok");
+    expect(byName(result.cards, "Rhystic Study")?.fromSideboard).toBeUndefined();
+    expect(result.cards.filter((c) => c.fromSideboard).map((c) => c.name).sort()).toEqual([
+      "Chalice of the Void",
+      "Ponder",
+    ]);
+  });
+
   it("assigns maybeboard cards to the maybeboard zone", () => {
     if (result.status !== "ok") throw new Error("expected ok");
     const card = byName(result.cards, "Rhystic Study");

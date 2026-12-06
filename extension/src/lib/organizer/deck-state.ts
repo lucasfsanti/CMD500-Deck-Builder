@@ -1,4 +1,4 @@
-import type { DeckCard, GroupingAxis, Zone } from "../deck/types";
+import { isBasicLand, type DeckCard, type GroupingAxis, type Zone } from "../deck/types";
 
 export interface MoveResult {
   cards: DeckCard[];
@@ -10,6 +10,47 @@ const COMMANDER_ZONE_LABEL: Record<string, string> = {
   comandante: "Comandante",
   comandanteParceiro: "Comandante Parceiro",
 };
+
+function commanderZoneFullMessage(zone: Zone): string {
+  return `${COMMANDER_ZONE_LABEL[zone]} já tem um comandante. Apenas um comandante parceiro pode ser adicionado, e somente no slot Comandante Parceiro.`;
+}
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export type AddCardOutcome =
+  | { kind: "added"; cards: DeckCard[]; cardId: string }
+  /** A non-basic card already in the deck: the deck keeps its single copy. */
+  | { kind: "duplicate"; cards: DeckCard[]; message: string }
+  /** The zone can't take it (commander cardinality). */
+  | { kind: "rejected"; cards: DeckCard[]; message: string };
+
+/**
+ * Adds a card to a zone, per card-search's "User adds a search result to a
+ * chosen zone": the same commander-cardinality rule as `moveCard`, and, in a
+ * singleton format, the singleton rule. A basic land already in that zone
+ * (or, outside singleton formats, any card) gets one more copy instead of a
+ * second entry.
+ */
+export function addCard(cards: DeckCard[], card: DeckCard, zone: Zone, singleton = true): AddCardOutcome {
+  if (isBasicLand(card.name) || (!singleton && !COMMANDER_ZONES.has(zone))) {
+    const existing = cards.find((c) => c.zone === zone && sameName(c.name, card.name));
+    if (existing) {
+      return {
+        kind: "added",
+        cards: cards.map((c) => (c.id === existing.id ? { ...c, quantity: c.quantity + 1 } : c)),
+        cardId: existing.id,
+      };
+    }
+  } else if (singleton && cards.some((c) => sameName(c.name, card.name))) {
+    return { kind: "duplicate", cards, message: `${card.name} já está no deck.` };
+  }
+
+  if (COMMANDER_ZONES.has(zone) && cards.some((c) => c.zone === zone)) {
+    return { kind: "rejected", cards, message: commanderZoneFullMessage(zone) };
+  }
+
+  return { kind: "added", cards: [...cards, { ...card, zone, quantity: 1 }], cardId: card.id };
+}
 
 /**
  * Moves a card to a new zone, per deck-organizer's drag-and-drop and
@@ -24,12 +65,7 @@ export function moveCard(cards: DeckCard[], cardId: string, toZone: Zone): MoveR
 
   if (COMMANDER_ZONES.has(toZone)) {
     const occupant = cards.find((c) => c.zone === toZone && c.id !== cardId);
-    if (occupant) {
-      return {
-        cards,
-        error: `${COMMANDER_ZONE_LABEL[toZone]} já tem um comandante. Apenas um comandante parceiro pode ser adicionado, e somente no slot Comandante Parceiro.`,
-      };
-    }
+    if (occupant) return { cards, error: commanderZoneFullMessage(toZone) };
   }
 
   return {
@@ -51,7 +87,33 @@ export function setCardQuantity(cards: DeckCard[], cardId: string, quantity: num
  */
 export function setCardPrice(cards: DeckCard[], cardId: string, price: number | undefined): DeckCard[] {
   if (price !== undefined && (Number.isNaN(price) || price < 0)) return cards;
-  return cards.map((c) => (c.id === cardId ? { ...c, pageLowestPrice: price } : c));
+  return cards.map((c) => {
+    if (c.id !== cardId) return c;
+    const { manualPrice: _previous, ...rest } = c;
+    return price === undefined ? { ...rest, pageLowestPrice: undefined } : { ...rest, pageLowestPrice: price, manualPrice: true as const };
+  });
+}
+
+/**
+ * Whether the working copy differs from the last capture (design Decision 8):
+ * both compared as multisets of (name, zone, fromSideboard) with summed
+ * quantities. Order, enrichment and prices don't count.
+ */
+export function isDeckDirty(baseline: DeckCard[], cards: DeckCard[]): boolean {
+  const tally = (list: DeckCard[]) => {
+    const counts = new Map<string, number>();
+    for (const c of list) {
+      if (c.quantity <= 0) continue;
+      const key = `${c.name.trim().toLowerCase()}|${c.zone}|${c.fromSideboard ? 1 : 0}`;
+      counts.set(key, (counts.get(key) ?? 0) + c.quantity);
+    }
+    return counts;
+  };
+  const a = tally(baseline);
+  const b = tally(cards);
+  if (a.size !== b.size) return true;
+  for (const [key, quantity] of a) if (b.get(key) !== quantity) return true;
+  return false;
 }
 
 /** Removes a card from the deck entirely, per deck-organizer's explicit-card-removal requirement. */

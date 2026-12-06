@@ -18,11 +18,19 @@ export function MainDeckVisual() {
   );
 }
 
-/** The Commander hero block: forces large Visual-mode tiles, no group label. */
-export function CommanderHero() {
+/** Main Deck with the Comandante as its first group (an empty Companheiro is hidden). */
+export function WithCommanderGroup() {
   return (
     <DndContext>
-      <ZoneSection zone="comandante" cards={[commander]} nameLanguage="pt" hero />
+      <ZoneSection
+        zone="mainDeck"
+        cards={mainDeck}
+        nameLanguage="pt"
+        leadGroups={[
+          { zone: "comandante", cards: [commander], removable: false },
+          { zone: "comandanteParceiro", cards: [] },
+        ]}
+      />
     </DndContext>
   );
 }
@@ -31,15 +39,6 @@ export function Collapsed() {
   return (
     <DndContext>
       <ZoneSection zone="mainDeck" cards={mainDeck} nameLanguage="pt" collapsed onToggleCollapse={() => {}} />
-    </DndContext>
-  );
-}
-
-/** Main Deck / Maybeboard get an independent per-zone name filter. */
-export function WithFilter() {
-  return (
-    <DndContext>
-      <ZoneSection zone="mainDeck" cards={mainDeck} nameLanguage="pt" filterable />
     </DndContext>
   );
 }

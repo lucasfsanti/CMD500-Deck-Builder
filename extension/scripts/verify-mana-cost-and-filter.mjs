@@ -1,105 +1,45 @@
-import { chromium } from "playwright";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Task 2.4: LigaMagic's mana-cost icons in List view, and the universal name
+// filter, inside the shadow root. Mana symbols come from LigaMagic's own
+// page markup; the sample deck gives Llanowar Elves its {G}.
+import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, SAMPLE_DECK, DECK_URL } from "./lib/fixture-harness.mjs";
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const extensionPath = path.join(root, "dist");
-const userDataDir = mkdtempSync(path.join(tmpdir(), "c500-ext-manacost-"));
+const report = createReport("verify-mana-cost-and-filter");
+const { context, errors } = await launchWithFixtures({ pages: { [DECK_URL]: SAMPLE_DECK } });
+const page = await openPage(context, DECK_URL);
+await waitForDeckbuilder(page);
 
-const context = await chromium.launchPersistentContext(userDataDir, {
-  headless: false,
-  args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
+// --- Mana cost icons ---
+const elves = page.locator(".c500-card", { hasText: "Llanowar Elves" }).first();
+const icons = await elves.locator(".c500-mana-cost__icon").evaluateAll((els) => els.map((el) => el.getAttribute("src")));
+report.check("Llanowar Elves shows one mana icon, for {G}", icons.length === 1 && Boolean(icons[0]), icons.join(", "));
+const forest = page.locator(".c500-card", { hasText: "Forest" }).first();
+report.check("Forest (a land) shows no mana cost", (await forest.locator(".c500-mana-cost").count()) === 0);
+await page.screenshot({ path: "verify-mana-cost.png" });
+
+// --- Universal filter ---
+const filter = page.getByLabel("Filtrar cartas do deck por nome");
+report.check("one filter for the whole deck, none per zone", (await filter.count()) === 1 && (await page.locator(".c500-zone__filter").count()) === 0);
+
+const snapshot = async () => ({
+  budget: await page.locator(".c500-gauge__amount").first().textContent(),
+  count: await page.locator(".c500-gauge__amount").nth(1).textContent(),
+  legality: await page.locator(".c500-legality").textContent(),
 });
+const before = await snapshot();
 
-const errors = [];
-context.on("weberror", (e) => errors.push(`[${e.page()?.url()}] ${e.error().stack ?? e.error()}`));
-context.on("console", (msg) => {
-  if (msg.type() === "error") errors.push(`[${msg.page()?.url()}] ${msg.text()}`);
-});
+await filter.fill("Llanowar");
+await page.waitForTimeout(300);
+const visible = await page.locator(".c500-tab__deck-list .c500-card .c500-card__name").allTextContents();
+report.check("every zone shows only matching cards", visible.length > 0 && visible.every((n) => n.includes("Llanowar")), visible.join(", "));
 
-await new Promise((r) => setTimeout(r, 1000));
-const workers = context.serviceWorkers();
-const backgroundWorker = workers.find((w) => w.url().endsWith("background.js"));
-const extensionId = backgroundWorker?.url().split("/")[2];
-console.log("Extension id:", extensionId);
+const after = await snapshot();
+report.check("budget unaffected by the filter", before.budget === after.budget, `${before.budget} -> ${after.budget}`);
+report.check("card count unaffected by the filter", before.count === after.count, `${before.count} -> ${after.count}`);
+report.check("legality unaffected by the filter", before.legality === after.legality);
 
-const sourcePage = await context.newPage();
-await sourcePage.goto("https://www.ligamagic.com.br/?view=dks/deck&id=10174508", {
-  waitUntil: "domcontentloaded",
-});
-await sourcePage.waitForTimeout(1500);
-
-const [tab] = await backgroundWorker.evaluate(async () => {
-  const tabs = await chrome.tabs.query({ url: "*://*.ligamagic.com.br/*" });
-  return tabs.map((t) => ({ id: t.id, url: t.url }));
-});
-console.log("Source tab as seen by the background:", tab);
-
-const viewPage = await context.newPage();
-await viewPage.goto(`chrome-extension://${extensionId}/tab.html?sourceTabId=${tab.id}&deckId=10174508`);
-// Let capture + Scryfall enrichment settle.
-await viewPage.waitForTimeout(20000);
-
-// --- Mana cost icons -------------------------------------------------
-// Xyris is the Commander, always rendered via the hero block (CardVisualTile,
-// forced Visual mode) — never CardRow — so it correctly shows 0 mana-cost
-// icons regardless of this feature. Check a genuine Main Deck List-view row
-// instead: Llanowar Elves, real cost {G}.
-const elvesRow = viewPage.locator(".c500-card", { hasText: "Llanowar Elves" }).first();
-const elvesManaIcons = await elvesRow.locator(".c500-mana-cost__icon").count();
-const elvesIconSrcs = await elvesRow.locator(".c500-mana-cost__icon").evaluateAll((els) =>
-  els.map((el) => el.getAttribute("src")),
-);
-console.log("Llanowar Elves mana-cost icon count (expect 1, for {G}):", elvesManaIcons);
-console.log("Llanowar Elves mana-cost icon srcs:", elvesIconSrcs);
-
-const forestRow = viewPage.locator(".c500-card", { hasText: "Forest" }).first();
-const forestHasManaCost = await forestRow.locator(".c500-mana-cost").count();
-console.log("Forest (land) mana-cost element count (expect 0):", forestHasManaCost);
-
-await viewPage.screenshot({ path: "verify-mana-cost.png", fullPage: true });
-
-// --- Per-zone filter ---------------------------------------------------
-const mainDeckFilter = viewPage.getByLabel("filtrar Main Deck por nome");
-const maybeboardFilter = viewPage.getByLabel("filtrar Maybeboard por nome");
-console.log("Main Deck filter present:", await mainDeckFilter.count());
-console.log("Maybeboard filter present:", await maybeboardFilter.count());
-
-const budgetBefore = await viewPage.locator(".c500-gauge__amount").first().textContent();
-const cardCountBefore = await viewPage.locator(".c500-gauge__amount").nth(1).textContent();
-const legalityBefore = await viewPage.locator(".c500-legality").textContent();
-
-await mainDeckFilter.fill("Llanowar");
-await viewPage.waitForTimeout(300);
-
-const mainDeckVisibleAfterFilter = await viewPage
-  .locator(".c500-tab__main-row > .c500-zone .c500-card")
-  .allTextContents();
-console.log("Main Deck cards visible after filtering 'Llanowar':", mainDeckVisibleAfterFilter);
-
-const maybeboardVisibleUnaffected = await viewPage
-  .locator(".c500-zone", { hasText: "Maybeboard" })
-  .locator(".c500-card")
-  .count();
-console.log("Maybeboard card count while Main Deck filter is active (should be unaffected):", maybeboardVisibleUnaffected);
-
-const budgetAfter = await viewPage.locator(".c500-gauge__amount").first().textContent();
-const cardCountAfter = await viewPage.locator(".c500-gauge__amount").nth(1).textContent();
-const legalityAfter = await viewPage.locator(".c500-legality").textContent();
-
-console.log("Budget unaffected by filter:", budgetBefore === budgetAfter, budgetBefore, "->", budgetAfter);
-console.log("Card count unaffected by filter:", cardCountBefore === cardCountAfter, cardCountBefore, "->", cardCountAfter);
-console.log("Legality unaffected by filter:", legalityBefore === legalityAfter);
-
-await mainDeckFilter.fill("");
-await viewPage.waitForTimeout(300);
-
-await viewPage.screenshot({ path: "verify-filter.png", fullPage: true });
-
-console.log("Console/page errors observed:", errors.length ? errors : "none");
-const extensionErrors = errors.filter((e) => e.startsWith("[chrome-extension:"));
-console.log("Errors from our own extension pages only:", extensionErrors.length ? extensionErrors : "none");
-
+await filter.fill("");
+await page.waitForTimeout(300);
+report.check("clearing the filter brings every card back", (await page.locator(".c500-tab__deck-list .c500-card").count()) > visible.length);
+await page.screenshot({ path: "verify-filter.png" });
 await context.close();
+report.finish(errors);

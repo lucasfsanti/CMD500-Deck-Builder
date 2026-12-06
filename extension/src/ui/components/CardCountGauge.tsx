@@ -1,4 +1,4 @@
-import { CARD_COUNT_CAP, type CardCountResult } from "../../lib/organizer/calculate-card-count";
+import type { CardCountResult } from "../../lib/organizer/calculate-card-count";
 
 // Compact dial sized for the ledger tape's horizontal strip (task 2.2),
 // down from the original stacked-sidebar gauge's 26px radius.
@@ -11,7 +11,7 @@ export interface CardCountGaugeProps {
 
 /** deck-size-limit's visual feedback: a half-circle gauge mirroring BudgetGauge's over-cap treatment. */
 export function CardCountGauge({ cardCount }: CardCountGaugeProps) {
-  const fraction = Math.min(1, cardCount.total / CARD_COUNT_CAP);
+  const fraction = Math.min(1, cardCount.total / cardCount.cap);
   const dash = fraction * CIRCUMFERENCE;
 
   return (
@@ -29,7 +29,7 @@ export function CardCountGauge({ cardCount }: CardCountGaugeProps) {
       </svg>
       <div className="c500-gauge__body">
         <div className="c500-gauge__amount">{cardCount.total}</div>
-        <div className="c500-gauge__cap">de {CARD_COUNT_CAP} cartas</div>
+        <div className="c500-gauge__cap">de {cardCount.cap} cartas</div>
         {cardCount.isOverCap && (
           <div className="c500-gauge__over-note">{cardCount.overAmount} acima</div>
         )}

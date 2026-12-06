@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveCard, setCardQuantity, setCardPrice, removeCard, reorderWithinGroup, clearCustomOrder } from "./deck-state";
+import { addCard, isDeckDirty, moveCard, setCardQuantity, setCardPrice, removeCard, reorderWithinGroup, clearCustomOrder } from "./deck-state";
 import type { DeckCard } from "../deck/types";
 
 function card(id: string, zone: DeckCard["zone"], quantity = 1): DeckCard {
@@ -23,6 +23,14 @@ describe("moveCard (task 4.3)", () => {
     const result = moveCard(cards, "a", "mainDeck");
     expect(result.error).toBeUndefined();
     expect(result.cards.find((c) => c.id === "a")?.zone).toBe("mainDeck");
+  });
+
+  it("carries a card's Sideboard origin through moves out of and back into Maybeboard", () => {
+    const cards: DeckCard[] = [{ ...card("a", "maybeboard"), fromSideboard: true }];
+    const toMain = moveCard(cards, "a", "mainDeck").cards;
+    expect(toMain[0]).toMatchObject({ zone: "mainDeck", fromSideboard: true });
+    const back = moveCard(toMain, "a", "maybeboard").cards;
+    expect(back[0]).toMatchObject({ zone: "maybeboard", fromSideboard: true });
   });
 
   it("leaves the deck unchanged when the card id does not exist", () => {
@@ -112,6 +120,14 @@ describe("setCardPrice", () => {
     expect(updated).toBe(cards);
   });
 
+  it("marks a typed price as manual, and clearing it drops the mark", () => {
+    const priced = setCardPrice([card("a", "mainDeck")], "a", 9);
+    expect(priced[0]?.manualPrice).toBe(true);
+    const cleared = setCardPrice(priced, "a", undefined);
+    expect(cleared[0]?.pageLowestPrice).toBeUndefined();
+    expect(cleared[0] && "manualPrice" in cleared[0]).toBe(false);
+  });
+
   it("sets a price on a card whose price was previously undefined", () => {
     const cards = [{ ...card("a", "mainDeck"), pageLowestPrice: undefined }];
     const updated = setCardPrice(cards, "a", 12);
@@ -172,5 +188,95 @@ describe("removeCard", () => {
     const cards = [card("a", "mainDeck")];
     const updated = removeCard(cards, "missing");
     expect(updated).toEqual(cards);
+  });
+});
+
+describe("addCard (card-search: user adds a search result to a chosen zone)", () => {
+  const added = (name: string) => ({ ...card(`added-${name}`, "mainDeck"), name, pageLowestPrice: undefined });
+
+  it("adds a new card to the chosen zone with quantity 1", () => {
+    const outcome = addCard([card("Sol Ring", "mainDeck")], added("Ponder"), "maybeboard");
+    expect(outcome.kind).toBe("added");
+    expect(outcome.cards.at(-1)).toMatchObject({ id: "added-Ponder", name: "Ponder", zone: "maybeboard", quantity: 1 });
+  });
+
+  it("keeps a single copy of a non-basic card already in the deck, in any zone", () => {
+    const deck = [card("Sol Ring", "maybeboard")];
+    const outcome = addCard(deck, added("sol ring"), "mainDeck");
+    expect(outcome).toEqual({ kind: "duplicate", cards: deck, message: "sol ring já está no deck." });
+  });
+
+  it("outside singleton formats, adds a copy of a card already in that zone (all-ligamagic-formats)", () => {
+    const deck = [card("Lightning Bolt", "mainDeck", 3)];
+    const outcome = addCard(deck, added("Lightning Bolt"), "mainDeck", false);
+    expect(outcome.kind === "added" && outcome.cardId).toBe("Lightning Bolt");
+    expect(outcome.cards).toHaveLength(1);
+    expect(outcome.cards[0]?.quantity).toBe(4);
+  });
+
+  it("outside singleton formats, adds a card in another zone as its own entry", () => {
+    const deck = [card("Lightning Bolt", "mainDeck", 4)];
+    const outcome = addCard(deck, added("Lightning Bolt"), "maybeboard", false);
+    expect(outcome.kind).toBe("added");
+    expect(outcome.cards).toHaveLength(2);
+    expect(outcome.cards.at(-1)).toMatchObject({ zone: "maybeboard", quantity: 1 });
+  });
+
+  it("gives a basic land already in that zone one more copy", () => {
+    const deck = [{ ...card("forest", "mainDeck", 10), name: "Forest" }];
+    const outcome = addCard(deck, added("Forest"), "mainDeck");
+    expect(outcome.kind === "added" && outcome.cardId).toBe("forest");
+    expect(outcome.cards).toHaveLength(1);
+    expect(outcome.cards[0]?.quantity).toBe(11);
+  });
+
+  it("adds a basic land to another zone as its own entry", () => {
+    const deck = [{ ...card("forest", "mainDeck", 10), name: "Forest" }];
+    const outcome = addCard(deck, added("Forest"), "maybeboard");
+    expect(outcome.cards).toHaveLength(2);
+  });
+
+  it.each(["comandante", "comandanteParceiro"] as const)("rejects a card for a full %s zone with the organizer's message", (zone) => {
+    const deck = [card("Xyris", zone)];
+    const outcome = addCard(deck, added("Atraxa"), zone);
+    expect(outcome.kind).toBe("rejected");
+    expect(outcome.cards).toBe(deck);
+    expect(outcome.kind === "rejected" && outcome.message).toBe(moveCard([...deck, card("Atraxa", "mainDeck")], "Atraxa", zone).error);
+  });
+
+  it("fills an empty commander zone", () => {
+    const outcome = addCard([], added("Xyris"), "comandante");
+    expect(outcome.kind).toBe("added");
+    expect(outcome.cards[0]?.zone).toBe("comandante");
+  });
+});
+
+describe("isDeckDirty (ligamagic-deck-save: unsaved changes are tracked)", () => {
+  const deck = () => [card("Sol Ring", "mainDeck"), { ...card("forest", "mainDeck", 10), name: "Forest" }, { ...card("Ponder", "maybeboard"), fromSideboard: true as const }];
+
+  it("is clean for a fresh capture", () => {
+    expect(isDeckDirty(deck(), deck())).toBe(false);
+  });
+
+  it("counts a move, an add, a quantity change and a removal", () => {
+    expect(isDeckDirty(deck(), moveCard(deck(), "Sol Ring", "maybeboard").cards)).toBe(true);
+    expect(isDeckDirty(deck(), [...deck(), card("Brainstorm", "mainDeck")])).toBe(true);
+    expect(isDeckDirty(deck(), setCardQuantity(deck(), "forest", 11))).toBe(true);
+    expect(isDeckDirty(deck(), removeCard(deck(), "Sol Ring"))).toBe(true);
+  });
+
+  it("counts a Sideboard-origin card moving out of Maybeboard", () => {
+    expect(isDeckDirty(deck(), moveCard(deck(), "Ponder", "mainDeck").cards)).toBe(true);
+  });
+
+  it("ignores manual prices, reorders and enrichment", () => {
+    expect(isDeckDirty(deck(), setCardPrice(deck(), "Sol Ring", 99))).toBe(false);
+    expect(isDeckDirty(deck(), reorderWithinGroup(deck(), "type", "Artefato", ["Sol Ring"]))).toBe(false);
+    expect(isDeckDirty(deck(), [...deck()].reverse().map((c) => ({ ...c, enrichmentStatus: "ok" as const })))).toBe(false);
+  });
+
+  it("is clean again when an edit is undone", () => {
+    const moved = moveCard(deck(), "Sol Ring", "maybeboard").cards;
+    expect(isDeckDirty(deck(), moveCard(moved, "Sol Ring", "mainDeck").cards)).toBe(false);
   });
 });

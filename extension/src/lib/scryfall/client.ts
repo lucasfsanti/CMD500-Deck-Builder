@@ -16,6 +16,8 @@ interface ScryfallCardResponse {
   color_identity: string[];
   cmc: number;
   layout: string;
+  /** The card's own cost; empty for lands and absent for most multi-faced layouts. */
+  mana_cost?: string;
   legalities: Record<string, string>;
   id: string;
   prints_search_uri: string;
@@ -104,6 +106,7 @@ function resolveFaceManaCosts(card: ScryfallCardResponse): string[][] | undefine
 }
 
 function toEnrichment(card: ScryfallCardResponse): CardEnrichment {
+  const manaCost = card.mana_cost ? parseScryfallManaCost(card.mana_cost) : undefined;
   return {
     name: card.name,
     typeLine: card.type_line,
@@ -111,9 +114,11 @@ function toEnrichment(card: ScryfallCardResponse): CardEnrichment {
     cmc: card.cmc,
     layout: toCardLayout(card.layout),
     legalInCommander: card.legalities["commander"] === "legal",
+    legalities: { ...card.legalities },
     scryfallId: card.id,
     imageUrl: resolveImageUrl(card),
     faceManaCosts: resolveFaceManaCosts(card),
+    ...(manaCost ? { manaCost } : {}),
   };
 }
 
@@ -140,7 +145,8 @@ export class ScryfallClient {
     this.fetchImpl = options.fetchImpl ?? fetch.bind(globalThis);
     this.cache = new TimedCache<EnrichmentResult>(
       options.store ?? new MemoryStore(),
-      "scryfall-enrichment",
+      // v2: entries now carry every format's legality (all-ligamagic-formats).
+      "scryfall-enrichment-v2",
       options.enrichmentFreshnessMs ?? ENRICHMENT_FRESHNESS_MS,
     );
   }

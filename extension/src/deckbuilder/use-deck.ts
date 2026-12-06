@@ -1,0 +1,340 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  moveCard as moveCardInState,
+  setCardQuantity,
+  setCardPrice,
+  removeCard as removeCardInState,
+  reorderWithinGroup as reorderWithinGroupInState,
+  clearCustomOrder as clearCustomOrderInState,
+  addCard as addCardInState,
+  isDeckDirty,
+  type AddCardOutcome,
+} from "../lib/organizer/deck-state";
+import {
+  applyManualPrices,
+  buildSaveLists,
+  collectManualPrices,
+  deletePendingSave,
+  editorUrl,
+  readPendingSave,
+  writePendingSave,
+  type PendingSave,
+  type SaveStorage,
+} from "../lib/ligamagic/save-handoff";
+import type { CardSearchResult } from "../lib/ligamagic/card-search";
+import type { CardPriceLookup } from "../lib/ligamagic/card-price";
+import { backgroundClient } from "../lib/messaging/client";
+import type { CaptureResult } from "../lib/capture/deck-page-parser";
+import type { CaptureSource } from "../lib/capture/capture-emitter";
+import { isBasicLand, type CapturedCard, type DeckCard, type GroupingAxis, type Zone } from "../lib/deck/types";
+
+export type PageReadStatus = "reading" | "ok" | "unrecognized-page";
+
+export interface UseDeckOptions {
+  /** Looks up an added card's price (design Decision 7). Without it, added cards keep an unknown price. */
+  priceLookup?: CardPriceLookup;
+  /** The tab's sessionStorage, for the save hand-off (design Decision 9). */
+  saveStorage?: SaveStorage;
+  /** Opens a URL in this tab; `location.assign` by default. */
+  navigate?: (url: string) => void;
+  /** The LigaMagic origin the editor URL is built on. */
+  origin?: string;
+  now?: () => number;
+  /**
+   * Whether the deck's format is singleton (all-ligamagic-formats). Default
+   * true: a non-basic card is kept at one copy.
+   */
+  singleton?: boolean;
+}
+
+function defaultSaveStorage(): SaveStorage | undefined {
+  try {
+    return globalThis.sessionStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The highest `added-<n>` id in use, so restored cards and new adds never share an id. */
+function highestAddedId(cards: DeckCard[]): number {
+  let highest = 0;
+  for (const c of cards) {
+    const n = /^added-(\d+)$/.exec(c.id)?.[1];
+    if (n !== undefined) highest = Math.max(highest, Number(n));
+  }
+  return highest;
+}
+
+/**
+ * The card a search result becomes: named by its English name, which drives
+ * Scryfall enrichment and the price lookup, with LigaMagic's primary name
+ * kept as the Portuguese display name. Its price starts unknown.
+ */
+function toAddedCard(result: CardSearchResult, id: string): DeckCard {
+  const english = result.nameSecondary ?? result.namePrimary;
+  return {
+    id,
+    name: english,
+    quantity: 1,
+    zone: "mainDeck",
+    pageLowestPrice: undefined,
+    pageImageUrl: undefined,
+    pageManaCostSymbols: undefined,
+    pageNamePt: result.nameSecondary ? result.namePrimary : undefined,
+    enrichment: undefined,
+    enrichmentStatus: "pending",
+  };
+}
+
+/**
+ * A singleton format allows one copy of a non-basic card, so its quantity is
+ * 1 regardless of what the source LigaMagic page reports — applied here so it
+ * holds on both first capture and any later re-sync. Other formats keep the
+ * page's quantity (all-ligamagic-formats).
+ */
+function toDeckCard(captured: CapturedCard, singleton: boolean): DeckCard {
+  const quantity = isBasicLand(captured.name) || !singleton ? captured.quantity : 1;
+  return { ...captured, quantity, enrichment: undefined, enrichmentStatus: "pending" };
+}
+
+/**
+ * The latest capture of this page, live: subscribes to the content script's
+ * capture emitter, which replays the latest result to a late subscriber such
+ * as the lazily loaded UI chunk.
+ */
+export function useCapture(captures: CaptureSource | undefined): CaptureResult | undefined {
+  const [result, setResult] = useState<CaptureResult | undefined>(() => captures?.latest());
+  useEffect(() => {
+    if (!captures) return;
+    return captures.subscribe(setResult);
+  }, [captures]);
+  return result;
+}
+
+/**
+ * Owns the deckbuilder's live state for the page it runs on: reads captured
+ * deck data from the page's capture emitter, enriches each card from the
+ * background service worker, and exposes the organizer move/quantity
+ * operations. The format comes from the deck as saved on LigaMagic
+ * (ligamagic-native-chrome), not from here. Once the user makes a local
+ * edit, further captures are no longer applied: the deckbuilder becomes the
+ * working copy.
+ */
+export function useDeck(
+  captures: CaptureSource | undefined,
+  deckId: string | undefined,
+  {
+    priceLookup,
+    saveStorage = defaultSaveStorage(),
+    navigate = (url) => globalThis.location.assign(url),
+    origin = globalThis.location?.origin ?? "https://www.ligamagic.com.br",
+    now = Date.now,
+    singleton = true,
+  }: UseDeckOptions = {},
+) {
+  const [cards, setCards] = useState<DeckCard[]>([]);
+  // The deck as last captured from LigaMagic; `cards` is the working copy.
+  const [baseline, setBaseline] = useState<DeckCard[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [saveNotice, setSaveNotice] = useState<string | undefined>();
+  // A save coming back to this page (design Decision 9, steps 3 and 4), read once.
+  const returningSave = useRef<PendingSave | undefined | null>(null);
+  if (returningSave.current === null) {
+    const entry = deckId && saveStorage ? readPendingSave(saveStorage, deckId) : undefined;
+    returningSave.current = entry && entry.status !== "pending" ? entry : undefined;
+  }
+  const [zoneError, setZoneError] = useState<{ zone: Zone; message: string } | undefined>();
+  const hasLocalEdits = useRef(false);
+  const enriching = useRef(new Set<string>());
+  const addedCount = useRef(0);
+
+  const captured = useCapture(captures);
+  const pageStatus: PageReadStatus = !captured
+    ? "reading"
+    : captured.status === "unrecognized-page"
+      ? "unrecognized-page"
+      : "ok";
+
+  useEffect(() => {
+    if (!captured || captured.status !== "ok") return;
+    if (hasLocalEdits.current) return;
+    const fresh = captured.cards.map((card) => toDeckCard(card, singleton));
+    setBaseline(fresh);
+
+    const returning = returningSave.current;
+    if (returning && deckId && saveStorage) {
+      returningSave.current = undefined;
+      deletePendingSave(saveStorage, deckId);
+      if (returning.status === "submitted") {
+        // Saved: LigaMagic's deck is now both baseline and working copy, with
+        // the typed prices carried over by name.
+        setCards(applyManualPrices(fresh, returning.manualPrices));
+        setSaveNotice("Deck salvo no LigaMagic");
+        return;
+      }
+      // Rejected: back to the user's unsaved working copy, still dirty.
+      hasLocalEdits.current = true;
+      addedCount.current = Math.max(addedCount.current, highestAddedId(returning.workingCopy));
+      setCards(returning.workingCopy);
+      return;
+    }
+    setCards(fresh);
+  }, [captured, deckId, saveStorage, singleton]);
+
+  const isDirty = useMemo(() => isDeckDirty(baseline, cards), [baseline, cards]);
+
+  // The browser's leave-page confirmation while edits are unsaved, except
+  // during a save the user started. Read through refs so the check holds the
+  // instant a save navigates, before React re-renders.
+  const dirtyRef = useRef(isDirty);
+  dirtyRef.current = isDirty;
+  const savingRef = useRef(false);
+  useEffect(() => {
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!dirtyRef.current || savingRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    globalThis.addEventListener?.("beforeunload", onBeforeUnload);
+    return () => globalThis.removeEventListener?.("beforeunload", onBeforeUnload);
+  }, []);
+
+  /**
+   * "Salvar no LigaMagic" (design Decision 9, step 1): writes the lists and
+   * the working copy to this tab's sessionStorage, then opens LigaMagic's
+   * editor for this deck in the same tab. Returns false when it can't.
+   */
+  function startSave(): boolean {
+    if (!deckId || !saveStorage || savingRef.current) return false;
+    try {
+      writePendingSave(saveStorage, deckId, {
+        createdAt: now(),
+        status: "pending",
+        lists: buildSaveLists(cards),
+        workingCopy: cards,
+        manualPrices: collectManualPrices(cards),
+      });
+    } catch {
+      return false;
+    }
+    savingRef.current = true;
+    setSaving(true);
+    setSaveNotice(undefined);
+    navigate(editorUrl(origin, deckId));
+    return true;
+  }
+
+  // Requests every pending card's enrichment in one batched call (the
+  // Scryfall client chunks internally), rather than a fixed-concurrency
+  // streaming loop — a full deck resolves in a handful of requests instead
+  // of one per card.
+  useEffect(() => {
+    const pending = cards.filter(
+      (c) => c.enrichmentStatus === "pending" && !enriching.current.has(c.id),
+    );
+    if (pending.length === 0) return;
+
+    for (const card of pending) enriching.current.add(card.id);
+
+    backgroundClient
+      .lookupCards(pending.map((c) => c.name))
+      .then((resultsByName) => {
+        setCards((prev) =>
+          prev.map((c) => {
+            const result = resultsByName[c.name];
+            if (!result) return c;
+            return {
+              ...c,
+              enrichment: result.status === "ok" ? result.card : undefined,
+              enrichmentStatus: result.status,
+            };
+          }),
+        );
+      })
+      .finally(() => {
+        for (const card of pending) enriching.current.delete(card.id);
+      });
+  }, [cards]);
+
+  function moveCard(cardId: string, toZone: Zone) {
+    hasLocalEdits.current = true;
+    setSaveNotice(undefined);
+    const result = moveCardInState(cards, cardId, toZone);
+    if (result.error) {
+      setZoneError({ zone: toZone, message: result.error });
+      return;
+    }
+    setZoneError(undefined);
+    setCards(result.cards);
+  }
+
+  function setQuantity(cardId: string, quantity: number) {
+    hasLocalEdits.current = true;
+    setCards((prev) => setCardQuantity(prev, cardId, quantity));
+  }
+
+  function setPrice(cardId: string, price: number | undefined) {
+    hasLocalEdits.current = true;
+    setCards((prev) => setCardPrice(prev, cardId, price));
+  }
+
+  function removeCard(cardId: string) {
+    hasLocalEdits.current = true;
+    setCards((prev) => removeCardInState(prev, cardId));
+  }
+
+  function reorderWithinGroup(groupingAxis: GroupingAxis, groupKey: string, orderedCardIds: string[]) {
+    hasLocalEdits.current = true;
+    setCards((prev) => reorderWithinGroupInState(prev, groupingAxis, groupKey, orderedCardIds));
+  }
+
+  /**
+   * Adds a search result to a zone (card-search spec, design Decision 8),
+   * through the organizer's zone rules, then looks up its price once. The
+   * outcome's kind tells the caller whether it was added.
+   */
+  function addCard(result: CardSearchResult, zone: Zone): AddCardOutcome["kind"] {
+    addedCount.current += 1;
+    const outcome = addCardInState(cards, toAddedCard(result, `added-${addedCount.current}`), zone, singleton);
+    if (outcome.kind !== "added") {
+      setZoneError({ zone, message: outcome.message });
+      return outcome.kind;
+    }
+    hasLocalEdits.current = true;
+    setZoneError(undefined);
+    setCards(outcome.cards);
+
+    const added = outcome.cards.find((c) => c.id === outcome.cardId);
+    if (priceLookup && added && added.pageLowestPrice === undefined && !isBasicLand(added.name)) {
+      void priceLookup.lookup(added.name).then((lookup) => {
+        if (lookup.kind !== "ok" || lookup.price === undefined) return;
+        const price = lookup.price;
+        // A price the user typed meanwhile wins.
+        setCards((prev) => prev.map((c) => (c.id === added.id && c.pageLowestPrice === undefined ? { ...c, pageLowestPrice: price } : c)));
+      });
+    }
+    return outcome.kind;
+  }
+
+  function clearCustomOrder() {
+    hasLocalEdits.current = true;
+    setCards((prev) => clearCustomOrderInState(prev));
+  }
+
+  return {
+    cards,
+    pageStatus,
+    zoneError,
+    moveCard,
+    setQuantity,
+    setPrice,
+    removeCard,
+    reorderWithinGroup,
+    clearCustomOrder,
+    addCard,
+    isDirty,
+    saving,
+    saveNotice,
+    startSave,
+  };
+}
