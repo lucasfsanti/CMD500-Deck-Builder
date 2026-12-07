@@ -79,7 +79,23 @@ LigaMagic, Magic, MTG, Commander, deck, deckbuilder, Commander 500
 
 **Código remoto:** Não. Todo o código está no pacote; `ui.js` é carregado de dentro da extensão.
 
-**Uso de dados:** decisão em aberto (ver o guia). Se marcar "Conteúdo do site" (os nomes das cartas vão para o Scryfall), confirme as três certificações e informe a política de privacidade.
+**Uso de dados:** marque só **Conteúdo do site**. Os nomes das cartas lidos da página do deck vão para a API do Scryfall. Nenhuma outra categoria se aplica: não há dados pessoais, de autenticação, financeiros, de saúde, de localização, de comunicação, de atividade nem histórico de navegação.
+
+Confirme as três certificações:
+
+- não vendo nem transfiro dados de usuários a terceiros, fora dos casos de uso aprovados;
+- não uso nem transfiro dados de usuários para fins não relacionados à finalidade única do item;
+- não uso nem transfiro dados de usuários para determinar crédito ou para empréstimos.
+
+URL da política de privacidade: https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/privacidade.html
+
+## Edge: propriedades
+
+Na pergunta se a extensão acessa, coleta ou transmite informações pessoais, responda **Não**: nomes de cartas não são informação pessoal. Mesmo assim, informe a URL da política de privacidade, que descreve o envio dos nomes das cartas ao Scryfall.
+
+## Firefox: coleta de dados
+
+O manifesto do Firefox declara `websiteContent` como coleta obrigatória (`data_collection_permissions`). O Firefox mostra isso na instalação, e o AMO lê a declaração direto do pacote.
 
 ## Notas para o revisor (Firefox e Edge)
 
