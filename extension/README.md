@@ -34,7 +34,7 @@ Uma extensão de navegador que adiciona controle de orçamento e verificação d
 ## 📋 Requisitos
 
 - Node.js 18+ e npm.
-- Google Chrome (ou outro navegador baseado em Chromium) para carregar a extensão descompactada.
+- Google Chrome, Microsoft Edge (ou outro navegador baseado em Chromium) ou Firefox 142+ para carregar a extensão descompactada.
 
 ## ⚙️ Configuração
 
@@ -43,7 +43,13 @@ npm install
 npm run build
 ```
 
-Isso gera `dist/`, contendo a extensão descompactada (`manifest.json`, `background.js`, `content.js`, `ui.js`, ícones).
+Isso gera `dist/`, contendo a extensão descompactada para Chrome e Edge (`manifest.json`, `background.js`, `content.js`, `ui.js`, ícones). `npm run build:firefox` gera a versão do Firefox em `dist-firefox/`.
+
+O código é o mesmo nos dois builds; muda o manifesto. O do Chromium é `public/manifest.json` como está. O do Firefox é derivado dele por `scripts/build.mjs`:
+
+- o background roda como event page (`background.scripts`), já que o Firefox não usa service workers em extensões;
+- `browser_specific_settings.gecko` traz o id fixo da extensão (`ligamagic-deckbuilder-enhancer@lucasfsanti`), a versão mínima (Firefox 142) e a declaração de coleta de dados (`none`: só nomes de cartas, que são públicos, vão para a API do Scryfall);
+- sai `use_dynamic_url`, que só existe no Chromium, e entra o ícone de 96 px.
 
 ## 🧩 Carregando a extensão no Chrome
 
@@ -53,7 +59,42 @@ Isso gera `dist/`, contendo a extensão descompactada (`manifest.json`, `backgro
 4. Clique em "Carregar sem compactação" e selecione o diretório `dist/` deste projeto.
 5. Abra uma página de deck do LigaMagic (`https://www.ligamagic.com.br/?view=dks/deck&id=<n>`) — o montador de decks aparece no lugar do conteúdo da página, abaixo da barra do LigaMagic. Use "Ver página original" para ver a página do LigaMagic e o botão flutuante "Deckbuilder Enhancer" para voltar. Cada aba mostra apenas o deck da sua própria página.
 
-Rode `npm run build` novamente após qualquer mudança no código-fonte e clique no ícone de recarregar no card da extensão em `chrome://extensions` para aplicá-la.
+Rode `npm run build` novamente após qualquer mudança no código-fonte e clique no ícone de recarregar no card da extensão em `chrome://extensions` para aplicá-la. No Edge, o caminho é o mesmo em `edge://extensions`.
+
+## 🦊 Carregando a extensão no Firefox
+
+1. Rode `npm run build:firefox`.
+2. Rode `npm run start:firefox`: o [web-ext](https://github.com/mozilla/web-ext) abre o Firefox num perfil temporário com a extensão instalada.
+3. Outra opção: em `about:debugging#/runtime/this-firefox`, use "Carregar extensão temporária…" e escolha `dist-firefox/manifest.json`. A extensão fica instalada até o Firefox fechar.
+
+`npm run lint:firefox` roda o validador do addons.mozilla.org (o mesmo que a loja usa no envio). Os dois avisos de `innerHTML` que ele dá em `ui.js` vêm do React DOM, não do código da extensão.
+
+## 🎨 Ícones
+
+O ícone (uma carta em itálico com um brilho, sobre o laranja do LigaMagic) vem de `assets/icon.svg`. Nos tamanhos de 16 e 32 px usamos `assets/icon-small.svg`, sem as faíscas pequenas. Os PNGs ficam versionados em `public/icons/`, junto com o logo de 300 px das lojas em `store/`, para o build não precisar de rasterizador. Depois de mudar um SVG, gere os PNGs de novo:
+
+```bash
+npm install --no-save playwright
+node scripts/render-icons.mjs
+```
+
+## 📦 Publicando nas lojas
+
+```bash
+npm run package
+```
+
+Esse comando faz os dois builds e grava em `release/`:
+
+| Arquivo | Para |
+|---|---|
+| `…-chromium.zip` | Chrome Web Store e Microsoft Edge Add-ons (Partner Center) |
+| `…-firefox.zip` | addons.mozilla.org |
+| `…-source.zip` | o código-fonte que o AMO pede, porque os scripts enviados são empacotados e minificados |
+
+O zip de código-fonte é um `git archive` da pasta `extension/` no último commit, então faça o commit antes de empacotar (o script avisa se houver mudanças pendentes). No envio ao AMO, as instruções de build são: Node.js 18+ e npm, `npm ci` e `npm run build:firefox`, que reproduzem `dist-firefox/`. Os source maps ficam fora dos zips das lojas.
+
+Antes de cada envio, suba a versão em `package.json` e em `public/manifest.json`. As duas precisam ser iguais, e `npm run package` falha se não forem.
 
 ## 🧪 Rodando os testes
 
@@ -85,6 +126,14 @@ node scripts/verify-legality.mjs  # formato lido do deck + resumo de legalidade
 node scripts/verify-bugfixes.mjs  # escopo do orçamento, volume de enriquecimento em lote, legalidade, arte, eixos de agrupamento
 node scripts/verify-card-search.mjs  # busca e adição de carta com respostas simuladas do LigaMagic: preço, orçamento, desafio que bloqueia novas requisições
 node scripts/verify-save.mjs     # "Salvar": editor da fixture num frame escondido, POST interceptado, a aba fica no deck; um salvamento recusado com a mensagem e a linha marcada no deckbuilder; e o "Abrir no editor do LigaMagic" com "Voltar ao LigaMagic Deckbuilder Enhancer"
+```
+
+`scripts/verify-firefox.mjs` é a verificação equivalente para o Firefox. Ela usa o Puppeteer (WebDriver BiDi) para abrir o Firefox instalado num perfil temporário, instala `dist-firefox/` como extensão temporária e abre uma página de deck pública no LigaMagic ao vivo. Então confere que o deckbuilder monta, que as cartas são enriquecidas pelo Scryfall e que não há erros da extensão no console. Use `LMDE_FIREFOX` para outro executável do Firefox e `LMDE_HEADLESS=0` para ver a janela.
+
+```bash
+npm install --no-save puppeteer-core
+npm run build:firefox
+node scripts/verify-firefox.mjs [URL de um deck público]
 ```
 
 Esses scripts ainda acessam a API real do Scryfall para enriquecer as cartas do deck de exemplo. O enriquecimento é feito em lote (`ScryfallClient.lookupCards`, em `src/lib/scryfall/client.ts`) contra o endpoint `/cards/collection` do Scryfall — um deck de ~90 cartas resolve em um punhado de requisições, não uma por carta, bem dentro do limite de uso justo do Scryfall (menos de 10 requisições/segundo). Uma busca fuzzy por carta individual (`/cards/named?fuzzy=`) só roda como alternativa para o que a chamada em lote não conseguiu resolver diretamente, então raramente é exercitada na prática.

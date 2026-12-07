@@ -172,13 +172,13 @@ alterações continuam lá. Para exportar, use
 
 ## 📦 Instalação
 
-Este repositório tem um único pacote, `extension/`. O passo a passo completo de instalação e desenvolvimento — build, carregar como extensão descompactada no Chrome, rodar os testes, e os scripts de verificação manual contra o site real — está em **[`extension/README.md`](extension/README.md)**.
+Este repositório tem um único pacote, `extension/`. O passo a passo completo de instalação e desenvolvimento — build, carregar como extensão descompactada no Chrome, no Edge ou no Firefox, empacotar para as lojas, rodar os testes, e os scripts de verificação manual contra o site real — está em **[`extension/README.md`](extension/README.md)**.
 
 ## 🛠️ Seção técnica
 
 ### 🏗️ Arquitetura, em poucas palavras
 
-Extensão Chrome (Manifest V3), sem backend próprio, em três partes:
+Extensão Manifest V3 para Chrome, Edge e Firefox, sem backend próprio, em três partes:
 
 1. **Content script** (`content.js`, pequeno) — só ativo em páginas do LigaMagic; nas páginas de deck (`?view=dks/deck`, não a lista `?view=dks/decks`) lê o HTML da página e captura cartas/zonas/preços/arte e o formato do deck, mantendo a captura atualizada enquanto a página muda. Também cuida da alternância entre o deckbuilder e a página original e, no salvamento pelo editor visível, preenche o formulário do editor do LigaMagic.
 2. **Deckbuilder** (`ui.js`, carregado sob demanda só nas páginas de deck) — onde a UI de fato vive: organizador, busca de cartas, orçamento, legalidade, gráficos e salvamento, renderizados num shadow root no lugar do conteúdo da página do LigaMagic, abaixo da barra do próprio LigaMagic; o conteúdo original continua carregado, só escondido. Para salvar, carrega o editor do LigaMagic num frame invisível da própria página do deck, preenche as listas e envia pelo botão do LigaMagic.
