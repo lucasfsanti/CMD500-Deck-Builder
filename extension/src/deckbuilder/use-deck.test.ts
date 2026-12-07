@@ -60,6 +60,14 @@ describe("useDeck (task 2.5)", () => {
     await waitFor(() => expect(result.current.pageStatus).toBe("unrecognized-page"));
   });
 
+  it("shows deck-unavailable status for LigaMagic's deleted or private deck page", async () => {
+    mockCapture = { status: "deck-unavailable" };
+
+    const { result } = renderHook(() => useDeck(captures, undefined));
+
+    await waitFor(() => expect(result.current.pageStatus).toBe("deck-unavailable"));
+  });
+
   it("moves a card between zones", async () => {
     mockCapture = {
       status: "ok",

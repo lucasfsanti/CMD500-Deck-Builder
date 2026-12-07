@@ -70,6 +70,10 @@ If the extension cannot parse a recognizable decklist structure from the page (e
 - **WHEN** the extension's parser finds no recognizable deck/collection structure on an activated page
 - **THEN** the user sees a visible "could not read this page" notice instead of a blank or misleading deck view
 
+#### Scenario: The deck was deleted or is private
+- **WHEN** LigaMagic answers the deck's URL with its own "Ops! Este Deck não existe, foi excluído ou você não possui acesso" notice instead of a deck list
+- **THEN** the user sees a notice that the deck does not exist, was deleted or is not accessible, rather than the "could not read this page" notice meant for a layout change
+
 ### Requirement: Sideboard origin is recorded
 A card captured into the Maybeboard zone from under a LigaMagic Sideboard header SHALL be marked as coming from LigaMagic's Sideboard, so a later save can return it there (see `ligamagic-deck-save`). A card captured from LigaMagic's own maybeboard SHALL NOT carry that mark.
 
