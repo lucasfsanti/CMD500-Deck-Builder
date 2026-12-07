@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="public/icons/icon128.png" width="96" height="96" alt="Logo do CMD500 Deck Builder" />
-
-# CMD500 Deck Builder — LigaMagic Deck Enhancer
+# LigaMagic Deckbuilder Enhancer
 
 ![Node](https://img.shields.io/badge/node-%3E%3D18-339933.svg)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-orange.svg)
@@ -71,7 +69,7 @@ Os testes são de nível unitário/componente (Vitest + jsdom) e rodam contra fi
 
 `scripts/verify-*.mjs` são scripts Playwright independentes usados durante o desenvolvimento para checar a extensão num navegador de verdade: carregamento, o deckbuilder exibido sobre a página, arrastar e soltar, recolher zonas, filtro, orçamento/legalidade, exportação, busca de cartas e salvamento no LigaMagic. Eles servem páginas do LigaMagic a partir das fixtures (`test/fixtures/` e o deck de exemplo gerado em `scripts/lib/fixture-harness.mjs`), sem acessar o site ao vivo, e conduzem o deckbuilder dentro do shadow root `commander-500-deckbuilder-root`. Cada script imprime `PASS`/`FAIL` por verificação e sai com código 1 se algo falhar. Eles não fazem parte do `npm test`, mas são úteis ao mudar qualquer coisa que toque em leitura de DOM, chamadas ao Scryfall, ou a UI.
 
-Para usá-los, o Playwright precisa estar presente (deliberadamente não é uma dependência permanente). Os scripts rodam no Microsoft Edge instalado, num perfil temporário: o Google Chrome de marca ignora `--load-extension`. Use `C500_CHANNEL` para outro navegador (por exemplo `chromium`, depois de `npx playwright install chromium`) e `C500_HEADLESS=1` para rodar sem janela.
+Para usá-los, o Playwright precisa estar presente (deliberadamente não é uma dependência permanente). Os scripts rodam no Microsoft Edge instalado, num perfil temporário: o Google Chrome de marca ignora `--load-extension`. Use `LMDE_CHANNEL` para outro navegador (por exemplo `chromium`, depois de `npx playwright install chromium`) e `LMDE_HEADLESS=1` para rodar sem janela.
 
 ```bash
 npm install --no-save playwright
@@ -86,7 +84,7 @@ node scripts/verify-mana-cost-and-filter.mjs    # ícones de custo de mana e fil
 node scripts/verify-legality.mjs  # formato lido do deck + resumo de legalidade
 node scripts/verify-bugfixes.mjs  # escopo do orçamento, volume de enriquecimento em lote, legalidade, arte, eixos de agrupamento
 node scripts/verify-card-search.mjs  # busca e adição de carta com respostas simuladas do LigaMagic: preço, orçamento, desafio que bloqueia novas requisições
-node scripts/verify-save.mjs     # "Salvar": editor da fixture num frame escondido, POST interceptado, a aba fica no deck; um salvamento recusado com a mensagem e a linha marcada no deckbuilder; e o "Abrir no editor do LigaMagic" com "Voltar ao CMD500"
+node scripts/verify-save.mjs     # "Salvar": editor da fixture num frame escondido, POST interceptado, a aba fica no deck; um salvamento recusado com a mensagem e a linha marcada no deckbuilder; e o "Abrir no editor do LigaMagic" com "Voltar ao LigaMagic Deckbuilder Enhancer"
 ```
 
 Esses scripts ainda acessam a API real do Scryfall para enriquecer as cartas do deck de exemplo. O enriquecimento é feito em lote (`ScryfallClient.lookupCards`, em `src/lib/scryfall/client.ts`) contra o endpoint `/cards/collection` do Scryfall — um deck de ~90 cartas resolve em um punhado de requisições, não uma por carta, bem dentro do limite de uso justo do Scryfall (menos de 10 requisições/segundo). Uma busca fuzzy por carta individual (`/cards/named?fuzzy=`) só roda como alternativa para o que a chamada em lote não conseguiu resolver diretamente, então raramente é exercitada na prática.

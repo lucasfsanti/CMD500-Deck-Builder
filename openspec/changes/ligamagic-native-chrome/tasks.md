@@ -14,7 +14,7 @@
 ## 3. Format and export
 
 - [x] 3.1 Remove the format select and `format-storage`; legality follows the deck's saved format, falling back to Commander 500 with a note. Verify: unit tests for Commander 500 vs Duel and the fallback; `verify-legality.mjs` loads one page per format.
-- [x] 3.2 Remove `ExportMenu`, clipboard/download helpers, the two export generators, `verify-export.mjs`, and the design-system export and preview. Verify: `npm run typecheck`, `npm test`; no `c500-export` left in the UI.
+- [x] 3.2 Remove `ExportMenu`, clipboard/download helpers, the two export generators, `verify-export.mjs`, and the design-system export and preview. Verify: `npm run typecheck`, `npm test`; no `lmde-export` left in the UI.
 
 ## 4. Harness, demo and docs
 

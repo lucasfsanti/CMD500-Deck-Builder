@@ -1,8 +1,8 @@
-# design-sync notes — CMD500 Deck Builder
+# design-sync notes — LigaMagic Deckbuilder Enhancer
 
 ## Repo shape
 
-This repo is a single Chrome-extension app (CMD500 Deck Builder), not a
+This repo is a single Chrome-extension app (LigaMagic Deckbuilder Enhancer), not a
 published component library — there is no root `package.json`, no
 Storybook, and `extension/src/ui/components` was never meant to be
 consumed outside this extension. At the user's explicit request, a new
@@ -15,7 +15,7 @@ extension's real components is picked up automatically on the next
 
 ## Build
 
-- `design-system/package.json` → `cmd500-design-system`, private, built
+- `design-system/package.json` → `ligamagic-deckbuilder-enhancer-design-system`, private, built
   with `npm run build` (esbuild bundle + `tsc --emitDeclarationOnly`).
 - `cfg.pkg` / `--entry` point at `design-system/dist/index.js`; `cfg.tsconfig`
   is `tsconfig.json` (package-relative — do NOT prefix with `design-system/`,
@@ -29,7 +29,7 @@ extension's real components is picked up automatically on the next
 
 ## Known render warns
 
-- `[FONT_MISSING]` for "Open Sans": `--c500-font-body` names LigaMagic's
+- `[FONT_MISSING]` for "Open Sans": `--lmde-font-body` names LigaMagic's
   typeface, which the extension inherits from LigaMagic's own page and
   never downloads (ligamagic-visual-identity design Decision 4). No
   `@font-face` should ever be added for this. The DS pane rendering it with

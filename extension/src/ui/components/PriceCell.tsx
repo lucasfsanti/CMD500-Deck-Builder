@@ -11,7 +11,7 @@ export interface PriceCellProps {
   /** Display name used in the editor's aria-label. */
   name: string;
   overBudget?: boolean;
-  /** Base class for the read-only element (e.g. "c500-card__price" or "c500-tile__price"); the unknown/over-budget modifiers are appended the same way in both views. */
+  /** Base class for the read-only element (e.g. "lmde-card__price" or "lmde-tile__price"); the unknown/over-budget modifiers are appended the same way in both views. */
   className: string;
   /** "span" for CardRow's inline row, "div" for CardVisualTile's tile layout. */
   as?: "span" | "div";
@@ -32,7 +32,7 @@ export function PriceCell({ card, name, overBudget, className, as = "span", titl
   const [draft, setDraft] = useState("");
 
   const unknown = card.pageLowestPrice === undefined;
-  const displayClassName = `${className}${unknown ? " c500-card__price--unknown" : ""}${overBudget ? " c500-card__price--over-budget" : ""}`;
+  const displayClassName = `${className}${unknown ? " lmde-card__price--unknown" : ""}${overBudget ? " lmde-card__price--over-budget" : ""}`;
 
   function startEditing() {
     if (!onPriceChange) return;
@@ -59,7 +59,7 @@ export function PriceCell({ card, name, overBudget, className, as = "span", titl
         type="number"
         min={0}
         step="0.01"
-        className="c500-price-input"
+        className="lmde-price-input"
         value={draft}
         autoFocus
         onClick={(e) => e.stopPropagation()}

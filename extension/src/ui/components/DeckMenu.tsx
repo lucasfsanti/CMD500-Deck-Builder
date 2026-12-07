@@ -72,11 +72,11 @@ export function DeckMenu({ readEntries }: DeckMenuProps) {
   }
 
   return (
-    <div className="c500-deck-menu" ref={rootRef} onKeyDown={open ? onKeyDown : undefined}>
+    <div className="lmde-deck-menu" ref={rootRef} onKeyDown={open ? onKeyDown : undefined}>
       <button
         ref={buttonRef}
         type="button"
-        className="c500-deck-menu__button"
+        className="lmde-deck-menu__button"
         aria-label="Menu do deck"
         title="Menu do deck"
         aria-haspopup="menu"
@@ -86,32 +86,32 @@ export function DeckMenu({ readEntries }: DeckMenuProps) {
         <MenuIcon />
       </button>
       {open && (
-        <div className="c500-deck-menu__list" role="menu" aria-label="Menu do deck">
-          {entries.length === 0 && <div className="c500-deck-menu__empty">Menu do deck indisponível nesta página.</div>}
+        <div className="lmde-deck-menu__list" role="menu" aria-label="Menu do deck">
+          {entries.length === 0 && <div className="lmde-deck-menu__empty">Menu do deck indisponível nesta página.</div>}
           {entries.map((entry) =>
             entry.children ? (
-              <div key={entry.label} className="c500-deck-menu__group">
+              <div key={entry.label} className="lmde-deck-menu__group">
                 <button
                   type="button"
                   role="menuitem"
                   aria-haspopup="menu"
                   aria-expanded={openSub === entry.label}
-                  className="c500-deck-menu__item c500-deck-menu__item--sub"
+                  className="lmde-deck-menu__item lmde-deck-menu__item--sub"
                   onClick={() => setOpenSub((prev) => (prev === entry.label ? undefined : entry.label))}
                 >
                   {entry.label}
-                  <span className="c500-deck-menu__arrow" aria-hidden="true">
+                  <span className="lmde-deck-menu__arrow" aria-hidden="true">
                     {openSub === entry.label ? "▾" : "›"}
                   </span>
                 </button>
                 {openSub === entry.label && (
-                  <div className="c500-deck-menu__sub" role="menu" aria-label={entry.label}>
+                  <div className="lmde-deck-menu__sub" role="menu" aria-label={entry.label}>
                     {entry.children.map((child) => (
                       <button
                         key={child.label}
                         type="button"
                         role="menuitem"
-                        className="c500-deck-menu__item"
+                        className="lmde-deck-menu__item"
                         onClick={() => activate(child)}
                       >
                         {child.label}
@@ -125,7 +125,7 @@ export function DeckMenu({ readEntries }: DeckMenuProps) {
                 key={entry.label}
                 type="button"
                 role="menuitem"
-                className="c500-deck-menu__item"
+                className="lmde-deck-menu__item"
                 onClick={() => activate(entry)}
               >
                 {entry.label}

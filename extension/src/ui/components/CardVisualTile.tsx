@@ -39,34 +39,34 @@ function CardVisualTileContent({
 
   return (
     <>
-      <div className="c500-tile__art">
+      <div className="lmde-tile__art">
         {imageUrl ? (
-          <img src={imageUrl} alt={name} className="c500-tile__img" />
+          <img src={imageUrl} alt={name} className="lmde-tile__img" />
         ) : (
           <div
-            className={`c500-tile__placeholder${artUnresolved ? " c500-tile__placeholder--unresolved" : ""}`}
+            className={`lmde-tile__placeholder${artUnresolved ? " lmde-tile__placeholder--unresolved" : ""}`}
           >
             {name}
           </div>
         )}
         {illegal && (
-          <span className="c500-card__badge c500-card__badge--illegal" title="Ilegal neste formato" />
+          <span className="lmde-card__badge lmde-card__badge--illegal" title="Ilegal neste formato" />
         )}
         {flagged && (
-          <span className="c500-card__flag" role="img" title={FLAG_TITLE} aria-label={FLAG_TITLE}>
+          <span className="lmde-card__flag" role="img" title={FLAG_TITLE} aria-label={FLAG_TITLE}>
             !
           </span>
         )}
-        {onOpenMenu && <CardMenuButton name={name} className="c500-tile__menu" onOpen={onOpenMenu} />}
+        {onOpenMenu && <CardMenuButton name={name} className="lmde-tile__menu" onOpen={onOpenMenu} />}
       </div>
-      <div className="c500-tile__footer">
+      <div className="lmde-tile__footer">
         <QuantityField card={card} name={name} onQuantityChange={isCommanderZone(card.zone) ? undefined : onQuantityChange} />
         {!basicLand && (
           <PriceCell
             card={card}
             name={name}
             overBudget={overBudget}
-            className="c500-tile__price"
+            className="lmde-tile__price"
             as="div"
             onPriceChange={onPriceChange}
           />
@@ -115,7 +115,7 @@ export function CardVisualTile({
 }: CardVisualTileProps) {
   if (dragOverlay) {
     return (
-      <div className={`c500-tile${className ? ` ${className}` : ""}`}>
+      <div className={`lmde-tile${className ? ` ${className}` : ""}`}>
         <CardVisualTileContent
           card={card}
           illegal={illegal}
@@ -141,7 +141,7 @@ export function CardVisualTile({
   return (
     <div
       ref={setNodeRef}
-      className={`c500-tile${isDragging ? " c500-tile--dragging" : ""}${className ? ` ${className}` : ""}`}
+      className={`lmde-tile${isDragging ? " lmde-tile--dragging" : ""}${className ? ` ${className}` : ""}`}
       style={sortableStyle}
       onPointerEnter={onHover ? () => onHover(card) : undefined}
       {...listeners}

@@ -1,4 +1,4 @@
-import { BarChart, manaCurveBuckets, colorBuckets, typeBuckets } from "cmd500-design-system";
+import { BarChart, manaCurveBuckets, colorBuckets, typeBuckets } from "ligamagic-deckbuilder-enhancer-design-system";
 import { mainDeck } from "./_fixtures";
 
 export function ManaCurve() {

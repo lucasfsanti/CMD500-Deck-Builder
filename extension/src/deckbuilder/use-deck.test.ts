@@ -504,7 +504,7 @@ describe("useDeck save (ligamagic-deck-save)", () => {
       result.current.startSave();
     });
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
-    expect(JSON.parse(storage.data.get("cmd500:pendingSave:42") ?? "null")).toMatchObject({ status: "submitted", manualPrices: { "Sol Ring": 3.5 } });
+    expect(JSON.parse(storage.data.get("ligamagic-deckbuilder-enhancer:pendingSave:42") ?? "null")).toMatchObject({ status: "submitted", manualPrices: { "Sol Ring": 3.5 } });
     expect(result.current.saving).toBe(true);
   });
 
@@ -552,7 +552,7 @@ describe("useDeck save (ligamagic-deck-save)", () => {
     });
     expect(started).toBe(true);
     expect(navigate).toHaveBeenCalledWith("https://www.ligamagic.com.br/?view=dks/editar&id=42");
-    const entry = JSON.parse(storage.data.get("cmd500:pendingSave:42") ?? "null");
+    const entry = JSON.parse(storage.data.get("ligamagic-deckbuilder-enhancer:pendingSave:42") ?? "null");
     expect(entry).toMatchObject({
       createdAt: 5000,
       status: "pending",
@@ -565,7 +565,7 @@ describe("useDeck save (ligamagic-deck-save)", () => {
 
   it("after a successful save, takes the fresh capture as clean and keeps manual prices", async () => {
     const storage = memoryStorage();
-    storage.setItem("cmd500:pendingSave:42", JSON.stringify({
+    storage.setItem("ligamagic-deckbuilder-enhancer:pendingSave:42", JSON.stringify({
       createdAt: 1, status: "submitted", lists: { commander: "", partner: "", main: "", side: "", maybe: "" }, workingCopy: [], manualPrices: { "Sol Ring": 3.5 },
     }));
     const { result } = await renderDeck(storage);
@@ -584,7 +584,7 @@ describe("useDeck save (ligamagic-deck-save)", () => {
       { ...captured("c3", "Ponder", "sideboard"), enrichment: undefined, enrichmentStatus: "pending" },
       { ...captured("c5", "Forest", "mainDeck", { quantity: 10 }), enrichment: undefined, enrichmentStatus: "pending" },
     ];
-    storage.setItem("cmd500:pendingSave:42", JSON.stringify({
+    storage.setItem("ligamagic-deckbuilder-enhancer:pendingSave:42", JSON.stringify({
       createdAt: 1, status: "restore", lists: { commander: "", partner: "", main: "", side: "", maybe: "" }, workingCopy: working, manualPrices: {},
     }));
     const { result } = await renderDeck(storage);
@@ -603,7 +603,7 @@ describe("useDeck save (ligamagic-deck-save)", () => {
 
   it("leaves a still-pending entry alone on the deck page", async () => {
     const storage = memoryStorage();
-    storage.setItem("cmd500:pendingSave:42", JSON.stringify({
+    storage.setItem("ligamagic-deckbuilder-enhancer:pendingSave:42", JSON.stringify({
       createdAt: 1, status: "pending", lists: { commander: "", partner: "", main: "", side: "", maybe: "" }, workingCopy: [], manualPrices: {},
     }));
     const { result } = await renderDeck(storage);

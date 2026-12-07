@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md for motivation. `.c500-hover-preview` (`panel.css:399-411`) is a fixed-size floating `<div>` positioned via inline `left`/`top` from the pointer, currently `width: 210px; height: 294px`.
+See proposal.md for motivation. `.lmde-hover-preview` (`panel.css:399-411`) is a fixed-size floating `<div>` positioned via inline `left`/`top` from the pointer, currently `width: 210px; height: 294px`.
 
 ## Goals / Non-Goals
 

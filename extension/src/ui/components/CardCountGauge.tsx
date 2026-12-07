@@ -15,23 +15,23 @@ export function CardCountGauge({ cardCount }: CardCountGaugeProps) {
   const dash = fraction * CIRCUMFERENCE;
 
   return (
-    <div className={`c500-gauge${cardCount.isOverCap ? " c500-gauge--over" : ""}`}>
-      <svg className="c500-gauge__dial" width="48" height="28" viewBox="0 0 48 28">
+    <div className={`lmde-gauge${cardCount.isOverCap ? " lmde-gauge--over" : ""}`}>
+      <svg className="lmde-gauge__dial" width="48" height="28" viewBox="0 0 48 28">
         <path
-          className="c500-gauge__arc-track"
+          className="lmde-gauge__arc-track"
           d={`M 6 24 A ${RADIUS} ${RADIUS} 0 0 1 42 24`}
         />
         <path
-          className="c500-gauge__arc-fill"
+          className="lmde-gauge__arc-fill"
           d={`M 6 24 A ${RADIUS} ${RADIUS} 0 0 1 42 24`}
           strokeDasharray={`${dash} ${CIRCUMFERENCE}`}
         />
       </svg>
-      <div className="c500-gauge__body">
-        <div className="c500-gauge__amount">{cardCount.total}</div>
-        <div className="c500-gauge__cap">de {cardCount.cap} cartas</div>
+      <div className="lmde-gauge__body">
+        <div className="lmde-gauge__amount">{cardCount.total}</div>
+        <div className="lmde-gauge__cap">de {cardCount.cap} cartas</div>
         {cardCount.isOverCap && (
-          <div className="c500-gauge__over-note">{cardCount.overAmount} acima</div>
+          <div className="lmde-gauge__over-note">{cardCount.overAmount} acima</div>
         )}
       </div>
     </div>

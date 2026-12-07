@@ -2,7 +2,7 @@
 
 See proposal.md - Why for the motivation. Relevant current-state facts:
 
-- The UI brand mark ("CMD500 Deckbuilder" wordmark, gold badge) already exists in the header per the archived `deckbuilder-branding` change; only the textual name (manifest, package.json, README titles) hasn't caught up.
+- The UI brand mark ("LigaMagic Deckbuilder Enhancer" wordmark, gold badge) already exists in the header per the archived `deckbuilder-branding` change; only the textual name (manifest, package.json, README titles) hasn't caught up.
 - The UI and README body are Portuguese-only by deliberate prior decision ("Português brasileiro fixo na interface" in the current README) — the entire user base captures decks from a Portuguese-language site.
 - No `LICENSE` file exists in the repo today; the user has chosen **GPL-3.0**.
 - `extension/README.md` is the canonical build/dev doc (install, load-unpacked, tests, Playwright verification scripts, banlist update procedure) and is out of scope here beyond its title — the proposal only renames its H1.
@@ -11,7 +11,7 @@ See proposal.md - Why for the motivation. Relevant current-state facts:
 ## Goals / Non-Goals
 
 **Goals:**
-- One consistent name (`CMD500 Deck Builder - LigaMagic Deck Enhancer`) everywhere it's user-visible or store-visible.
+- One consistent name (`LigaMagic Deckbuilder Enhancer`) everywhere it's user-visible or store-visible.
 - A README that reads as an end-user pitch first, technical reference second — without duplicating content that already lives elsewhere (each change's own `design.md` under `openspec/changes/`, and `extension/README.md`'s existing build/test docs).
 - A GPL-3.0 `LICENSE` file and a short README section pointing to it.
 - A separate, store-dashboard-ready listing text, since it has different constraints (character limits, no markdown, needs a non-affiliation/privacy paragraph) than the README and isn't part of the shipped extension bundle.
@@ -25,7 +25,7 @@ See proposal.md - Why for the motivation. Relevant current-state facts:
 
 ## Decisions
 
-**Manifest/store title stays English; UI and README body stay Portuguese.** The user's requested name (`CMD500 Deck Builder - LigaMagic Deck Enhancer`) is in English and reads as the deliberate public brand name, while every other user-facing string in the extension is Portuguese by prior, unreversed decision. Splitting them isn't inconsistent — the manifest `name` is what Chrome/Firefox/Edge show in *their* UI (store listing, toolbar tooltip, extensions page), which is reasonably bilingual/English-leaning audience, whereas the in-app UI only ever runs against a Portuguese-language site for a Portuguese-language user base. Alternative considered: translate the brand name to Portuguese too — rejected because the user supplied the English name verbatim as *the* name to rename to, not as a description to translate.
+**Manifest/store title stays English; UI and README body stay Portuguese.** The user's requested name (`LigaMagic Deckbuilder Enhancer`) is in English and reads as the deliberate public brand name, while every other user-facing string in the extension is Portuguese by prior, unreversed decision. Splitting them isn't inconsistent — the manifest `name` is what Chrome/Firefox/Edge show in *their* UI (store listing, toolbar tooltip, extensions page), which is reasonably bilingual/English-leaning audience, whereas the in-app UI only ever runs against a Portuguese-language site for a Portuguese-language user base. Alternative considered: translate the brand name to Portuguese too — rejected because the user supplied the English name verbatim as *the* name to rename to, not as a description to translate.
 
 **The store listing text is a separate file (`store-listing.md`) inside the change folder, not a section of `README.md`.** A Chrome Web Store summary field has a hard ~132-character limit and no markdown; pasting a README section into it verbatim would silently truncate or carry broken formatting. Keeping it separate also makes clear it's not shipped in the extension bundle and not meant to be read on GitHub — it is a reference doc for pasting into three different dashboards. Alternative considered: derive it live from the README each time — rejected as unnecessary process for a one-time (plus rare update) copy-paste artifact.
 

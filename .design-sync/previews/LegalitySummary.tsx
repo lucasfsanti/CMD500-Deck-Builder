@@ -1,4 +1,4 @@
-import { LegalitySummary } from "cmd500-design-system";
+import { LegalitySummary } from "ligamagic-deckbuilder-enhancer-design-system";
 import { illegalCardIds } from "./_fixtures";
 
 export function AllLegal() {

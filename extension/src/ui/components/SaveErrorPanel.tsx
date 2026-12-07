@@ -35,16 +35,16 @@ export function SaveErrorPanel({ error, onOpenEditor, onDismiss }: SaveErrorPane
   const message = rejected?.message;
   const lines = rejected?.lines ?? [];
   return (
-    <section className="c500-save-error" role="alert" aria-labelledby="c500-save-error-title">
-      <div className="c500-save-error__body">
-        <h2 id="c500-save-error-title" className="c500-save-error__title">
+    <section className="lmde-save-error" role="alert" aria-labelledby="lmde-save-error-title">
+      <div className="lmde-save-error__body">
+        <h2 id="lmde-save-error-title" className="lmde-save-error__title">
           {rejected ? "O LigaMagic não salvou o deck" : "O deck não foi salvo"}
         </h2>
         {message && (
-          <div className="c500-save-error__message">
+          <div className="lmde-save-error__message">
             {message.title && <strong>{message.title}: </strong>}
             {message.lines.map((line, i) => (
-              <span key={i} className="c500-save-error__line">
+              <span key={i} className="lmde-save-error__line">
                 {line}
               </span>
             ))}
@@ -52,21 +52,21 @@ export function SaveErrorPanel({ error, onOpenEditor, onDismiss }: SaveErrorPane
         )}
         {lines.length > 0 && <FlaggedLines lines={lines} />}
         {rejected && !message && lines.length === 0 && (
-          <p className="c500-save-error__message">O LigaMagic não aceitou o deck e não informou o motivo.</p>
+          <p className="lmde-save-error__message">O LigaMagic não aceitou o deck e não informou o motivo.</p>
         )}
-        {error.kind === "unavailable" && <p className="c500-save-error__message">{UNAVAILABLE_TEXT[error.reason]}</p>}
-        <p className="c500-save-error__hint">Suas alterações continuam aqui, não salvas.</p>
+        {error.kind === "unavailable" && <p className="lmde-save-error__message">{UNAVAILABLE_TEXT[error.reason]}</p>}
+        <p className="lmde-save-error__hint">Suas alterações continuam aqui, não salvas.</p>
       </div>
-      <div className="c500-save-error__actions">
+      <div className="lmde-save-error__actions">
         <button
           type="button"
-          className="c500-save-error__open"
+          className="lmde-save-error__open"
           title="Abre o editor do LigaMagic nesta aba, preenchido com este deck, e salva por lá"
           onClick={onOpenEditor}
         >
           Abrir no editor do LigaMagic
         </button>
-        <button type="button" className="c500-save-error__close" onClick={onDismiss}>
+        <button type="button" className="lmde-save-error__close" onClick={onDismiss}>
           Fechar
         </button>
       </div>
@@ -76,12 +76,12 @@ export function SaveErrorPanel({ error, onOpenEditor, onDismiss }: SaveErrorPane
 
 function FlaggedLines({ lines }: { lines: FlaggedLine[] }) {
   return (
-    <div className="c500-save-error__flagged">
+    <div className="lmde-save-error__flagged">
       <span>Linhas que o LigaMagic não reconheceu:</span>
       <ul>
         {lines.map((line) => (
           <li key={`${line.list}-${line.index}`}>
-            <span className="c500-save-error__zone">{LIST_LABELS[line.list]}</span> {line.text}
+            <span className="lmde-save-error__zone">{LIST_LABELS[line.list]}</span> {line.text}
           </li>
         ))}
       </ul>

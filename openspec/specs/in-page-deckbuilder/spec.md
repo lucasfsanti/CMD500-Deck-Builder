@@ -29,10 +29,10 @@ While the deckbuilder view is shown, LigaMagic's own page SHALL remain loaded an
 - **THEN** the deckbuilder renders with its own theme, fonts and layout, identical to how it renders without LigaMagic's styles
 
 ### Requirement: User can switch between the deckbuilder and the original page
-The deckbuilder header SHALL provide a "Ver página original" control that hides the deckbuilder and reveals LigaMagic's own page without reloading it. While the original page is shown, a floating "Abrir CMD500" button SHALL return to the deckbuilder. Switching in either direction SHALL keep the deckbuilder's working copy of the deck, including unsaved edits.
+The deckbuilder header SHALL provide a "Ver página original" control that hides the deckbuilder and reveals LigaMagic's own page without reloading it. While the original page is shown, a floating "Abrir LigaMagic Deckbuilder Enhancer" button SHALL return to the deckbuilder. Switching in either direction SHALL keep the deckbuilder's working copy of the deck, including unsaved edits.
 
 #### Scenario: User switches to the original page and back
-- **WHEN** the user has made an unsaved edit in the deckbuilder, clicks "Ver página original", then clicks "Abrir CMD500"
+- **WHEN** the user has made an unsaved edit in the deckbuilder, clicks "Ver página original", then clicks "Abrir LigaMagic Deckbuilder Enhancer"
 - **THEN** LigaMagic's page is shown without reloading in between, and on return the deckbuilder shows the deck including the earlier edit
 
 ### Requirement: Extension needs no toolbar interaction
@@ -51,7 +51,7 @@ The user's latest choice between the deckbuilder view and the original page SHAL
 
 #### Scenario: User previously chose the original page
 - **WHEN** the user switched to the original page, then later opens a different LigaMagic deck page
-- **THEN** the original page is shown, with the floating "Abrir CMD500" button
+- **THEN** the original page is shown, with the floating "Abrir LigaMagic Deckbuilder Enhancer" button
 
 ### Requirement: Each page's deckbuilder is scoped to that page's deck
 When several LigaMagic deck pages are open in different tabs, each tab's deckbuilder SHALL show only its own page's deck, with no data shared between them other than global preferences (such as name language and view choice).

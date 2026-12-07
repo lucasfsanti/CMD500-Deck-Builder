@@ -21,5 +21,5 @@ _None._ No existing capability's requirements change; this adds a new, independe
 
 - **Code**: `extension/src/tab/TabRoot.tsx` (theme state, toggle control), `extension/src/ui/panel.css` (new light-mode token block, OS-preference media query, manual-override selector) — likely a new small hook (e.g. `use-theme-preference.ts`) to keep the `chrome.storage` read/write and `prefers-color-scheme` listening logic out of `TabRoot.tsx` itself, matching the codebase's existing pattern of extracting stateful concerns into `tab/use-*.ts` hooks (`use-tab-deck`, `use-source-tab-status`, etc.).
 - **Storage**: one new `chrome.storage.local` key for the persisted theme preference; no changes to existing stored data shapes.
-- **Tests**: new tests for the toggle control and the theme-preference hook; existing tests are unaffected since they don't assert on `.c500-tab`'s color values.
+- **Tests**: new tests for the toggle control and the theme-preference hook; existing tests are unaffected since they don't assert on `.lmde-tab`'s color values.
 - **No dependency, manifest, or API changes** — `chrome.storage.local` is already used elsewhere and needs no new permission.

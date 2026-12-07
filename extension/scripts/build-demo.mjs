@@ -31,7 +31,3 @@ await esbuild.build({
 });
 
 cpSync(path.join(extensionRoot, "demo/index.html"), path.join(outdir, "index.html"));
-mkdirSync(path.join(outdir, "icons"), { recursive: true });
-for (const icon of ["icon16.png", "icon48.png", "icon128.png"]) {
-  cpSync(path.join(extensionRoot, "public/icons", icon), path.join(outdir, "icons", icon));
-}

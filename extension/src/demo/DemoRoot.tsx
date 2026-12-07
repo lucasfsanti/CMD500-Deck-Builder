@@ -87,25 +87,25 @@ export function DemoRoot() {
   }
 
   return (
-    <div className="c500-tab">
+    <div className="lmde-tab">
       {/* The demo has no LigaMagic page around it: the orange header stands
           in for LigaMagic's own site header. */}
-      <header className="c500-tab__header">
-        <h1 className="c500-tab__wordmark">Deckbuilder Enhancer</h1>
-        <span className="c500-demo__badge">Live Demo</span>
+      <header className="lmde-tab__header">
+        <h1 className="lmde-tab__wordmark">Deckbuilder Enhancer</h1>
+        <span className="lmde-demo__badge">Live Demo</span>
       </header>
 
       {/* The same deck bar as the extension's. */}
-      <div className="c500-deckbar">
-        <div className="c500-deckbar__title">
-          <span className="c500-deckbar__name">Deck de demonstração</span>
+      <div className="lmde-deckbar">
+        <div className="lmde-deckbar__title">
+          <span className="lmde-deckbar__name">Deck de demonstração</span>
           {/* The extension follows the format the deck is saved with on
               LigaMagic; the demo deck is a Commander 500 deck. */}
-          <span className="c500-deckbar__format">{format.label}</span>
+          <span className="lmde-deckbar__format">{format.label}</span>
         </div>
       </div>
 
-      <div className="c500-tab__body">
+      <div className="lmde-tab__body">
         <DeckToolbar
           filterText={filterText}
           onFilterTextChange={setFilterText}
@@ -152,9 +152,9 @@ export function DemoRoot() {
             <DragOverlay dropAnimation={null}>
             {draggedCard &&
               (viewMode === "visual" ? (
-                <CardVisualTile card={draggedCard} nameLanguage={nameLanguage} dragOverlay className="c500-drag-overlay" />
+                <CardVisualTile card={draggedCard} nameLanguage={nameLanguage} dragOverlay className="lmde-drag-overlay" />
               ) : (
-                <CardRow card={draggedCard} nameLanguage={nameLanguage} dragOverlay className="c500-drag-overlay" />
+                <CardRow card={draggedCard} nameLanguage={nameLanguage} dragOverlay className="lmde-drag-overlay" />
               ))}
           </DragOverlay>
         </DndContext>

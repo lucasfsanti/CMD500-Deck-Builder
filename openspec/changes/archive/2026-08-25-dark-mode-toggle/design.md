@@ -14,7 +14,7 @@ See proposal.md - Why for the motivation. Relevant current-state facts:
 - Theme resolution that layers cleanly: explicit user choice > OS preference > dark fallback, with no flash-of-wrong-theme on load.
 
 **Non-Goals:**
-- No per-component light/dark variants beyond CSS custom properties — every component already reads color exclusively through `--c500-*` tokens, so no component file needs to change, only `panel.css`'s token layer and one new toggle control.
+- No per-component light/dark variants beyond CSS custom properties — every component already reads color exclusively through `--lmde-*` tokens, so no component file needs to change, only `panel.css`'s token layer and one new toggle control.
 - No system-theme change-tracking once a manual choice exists — per the spec's "Manual theme choice persists and overrides OS preference" requirement, a live OS theme change after a manual pick should NOT flip the panel; only the pre-manual-choice state listens to `prefers-color-scheme` live.
 
 ## Decisions
@@ -26,28 +26,28 @@ See proposal.md - Why for the motivation. Relevant current-state facts:
 
 This mirrors a well-established three-layer theming pattern (default tokens → OS-preference media query → explicit override attribute) rather than inventing a bespoke scheme.
 
-**`data-theme` lives on `document.documentElement`, set by a new `useThemePreference` hook.** Not on `.c500-tab` itself — `document.documentElement` is what the `:root` CSS selector actually matches. The hook's initial React state already guesses from `matchMedia` synchronously (before any effect runs) to minimize a flash of the wrong theme; an effect then syncs `theme` to the DOM attribute on mount and on every change. The hook persists via the existing `KeyValueStore` interface (`ChromeLocalStore` by default, matching `format-storage.ts`'s pattern — see Context above), not a bespoke storage type. Resolution order: stored preference, if any → live `matchMedia('(prefers-color-scheme: light)')` result, if no stored preference → `"dark"` fallback if `matchMedia` itself is unavailable. While no manual preference is stored, the hook keeps listening to the media query's `change` event so the panel tracks a live OS theme change; once the user toggles (or a stored preference loads), that listener is torn down (per the Non-Goal above) and only the stored value matters from then on.
+**`data-theme` lives on `document.documentElement`, set by a new `useThemePreference` hook.** Not on `.lmde-tab` itself — `document.documentElement` is what the `:root` CSS selector actually matches. The hook's initial React state already guesses from `matchMedia` synchronously (before any effect runs) to minimize a flash of the wrong theme; an effect then syncs `theme` to the DOM attribute on mount and on every change. The hook persists via the existing `KeyValueStore` interface (`ChromeLocalStore` by default, matching `format-storage.ts`'s pattern — see Context above), not a bespoke storage type. Resolution order: stored preference, if any → live `matchMedia('(prefers-color-scheme: light)')` result, if no stored preference → `"dark"` fallback if `matchMedia` itself is unavailable. While no manual preference is stored, the hook keeps listening to the media query's `change` event so the panel tracks a live OS theme change; once the user toggles (or a stored preference loads), that listener is torn down (per the Non-Goal above) and only the stored value matters from then on.
 
-**New light-mode tokens** (contrast-checked at ≥4.5:1 against both `--c500-bg` and `--c500-bg-raised`, same bar the dark palette's own comment holds itself to):
+**New light-mode tokens** (contrast-checked at ≥4.5:1 against both `--lmde-bg` and `--lmde-bg-raised`, same bar the dark palette's own comment holds itself to):
 
 | Token | Dark (existing) | Light (new) | vs bg | vs bg-raised |
 |---|---|---|---|---|
-| `--c500-text` | `#e8e6e3` | `#1a1a1d` | 14.6:1 | 17.4:1 |
-| `--c500-text-soft` | `#8f8d89` | `#6b6a68` | 4.5:1 | 5.4:1 |
-| `--c500-bg` | `#17171b` | `#ecebe7` | — | — |
-| `--c500-bg-raised` | `#1f1f24` | `#ffffff` | — | — |
-| `--c500-line` | `#2c2c32` | `#d8d6d1` | (hairline border, not text — no contrast bar) | |
-| `--c500-mana-w` | `#cfc6b8` | `#726451` | 4.8:1 | 5.7:1 |
-| `--c500-mana-u` | `#7897b3` | `#3f6a8a` | 4.8:1 | 5.8:1 |
-| `--c500-mana-b` | `#9b87a8` | `#5b4a66` | 6.7:1 | 8.0:1 |
-| `--c500-mana-r` | `#c17662` | `#a1503c` | 4.7:1 | 5.6:1 |
-| `--c500-mana-g` | `#6b9080` | `#3f6d5a` | 5.0:1 | 5.9:1 |
-| `--c500-mana-gold` | `#c9a463` | `#7f5e26` | 5.0:1 | 6.0:1 |
-| `--c500-mana-c` | `#9a958a` | `#6e6a60` | 4.5:1 | 5.4:1 |
-| `--c500-mana-land` | `#a68a6b` | `#7a5f43` | 5.0:1 | 5.9:1 |
-| `--c500-price` | `#d1a866` | `#7a5b19` | 5.3:1 | 6.3:1 |
-| `--c500-status-good-soft` | `rgba(107,144,128,0.16)` | `rgba(63,109,90,0.14)` | (soft background tint, not text) | |
-| `--c500-status-bad-soft` | `rgba(193,118,98,0.16)` | `rgba(161,80,60,0.14)` | (soft background tint, not text) | |
+| `--lmde-text` | `#e8e6e3` | `#1a1a1d` | 14.6:1 | 17.4:1 |
+| `--lmde-text-soft` | `#8f8d89` | `#6b6a68` | 4.5:1 | 5.4:1 |
+| `--lmde-bg` | `#17171b` | `#ecebe7` | — | — |
+| `--lmde-bg-raised` | `#1f1f24` | `#ffffff` | — | — |
+| `--lmde-line` | `#2c2c32` | `#d8d6d1` | (hairline border, not text — no contrast bar) | |
+| `--lmde-mana-w` | `#cfc6b8` | `#726451` | 4.8:1 | 5.7:1 |
+| `--lmde-mana-u` | `#7897b3` | `#3f6a8a` | 4.8:1 | 5.8:1 |
+| `--lmde-mana-b` | `#9b87a8` | `#5b4a66` | 6.7:1 | 8.0:1 |
+| `--lmde-mana-r` | `#c17662` | `#a1503c` | 4.7:1 | 5.6:1 |
+| `--lmde-mana-g` | `#6b9080` | `#3f6d5a` | 5.0:1 | 5.9:1 |
+| `--lmde-mana-gold` | `#c9a463` | `#7f5e26` | 5.0:1 | 6.0:1 |
+| `--lmde-mana-c` | `#9a958a` | `#6e6a60` | 4.5:1 | 5.4:1 |
+| `--lmde-mana-land` | `#a68a6b` | `#7a5f43` | 5.0:1 | 5.9:1 |
+| `--lmde-price` | `#d1a866` | `#7a5b19` | 5.3:1 | 6.3:1 |
+| `--lmde-status-good-soft` | `rgba(107,144,128,0.16)` | `rgba(63,109,90,0.14)` | (soft background tint, not text) | |
+| `--lmde-status-bad-soft` | `rgba(193,118,98,0.16)` | `rgba(161,80,60,0.14)` | (soft background tint, not text) | |
 | `color-scheme` | `dark` | `light` | | |
 
 Same relationship as dark mode's `bg`→`bg-raised` step (raised = visually lighter than base) is preserved: light mode's `bg` is a soft warm-cool gray and `bg-raised` is pure white, so headers/cards still read as "raised" above the page.

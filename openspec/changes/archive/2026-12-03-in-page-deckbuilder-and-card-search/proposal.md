@@ -2,7 +2,7 @@
 
 ## Why
 
-The deckbuilder lives in its own extension tab but still depends on the LigaMagic deck tab staying open, since that page is its only data source. The user ends up juggling two tabs, and when the source tab closes they're left with a frozen copy. Everything done in CMD500 also stays local: the only way to get changes back to LigaMagic is to export, open LigaMagic's editor and paste. And there's no way to add a new card at all without leaving CMD500.
+The deckbuilder lives in its own extension tab but still depends on the LigaMagic deck tab staying open, since that page is its only data source. The user ends up juggling two tabs, and when the source tab closes they're left with a frozen copy. Everything done in LigaMagic Deckbuilder Enhancer also stays local: the only way to get changes back to LigaMagic is to export, open LigaMagic's editor and paste. And there's no way to add a new card at all without leaving LigaMagic Deckbuilder Enhancer.
 
 This change renders the deckbuilder directly over the LigaMagic deck page, lets the user search for and add cards with their price shown right away, and saves the organized deck back to LigaMagic through LigaMagic's own deck editor.
 
@@ -11,7 +11,7 @@ The extension already tried an in-page UI once, as a 320px side panel, and dropp
 ## What Changes
 
 - **BREAKING**: The deckbuilder no longer opens in a separate extension tab (`tab.html`). On a LigaMagic deck view page or collection page, it renders over the page at full viewport size, inside an isolated shadow DOM, while LigaMagic's page stays loaded underneath.
-- **BREAKING**: The toolbar icon no longer does anything. All controls live on the page: a "Ver página original" control switches to LigaMagic's own page without reloading, and a floating "Abrir CMD500" button switches back. The last choice is remembered.
+- **BREAKING**: The toolbar icon no longer does anything. All controls live on the page: a "Ver página original" control switches to LigaMagic's own page without reloading, and a floating "Abrir LigaMagic Deckbuilder Enhancer" button switches back. The last choice is remembered.
 - New card search in the deckbuilder header. It returns the cards that LigaMagic's own site-wide search bar (in Marketplace mode) returns, using the same search service that bar uses, with the same pacing: at least 3 characters, a short pause after typing, one request at a time, and nothing automatic.
 - New add-to-deck: the user picks a result and a zone. The card enters the deckbuilder right away, and its lowest LigaMagic price is looked up with one request to the card's LigaMagic card page, from the per-edition prices in its inline data, so budget totals stay accurate before saving. The price is the lowest across every edition and LigaMagic variant of the card, excluding Art Cards and invalid editions such as WCD. Artwork, type and mana cost come from the existing Scryfall enrichment.
 - New "Salvar no LigaMagic": writes the deckbuilder's current deck (commander, partner, main deck, sideboard and maybeboard) into LigaMagic's own deck editor page and submits it with LigaMagic's own save button and validation. Adds, moves, quantity changes and removals all reach the user's real LigaMagic deck. Unsaved changes are shown and survive the save round trip if LigaMagic rejects it.
@@ -21,7 +21,7 @@ The extension already tried an in-page UI once, as a 320px side panel, and dropp
 
 ## Non-goals
 
-- Saving deck fields CMD500 doesn't manage (name, format, description, privacy, companion, cover card, commander printing). The save leaves LigaMagic's values for those untouched.
+- Saving deck fields LigaMagic Deckbuilder Enhancer doesn't manage (name, format, description, privacy, companion, cover card, commander printing). The save leaves LigaMagic's values for those untouched.
 - Any price lookup that isn't the single lookup for a card the user just added.
 - Adding cards or saving on collection pages.
 

@@ -158,7 +158,7 @@ describe("runEditorSave (ligamagic-deck-save, design Decision 9)", () => {
     expect(document.getElementById(SAVE_OVERLAY_ID)).toBeNull();
 
     const button = document.getElementById(SAVE_RETURN_ID)!.shadowRoot!.querySelector("button")!;
-    expect(button.textContent).toBe("Voltar ao CMD500");
+    expect(button.textContent).toBe("Voltar ao LigaMagic Deckbuilder Enhancer");
     button.click();
     expect(JSON.parse(storage.data.get(pendingSaveKey("1")) ?? "null")?.status).toBe("restore");
     expect(navigate).toHaveBeenCalledWith("https://www.ligamagic.com.br/?view=dks/deck&id=1");

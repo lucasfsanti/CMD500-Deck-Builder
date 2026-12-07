@@ -5,7 +5,7 @@
 // One small, internally-consistent "sample deck" so every card's price,
 // legality, and mana identity make sense together across every component's
 // stories, the way a real Commander 500 deck would.
-import type { DeckCard } from "cmd500-design-system";
+import type { DeckCard } from "ligamagic-deckbuilder-enhancer-design-system";
 
 function card(partial: Partial<DeckCard> & Pick<DeckCard, "id" | "name" | "zone" | "quantity">): DeckCard {
   return {

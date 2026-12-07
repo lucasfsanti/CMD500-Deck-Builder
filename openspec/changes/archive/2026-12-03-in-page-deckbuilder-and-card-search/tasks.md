@@ -17,7 +17,7 @@
 
 ## 3. View switching; remove the tab view and toolbar action
 
-- [x] 3.1 Add the global `deckbuilderView` preference (default `"deckbuilder"`), the "Ver página original" header control and the floating "Abrir CMD500" button. Verify with unit tests: the default applies when the key is absent, the choice persists on toggle, and switching back keeps a prior unsaved edit.
+- [x] 3.1 Add the global `deckbuilderView` preference (default `"deckbuilder"`), the "Ver página original" header control and the floating "Abrir LigaMagic Deckbuilder Enhancer" button. Verify with unit tests: the default applies when the key is absent, the choice persists on toggle, and switching back keeps a prior unsaved edit.
 - [x] 3.2 Remove the manifest `action` key, `handleActionClicked` and its listener, keeping `icons`. Update `service-worker.test.ts`. Verify: the tests pass and the built manifest has no `action`.
 - [x] 3.3 Delete `public/tab.html`, `src/tab/tab-entry.tsx`, `use-relayed-capture*`, `use-source-tab-status*`, `src/lib/relay/*`, the `captureUpdate` message and its handler, the `tab` build entry and `scripts/verify-tab-view*.mjs`. Add `scripts/verify-in-page-lifecycle.mjs`: two fixture deck pages in two tabs each show only their own cards. Verify: `npm run typecheck`, `npm test`, `npm run build` and the new script pass, and `grep -rn "tab.html\|captureUpdate\|sourceTabId\|onClicked" extension/src extension/scripts` returns nothing.
 - [x] 3.4 Update `README.md` and `extension/README.md`: the deckbuilder appears over the deck page, the "Ver página original" toggle, and no toolbar click. Rebuild the demo with `npm run build:demo`, adjusting `src/demo/` if it used tab-only hooks. Verify: grepping both READMEs for "própria aba", "nova aba" and "ícone" finds no stale description, and the demo build succeeds.
@@ -74,7 +74,7 @@
 
 - [x] 8.1 Add baseline/working-copy `isDirty` tracking, the unsaved-changes indicator and `beforeunload` to `use-deck` per design Decision 8. Verify with unit tests: each kind of edit marks the deck dirty, manual price edits and reorders don't, and a fresh capture is clean.
 - [x] 8.2 Implement list building and the `sessionStorage` hand-off on the deck page per design Decision 9, step 1, reusing the LigaMagic-import line generator. Verify with unit tests: commander, partner, main, Sideboard-origin and maybe cards each land in the right list.
-- [x] 8.3 Implement the editor-page runner per design Decision 9, steps 2 and 4: the new `editor` page kind, the 2-minute freshness check, field filling, `requestSubmit` with `btCadDeck`, the "Salvando no LigaMagic…" overlay, rejection detection and "Voltar ao CMD500". Verify with jsdom tests on the 5.1 fixture: fields are filled, unmanaged fields are untouched, the edition field is cleared only when the commander changes, stale or absent entries leave the page untouched, and the restore path works.
+- [x] 8.3 Implement the editor-page runner per design Decision 9, steps 2 and 4: the new `editor` page kind, the 2-minute freshness check, field filling, `requestSubmit` with `btCadDeck`, the "Salvando no LigaMagic…" overlay, rejection detection and "Voltar ao LigaMagic Deckbuilder Enhancer". Verify with jsdom tests on the 5.1 fixture: fields are filled, unmanaged fields are untouched, the edition field is cleared only when the commander changes, stale or absent entries leave the page untouched, and the restore path works.
 - [x] 8.4 Implement the return path on the deck page per design Decision 9, step 3: a submitted entry adopts the fresh capture as baseline, reapplies manual prices and shows "Deck salvo no LigaMagic", and a restore entry restores the dirty working copy. Verify with unit tests for both paths and the "Manual prices survive a save" scenario.
 - [x] 8.5 Add `scripts/verify-save.mjs`, which runs the deck page, the editor fixture with the form POST intercepted, and the redirect back. Check that the intercepted body has the expected list fields and the untouched unmanaged fields, and that the deckbuilder is clean afterwards. Verify: the script passes.
   - Done 2026-12-03. Manual prices are marked by a `manualPrice` flag that the price edit sets. The editor runner treats LigaMagic's `#popupAlertMsg` or a shown `.dks-lst-error` line marker as a rejection, as well as the editor still showing 8 s after submitting, or reloading with a submitted entry. A deck page with a returning save opens the deckbuilder even if "original" was remembered. `verify-save.mjs` stubs LigaMagic's `mydecks.saveValidation` (its scripts aren't in the fixture) and answers the POST with a page that redirects itself, because Playwright doesn't route the request a fulfilled 302 leads to. It also checks a rejected save end to end. The real-site check of the POST body and of LigaMagic's own validation stays with 9.2.
@@ -89,7 +89,7 @@
   - An added card shows its price.
   - Moving a Sideboard card and saving updates LigaMagic correctly.
   - Name, description and cover are unchanged after saving.
-  - A deliberately invalid card line shows LigaMagic's error, and "Voltar ao CMD500" restores the work.
+  - A deliberately invalid card line shows LigaMagic's error, and "Voltar ao LigaMagic Deckbuilder Enhancer" restores the work.
 
 ## Workflow follow-up
 

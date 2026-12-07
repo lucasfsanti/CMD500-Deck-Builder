@@ -74,14 +74,14 @@ function coloredCard(id: string, colorIdentity: string[]): DeckCard {
 describe("ZoneSection view-mode switching (task 4.4)", () => {
   it("defaults to List view, rendering CardRow (a name/price row, no artwork)", () => {
     const { container } = renderZone();
-    expect(container.querySelector(".c500-card")).not.toBeNull();
-    expect(container.querySelector(".c500-tile")).toBeNull();
+    expect(container.querySelector(".lmde-card")).not.toBeNull();
+    expect(container.querySelector(".lmde-tile")).toBeNull();
   });
 
   it("renders CardVisualTile artwork tiles when switched to Visual", () => {
     const { container } = renderZone("visual");
-    expect(container.querySelector(".c500-tile")).not.toBeNull();
-    expect(container.querySelector(".c500-card")).toBeNull();
+    expect(container.querySelector(".lmde-tile")).not.toBeNull();
+    expect(container.querySelector(".lmde-card")).toBeNull();
     expect(screen.getByAltText("Sol Ring")).toBeTruthy();
   });
 
@@ -105,7 +105,7 @@ describe("ZoneSection view-mode switching (task 4.4)", () => {
 
   it("still marks the drop target for drag-and-drop in Visual mode", () => {
     const { container } = renderZone("visual");
-    expect(container.querySelector(".c500-zone__dropzone")).not.toBeNull();
+    expect(container.querySelector(".lmde-zone__dropzone")).not.toBeNull();
   });
 
   it("passes onCardContextMenu through to the rendered card's menu button", () => {
@@ -203,12 +203,12 @@ describe("ZoneSection lead groups (Comandante/Comandante Parceiro inside Main De
         />
       </DndContext>,
     );
-    const labels = Array.from(container.querySelectorAll(".c500-group__label")).map((el) => el.textContent);
+    const labels = Array.from(container.querySelectorAll(".lmde-group__label")).map((el) => el.textContent);
     expect(labels).toEqual(["Comandante(1)", "Artefatos(1)"]);
     // Its own drop target, distinct from Main Deck's.
-    expect(container.querySelector(".c500-group--lead[data-zone='comandante']")).not.toBeNull();
+    expect(container.querySelector(".lmde-group--lead[data-zone='comandante']")).not.toBeNull();
     // Main Deck's header counts only its own cards.
-    expect(container.querySelector(".c500-zone__title")?.textContent).toBe("Main Deck(1)");
+    expect(container.querySelector(".lmde-zone__title")?.textContent).toBe("Main Deck(1)");
   });
 
   it("hides a lead zone that holds no card", () => {
@@ -225,7 +225,7 @@ describe("ZoneSection lead groups (Comandante/Comandante Parceiro inside Main De
       </DndContext>,
     );
     expect(screen.queryByText("Comandante Parceiro")).toBeNull();
-    expect(container.querySelector(".c500-group--lead[data-zone='comandanteParceiro']")).toBeNull();
+    expect(container.querySelector(".lmde-group--lead[data-zone='comandanteParceiro']")).toBeNull();
   });
 
   it("follows the view toggle", () => {
@@ -234,7 +234,7 @@ describe("ZoneSection lead groups (Comandante/Comandante Parceiro inside Main De
         <ZoneSection zone="mainDeck" cards={[]} viewMode="visual" leadGroups={[{ zone: "comandante", cards: [commander] }]} />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-group--lead .c500-tile")).not.toBeNull();
+    expect(container.querySelector(".lmde-group--lead .lmde-tile")).not.toBeNull();
   });
 
   it("gives the Comandante's card a menu button too", () => {
@@ -260,7 +260,7 @@ describe("ZoneSection lead groups (Comandante/Comandante Parceiro inside Main De
         <ZoneSection zone="mainDeck" cards={[]} leadGroups={[{ zone: "comandante", cards: [], showWhenEmpty: true }]} />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-group--lead[data-zone='comandante']")).not.toBeNull();
+    expect(container.querySelector(".lmde-group--lead[data-zone='comandante']")).not.toBeNull();
     expect(screen.getByText(/Arraste uma carta para cá/)).toBeTruthy();
   });
 
@@ -280,10 +280,10 @@ describe("ZoneSection lead groups (Comandante/Comandante Parceiro inside Main De
         <ZoneSection zone="mainDeck" cards={[]} onCardHover={onCardHover} leadGroups={[{ zone: "comandante", cards: [commander] }]} />
       </DndContext>,
     );
-    fireEvent.pointerEnter(container.querySelector(".c500-card")!);
+    fireEvent.pointerEnter(container.querySelector(".lmde-card")!);
     expect(onCardHover).toHaveBeenCalledWith(expect.objectContaining({ name: "Voja" }));
     // The side preview replaces the floating one at the pointer.
-    expect(container.querySelector(".c500-hover-preview")).toBeNull();
+    expect(container.querySelector(".lmde-hover-preview")).toBeNull();
   });
 });
 
@@ -294,7 +294,7 @@ describe("ZoneSection column layout", () => {
         <ZoneSection zone="maybeboard" cards={[card()]} viewMode="list" />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-zone__dropzone--columns")).not.toBeNull();
+    expect(container.querySelector(".lmde-zone__dropzone--columns")).not.toBeNull();
   });
 
   it("uses the tile grid, not columns, in Visual view", () => {
@@ -303,8 +303,8 @@ describe("ZoneSection column layout", () => {
         <ZoneSection zone="mainDeck" cards={[card()]} viewMode="visual" />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-zone__dropzone--columns")).toBeNull();
-    expect(container.querySelector(".c500-tile-grid")).not.toBeNull();
+    expect(container.querySelector(".lmde-zone__dropzone--columns")).toBeNull();
+    expect(container.querySelector(".lmde-tile-grid")).not.toBeNull();
   });
 });
 
@@ -338,7 +338,7 @@ describe("ZoneSection grouping-axis switching (task 4.2)", () => {
         <ZoneSection zone="mainDeck" cards={cards} groupingAxis="cmc" />
       </DndContext>,
     );
-    expect(screen.getByText("1", { selector: ".c500-group__label" })).toBeTruthy();
+    expect(screen.getByText("1", { selector: ".lmde-group__label" })).toBeTruthy();
     expect(screen.queryByText("Artefatos")).toBeNull();
   });
 });
@@ -351,9 +351,9 @@ describe("ZoneSection group label shows a card count (task 12.5)", () => {
         <ZoneSection zone="mainDeck" cards={cards} />
       </DndContext>,
     );
-    const label = container.querySelector(".c500-group__label");
+    const label = container.querySelector(".lmde-group__label");
     expect(label?.textContent).toBe("Artefatos(2)");
-    expect(label?.querySelector(".c500-group__count")?.textContent).toBe("(2)");
+    expect(label?.querySelector(".lmde-group__count")?.textContent).toBe("(2)");
   });
 });
 
@@ -440,8 +440,8 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
         <ZoneSection zone="mainDeck" cards={[card()]} collapsed onToggleCollapse={vi.fn()} />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-zone__dropzone")).toBeNull();
-    expect(container.querySelector(".c500-zone")?.classList.contains("c500-zone--collapsed")).toBe(true);
+    expect(container.querySelector(".lmde-zone__dropzone")).toBeNull();
+    expect(container.querySelector(".lmde-zone")?.classList.contains("lmde-zone--collapsed")).toBe(true);
   });
 
   it("toggles from anywhere on the header, the title included", () => {
@@ -452,7 +452,7 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
       </DndContext>,
     );
     fireEvent.click(screen.getByText("Main Deck"));
-    fireEvent.click(document.querySelector(".c500-zone__count")!);
+    fireEvent.click(document.querySelector(".lmde-zone__count")!);
     expect(onToggleCollapse).toHaveBeenCalledTimes(2);
   });
 
@@ -463,7 +463,7 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
       </DndContext>,
     );
     expect(screen.queryByText("Sol Ring")).toBeNull();
-    expect(container.querySelector(".c500-zone--collapsed")).not.toBeNull();
+    expect(container.querySelector(".lmde-zone--collapsed")).not.toBeNull();
 
     rerender(
       <DndContext>
@@ -472,8 +472,8 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
     );
 
     expect(screen.getByText("Sol Ring")).toBeTruthy();
-    expect(container.querySelector(".c500-zone--collapsed")).toBeNull();
-    expect(container.querySelector(".c500-zone__dropzone")).not.toBeNull();
+    expect(container.querySelector(".lmde-zone--collapsed")).toBeNull();
+    expect(container.querySelector(".lmde-zone__dropzone")).not.toBeNull();
     expect(screen.getByRole("button", { name: "recolher Main Deck" }).getAttribute("aria-expanded")).toBe(
       "true",
     );
@@ -487,11 +487,11 @@ describe("ZoneSection header layout (zone-header-and-reorder-preview)", () => {
         <ZoneSection zone="mainDeck" cards={[card()]} onToggleCollapse={vi.fn()} />
       </DndContext>,
     );
-    const header = container.querySelector(".c500-zone__header")!;
-    const title = header.querySelector(".c500-zone__title")!;
+    const header = container.querySelector(".lmde-zone__header")!;
+    const title = header.querySelector(".lmde-zone__title")!;
     expect(title.textContent).toBe("Main Deck(1)");
-    expect(title.querySelector(".c500-zone__toggle")).toBeNull();
-    expect(header.querySelector(".c500-zone__toggle")).not.toBeNull();
+    expect(title.querySelector(".lmde-zone__toggle")).toBeNull();
+    expect(header.querySelector(".lmde-zone__toggle")).not.toBeNull();
     // The name filter is universal now (DeckToolbar), not per zone.
     expect(container.querySelector("input")).toBeNull();
   });

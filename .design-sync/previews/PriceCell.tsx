@@ -1,8 +1,8 @@
-import { PriceCell } from "cmd500-design-system";
+import { PriceCell } from "ligamagic-deckbuilder-enhancer-design-system";
 import { solRing, mysticConfluence, timeWalk } from "./_fixtures";
 
 export function Default() {
-  return <PriceCell card={solRing} name={solRing.name} className="c500-card__price" />;
+  return <PriceCell card={solRing} name={solRing.name} className="lmde-card__price" />;
 }
 
 export function Editable() {
@@ -10,7 +10,7 @@ export function Editable() {
     <PriceCell
       card={solRing}
       name={solRing.name}
-      className="c500-card__price"
+      className="lmde-card__price"
       onPriceChange={() => {}}
     />
   );
@@ -21,7 +21,7 @@ export function UnknownPrice() {
     <PriceCell
       card={mysticConfluence}
       name={mysticConfluence.name}
-      className="c500-card__price"
+      className="lmde-card__price"
       onPriceChange={() => {}}
     />
   );
@@ -32,7 +32,7 @@ export function OverBudget() {
     <PriceCell
       card={timeWalk}
       name={timeWalk.name}
-      className="c500-card__price"
+      className="lmde-card__price"
       overBudget
       title="Conta para o deck estar acima do limite de R$500"
       onPriceChange={() => {}}
@@ -42,6 +42,6 @@ export function OverBudget() {
 
 export function TileVariant() {
   return (
-    <PriceCell card={solRing} name={solRing.name} className="c500-tile__price" as="div" onPriceChange={() => {}} />
+    <PriceCell card={solRing} name={solRing.name} className="lmde-tile__price" as="div" onPriceChange={() => {}} />
   );
 }

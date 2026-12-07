@@ -9,7 +9,7 @@ await waitForDeckbuilder(page);
 // Maybeboard starts collapsed; these checks drag cards into and out of it.
 await expandZone(page, "maybeboard");
 
-const source = page.locator(".c500-card .c500-card__name", { hasText: "Llanowar Elves" }).first();
+const source = page.locator(".lmde-card .lmde-card__name", { hasText: "Llanowar Elves" }).first();
 await source.scrollIntoViewIfNeeded();
 const box = await source.boundingBox();
 const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -20,7 +20,7 @@ await page.mouse.move(start.x + 20, start.y + 20, { steps: 5 });
 
 const overlayOffset = () =>
   page.evaluate(([id, p]) => {
-    const o = document.getElementById(id).shadowRoot.querySelector(".c500-drag-overlay");
+    const o = document.getElementById(id).shadowRoot.querySelector(".lmde-drag-overlay");
     if (!o) return null;
     const r = o.getBoundingClientRect();
     return { dx: Math.round(p.x - r.left), dy: Math.round(p.y - r.top), h: Math.round(r.height) };
@@ -45,20 +45,20 @@ report.check(
 );
 
 // Move onto Maybeboard, now on screen after the scroll, and drop.
-const maybe = page.locator(".c500-zone[data-zone='maybeboard'] .c500-zone__dropzone");
+const maybe = page.locator(".lmde-zone[data-zone='maybeboard'] .lmde-zone__dropzone");
 const mb = await maybe.boundingBox();
 await page.mouse.move(mb.x + mb.width / 2, mb.y + Math.min(20, mb.height / 2), { steps: 10 });
 await page.waitForTimeout(200);
 report.check(
   "the zone under the pointer is highlighted after scrolling",
   (await maybe.evaluate((el) => el.className)).includes("--active") &&
-    (await page.locator(".c500-zone[data-zone='mainDeck'] .c500-zone__dropzone--active").count()) === 0,
+    (await page.locator(".lmde-zone[data-zone='mainDeck'] .lmde-zone__dropzone--active").count()) === 0,
 );
 await page.mouse.up();
 await page.waitForTimeout(400);
 report.check(
   "drop after scrolling lands where the pointer is",
-  (await page.locator(".c500-zone[data-zone='maybeboard'] .c500-card", { hasText: "Llanowar Elves" }).count()) > 0,
+  (await page.locator(".lmde-zone[data-zone='maybeboard'] .lmde-card", { hasText: "Llanowar Elves" }).count()) > 0,
 );
 await context.close();
 report.finish(errors);

@@ -43,10 +43,10 @@ The deckbuilder header SHALL be an orange bar in LigaMagic's header style whose 
 - **THEN** its header is an orange bar whose heading reads "LigaMagic Deckbuilder Enhancer", with no logo mark
 
 ### Requirement: Floating view toggle shares one style
-The floating "Ver página original" button inside the deckbuilder and the floating "Abrir CMD500" button over LigaMagic's page SHALL share one style from the deckbuilder's palette: a white label on the darker primary orange, a darker shade on hover, and the primary-colored focus ring.
+The floating "Ver página original" button inside the deckbuilder and the floating "Abrir LigaMagic Deckbuilder Enhancer" button over LigaMagic's page SHALL share one style from the deckbuilder's palette: a white label on the darker primary orange, a darker shade on hover, and the primary-colored focus ring.
 
 #### Scenario: User switches views
-- **WHEN** the user clicks "Ver página original" and the "Abrir CMD500" button appears
+- **WHEN** the user clicks "Ver página original" and the "Abrir LigaMagic Deckbuilder Enhancer" button appears
 - **THEN** both buttons have the same colors, shape and typeface
 
 ### Requirement: Color identity signals remain distinct

@@ -1,9 +1,9 @@
 {
-  "name": "cmd500-design-system",
+  "name": "ligamagic-deckbuilder-enhancer-design-system",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "CMD500 Deck Builder's real UI components, packaged for design tooling. Re-exports the components shipped in extension/src/ui — not a reimplementation.",
+  "description": "LigaMagic Deckbuilder Enhancer's real UI components, packaged for design tooling. Re-exports the components shipped in extension/src/ui — not a reimplementation.",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/types/design-system/src/index.d.ts",

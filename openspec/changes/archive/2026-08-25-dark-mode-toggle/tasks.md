@@ -1,6 +1,6 @@
 ## 1. Light-mode CSS tokens
 
-- [x] 1.1 In `panel.css`, add a `@media (prefers-color-scheme: light)` block scoped to `:root:not([data-theme="dark"]), :host:not([data-theme="dark"])` containing the full light-mode token set from design.md's table (`--c500-text`, `--c500-text-soft`, `--c500-bg`, `--c500-bg-raised`, `--c500-line`, all seven `--c500-mana-*` tokens, `--c500-price`, both `--c500-status-*-soft` tokens, and `color-scheme: light`). Verify visually (via the OS/browser dark-mode setting or DevTools' rendering emulation) that the panel switches to the new light palette when no `data-theme` attribute is present.
+- [x] 1.1 In `panel.css`, add a `@media (prefers-color-scheme: light)` block scoped to `:root:not([data-theme="dark"]), :host:not([data-theme="dark"])` containing the full light-mode token set from design.md's table (`--lmde-text`, `--lmde-text-soft`, `--lmde-bg`, `--lmde-bg-raised`, `--lmde-line`, all seven `--lmde-mana-*` tokens, `--lmde-price`, both `--lmde-status-*-soft` tokens, and `color-scheme: light`). Verify visually (via the OS/browser dark-mode setting or DevTools' rendering emulation) that the panel switches to the new light palette when no `data-theme` attribute is present.
 - [x] 1.2 In `panel.css`, add a `:root[data-theme="light"], :host[data-theme="light"]` block with the same token set as 1.1, so a manual light choice applies regardless of OS preference. Verify by setting `data-theme="light"` on `<html>` via DevTools and confirming the palette applies even when the OS/browser is in dark mode.
 
 ## 2. Theme preference hook

@@ -171,14 +171,14 @@ export function CardContextMenu({
   return (
     <div
       ref={menuRef}
-      className="c500-context-menu"
+      className="lmde-context-menu"
       role="menu"
       aria-label={`Ações para ${name}`}
       style={{ left: position.left, top: position.top }}
       onKeyDown={onKeyDown}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div className="c500-context-menu__title" aria-hidden="true">
+      <div className="lmde-context-menu__title" aria-hidden="true">
         {name}
       </div>
       {quantityItems && (
@@ -214,7 +214,7 @@ function MenuItem({ children, onClick, disabled, danger }: { children: React.Rea
     <button
       type="button"
       role="menuitem"
-      className={`c500-context-menu__item${danger ? " c500-context-menu__item--danger" : ""}`}
+      className={`lmde-context-menu__item${danger ? " lmde-context-menu__item--danger" : ""}`}
       disabled={disabled}
       onClick={onClick}
     >
@@ -224,5 +224,5 @@ function MenuItem({ children, onClick, disabled, danger }: { children: React.Rea
 }
 
 function Separator() {
-  return <div className="c500-context-menu__separator" role="separator" />;
+  return <div className="lmde-context-menu__separator" role="separator" />;
 }

@@ -15,9 +15,9 @@ const sameBox = (a, b) => a && b && near(a.x, b.x) && near(a.y, b.y);
 // edge whether or not the zone has a filter (the compact zones' headers have no
 // padding by design, so offsets are taken against each header's padding).
 async function toggleCornerOffset(zoneLabel) {
-  const header = page.locator(".c500-zone", { hasText: zoneLabel }).first().locator(".c500-zone__header").first();
+  const header = page.locator(".lmde-zone", { hasText: zoneLabel }).first().locator(".lmde-zone__header").first();
   const headerBox = await header.boundingBox();
-  const toggleBox = await header.locator(".c500-zone__toggle").boundingBox();
+  const toggleBox = await header.locator(".lmde-zone__toggle").boundingBox();
   const paddingRight = await header.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
   return headerBox.x + headerBox.width - paddingRight - (toggleBox.x + toggleBox.width);
 }
@@ -29,7 +29,7 @@ report.check(
   `${withFilter} / ${withoutFilter}`,
 );
 
-const mainDeck = page.locator(".c500-zone", { hasText: "Main Deck" }).first();
+const mainDeck = page.locator(".lmde-zone", { hasText: "Main Deck" }).first();
 
 // Grabbed past the quantity field at the row's left, which never starts a drag.
 async function drag(fromBox, toBox, { hold } = {}) {
@@ -44,10 +44,10 @@ async function drag(fromBox, toBox, { hold } = {}) {
 
 // --- 2. Gap preview within one group: the original hides, a neighbour shifts ---
 // Groups are the dropzone's direct children; take the first with 3+ cards.
-const groups = mainDeck.locator(".c500-zone__dropzone > div");
+const groups = mainDeck.locator(".lmde-zone__dropzone > div");
 let groupIndex = 0;
-while ((await groups.nth(groupIndex).locator(".c500-card").count()) < 3) groupIndex++;
-const groupCards = groups.nth(groupIndex).locator(".c500-card");
+while ((await groups.nth(groupIndex).locator(".lmde-card").count()) < 3) groupIndex++;
+const groupCards = groups.nth(groupIndex).locator(".lmde-card");
 const firstBox = await groupCards.nth(0).boundingBox();
 const secondBefore = await groupCards.nth(1).boundingBox();
 const thirdBox = await groupCards.nth(2).boundingBox();
@@ -63,9 +63,9 @@ report.check("dragged row hidden mid-drag", Number(mid.opacity) < 0.1, mid.opaci
 report.check("a neighbour shifts to open a gap", !sameBox(secondBefore, mid.second), `${secondBefore?.y} -> ${mid.second?.y}`);
 
 // --- 3. Hovering a Main Deck card over Comandante shifts nothing there ---
-const commanderCard = page.locator(".c500-zone", { hasText: "Comandante" }).first().locator(".c500-tile, .c500-card").first();
+const commanderCard = page.locator(".lmde-zone", { hasText: "Comandante" }).first().locator(".lmde-tile, .lmde-card").first();
 const commanderBefore = await commanderCard.boundingBox();
-const dragBox = await mainDeck.locator(".c500-card").nth(0).boundingBox();
+const dragBox = await mainDeck.locator(".lmde-card").nth(0).boundingBox();
 const commanderDuring = await drag(dragBox, commanderBefore, { hold: () => commanderCard.boundingBox() });
 await page.mouse.move(dragBox.x + 80, dragBox.y + dragBox.height / 2, { steps: 15 });
 await page.waitForTimeout(300);
@@ -74,20 +74,20 @@ await page.waitForTimeout(500);
 report.check("no shift inside another zone", sameBox(commanderBefore, commanderDuring));
 
 // --- 4. Multi-column List view: a reorder in one column doesn't move the next column ---
-const columns = mainDeck.locator(".c500-zone__dropzone--columns > div");
+const columns = mainDeck.locator(".lmde-zone__dropzone--columns > div");
 const columnCount = await columns.count();
 report.check("Main Deck lays out several type columns", columnCount > 1, columnCount);
 if (columnCount > 1) {
   let source = -1;
   for (let i = 0; i < columnCount; i++) {
-    if ((await columns.nth(i).locator(".c500-card").count()) >= 3) {
+    if ((await columns.nth(i).locator(".lmde-card").count()) >= 3) {
       source = i;
       break;
     }
   }
   const other = columns.nth(source === 0 ? 1 : 0);
   const otherBefore = await other.boundingBox();
-  const cards = columns.nth(source).locator(".c500-card");
+  const cards = columns.nth(source).locator(".lmde-card");
   const otherDuring = await drag(await cards.nth(0).boundingBox(), await cards.nth(2).boundingBox(), { hold: () => other.boundingBox() });
   await page.mouse.up();
   await page.waitForTimeout(500);
@@ -99,8 +99,8 @@ await page.getByRole("button", { name: "Ver em modo visual" }).click();
 await page.waitForTimeout(500);
 // Tiles of one Main Deck group (not the Comandante group shown first): the
 // gap only opens within a group.
-const tileGroup = mainDeck.locator(".c500-group:not(.c500-group--lead)").filter({ has: page.locator(".c500-tile >> nth=2") }).first();
-const tiles = tileGroup.locator(".c500-tile");
+const tileGroup = mainDeck.locator(".lmde-group:not(.lmde-group--lead)").filter({ has: page.locator(".lmde-tile >> nth=2") }).first();
+const tiles = tileGroup.locator(".lmde-tile");
 const tileFirst = await tiles.nth(0).boundingBox();
 const tileSecondBefore = await tiles.nth(1).boundingBox();
 const tileThird = await tiles.nth(2).boundingBox();

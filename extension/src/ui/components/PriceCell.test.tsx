@@ -18,7 +18,7 @@ const baseCard: DeckCard = {
 
 function renderCell(props: Partial<Parameters<typeof PriceCell>[0]> = {}) {
   return render(
-    <PriceCell card={baseCard} name="Sol Ring" className="c500-card__price" {...props} />,
+    <PriceCell card={baseCard} name="Sol Ring" className="lmde-card__price" {...props} />,
   );
 }
 
@@ -122,7 +122,7 @@ describe("PriceCell", () => {
     const ancestorPointerDown = vi.fn();
     const { getByText } = render(
       <div onPointerDown={ancestorPointerDown}>
-        <PriceCell card={baseCard} name="Sol Ring" className="c500-card__price" onPriceChange={vi.fn()} />
+        <PriceCell card={baseCard} name="Sol Ring" className="lmde-card__price" onPriceChange={vi.fn()} />
       </div>,
     );
 
@@ -134,7 +134,7 @@ describe("PriceCell", () => {
     const ancestorPointerDown = vi.fn();
     const { getByText, getByLabelText } = render(
       <div onPointerDown={ancestorPointerDown}>
-        <PriceCell card={baseCard} name="Sol Ring" className="c500-card__price" onPriceChange={vi.fn()} />
+        <PriceCell card={baseCard} name="Sol Ring" className="lmde-card__price" onPriceChange={vi.fn()} />
       </div>,
     );
 

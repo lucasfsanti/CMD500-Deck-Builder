@@ -11,13 +11,13 @@ import path from "node:path";
 
 const css = readFileSync(path.join(__dirname, "panel.css"), "utf8");
 
-/** Tokens from the stylesheet's token block (the one rule declaring --c500-bg). */
+/** Tokens from the stylesheet's token block (the one rule declaring --lmde-bg). */
 function readTokens(source: string): Map<string, string> {
   const tokens = new Map<string, string>();
   for (const block of source.split("}")) {
     const body = block.split("{")[1];
-    if (!body || !/--c500-bg\s*:/.test(body)) continue;
-    for (const match of body.matchAll(/(--c500-[\w-]+)\s*:\s*([^;]+);/g)) {
+    if (!body || !/--lmde-bg\s*:/.test(body)) continue;
+    for (const match of body.matchAll(/(--lmde-[\w-]+)\s*:\s*([^;]+);/g)) {
       tokens.set(match[1]!, match[2]!.trim());
     }
   }
@@ -62,51 +62,51 @@ function ratio(a: Rgba, b: Rgba): number {
 
 const tokens = readTokens(css);
 
-/** Resolves a token name or a literal color; translucent backgrounds sit on --c500-bg. */
+/** Resolves a token name or a literal color; translucent backgrounds sit on --lmde-bg. */
 function color(ref: string): Rgba {
   const raw = ref.startsWith("--") ? tokens.get(ref) : ref;
   if (!raw) throw new Error(`Missing token ${ref}`);
   const parsed = parseColor(raw);
-  return parsed[3] < 1 ? over(parsed, color("--c500-bg")) : parsed;
+  return parsed[3] < 1 ? over(parsed, color("--lmde-bg")) : parsed;
 }
 
-const SURFACES = ["--c500-bg", "--c500-bg-raised"];
+const SURFACES = ["--lmde-bg", "--lmde-bg-raised"];
 
 // Small text: 4.5:1.
 const TEXT_PAIRS: Array<[string, string]> = [
-  ...["--c500-text", "--c500-text-soft", "--c500-price", "--c500-status-good", "--c500-status-bad", "--c500-primary-strong"].flatMap(
+  ...["--lmde-text", "--lmde-text-soft", "--lmde-price", "--lmde-status-good", "--lmde-status-bad", "--lmde-primary-strong"].flatMap(
     (fg) => SURFACES.map((bg): [string, string] => [fg, bg]),
   ),
-  ["--c500-text", "--c500-status-good-soft"],
-  ["--c500-text", "--c500-status-bad-soft"],
-  ["--c500-status-bad", "--c500-status-bad-soft"],
+  ["--lmde-text", "--lmde-status-good-soft"],
+  ["--lmde-text", "--lmde-status-bad-soft"],
+  ["--lmde-status-bad", "--lmde-status-bad-soft"],
   // Filled buttons and header chips carry small white labels.
-  ["#ffffff", "--c500-primary-strong"],
-  ["#ffffff", "--c500-primary-hover"],
-  ["#ffffff", "--c500-status-good"],
-  ["#ffffff", "--c500-status-bad"],
+  ["#ffffff", "--lmde-primary-strong"],
+  ["#ffffff", "--lmde-primary-hover"],
+  ["#ffffff", "--lmde-status-good"],
+  ["#ffffff", "--lmde-status-bad"],
 ];
 
 // Large text (the header wordmark, >=18.66px bold) and non-text marks: 3:1.
 const LARGE_OR_NON_TEXT_PAIRS: Array<[string, string]> = [
-  ["#ffffff", "--c500-primary"],
-  ["--c500-primary", "--c500-bg"],
-  ["--c500-status-good-fill", "--c500-bg"],
+  ["#ffffff", "--lmde-primary"],
+  ["--lmde-primary", "--lmde-bg"],
+  ["--lmde-status-good-fill", "--lmde-bg"],
   ...[
-    "--c500-mana-w",
-    "--c500-mana-u",
-    "--c500-mana-b",
-    "--c500-mana-r",
-    "--c500-mana-g",
-    "--c500-mana-gold",
-    "--c500-mana-c",
-    "--c500-mana-land",
+    "--lmde-mana-w",
+    "--lmde-mana-u",
+    "--lmde-mana-b",
+    "--lmde-mana-r",
+    "--lmde-mana-g",
+    "--lmde-mana-gold",
+    "--lmde-mana-c",
+    "--lmde-mana-land",
   ].flatMap((fg) => SURFACES.map((bg): [string, string] => [fg, bg])),
 ];
 
 describe("panel.css contrast floor (ui-visual-identity)", () => {
   it("finds the token block", () => {
-    expect(tokens.get("--c500-bg")).toBeDefined();
+    expect(tokens.get("--lmde-bg")).toBeDefined();
   });
 
   it.each(TEXT_PAIRS)("%s on %s reaches 4.5:1", (fg, bg) => {
@@ -120,6 +120,6 @@ describe("panel.css contrast floor (ui-visual-identity)", () => {
   it("is a single light theme with no dark or OS-preference variants", () => {
     expect(css).not.toMatch(/prefers-color-scheme/);
     expect(css).not.toMatch(/data-theme/);
-    expect(tokens.get("--c500-bg")?.toLowerCase()).toBe("#ffffff");
+    expect(tokens.get("--lmde-bg")?.toLowerCase()).toBe("#ffffff");
   });
 });

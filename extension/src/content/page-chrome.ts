@@ -13,9 +13,9 @@
  * Nothing is added to LigaMagic's header.
  */
 
-export const HIDDEN_ATTRIBUTE = "data-c500-hidden";
-export const SHOWN_ATTRIBUTE = "data-c500-deckbuilder";
-const STYLE_ID = "c500-page-chrome-style";
+export const HIDDEN_ATTRIBUTE = "data-lmde-hidden";
+export const SHOWN_ATTRIBUTE = "data-lmde-deckbuilder";
+const STYLE_ID = "lmde-page-chrome-style";
 
 // Hidden content keeps its own width (charts lay out against it) but takes
 // no height and paints nothing. The header becomes a stacking context above

@@ -70,18 +70,18 @@ describe("CardVisualTile (task 4.2)", () => {
 
   it("shows no visible name caption at default (grid) size (task 8.2)", () => {
     const { container } = renderTile();
-    expect(container.querySelector(".c500-tile__caption")).toBeNull();
+    expect(container.querySelector(".lmde-tile__caption")).toBeNull();
   });
 
   it("shows the illegal marker on the artwork tile", () => {
     const { container } = renderTile({ illegal: true });
-    expect(container.querySelector(".c500-card__badge--illegal")).not.toBeNull();
+    expect(container.querySelector(".lmde-card__badge--illegal")).not.toBeNull();
   });
 
   it("shows the over-budget marker on the price, distinct from the illegal marker", () => {
     const { container } = renderTile({ illegal: true, overBudget: true });
-    expect(container.querySelector(".c500-card__badge--illegal")).not.toBeNull();
-    expect(container.querySelector(".c500-card__price--over-budget")).not.toBeNull();
+    expect(container.querySelector(".lmde-card__badge--illegal")).not.toBeNull();
+    expect(container.querySelector(".lmde-card__price--over-budget")).not.toBeNull();
   });
 });
 
@@ -111,7 +111,7 @@ describe("CardVisualTile quantity field", () => {
   it("shows an editable quantity for every card, beside the price", () => {
     const { container } = renderTile({ card: card({ quantity: 3 }), onQuantityChange: vi.fn() });
     expect(screen.getByLabelText("quantidade de Sol Ring")).toHaveProperty("value", "3");
-    expect(container.querySelector(".c500-tile__footer .c500-tile__price")).toBeTruthy();
+    expect(container.querySelector(".lmde-tile__footer .lmde-tile__price")).toBeTruthy();
   });
 
   it("applies a typed quantity when the field loses focus", () => {
@@ -192,7 +192,7 @@ describe("CardVisualTile menu button", () => {
 describe("CardVisualTile: no color-identity rail", () => {
   it("draws no colored left edge", () => {
     const { container } = renderTile({ card: card({ enrichment: { ...card().enrichment!, colorIdentity: ["R", "G"] } }) });
-    const el = container.querySelector(".c500-tile__art") as HTMLElement;
+    const el = container.querySelector(".lmde-tile__art") as HTMLElement;
     expect(el.style.borderLeftColor).toBe("");
   });
 });
@@ -201,7 +201,7 @@ describe("CardVisualTile hover (side preview)", () => {
   it("reports the card when the pointer enters the tile", () => {
     const onHover = vi.fn();
     const { container } = renderTile({ onHover });
-    fireEvent.pointerEnter(container.querySelector(".c500-tile")!);
+    fireEvent.pointerEnter(container.querySelector(".lmde-tile")!);
     expect(onHover).toHaveBeenCalledWith(expect.objectContaining({ name: "Sol Ring" }));
   });
 });
@@ -271,26 +271,26 @@ describe("CardVisualTile reorder-preview transform (zone-header-and-reorder-prev
   it("keeps the dragging class applied while isDragging is true (now fully hidden via CSS, not just faded)", () => {
     mockIsDragging.current = true;
     const { container } = renderTile();
-    expect(container.querySelector(".c500-tile--dragging")).not.toBeNull();
+    expect(container.querySelector(".lmde-tile--dragging")).not.toBeNull();
   });
 
   it("does not apply the dragging class while isDragging is false", () => {
     mockIsDragging.current = false;
     const { container } = renderTile();
-    expect(container.querySelector(".c500-tile--dragging")).toBeNull();
+    expect(container.querySelector(".lmde-tile--dragging")).toBeNull();
   });
 
   it("applies the transform/transition useSortable reports to the tile's own style", () => {
     mockTransform.current = { x: 12, y: -8, scaleX: 1, scaleY: 1 };
     const { container } = renderTile();
-    const tile = container.querySelector(".c500-tile") as HTMLElement;
+    const tile = container.querySelector(".lmde-tile") as HTMLElement;
     expect(tile.style.transform).toBe("translate3d(12px, -8px, 0) scaleX(1) scaleY(1)");
     expect(tile.style.transition).toBe("transform 200ms ease");
   });
 
   it("renders no transform when useSortable reports none (unchanged default behavior)", () => {
     const { container } = renderTile();
-    const tile = container.querySelector(".c500-tile") as HTMLElement;
+    const tile = container.querySelector(".lmde-tile") as HTMLElement;
     expect(tile.style.transform).toBe("");
   });
 });

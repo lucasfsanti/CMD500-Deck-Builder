@@ -87,16 +87,16 @@ export function fixture(name) {
  * Launches Microsoft Edge (Chromium) in a throwaway profile with the unpacked
  * extension. Branded Chrome ignores `--load-extension`, and Playwright's own
  * Chromium build fails to start on the maintainer's machine (a Windows
- * side-by-side error); Edge loads it. Override with C500_CHANNEL.
+ * side-by-side error); Edge loads it. Override with LMDE_CHANNEL.
  * `pages` maps a LigaMagic URL to the HTML served for it; any other LigaMagic
  * request (images, scripts) is aborted. Headed by default; set
- * C500_HEADLESS=1 for headless mode, which also runs extensions.
+ * LMDE_HEADLESS=1 for headless mode, which also runs extensions.
  */
 export async function launchWithFixtures({ pages, viewport, ...options } = {}) {
-  const userDataDir = mkdtempSync(path.join(tmpdir(), "c500-ext-"));
+  const userDataDir = mkdtempSync(path.join(tmpdir(), "lmde-ext-"));
   const context = await chromium.launchPersistentContext(userDataDir, {
-    channel: process.env.C500_CHANNEL ?? "msedge",
-    headless: process.env.C500_HEADLESS === "1",
+    channel: process.env.LMDE_CHANNEL ?? "msedge",
+    headless: process.env.LMDE_HEADLESS === "1",
     viewport: viewport ?? { width: 1600, height: 1200 },
     args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
     ...options,
@@ -148,12 +148,12 @@ export function deckbuilderShown(page) {
 export async function waitForDeckbuilder(page, { enrichment = true } = {}) {
   await page.waitForFunction((hostId) => {
     const root = document.getElementById(hostId)?.shadowRoot;
-    return Boolean(root?.querySelector(".c500-tab__body"));
+    return Boolean(root?.querySelector(".lmde-tab__body"));
   }, HOST_ID, { timeout: 15000 });
   if (enrichment) {
     // Cards regroup as Scryfall enrichment resolves (one batched request for
     // a fixture deck); give it time to settle before any pointer work.
-    await page.waitForTimeout(Number(process.env.C500_ENRICH_WAIT ?? 6000));
+    await page.waitForTimeout(Number(process.env.LMDE_ENRICH_WAIT ?? 6000));
   }
 }
 
@@ -163,9 +163,9 @@ export async function waitForDeckbuilder(page, { enrichment = true } = {}) {
  * checks that need its cards or its drop area.
  */
 export async function expandZone(page, zone) {
-  const toggle = page.locator(`.c500-zone[data-zone='${zone}'] .c500-zone__header--toggle`);
+  const toggle = page.locator(`.lmde-zone[data-zone='${zone}'] .lmde-zone__header--toggle`);
   if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
-  await page.locator(`.c500-zone[data-zone='${zone}'] .c500-zone__dropzone`).waitFor();
+  await page.locator(`.lmde-zone[data-zone='${zone}'] .lmde-zone__dropzone`).waitFor();
 }
 
 export function createReport(name) {

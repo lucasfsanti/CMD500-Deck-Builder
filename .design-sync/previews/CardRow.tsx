@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { DndContext } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { CardRow, type DeckCard } from "cmd500-design-system";
+import { CardRow, type DeckCard } from "ligamagic-deckbuilder-enhancer-design-system";
 import { solRing, timeWalk, forest, counterspell, invasionOfIkoria, mysticConfluence } from "./_fixtures";
 
 // CardRow reads useSortable, which needs a DndContext ancestor to compute a

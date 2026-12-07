@@ -178,7 +178,7 @@ function showReturnButton(doc: Document, onClick: () => void): () => void {
   );
   const button = doc.createElement("button");
   button.type = "button";
-  button.textContent = "Voltar ao CMD500";
+  button.textContent = "Voltar ao LigaMagic Deckbuilder Enhancer";
   button.title = "Voltar ao deckbuilder com as alterações não salvas";
   button.addEventListener("click", onClick);
   root.append(button);

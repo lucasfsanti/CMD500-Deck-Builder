@@ -66,7 +66,7 @@ export function colorBuckets(cards: DeckCard[]): Bucket[] {
     .map((label) => ({
       label: label === LAND_LABEL ? LAND_DISPLAY_LABEL : (COLOR_GROUP_DISPLAY_LABELS[label] ?? label),
       count: counts.get(label)!,
-      color: label === LAND_LABEL ? "var(--c500-mana-land)" : manaVarForColorLabel(label),
+      color: label === LAND_LABEL ? "var(--lmde-mana-land)" : manaVarForColorLabel(label),
     }));
 }
 

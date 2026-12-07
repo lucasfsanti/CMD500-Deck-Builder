@@ -27,14 +27,14 @@ report.check(
 );
 
 // --- Legality resolves ---
-report.check("legality resolved", (await page.locator(".c500-legality--unknown").count()) === 0, (await page.locator(".c500-legality").textContent())?.trim());
+report.check("legality resolved", (await page.locator(".lmde-legality--unknown").count()) === 0, (await page.locator(".lmde-legality").textContent())?.trim());
 
 // --- Budget scope ---
 const BASIC_LANDS = new Set(["Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"]);
 const expected = [...SAMPLE_DECK_SPEC.main, ...(SAMPLE_DECK_SPEC.partner ? [SAMPLE_DECK_SPEC.partner] : [])]
   .filter(([name]) => !BASIC_LANDS.has(name))
   .reduce((sum, [, price, quantity = 1]) => sum + (price ?? 0) * quantity, 0);
-const budgetText = await page.locator(".c500-gauge__amount").first().textContent();
+const budgetText = await page.locator(".lmde-gauge__amount").first().textContent();
 const displayed = Number.parseFloat((budgetText ?? "").replace(/[^\d,]/g, "").replace(",", "."));
 report.check(
   "budget counts Main Deck and partner only, without basic lands",
@@ -43,10 +43,10 @@ report.check(
 );
 
 // --- Grouping axes ---
-const groupLabels = () => page.locator(".c500-zone", { hasText: "Main Deck" }).first().locator(".c500-group__label").allTextContents();
+const groupLabels = () => page.locator(".lmde-zone", { hasText: "Main Deck" }).first().locator(".lmde-group__label").allTextContents();
 const byType = await groupLabels();
 report.check("Type axis spans several real types", byType.length >= 4, byType.join(" | "));
-const grouping = page.locator(".c500-tab__grouping", { hasText: "Agrupar por" }).locator("select");
+const grouping = page.locator(".lmde-tab__grouping", { hasText: "Agrupar por" }).locator("select");
 await grouping.selectOption("color");
 await page.waitForTimeout(500);
 const byColor = await groupLabels();
@@ -59,10 +59,10 @@ report.check("Mana Cost axis groups by cost", byCmc.length >= 2, byCmc.join(" | 
 // --- Artwork in Visual view ---
 await page.getByRole("button", { name: "Ver em modo visual" }).click();
 await page.waitForTimeout(1000);
-const imgCount = await page.locator(".c500-tile__img").count();
-const placeholderCount = await page.locator(".c500-tile__placeholder").count();
+const imgCount = await page.locator(".lmde-tile__img").count();
+const placeholderCount = await page.locator(".lmde-tile__placeholder").count();
 report.check("Visual view shows the page's artwork", imgCount > 0 && placeholderCount === 0, `${imgCount} images, ${placeholderCount} placeholders`);
-const allLoaded = await page.locator(".c500-tile__img").evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0));
+const allLoaded = await page.locator(".lmde-tile__img").evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0));
 report.check("artwork images load", allLoaded);
 
 await page.screenshot({ path: "verify-bugfixes-full.png" });

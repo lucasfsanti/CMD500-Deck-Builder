@@ -109,7 +109,7 @@ describe("the sessionStorage entry", () => {
     const storage = memoryStorage();
     writePendingSave(storage, "42", entry);
     expect(storage.data.has(pendingSaveKey("42"))).toBe(true);
-    expect(pendingSaveKey("42")).toBe("cmd500:pendingSave:42");
+    expect(pendingSaveKey("42")).toBe("ligamagic-deckbuilder-enhancer:pendingSave:42");
     expect(readPendingSave(storage, "42")).toEqual(entry);
     expect(readPendingSave(storage, "43")).toBeUndefined();
     deletePendingSave(storage, "42");

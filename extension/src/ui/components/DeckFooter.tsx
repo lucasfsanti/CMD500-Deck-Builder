@@ -34,7 +34,7 @@ function missingPriceNote(count: number): string | undefined {
  */
 export function DeckFooter({ status, action }: DeckFooterProps) {
   return (
-    <footer className="c500-footer" aria-label="Validade do deck">
+    <footer className="lmde-footer" aria-label="Validade do deck">
       {status && (
         <>
           {status.budget && <BudgetGauge budget={status.budget} />}
@@ -52,7 +52,7 @@ export function DeckFooter({ status, action }: DeckFooterProps) {
           <LegalitySummary legality={status.legality} format={status.format} />
         </>
       )}
-      {action && <div className="c500-footer__action">{action}</div>}
+      {action && <div className="lmde-footer__action">{action}</div>}
     </footer>
   );
 }

@@ -2,10 +2,10 @@
 
 See proposal.md for motivation. Current relevant state:
 
-- `CardRow.tsx` renders, for a basic land, a bare `<input type="number" className="c500-card__qty">` to the left of the name, calling `onQuantityChange` on every keystroke. `CardVisualTile.tsx` renders the equivalent `c500-tile__qty` input absolutely positioned over the artwork. Neither has a decrement-to-remove behavior — `setCardQuantity` (`extension/src/lib/organizer/deck-state.ts`) just clamps negative input to 0 and leaves the row in place.
+- `CardRow.tsx` renders, for a basic land, a bare `<input type="number" className="lmde-card__qty">` to the left of the name, calling `onQuantityChange` on every keystroke. `CardVisualTile.tsx` renders the equivalent `lmde-tile__qty` input absolutely positioned over the artwork. Neither has a decrement-to-remove behavior — `setCardQuantity` (`extension/src/lib/organizer/deck-state.ts`) just clamps negative input to 0 and leaves the row in place.
 - `PriceCell.tsx` (from `editable-card-price`) is rendered unconditionally for every card, including basic lands, in both `CardRow` and `CardVisualTile`.
-- `.c500-card` and `.c500-tile` (`panel.css`) set `cursor: grab` at the row/tile level; nothing overrides it on `PriceCell`'s read-only display, so it inherits the drag cursor (`cursor` is an inherited property). The quantity `<input>` happens to look fine only because of browser UA-default cursor behavior on inputs, not an explicit rule.
-- `.c500-card__qty` (width 2.6em) and `.c500-tile__qty` (width 2.8em) are `type="number"`, so each browser reserves space inside that width for its own spin-button arrows, leaving less room for digits than the CSS width implies.
+- `.lmde-card` and `.lmde-tile` (`panel.css`) set `cursor: grab` at the row/tile level; nothing overrides it on `PriceCell`'s read-only display, so it inherits the drag cursor (`cursor` is an inherited property). The quantity `<input>` happens to look fine only because of browser UA-default cursor behavior on inputs, not an explicit rule.
+- `.lmde-card__qty` (width 2.6em) and `.lmde-tile__qty` (width 2.8em) are `type="number"`, so each browser reserves space inside that width for its own spin-button arrows, leaving less room for digits than the CSS width implies.
 - `removeCard` (`deck-state.ts`) already fully removes a card by id; `useTabDeck`'s `removeCard` wraps it with the same `hasLocalEdits` latch every other mutator uses.
 
 ## Goals / Non-Goals
@@ -41,9 +41,9 @@ input[type="number"] {
 ```
 This covers the quantity stepper's input and the existing price editor's input identically, and any future number input for free — cheaper than repeating it per component class, and there's no case in this app where a native spinner is wanted.
 
-**Cursor rules are explicit per interactive element, not a blanket override on `.c500-card`/`.c500-tile`.** Setting `cursor: pointer` on the read-only price display, the stepper's `−`/`+` buttons, and `cursor: text` on both typeable inputs (stepper, price editor) — each scoped to its own class — rather than trying to un-inherit `grab` globally, since the row/tile itself should still show `grab` everywhere that isn't one of these specific controls.
+**Cursor rules are explicit per interactive element, not a blanket override on `.lmde-card`/`.lmde-tile`.** Setting `cursor: pointer` on the read-only price display, the stepper's `−`/`+` buttons, and `cursor: text` on both typeable inputs (stepper, price editor) — each scoped to its own class — rather than trying to un-inherit `grab` globally, since the row/tile itself should still show `grab` everywhere that isn't one of these specific controls.
 
-**Quantity field width becomes `4ch` (character-unit, not `em`)**, matching how `.c500-price-input` was already sized in `ch`-adjacent terms (it used `em` at 4.6 for up to ~6 chars including "R$" — the quantity field has no currency prefix, so 4 digits' worth of `ch` is comfortably more than the "up to 3 digits, occasionally 4" the app needs to support).
+**Quantity field width becomes `4ch` (character-unit, not `em`)**, matching how `.lmde-price-input` was already sized in `ch`-adjacent terms (it used `em` at 4.6 for up to ~6 chars including "R$" — the quantity field has no currency prefix, so 4 digits' worth of `ch` is comfortably more than the "up to 3 digits, occasionally 4" the app needs to support).
 
 ## Risks / Trade-offs
 

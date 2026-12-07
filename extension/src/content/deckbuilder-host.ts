@@ -53,7 +53,7 @@ export function createDeckbuilderHost(doc: Document = document): DeckbuilderHost
   baseStyle.textContent = ":host { all: initial; }";
   shadowRoot.appendChild(baseStyle);
   const mountPoint = doc.createElement("div");
-  mountPoint.className = "c500-mount";
+  mountPoint.className = "lmde-mount";
   shadowRoot.appendChild(mountPoint);
   // Keyboard events from deckbuilder inputs stop at the shadow root, after
   // React (listening on mountPoint) has handled them, so LigaMagic's own

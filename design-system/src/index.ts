@@ -1,4 +1,4 @@
-// CMD500 Deck Builder design system.
+// LigaMagic Deckbuilder Enhancer design system.
 //
 // Every export below is a re-export of the real component shipped in
 // extension/src/ui/components — this package never reimplements them.
