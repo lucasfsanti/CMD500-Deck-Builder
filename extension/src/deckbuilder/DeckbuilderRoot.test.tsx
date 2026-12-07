@@ -36,13 +36,6 @@ const rootProps = {
   deckFormat: { label: "Commander 500", rules: formatById("35")! },
 };
 
-const mockUseNameLanguagePreference = vi.fn<
-  () => { language: NameLanguage; setLanguage: (language: NameLanguage) => void }
->(() => ({ language: "en", setLanguage: vi.fn() }));
-vi.mock("./use-name-language-preference", () => ({
-  useNameLanguagePreference: () => mockUseNameLanguagePreference(),
-}));
-
 function card(id: string, name: string, zone: DeckCard["zone"]): DeckCard {
   return {
     id,
@@ -91,13 +84,14 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(screen.getByRole("heading", { name: "Deckbuilder Enhancer" })).toBeTruthy();
     expect(screen.getByText("Xyris, the Writhing Storm")).toBeTruthy();
     expect(screen.getByText("Sol Ring")).toBeTruthy();
-    expect(screen.getByText("Chalice of the Void")).toBeTruthy();
+    // Maybeboard starts collapsed; its count still shows the card.
+    expect(screen.queryByText("Chalice of the Void")).toBeNull();
     // Main Deck and Maybeboard are cards; Comandante is a group inside Main
-    // Deck; Companheiro, holding no card, is not shown.
+    // Deck; Comandante Parceiro, holding no card, is not shown.
     for (const label of ["Comandante", "Main Deck", "Maybeboard"]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    expect(screen.queryByText("Companheiro")).toBeNull();
+    expect(screen.queryByText("Comandante Parceiro")).toBeNull();
   });
 
   it("filters every zone by name from one filter, leaving budget, card count and legality unaffected", async () => {
@@ -158,7 +152,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(screen.queryByText("Visual")).toBeNull();
   });
 
-  it("lays out a side column (preview, then charts) beside the deck list (Comandante, Companheiro, Main Deck, Maybeboard)", async () => {
+  it("lays out a side column (preview, then charts) beside the deck list (Comandante, Comandante Parceiro, Main Deck, Maybeboard)", async () => {
     mockUseDeck.mockReturnValue({
       cards: [
         card("a", "Xyris, the Writhing Storm", "comandante"),
@@ -242,12 +236,35 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(setPrice).toHaveBeenCalledWith("a", 20);
   });
 
-  it("routes a basic land's decrement-to-zero through the existing removeCard path (revamp-quantity-price-fields)", async () => {
+  it("changes a card's quantity from its menu", async () => {
+    const setQuantity = vi.fn();
+    mockUseDeck.mockReturnValue({
+      cards: [card("a", "Xyris, the Writhing Storm", "comandante"), { ...card("b", "Island", "mainDeck"), quantity: 3 }],
+      pageStatus: "ok",
+      zoneError: undefined,
+      moveCard: vi.fn(),
+      setQuantity,
+      removeCard: vi.fn(),
+    });
+
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    render(<DeckbuilderRoot {...rootProps} />);
+
+    fireEvent.click(screen.getByLabelText("Ações para Island"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Aumentar quantidade" }));
+    expect(setQuantity).toHaveBeenLastCalledWith("b", 4);
+    fireEvent.click(screen.getByLabelText("Ações para Island"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Diminuir quantidade" }));
+    expect(setQuantity).toHaveBeenLastCalledWith("b", 2);
+  });
+
+  it("gives every card a ⋮ button opening its menu, the Comandante's included, which can be removed", async () => {
     const removeCard = vi.fn();
     mockUseDeck.mockReturnValue({
       cards: [
         card("a", "Xyris, the Writhing Storm", "comandante"),
-        { ...card("b", "Island", "mainDeck"), quantity: 1 },
+        card("b", "Vial Smasher the Fierce", "comandanteParceiro"),
+        card("c", "Sol Ring", "mainDeck"),
       ],
       pageStatus: "ok",
       zoneError: undefined,
@@ -259,36 +276,36 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
 
-    fireEvent.click(screen.getByLabelText("diminuir quantidade de Island"));
-
-    expect(removeCard).toHaveBeenCalledWith("b");
-  });
-
-  it("gives every card a ⋮ button opening its menu; only the Comandante's menu has no Excluir (task 8.8)", async () => {
-    mockUseDeck.mockReturnValue({
-      cards: [
-        card("a", "Xyris, the Writhing Storm", "comandante"),
-        card("b", "Vial Smasher the Fierce", "comandanteParceiro"),
-        card("c", "Sol Ring", "mainDeck"),
-      ],
-      pageStatus: "ok",
-      zoneError: undefined,
-      moveCard: vi.fn(),
-      setQuantity: vi.fn(),
-      removeCard: vi.fn(),
-    });
-
-    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-    render(<DeckbuilderRoot {...rootProps} />);
-
     fireEvent.click(screen.getByLabelText("Ações para Xyris, the Writhing Storm"));
     expect(screen.getByRole("menu")).toBeTruthy();
-    expect(screen.queryByRole("menuitem", { name: "Excluir" })).toBeNull();
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    // One card per commander slot: no quantity items.
+    expect(screen.queryByRole("menuitem", { name: "Aumentar quantidade" })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Excluir" }));
+    expect(removeCard).toHaveBeenCalledWith("a");
 
     fireEvent.click(screen.getByLabelText("Ações para Sol Ring"));
     expect(screen.getByRole("menuitem", { name: "Excluir" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Mover para Maybeboard" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Aumentar quantidade" })).toBeTruthy();
+    expect((screen.getByRole("menuitem", { name: "Diminuir quantidade" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("menuitem", { name: "Copiar nome" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Ver na LigaMagic" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Ver no Scryfall" })).toBeTruthy();
+  });
+
+  it("keeps the Comandante slot as a drop target once the commander is removed", async () => {
+    mockUseDeck.mockReturnValue({
+      cards: [card("c", "Sol Ring", "mainDeck")],
+      pageStatus: "ok",
+      zoneError: undefined,
+      moveCard: vi.fn(),
+      setQuantity: vi.fn(),
+    });
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    const { container } = render(<DeckbuilderRoot {...rootProps} />);
+    expect(container.querySelector(".c500-group--lead[data-zone='comandante']")).not.toBeNull();
+    // Comandante Parceiro stays hidden while empty.
+    expect(container.querySelector(".c500-group--lead[data-zone='comandanteParceiro']")).toBeNull();
   });
 
   it("re-orders Main Deck cards when the sort axis switches to Price (task 12.3)", async () => {
@@ -516,10 +533,15 @@ describe("DeckbuilderRoot (task 3.1)", () => {
 
       const items = screen.getAllByRole("menuitem").map((el) => el.textContent);
       expect(items).toEqual([
+        "Aumentar quantidade",
+        "Diminuir quantidade",
         "Mover para Comandante",
-        "Mover para Companheiro",
+        "Mover para Comandante Parceiro",
         "Mover para Sideboard",
         "Mover para Maybeboard",
+        "Copiar nome",
+        "Ver na LigaMagic",
+        "Ver no Scryfall",
         "Excluir",
       ]);
       fireEvent.click(screen.getByRole("menuitem", { name: "Mover para Maybeboard" }));
@@ -537,14 +559,23 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       expect(removeCard).toHaveBeenCalledWith("a");
     });
 
-    it("has no removal for the primary Comandante (deck-organizer)", async () => {
+    it("lets the primary Comandante be removed, with no quantity items", async () => {
       setup([card("c", "Xyris, the Writhing Storm", "comandante")]);
       const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
       render(<DeckbuilderRoot {...rootProps} />);
 
       fireEvent.contextMenu(cardElement("Xyris, the Writhing Storm"), { clientX: 100, clientY: 120 });
       const items = screen.getAllByRole("menuitem").map((el) => el.textContent);
-      expect(items).toEqual(["Mover para Companheiro", "Mover para Main Deck", "Mover para Sideboard", "Mover para Maybeboard"]);
+      expect(items).toEqual([
+        "Mover para Comandante Parceiro",
+        "Mover para Main Deck",
+        "Mover para Sideboard",
+        "Mover para Maybeboard",
+        "Copiar nome",
+        "Ver na LigaMagic",
+        "Ver no Scryfall",
+        "Excluir",
+      ]);
     });
 
     it("closes on Escape and on a click outside", async () => {
@@ -553,7 +584,8 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       render(<DeckbuilderRoot {...rootProps} />);
 
       fireEvent.contextMenu(cardElement("Sol Ring"), { clientX: 100, clientY: 120 });
-      expect(document.activeElement?.textContent).toBe("Mover para Comandante");
+      // Focus starts on the first enabled item ("Diminuir" is disabled at 1).
+      expect(document.activeElement?.textContent).toBe("Aumentar quantidade");
       fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
       expect(screen.queryByRole("menu")).toBeNull();
 
@@ -616,9 +648,10 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(within(toolbar as HTMLElement).getByRole("group", { name: "Modo de visualização" })).toBeTruthy();
     expect(toolbar.textContent).toContain("Agrupar por");
     expect(toolbar.textContent).toContain("Ordenar por");
-    expect(within(toolbar as HTMLElement).getByRole("button", { name: "Mudar nomes das cartas para português" })).toBeTruthy();
-    // No per-zone filters any more.
-    expect(container.querySelector(".c500-zone input")).toBeNull();
+    // Card names follow LigaMagic's own deck-menu language option: no toggle here.
+    expect(within(toolbar as HTMLElement).queryByRole("button", { name: /Mudar nomes das cartas/ })).toBeNull();
+    // No per-zone filters any more (only the cards' quantity fields).
+    expect(container.querySelector(".c500-zone input:not(.c500-qty)")).toBeNull();
   });
 
   it("has a single light theme: no theme toggle in the header (ligamagic-visual-identity)", async () => {
@@ -638,62 +671,11 @@ describe("DeckbuilderRoot (task 3.1)", () => {
   });
 });
 
-describe("DeckbuilderRoot name-language toggle (card-name-language spec)", () => {
-  it("shows a toggle offering to switch to Portuguese by default, and calls setLanguage on click", async () => {
-    const setLanguage = vi.fn();
-    mockUseNameLanguagePreference.mockReturnValue({ language: "en", setLanguage });
-    mockUseDeck.mockReturnValue({
-      cards: [card("a", "Sol Ring", "mainDeck")],
-      pageStatus: "ok",
-      zoneError: undefined,
-      moveCard: vi.fn(),
-      setQuantity: vi.fn(),
-    });
-
-    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-    render(<DeckbuilderRoot {...rootProps} />);
-
-    const toggle = screen.getByRole("button", { name: "Mudar nomes das cartas para português" });
-    expect(toggle.textContent).toBe("PT");
-    fireEvent.click(toggle);
-
-    expect(setLanguage).toHaveBeenCalledWith("pt");
-  });
-
-  it("shows a toggle offering to switch to English while Portuguese is active, and displays Portuguese names", async () => {
-    const setLanguage = vi.fn();
-    mockUseNameLanguagePreference.mockReturnValue({ language: "pt", setLanguage });
-    mockUseDeck.mockReturnValue({
-      cards: [{ ...card("a", "Sol Ring", "mainDeck"), pageNamePt: "Anel Solar" }],
-      pageStatus: "ok",
-      zoneError: undefined,
-      moveCard: vi.fn(),
-      setQuantity: vi.fn(),
-    });
-
-    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-    render(<DeckbuilderRoot {...rootProps} />);
-
-    expect(screen.getByText("Anel Solar")).toBeTruthy();
-    expect(screen.queryByText("Sol Ring")).toBeNull();
-
-    const toggle = screen.getByRole("button", { name: "Mudar nomes das cartas para inglês" });
-    expect(toggle.textContent).toBe("EN");
-    fireEvent.click(toggle);
-
-    expect(setLanguage).toHaveBeenCalledWith("en");
-  });
-});
-
-describe("DeckbuilderRoot Name-axis sort snapshot and resync hint (deck-organizer spec)", () => {
-  function setup(cards: DeckCard[]) {
-    let language: NameLanguage = "en";
-    const setLanguage = vi.fn((next: NameLanguage) => {
-      language = next;
-    });
-    mockUseNameLanguagePreference.mockImplementation(() => ({ language, setLanguage }));
+describe("DeckbuilderRoot card names follow the page's language", () => {
+  function setup(nameLanguage: NameLanguage, cards: DeckCard[]) {
     mockUseDeck.mockReturnValue({
       cards,
+      nameLanguage,
       pageStatus: "ok",
       zoneError: undefined,
       moveCard: vi.fn(),
@@ -702,70 +684,31 @@ describe("DeckbuilderRoot Name-axis sort snapshot and resync hint (deck-organize
     });
   }
 
-  function mainDeckNames(container: HTMLElement): (string | null)[] {
+  function names(container: HTMLElement): (string | null)[] {
     return [...container.querySelectorAll(".c500-card__name")].map((el) => el.textContent);
   }
 
-  it("sorts by the language active at selection time, ignores a later toggle until resync, then resyncs on click", async () => {
-    setup([
+  it("shows Portuguese names when LigaMagic shows the deck in Portuguese, and sorts by them", async () => {
+    setup("pt", [
       { ...card("a", "Zebra", "mainDeck"), pageNamePt: "Anel Solar" },
       { ...card("b", "Aardvark", "mainDeck"), pageNamePt: "Zoológico" },
     ]);
-
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-    const { container, rerender } = render(<DeckbuilderRoot {...rootProps} />);
-
-    // Select the Name sort axis while English is active.
+    const { container } = render(<DeckbuilderRoot {...rootProps} />);
     fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "name" } });
-    expect(mainDeckNames(container)).toEqual(["Aardvark", "Zebra"]);
-    expect(screen.queryByRole("button", { name: "Redefinir ordenação para o eixo ativo" })).toBeNull();
-
-    // Toggle to Portuguese: names redisplay in Portuguese, but the ORDER
-    // stays the English-selected one (Aardvark's pt name first, even though
-    // it isn't alphabetically first in Portuguese) — proving no auto re-sort.
-    fireEvent.click(screen.getByRole("button", { name: "Mudar nomes das cartas para português" }));
-    rerender(<DeckbuilderRoot {...rootProps} />);
-    expect(mainDeckNames(container)).toEqual(["Zoológico", "Anel Solar"]);
-    expect(screen.getByRole("button", { name: "Redefinir ordenação para o eixo ativo" })).toBeTruthy();
-
-    // Clicking the resync hint re-sorts using the now-active Portuguese names.
-    fireEvent.click(screen.getByRole("button", { name: "Redefinir ordenação para o eixo ativo" }));
-    expect(mainDeckNames(container)).toEqual(["Anel Solar", "Zoológico"]);
-    expect(screen.queryByRole("button", { name: "Redefinir ordenação para o eixo ativo" })).toBeNull();
+    expect(names(container)).toEqual(["Anel Solar", "Zoológico"]);
   });
 
-  it("re-snapshots to the current language when Name is re-selected, even though it was already selected", async () => {
-    setup([
+  it("shows English names when LigaMagic shows the deck in English, and sorts by them", async () => {
+    setup("en", [
       { ...card("a", "Zebra", "mainDeck"), pageNamePt: "Anel Solar" },
       { ...card("b", "Aardvark", "mainDeck"), pageNamePt: "Zoológico" },
     ]);
-
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-    const { container, rerender } = render(<DeckbuilderRoot {...rootProps} />);
-    const sortSelect = screen.getByLabelText("Ordenar por");
-
-    fireEvent.change(sortSelect, { target: { value: "name" } });
-    fireEvent.click(screen.getByRole("button", { name: "Mudar nomes das cartas para português" }));
-    rerender(<DeckbuilderRoot {...rootProps} />);
-    expect(screen.getByRole("button", { name: "Redefinir ordenação para o eixo ativo" })).toBeTruthy();
-
-    // Re-selecting "name" while it's already the active axis is itself a
-    // sort-axis interaction, so it re-snapshots without needing the hint.
-    fireEvent.change(sortSelect, { target: { value: "name" } });
-    expect(mainDeckNames(container)).toEqual(["Anel Solar", "Zoológico"]);
-    expect(screen.queryByRole("button", { name: "Redefinir ordenação para o eixo ativo" })).toBeNull();
-  });
-
-  it("shows no resync hint when sorted by a non-name axis, even after toggling language", async () => {
-    setup([{ ...card("a", "Zebra", "mainDeck"), pageNamePt: "Anel Solar" }]);
-
-    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-    const { rerender } = render(<DeckbuilderRoot {...rootProps} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Mudar nomes das cartas para português" }));
-    rerender(<DeckbuilderRoot {...rootProps} />);
-
-    expect(screen.queryByRole("button", { name: "Redefinir ordenação para o eixo ativo" })).toBeNull();
+    const { container } = render(<DeckbuilderRoot {...rootProps} />);
+    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "name" } });
+    expect(names(container)).toEqual(["Aardvark", "Zebra"]);
+    expect(screen.queryByRole("button", { name: /Mudar nomes das cartas/ })).toBeNull();
   });
 });
 
@@ -845,35 +788,6 @@ describe("DeckbuilderRoot custom-group-order resync (custom-group-order spec)", 
     fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "price" } });
     expect(clearCustomOrder).not.toHaveBeenCalled();
   });
-
-  it("does NOT call clearCustomOrder from a pure Name-axis language resync click when no card has a custom order", async () => {
-    const clearCustomOrder = vi.fn();
-    let language: NameLanguage = "en";
-    const setLanguage = vi.fn((next: NameLanguage) => {
-      language = next;
-    });
-    mockUseNameLanguagePreference.mockImplementation(() => ({ language, setLanguage }));
-    mockUseDeck.mockReturnValue({
-      cards: [{ ...card("a", "Zebra", "mainDeck"), pageNamePt: "Anel Solar" }],
-      pageStatus: "ok",
-      zoneError: undefined,
-      moveCard: vi.fn(),
-      setQuantity: vi.fn(),
-      clearCustomOrder,
-    });
-
-    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-    const { rerender } = render(<DeckbuilderRoot {...rootProps} />);
-
-    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "name" } });
-    fireEvent.click(screen.getByRole("button", { name: "Mudar nomes das cartas para português" }));
-    rerender(<DeckbuilderRoot {...rootProps} />);
-
-    const resyncButton = screen.getByRole("button", { name: "Redefinir ordenação para o eixo ativo" });
-    fireEvent.click(resyncButton);
-
-    expect(clearCustomOrder).not.toHaveBeenCalled();
-  });
 });
 
 describe("DeckbuilderRoot zone collapse/expand toggle (zone-collapse-toggle)", () => {
@@ -891,16 +805,17 @@ describe("DeckbuilderRoot zone collapse/expand toggle (zone-collapse-toggle)", (
     });
   }
 
-  it("starts every zone expanded on a fresh load", async () => {
+  it("starts with Main Deck expanded and Sideboard and Maybeboard collapsed", async () => {
     setup();
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
 
-    for (const label of ["Main Deck", "Maybeboard"]) {
-      const toggle = screen.getByRole("button", { name: `recolher ${label}` });
-      expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "recolher Main Deck" }).getAttribute("aria-expanded")).toBe("true");
+    for (const label of ["Sideboard", "Maybeboard"]) {
+      expect(screen.getByRole("button", { name: `expandir ${label}` }).getAttribute("aria-expanded")).toBe("false");
     }
     expect(screen.getByText("Sol Ring")).toBeTruthy();
+    expect(screen.queryByText("Chalice of the Void")).toBeNull();
   });
 
   it("collapsing one zone leaves the others expanded", async () => {
@@ -908,6 +823,7 @@ describe("DeckbuilderRoot zone collapse/expand toggle (zone-collapse-toggle)", (
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
 
+    fireEvent.click(screen.getByRole("button", { name: "expandir Maybeboard" }));
     fireEvent.click(screen.getByRole("button", { name: "recolher Main Deck" }));
 
     expect(screen.queryByText("Sol Ring")).toBeNull();
@@ -919,7 +835,7 @@ describe("DeckbuilderRoot zone collapse/expand toggle (zone-collapse-toggle)", (
     ).toBe("true");
   });
 
-  it("expands a collapsed Main Deck when a card moves into Companheiro, which is shown inside it", async () => {
+  it("expands a collapsed Main Deck when a card moves into Comandante Parceiro, which is shown inside it", async () => {
     setup();
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
@@ -937,7 +853,7 @@ describe("DeckbuilderRoot zone collapse/expand toggle (zone-collapse-toggle)", (
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "recolher Maybeboard" }));
+    // Maybeboard starts collapsed.
     expect(screen.queryByText("Chalice of the Void")).toBeNull();
     expect(screen.getByRole("button", { name: "expandir Maybeboard" })).toBeTruthy();
 

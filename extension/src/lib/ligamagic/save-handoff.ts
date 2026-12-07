@@ -16,6 +16,13 @@ export interface SaveLists {
   commander: string;
   /** `txt_deck_commanderparceiro`. */
   partner: string;
+  /**
+   * Every name the commander goes by (English, Portuguese), to recognize it
+   * in LigaMagic's editor, which holds it in Portuguese without accents.
+   */
+  commanderAliases?: string[];
+  /** Every name the partner goes by, as for `commanderAliases`. */
+  partnerAliases?: string[];
   /** `txt_deck`: Main Deck. */
   main: string;
   /** `txt_side`: Sideboard. */
@@ -50,7 +57,10 @@ export function pendingSaveKey(deckId: string): string {
 }
 
 /** The deckbuilder card id behind each line of each list field, by line index. */
-export type SaveLineCardIds = Record<keyof SaveLists, string[]>;
+export type SaveLineCardIds = Record<SaveListField, string[]>;
+
+/** The five list fields of LigaMagic's editor, by their `SaveLists` key. */
+export type SaveListField = "commander" | "partner" | "main" | "side" | "maybe";
 
 /**
  * Builds LigaMagic's five list fields from the deckbuilder's cards, with the
@@ -61,12 +71,16 @@ export function buildSaveListsWithCards(cards: DeckCard[]): { lists: SaveLists; 
   const byZone = groupCardsByZone(cards.filter((c) => c.quantity > 0));
   const lines = (list: DeckCard[]) => list.map(formatLine).join("\n");
   const ids = (list: DeckCard[]) => list.map((c) => c.id);
+  const aliases = (card: DeckCard | undefined) =>
+    card ? [...new Set([card.name, card.pageNamePt].filter((n): n is string => !!n))] : [];
   const commander = byZone.comandante.slice(0, 1);
   const partner = byZone.comandanteParceiro.slice(0, 1);
   return {
     lists: {
       commander: commander[0]?.name ?? "",
       partner: partner[0]?.name ?? "",
+      commanderAliases: aliases(commander[0]),
+      partnerAliases: aliases(partner[0]),
       main: lines(byZone.mainDeck),
       side: lines(byZone.sideboard),
       maybe: lines(byZone.maybeboard),

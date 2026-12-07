@@ -1,11 +1,13 @@
 // Dragging a card while the page scrolls (mouse wheel during the drag): the
 // lifted card stays under the pointer and the drop lands where the pointer is.
-import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, SAMPLE_DECK, DECK_URL, HOST_ID } from "./lib/fixture-harness.mjs";
+import { launchWithFixtures, openPage, waitForDeckbuilder, expandZone, createReport, SAMPLE_DECK, DECK_URL, HOST_ID } from "./lib/fixture-harness.mjs";
 
 const report = createReport("verify-drag-scroll");
 const { context, errors } = await launchWithFixtures({ pages: { [DECK_URL]: SAMPLE_DECK }, viewport: { width: 1280, height: 700 } });
 const page = await openPage(context, DECK_URL);
 await waitForDeckbuilder(page);
+// Maybeboard starts collapsed; these checks drag cards into and out of it.
+await expandZone(page, "maybeboard");
 
 const source = page.locator(".c500-card .c500-card__name", { hasText: "Llanowar Elves" }).first();
 await source.scrollIntoViewIfNeeded();

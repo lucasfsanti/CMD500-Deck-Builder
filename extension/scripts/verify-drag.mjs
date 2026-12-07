@@ -1,5 +1,5 @@
 // Task 2.4: a real pointer drag between zones works inside the shadow root.
-import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, SAMPLE_DECK, DECK_URL, HOST_ID } from "./lib/fixture-harness.mjs";
+import { launchWithFixtures, openPage, waitForDeckbuilder, expandZone, createReport, SAMPLE_DECK, DECK_URL, HOST_ID } from "./lib/fixture-harness.mjs";
 
 const report = createReport("verify-drag");
 // Tall, so the drag source deep in Main Deck and the target zones are all on
@@ -8,6 +8,8 @@ const report = createReport("verify-drag");
 const { context, errors } = await launchWithFixtures({ pages: { [DECK_URL]: SAMPLE_DECK }, viewport: { width: 1600, height: 3200 } });
 const page = await openPage(context, DECK_URL);
 await waitForDeckbuilder(page);
+// Maybeboard starts collapsed; these checks drag cards into and out of it.
+await expandZone(page, "maybeboard");
 
 // Grab the name span, not the qty input (which stops pointerdown on purpose).
 async function dragTo(name, target) {

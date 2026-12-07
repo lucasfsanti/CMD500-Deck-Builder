@@ -3,9 +3,18 @@ import { parseBrlPrice } from "./price-parsing";
 import { zoneForHeaderLabel } from "./zone-labels";
 import { extractPageImageUrl } from "./page-image";
 import { extractManaCost } from "./mana-cost";
+import type { NameLanguage } from "../deck/display-name";
 
 export type CaptureResult =
-  | { status: "ok"; cards: CapturedCard[] }
+  | {
+      status: "ok";
+      cards: CapturedCard[];
+      /**
+       * The language the page shows card names in, set by the deck menu's
+       * "Alterar idioma" option (a cookie, then a reload). Absent: Portuguese.
+       */
+      nameLanguage?: NameLanguage;
+    }
   | { status: "unrecognized-page" };
 
 /**
@@ -49,6 +58,14 @@ function extractLowestPrice(cardRow: Element): number | undefined {
 
 let nextCardId = 0;
 
+/** The header of the Companion section, which repeats a Sideboard card. */
+const COMPANION_LABEL = "Companheiro";
+
+/** Lower-cased, without diacritics: how `data-lc-name` spells a name. */
+function foldAccents(text: string): string {
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
 /**
  * Parses the "Padrão" tab of a LigaMagic deck page into captured cards, per
  * the deck-page-capture spec: the card's canonical English name (from its
@@ -59,10 +76,18 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
   const container = findPrimaryTabContainer(root);
   if (!container) return { status: "unrecognized-page" };
 
-  const blocks = container.querySelectorAll(".pdeck-block");
+  // Each section of the list is a child of the tab: Main Deck's a
+  // `.pdeck-block`, but in a Commander deck the Sideboard (and the
+  // Companion) a plain `<div>` (live pages, 2026-12-07). So any child
+  // holding deck lines is a section (an empty deck: one empty block).
+  const blocks = [...container.children].filter(
+    (child) => child.classList.contains("pdeck-block") || child.querySelector(":scope > .deck-line"),
+  );
   if (blocks.length === 0) return { status: "unrecognized-page" };
 
   const cards: CapturedCard[] = [];
+  // A card whose link text isn't its Portuguese name: the page shows English.
+  let showsEnglish = false;
 
   for (const block of blocks) {
     let fallbackZone: Zone = "mainDeck";
@@ -73,6 +98,10 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
       const headerEl = line.querySelector(":scope > .deck-type");
       if (headerEl) {
         const label = (headerEl.textContent ?? "").replace(/\(\d+\)\s*$/, "").trim();
+        // LigaMagic's "Companheiro" section repeats a Sideboard card (its
+        // editor's `txt_deck_companion` names one): read from the Sideboard
+        // only, so the card isn't captured twice.
+        if (isFirstHeader && label === COMPANION_LABEL) break;
         const zone = zoneForHeaderLabel(label);
         if (zone) {
           currentZone = zone;
@@ -102,12 +131,17 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
       if (!name) continue;
       // LigaMagic's Portuguese name: the link's `data-lc-name`, which the page
       // carries whatever language it shows the deck in (the deck menu's
-      // language option can show English text). Without it, the visible text
-      // is the Portuguese name whenever the href resolved a canonical English
-      // name; when it didn't, `name` already holds `pageText`, so both fields
-      // end up equal.
+      // language option can show English text), but stripped of accents
+      // ("Planicie" for "Planície"). So the visible text is the Portuguese
+      // name whenever it matches `data-lc-name` once accents are set aside,
+      // and only a real mismatch means the page shows English. Without
+      // `data-lc-name`, the visible text is the Portuguese name whenever the
+      // href resolved a canonical English name; when it didn't, `name`
+      // already holds `pageText`, so both fields end up equal.
       const lcName = cardEl.getAttribute("data-lc-name")?.trim();
-      const pageNamePt = lcName || (englishName ? pageText : name);
+      const textIsPortuguese = !lcName || !pageText || foldAccents(pageText) === foldAccents(lcName);
+      if (!textIsPortuguese) showsEnglish = true;
+      const pageNamePt = textIsPortuguese ? (englishName ? pageText || lcName : name) : lcName;
 
       const qtyEl = line.querySelector(":scope > .deck-box-left > .deck-qty");
       const quantity = extractQuantity(qtyEl);
@@ -115,11 +149,18 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
       const pageImageUrl = extractPageImageUrl(cardEl);
       const pageManaCostSymbols = extractManaCost(line);
 
+      // LigaMagic lists the partner (Partner, "Partner with", Friends
+      // Forever, Background, Doctor's Companion) under the same "Comandante
+      // (2)" header as the commander: the first card is the commander, the
+      // next one the partner, the editor's `txt_deck_commanderparceiro`.
+      const zone: Zone =
+        currentZone === "comandante" && cards.some((c) => c.zone === "comandante") ? "comandanteParceiro" : currentZone;
+
       cards.push({
         id: `capture-${nextCardId++}`,
         name,
         quantity,
-        zone: currentZone,
+        zone,
         pageLowestPrice,
         pageImageUrl,
         pageManaCostSymbols,
@@ -128,5 +169,5 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
     }
   }
 
-  return { status: "ok", cards };
+  return { status: "ok", cards, nameLanguage: showsEnglish ? "en" : "pt" };
 }

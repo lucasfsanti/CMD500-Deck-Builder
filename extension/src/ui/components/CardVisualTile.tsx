@@ -1,13 +1,13 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { isBasicLand, type DeckCard } from "../../lib/deck/types";
-import { useIsFlaggedCard, useSingletonFormat } from "../format-context";
+import { isBasicLand, isCommanderZone, type DeckCard } from "../../lib/deck/types";
+import { useIsFlaggedCard } from "../format-context";
 
 const FLAG_TITLE = "O LigaMagic não reconheceu esta linha";
 import { displayName, type NameLanguage } from "../../lib/deck/display-name";
 import { resolveCardArt } from "./card-art";
 import { PriceCell } from "./PriceCell";
-import { QuantityStepper } from "./QuantityStepper";
+import { QuantityField } from "./QuantityField";
 import { CardMenuButton, contextMenuPoint, type CardContextMenuHandler } from "./CardContextMenu";
 
 interface CardVisualTileContentProps {
@@ -35,10 +35,6 @@ function CardVisualTileContent({
   const { imageUrl, unresolved: artUnresolved } = resolveCardArt(card);
   const name = displayName(card, nameLanguage);
   const basicLand = isBasicLand(card.name);
-  // Outside singleton formats every card has a quantity (all-ligamagic-formats);
-  // a basic land shows only its quantity, since it never counts toward budget.
-  const singleton = useSingletonFormat();
-  const showQuantity = basicLand || !singleton;
   const flagged = useIsFlaggedCard(card.id);
 
   return (
@@ -63,19 +59,19 @@ function CardVisualTileContent({
         )}
         {onOpenMenu && <CardMenuButton name={name} className="c500-tile__menu" onOpen={onOpenMenu} />}
       </div>
-      {showQuantity && (
-        <QuantityStepper card={card} name={name} onQuantityChange={onQuantityChange} onRemove={onRemove} />
-      )}
-      {!basicLand && (
-        <PriceCell
-          card={card}
-          name={name}
-          overBudget={overBudget}
-          className="c500-tile__price"
-          as="div"
-          onPriceChange={onPriceChange}
-        />
-      )}
+      <div className="c500-tile__footer">
+        <QuantityField card={card} name={name} onQuantityChange={isCommanderZone(card.zone) ? undefined : onQuantityChange} />
+        {!basicLand && (
+          <PriceCell
+            card={card}
+            name={name}
+            overBudget={overBudget}
+            className="c500-tile__price"
+            as="div"
+            onPriceChange={onPriceChange}
+          />
+        )}
+      </div>
     </>
   );
 }

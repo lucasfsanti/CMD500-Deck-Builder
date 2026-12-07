@@ -29,6 +29,7 @@ import type { CardSearchResult } from "../lib/ligamagic/card-search";
 import type { CardPriceLookup } from "../lib/ligamagic/card-price";
 import { backgroundClient } from "../lib/messaging/client";
 import type { CaptureResult } from "../lib/capture/deck-page-parser";
+import type { NameLanguage } from "../lib/deck/display-name";
 import type { CaptureSource } from "../lib/capture/capture-emitter";
 import { isBasicLand, type CapturedCard, type DeckCard, type GroupingAxis, type Zone } from "../lib/deck/types";
 
@@ -175,6 +176,8 @@ export function useDeck(
     : captured.status === "unrecognized-page"
       ? "unrecognized-page"
       : "ok";
+  // The page's own name language, followed even after local edits.
+  const nameLanguage: NameLanguage = (captured?.status === "ok" && captured.nameLanguage) || "pt";
 
   useEffect(() => {
     if (!captured || captured.status !== "ok") return;
@@ -390,6 +393,7 @@ export function useDeck(
 
   return {
     cards,
+    nameLanguage,
     pageStatus,
     zoneError,
     moveCard,

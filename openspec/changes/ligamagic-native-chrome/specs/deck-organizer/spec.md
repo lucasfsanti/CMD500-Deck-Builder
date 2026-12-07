@@ -127,7 +127,7 @@ Right-clicking a card row or tile in any zone SHALL open a menu at the pointer, 
 - **THEN** the menu closes and the deck is unchanged
 
 ### Requirement: Per-zone collapse/expand toggle
-Each zone card (Main Deck and Maybeboard) SHALL offer its own independent control, on its header, to collapse or expand it. Collapsing a zone card SHALL hide its card list, including, for Main Deck, its Comandante and Companheiro groups, while keeping the card's header, card count, and any zone-level error message visible. A collapsed zone card SHALL stay a drop target and SHALL expand when a card is dropped on it; moving a card to Comandante or Companheiro SHALL expand Main Deck. Each zone card's collapsed/expanded state SHALL be independent of the other's. This state SHALL be session-only: every zone card SHALL start expanded whenever the deck view is freshly loaded, not restored from a prior session.
+Each zone card (Main Deck and Maybeboard) SHALL offer its own independent control, on its header, to collapse or expand it. Collapsing a zone card SHALL hide its card list, including, for Main Deck, its Comandante and Companheiro groups, while keeping the card's header, card count, and any zone-level error message visible. A collapsed zone card SHALL stay a drop target and SHALL expand when a card is dropped on it; moving a card to Comandante or Companheiro SHALL expand Main Deck. Each zone card's collapsed/expanded state SHALL be independent of the other's. Adding a card to a zone from card search SHALL also expand that zone. This state SHALL be session-only: whenever the deck view is freshly loaded, Main Deck SHALL start expanded and Sideboard and Maybeboard SHALL start collapsed, whether or not they hold cards, not restored from a prior session. An expanded zone card that holds no card SHALL say so inside its card list, with a centered message, instead of showing an empty strip.
 
 #### Scenario: User collapses Main Deck
 - **WHEN** the user activates the collapse control on the Main Deck card
@@ -141,9 +141,13 @@ Each zone card (Main Deck and Maybeboard) SHALL offer its own independent contro
 - **WHEN** the user collapses Maybeboard
 - **THEN** Main Deck remains in whatever state it was already in
 
-#### Scenario: Every zone starts expanded on a fresh load
+#### Scenario: Main Deck open, Sideboard and Maybeboard collapsed on a fresh load
 - **WHEN** the deck view loads for the first time in a new tab session
-- **THEN** both zone cards render expanded, regardless of how they were left in a previous session
+- **THEN** Main Deck renders expanded and Sideboard and Maybeboard render collapsed, showing their card counts, regardless of how they were left in a previous session
+
+#### Scenario: An open empty zone says it has no cards
+- **WHEN** the user expands a zone card that holds no card
+- **THEN** its card list shows "Nenhuma carta nesta zona." centered, with a hint to drag cards in or add them from search, and the message is part of the zone's drop area
 
 #### Scenario: Drop on a collapsed zone
 - **WHEN** the user drops a Main Deck card on the collapsed Maybeboard

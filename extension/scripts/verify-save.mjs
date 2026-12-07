@@ -150,7 +150,8 @@ const panelText = (await panel.count()) ? await panel.innerText() : "";
 report.check("it shows LigaMagic's title and text", /Preenchimento inválido/.test(panelText) && /Identificamos linhas com valores inválidos\./.test(panelText), panelText);
 report.check("without LigaMagic's hand-typing examples", !/Exemplo/.test(panelText), panelText);
 report.check("it lists the flagged line", /Main Deck\s+1 Preordain/.test(panelText), panelText);
-const preordain = mainDeck.locator(".c500-card", { hasText: "Preordain" });
+// The sample page shows no English names, so the added card shows in Portuguese.
+const preordain = mainDeck.locator(".c500-card", { hasText: "Preordenar" });
 report.check("the flagged card is marked", (await preordain.getByRole("img", { name: "O LigaMagic não reconheceu esta linha" }).count()) === 1);
 report.check("other cards are not marked", (await page.getByRole("img", { name: "O LigaMagic não reconheceu esta linha" }).count()) === 1);
 report.check("the deck still shows unsaved changes", (await unsaved()) === 1);
@@ -167,8 +168,8 @@ report.check("on the editor, LigaMagic's own message stays visible", await page.
 report.check("no POST from the editor either", posts.length === 1);
 await Promise.all([page.waitForURL(DECK_URL, { timeout: 10000 }), back.click()]);
 await waitForDeckbuilder(page, { enrichment: false });
-await mainDeck.locator(".c500-card", { hasText: "Preordain" }).waitFor({ timeout: 5000 }).catch(() => {});
-report.check('"Voltar ao CMD500" restores the unsaved card', (await mainDeck.locator(".c500-card", { hasText: "Preordain" }).count()) === 1);
+await preordain.waitFor({ timeout: 5000 }).catch(() => {});
+report.check('"Voltar ao CMD500" restores the unsaved card', (await preordain.count()) === 1);
 report.check("and the deck still shows unsaved changes", (await unsaved()) === 1);
 
 await context.close();

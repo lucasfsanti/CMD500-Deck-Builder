@@ -1,4 +1,5 @@
-import { useDndContext, useDroppable } from "@dnd-kit/core";
+import { useState } from "react";
+import { useDndContext, useDndMonitor, useDroppable, type DragMoveEvent } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import type { DeckCard, Zone } from "../../lib/deck/types";
 import {
@@ -51,14 +52,13 @@ function ChevronIcon({ collapsed }: { collapsed: boolean }) {
 
 export type ViewMode = "list" | "visual";
 
-// "Comandante", "Sideboard" and "Maybeboard" are kept exactly as LigaMagic's own page
-// shows them (see zone-labels.ts); "Main Deck" and "Companheiro" are this
-// app's own display labels (LigaMagic's page has no header for the former,
-// and the latter is shortened from LigaMagic's "Comandante Parceiro") — the
-// underlying zone id (`comandanteParceiro`) is unchanged, only its label.
+// "Comandante", "Comandante Parceiro", "Sideboard" and "Maybeboard" are kept
+// exactly as LigaMagic's own page shows them (see zone-labels.ts); "Main Deck"
+// is this app's own label (LigaMagic's page has no header for it). Not
+// "Companheiro": on LigaMagic that is the Companion, a field of its own.
 export const ZONE_LABELS: Record<Zone, string> = {
   comandante: "Comandante",
-  comandanteParceiro: "Companheiro",
+  comandanteParceiro: "Comandante Parceiro",
   mainDeck: "Main Deck",
   sideboard: "Sideboard",
   maybeboard: "Maybeboard",
@@ -147,12 +147,16 @@ export interface LeadGroup {
   zone: Zone;
   cards: DeckCard[];
   error?: string;
-  /** False for the primary Comandante, which has no removal control. */
-  removable?: boolean;
+  /**
+   * Shown even with no card, as a drop target with a hint: the Comandante
+   * slot of a commander format, so a removed commander can be replaced by
+   * dragging a card in.
+   */
+  showWhenEmpty?: boolean;
 }
 
 /**
- * Comandante or Companheiro as the first groups inside the Main Deck card,
+ * Comandante or Comandante Parceiro as the first groups inside the Main Deck card,
  * like Moxfield's "Commander" group. Only the display moves: it is still
  * its own zone, with its own drop target and data (LigaMagic keeps them as
  * separate fields), so a drop on it moves the card into that zone.
@@ -166,12 +170,10 @@ function LeadZoneGroup({ group, feedback, ...p }: CardProps & { group: LeadGroup
       className={`c500-group c500-group--lead${active ? " c500-group--active" : ""}`}
       data-zone={group.zone}
     >
-      <CardGroup
-        {...p}
-        label={ZONE_LABELS[group.zone]}
-        cards={group.cards}
-        onRemoveCard={group.removable === false ? undefined : p.onRemoveCard}
-      />
+      <CardGroup {...p} label={ZONE_LABELS[group.zone]} cards={group.cards} />
+      {group.cards.length === 0 && (
+        <p className="c500-group__empty">Arraste uma carta para cá ou use "Mover para {ZONE_LABELS[group.zone]}".</p>
+      )}
       {group.error && <div className="c500-zone__error">{group.error}</div>}
     </div>
   );
@@ -206,7 +208,7 @@ export interface ZoneSectionProps {
   onCardHover?: (card: DeckCard) => void;
   /**
    * Other zones shown as the first groups of this one (Comandante and
-   * Companheiro inside Main Deck). Only groups that hold a card are shown.
+   * Comandante Parceiro inside Main Deck). Only groups that hold a card are shown.
    * Their cards count in their own group only, not in this zone's header.
    */
   leadGroups?: LeadGroup[];
@@ -251,11 +253,20 @@ export function ZoneSection({
   // moves the card in; a card of another group in the same zone marks that
   // group, as a drop there changes nothing.
   const { active: dragActive, over } = useDndContext();
+  const horizontal = viewMode === "visual";
+  // dnd-kit re-renders this only when the card under the pointer changes, so
+  // the side of the line would stick to wherever the pointer entered that
+  // card. Following the side here re-renders it when the pointer crosses the
+  // card's middle (the state is only a trigger: the side is read below).
+  const [, setPointerSide] = useState(false);
+  const followSide = (event: DragMoveEvent) =>
+    setPointerSide(isInsertAfter(event.active.rect.current.translated, event.over?.rect, horizontal));
+  useDndMonitor({ onDragMove: followSide, onDragOver: followSide });
   const feedback = dropFeedback(
     dragActive?.data.current?.card as DeckCard | undefined,
     over?.data.current?.card as DeckCard | undefined,
     groupingAxis,
-    isInsertAfter(dragActive?.rect?.current?.translated, over?.rect, viewMode === "visual"),
+    isInsertAfter(dragActive?.rect?.current?.translated, over?.rect, horizontal),
   );
   const gap = feedback.kind === "move" && feedback.toZone === zone ? feedback.gap : undefined;
   const zoneActive = isOver || (feedback.kind === "move" && feedback.toZone === zone);
@@ -272,7 +283,7 @@ export function ZoneSection({
     onCardContextMenu,
     onCardHover,
   };
-  const shownLeadGroups = leadGroups.filter((g) => g.cards.length > 0);
+  const shownLeadGroups = leadGroups.filter((g) => g.cards.length > 0 || g.showWhenEmpty);
 
   const title = (
     <span className="c500-zone__title">
@@ -316,6 +327,13 @@ export function ZoneSection({
           ref={setNodeRef}
           className={`c500-zone__dropzone${zoneActive ? " c500-zone__dropzone--active" : ""}${viewMode === "visual" ? " c500-zone__dropzone--visual" : " c500-zone__dropzone--columns"}`}
         >
+          {groups.length === 0 && shownLeadGroups.length === 0 && (
+            // An open zone with no cards says so, instead of a blank strip.
+            <p className="c500-zone__empty">
+              Nenhuma carta nesta zona.
+              <span className="c500-zone__empty-hint">Arraste cartas para cá ou adicione pela busca.</span>
+            </p>
+          )}
           {shownLeadGroups.map((group) => (
             <LeadZoneGroup key={group.zone} group={group} feedback={feedback} {...cardProps} />
           ))}

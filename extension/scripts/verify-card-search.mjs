@@ -62,16 +62,14 @@ const budget = async () => {
 };
 const budgetBefore = await budget();
 
-// --- Name language: this page shows the deck in English; the toggle still
-// switches to LigaMagic's Portuguese names (data-lc-name). ---
-const langButton = page.locator(".c500-toolbar button", { hasText: /^(PT|EN)$/ });
-const solRingName = () => page.locator(".c500-card__name", { hasText: /^(Sol Ring|Anel Solar)$/ }).first().textContent();
-const nameBefore = await solRingName();
-await langButton.click();
-const nameAfter = await solRingName();
-report.check("the language button switches card names", nameBefore !== nameAfter && [nameBefore, nameAfter].includes("Anel Solar"), `${nameBefore} -> ${nameAfter}`);
-await langButton.click();
-report.check("and switches them back", (await solRingName()) === nameBefore);
+// --- Name language: this page shows the deck in English (LigaMagic's deck
+// menu sets it), so the deckbuilder does too, with no toggle of its own. ---
+report.check("card names follow the page's language", (await page.locator(".c500-card__name", { hasText: /^Sol Ring$/ }).count()) === 1);
+report.check("no language button of its own", (await page.locator(".c500-toolbar button", { hasText: /^(PT|EN)$/ }).count()) === 0);
+report.check(
+  "LigaMagic's own language option is in the deck menu",
+  await page.evaluate(() => [...document.querySelectorAll("#deck-header .menu-opcoes div")].some((el) => /Alterar idioma/.test(el.textContent))),
+);
 
 // --- Search ---
 const input = page.getByLabel("Procure e adicione cartas ao deck");

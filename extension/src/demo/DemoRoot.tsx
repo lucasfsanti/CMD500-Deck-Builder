@@ -6,7 +6,6 @@ import type { NameLanguage } from "../lib/deck/display-name";
 import type { GroupingAxis, SortAxis } from "../lib/organizer/group-sort";
 import { isInsertAfter, resolveDragOutcome } from "../lib/organizer/resolve-drop";
 import { validateDeck } from "../lib/format/deck-validation";
-import { MemoryStore } from "../lib/scryfall/cache";
 import type { ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
@@ -15,7 +14,7 @@ import { CardRow } from "../ui/components/CardRow";
 import { CardVisualTile } from "../ui/components/CardVisualTile";
 import { CardContextMenu } from "../ui/components/CardContextMenu";
 import { useDemoDeck } from "./use-demo-deck";
-import { useNameLanguagePreference } from "../deckbuilder/use-name-language-preference";
+import { useZoneCollapse } from "../deckbuilder/use-zone-collapse";
 
 /**
  * Standalone, offline copy of DeckbuilderRoot (extension/src/deckbuilder/DeckbuilderRoot.tsx) for the
@@ -26,12 +25,6 @@ import { useNameLanguagePreference } from "../deckbuilder/use-name-language-pref
  * tab). Kept as its own file rather than adding a "demo mode" branch to
  * DeckbuilderRoot itself, so the real production component stays untouched.
  */
-
-// Demo-only stores: real preference persistence needs chrome.storage, which
-// doesn't exist on a plain static page — an in-memory store keeps the
-// language toggle interactive for the length of a visit without
-// throwing.
-const demoNameLanguageStore = new MemoryStore();
 
 export function DemoRoot() {
   const {
@@ -45,29 +38,20 @@ export function DemoRoot() {
     reorderWithinGroup,
     clearCustomOrder,
   } = useDemoDeck();
-  const { language: nameLanguage, setLanguage: setNameLanguage } = useNameLanguagePreference(demoNameLanguageStore);
+  // LigaMagic sets the names' language from its deck menu; the demo shows English.
+  const nameLanguage: NameLanguage = "en";
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [groupingAxis, setGroupingAxis] = useState<GroupingAxis>("type");
   const [sortAxis, setSortAxis] = useState<SortAxis>("cmc");
-  const [sortNameLanguage, setSortNameLanguage] = useState<NameLanguage>(nameLanguage);
   const [filterText, setFilterText] = useState("");
   const [draggedCard, setDraggedCard] = useState<DeckCard | undefined>();
-  const [collapsedZones, setCollapsedZones] = useState<ReadonlySet<Zone>>(new Set());
+  const { collapsedZones, toggleZoneCollapsed, expandZoneOf } = useZoneCollapse();
   const [contextMenu, setContextMenu] = useState<{ card: DeckCard; x: number; y: number } | undefined>();
   const closeContextMenu = useCallback(() => setContextMenu(undefined), []);
   const openContextMenu = useCallback(
     (card: DeckCard, x: number, y: number) => setContextMenu({ card, x, y }),
     [],
   );
-
-  function toggleZoneCollapsed(zone: Zone) {
-    setCollapsedZones((prev) => {
-      const next = new Set(prev);
-      if (next.has(zone)) next.delete(zone);
-      else next.add(zone);
-      return next;
-    });
-  }
 
   const validation = validateDeck(cards, format);
   const { budget, legality } = validation;
@@ -79,14 +63,7 @@ export function DemoRoot() {
 
   function moveCardToZone(cardId: string, toZone: Zone) {
     moveCard(cardId, toZone);
-    // Comandante and Companheiro are shown inside Main Deck.
-    const shownIn: Zone = toZone === "comandante" || toZone === "comandanteParceiro" ? "mainDeck" : toZone;
-    setCollapsedZones((prev) => {
-      if (!prev.has(shownIn)) return prev;
-      const next = new Set(prev);
-      next.delete(shownIn);
-      return next;
-    });
+    expandZoneOf(toZone);
   }
 
   function handleDragEnd(event: DragEndEvent) {
@@ -96,7 +73,7 @@ export function DemoRoot() {
       cards,
       groupingAxis,
       sortAxis,
-      sortNameLanguage,
+      nameLanguage,
       isInsertAfter(event.active.rect?.current?.translated, event.over?.rect, viewMode === "visual"),
     );
     if (outcome.kind === "move") {
@@ -140,15 +117,11 @@ export function DemoRoot() {
           onSortAxisChange={(next) => {
             if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
             setSortAxis(next);
-            setSortNameLanguage(nameLanguage);
           }}
-          showResync={(sortAxis === "name" && sortNameLanguage !== nameLanguage) || hasCustomOrder}
+          showResync={hasCustomOrder}
           onResync={() => {
-            setSortNameLanguage(nameLanguage);
             if (hasCustomOrder) clearCustomOrder();
           }}
-          nameLanguage={nameLanguage}
-          onNameLanguageChange={setNameLanguage}
         />
         <DndContext
           collisionDetection={pointerWithin}
@@ -164,10 +137,11 @@ export function DemoRoot() {
             viewMode={viewMode}
             groupingAxis={groupingAxis}
             sortAxis={sortAxis}
-            sortNameLanguage={sortNameLanguage}
+            sortNameLanguage={nameLanguage}
             nameLanguage={nameLanguage}
             filterText={filterText}
             collapsedZones={collapsedZones}
+            hasCommander={format.cardCountCap !== undefined}
             onToggleCollapse={toggleZoneCollapsed}
             onQuantityChange={setQuantity}
             onRemoveCard={removeCard}
@@ -193,7 +167,8 @@ export function DemoRoot() {
           y={contextMenu.y}
           nameLanguage={nameLanguage}
           onMove={moveCardToZone}
-          onRemove={contextMenu.card.zone === "comandante" ? undefined : removeCard}
+          onRemove={removeCard}
+          onQuantityChange={setQuantity}
           onClose={closeContextMenu}
         />
       )}

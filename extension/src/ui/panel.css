@@ -155,52 +155,47 @@
 }
 
 /*
-  Add/remove/edit quantity control for basic lands (deck-organizer), shared
-  between List and Visual view. Replaces the price field in both, so it
-  lives in that flex slot rather than needing its own positioning.
+  The card's quantity, left of its name (Moxfield-style): plain text until
+  the row is hovered or the field focused, when it shows as a box to type in.
 */
-.c500-qty-stepper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.c500-qty {
+  box-sizing: border-box;
+  width: 2.4em;
+  height: 24px;
   flex-shrink: 0;
-}
-
-.c500-qty-stepper__btn {
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--c500-line-strong);
+  padding: 0 4px;
+  border: 1px solid transparent;
   border-radius: var(--c500-radius);
-  background: var(--c500-bg);
+  background: transparent;
   color: var(--c500-text);
   font-family: var(--c500-font-body);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.c500-qty-stepper__btn:hover {
-  background: var(--c500-bg-hover);
-}
-
-.c500-qty-stepper__input {
-  font-family: var(--c500-font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  width: 4ch;
-  padding: 3px 2px;
-  text-align: center;
-  color: var(--c500-text);
-  background: var(--c500-bg);
-  border: 1px solid var(--c500-line-strong);
-  border-radius: var(--c500-radius);
+  text-align: right;
   cursor: text;
-  flex-shrink: 0;
+  transition: border-color 0.1s ease, background 0.1s ease;
+}
+
+.c500-qty--static {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: inherit;
+}
+
+.c500-card:hover .c500-qty:not(.c500-qty--static),
+.c500-tile:hover .c500-qty:not(.c500-qty--static),
+.c500-qty:hover:not(.c500-qty--static) {
+  border-color: var(--c500-line-strong);
+  background: var(--c500-bg);
+}
+
+.c500-tab .c500-qty:focus-visible,
+.c500-tab .c500-qty:focus {
+  outline: none;
+  border-color: var(--c500-primary);
+  background: var(--c500-bg);
+  box-shadow: var(--c500-focus-ring);
 }
 
 .c500-card__name {
@@ -427,6 +422,14 @@ input[type="number"] {
   background: #ffffff;
 }
 
+.c500-tile__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 2px 0;
+}
+
 .c500-tile__price {
   font-family: var(--c500-font-body);
   font-variant-numeric: tabular-nums;
@@ -579,6 +582,25 @@ input[type="number"] {
   background: rgba(255, 90, 0, 0.08);
 }
 
+/* Shown inside an open zone that holds no cards. */
+.c500-zone__empty {
+  column-span: all;
+  margin: 4px 0 0;
+  padding: 16px 12px;
+  border: 1px dashed var(--c500-line-strong);
+  border-radius: var(--c500-radius);
+  color: var(--c500-text-soft);
+  font-size: 13px;
+  text-align: center;
+}
+
+.c500-zone__empty-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
 /*
   List view (Moxfield-style): the groups flow through as many ~300px
   columns as the card is wide, balanced, so the whole width is used. A
@@ -605,10 +627,21 @@ input[type="number"] {
   break-inside: avoid-column;
 }
 
-/* Comandante or Companheiro as a group inside Main Deck: its own drop target. */
+/* Comandante or Comandante Parceiro as a group inside Main Deck: its own drop target. */
 .c500-group--lead {
   border-radius: var(--c500-radius);
   transition: background 0.15s ease;
+}
+
+/* An empty Comandante slot in a commander format. */
+.c500-group__empty {
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--c500-line-strong);
+  border-radius: var(--c500-radius);
+  color: var(--c500-text-soft);
+  font-size: 13px;
+  text-align: center;
 }
 
 .c500-group--active {
@@ -913,23 +946,6 @@ input[type="number"] {
   border: 0;
 }
 
-/* White chips on the orange bar, orange-strong labels (4.88:1). */
-.c500-tab__name-language-toggle {
-  border: 1px solid transparent;
-  border-radius: var(--c500-radius);
-  background: var(--c500-bg);
-  color: var(--c500-primary-strong);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 5px 10px;
-  cursor: pointer;
-}
-
-.c500-tab__name-language-toggle:hover {
-  background: var(--c500-bg-raised);
-}
-
 /* The demo page's "Live Demo" badge (src/demo/DemoRoot.tsx). */
 .c500-demo__badge {
   margin-left: 4px;
@@ -1033,7 +1049,12 @@ input[type="number"] {
   cursor: pointer;
 }
 
-.c500-context-menu__item:hover,
+.c500-context-menu__item:disabled {
+  color: var(--c500-line-strong);
+  cursor: default;
+}
+
+.c500-context-menu__item:hover:not(:disabled),
 .c500-context-menu__item:focus-visible {
   outline: none;
   background: var(--c500-bg-hover);
@@ -1146,15 +1167,10 @@ input[type="number"] {
 }
 
 /* On the white bar, chips get a border instead of sitting on orange. */
-.c500-deckbar .c500-tab__name-language-toggle,
 .c500-deckbar .c500-search__input,
 .c500-deckbar .c500-tab__unsaved,
 .c500-deckbar .c500-tab__saved {
   border: 1px solid var(--c500-line-strong);
-}
-
-.c500-deckbar .c500-tab__name-language-toggle:hover {
-  background: var(--c500-bg-hover);
 }
 
 .c500-deckbar .c500-tab__save {
@@ -1615,10 +1631,6 @@ input[type="number"] {
   color: var(--c500-text-soft);
 }
 
-.c500-toolbar .c500-tab__name-language-toggle {
-  border: 1px solid var(--c500-line-strong);
-}
-
 /* Deck bar and toolbar controls share one height, so the two text fields
    don't stand taller than the buttons beside them. */
 .c500-deckbar .c500-search__input,
@@ -1626,7 +1638,6 @@ input[type="number"] {
 .c500-toolbar__filter,
 .c500-toolbar select,
 .c500-toolbar .c500-tab__view-toggle button,
-.c500-toolbar .c500-tab__name-language-toggle,
 .c500-toolbar .c500-tab__resync-sort {
   box-sizing: border-box;
   height: var(--c500-control-height);
@@ -1650,7 +1661,7 @@ input[type="number"] {
 
 /*
   A side column with the card under the pointer and the charts beneath it,
-  beside the deck list (Comandante and Companheiro on top, then Main Deck,
+  beside the deck list (Comandante and Comandante Parceiro on top, then Main Deck,
   then Maybeboard). The side column is Moxfield's: 251px for the card image
   plus a 21px gutter.
 */

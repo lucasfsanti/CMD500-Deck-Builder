@@ -1,8 +1,8 @@
 import type { SaveError } from "../../deckbuilder/use-deck";
 import type { FlaggedLine } from "../../lib/ligamagic/editor-form";
-import type { SaveLists } from "../../lib/ligamagic/save-handoff";
+import type { SaveListField } from "../../lib/ligamagic/save-handoff";
 
-const LIST_LABELS: Record<keyof SaveLists, string> = {
+const LIST_LABELS: Record<SaveListField, string> = {
   commander: "Comandante",
   partner: "Comandante Parceiro",
   main: "Main Deck",

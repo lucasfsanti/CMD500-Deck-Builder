@@ -46,7 +46,7 @@ const modernStats = await footerStats(modernPage);
 report.check("Modern validates neither budget nor card count", (await footerGauges(modernPage)) === 0);
 report.check("Modern still shows its total value and card total", modernStats.length === 2 && modernStats[0].includes("valor total") && /cartas$/.test(modernStats[1]), JSON.stringify(modernStats));
 report.check("Modern legality is checked", (await modernPage.locator(".c500-legality--unknown, .c500-legality--unchecked").count()) === 0, modern);
-report.check("Modern cards have a quantity control", (await modernPage.locator(".c500-zone[data-zone='mainDeck'] .c500-card .c500-qty-stepper").count()) > 1);
+report.check("Modern cards have a quantity control", (await modernPage.locator(".c500-zone[data-zone='mainDeck'] .c500-card input.c500-qty").count()) > 1);
 
 const c10Page = await openPage(context, C10_URL);
 await waitForDeckbuilder(c10Page);
