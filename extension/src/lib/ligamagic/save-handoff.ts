@@ -49,17 +49,41 @@ export function pendingSaveKey(deckId: string): string {
   return `cmd500:pendingSave:${deckId}`;
 }
 
-/** Builds LigaMagic's five list fields from the deckbuilder's cards. */
-export function buildSaveLists(cards: DeckCard[]): SaveLists {
+/** The deckbuilder card id behind each line of each list field, by line index. */
+export type SaveLineCardIds = Record<keyof SaveLists, string[]>;
+
+/**
+ * Builds LigaMagic's five list fields from the deckbuilder's cards, with the
+ * card behind each line, so a line LigaMagic flags points back at a card
+ * (save-without-leaving-deck Decision 3).
+ */
+export function buildSaveListsWithCards(cards: DeckCard[]): { lists: SaveLists; lineCardIds: SaveLineCardIds } {
   const byZone = groupCardsByZone(cards.filter((c) => c.quantity > 0));
   const lines = (list: DeckCard[]) => list.map(formatLine).join("\n");
+  const ids = (list: DeckCard[]) => list.map((c) => c.id);
+  const commander = byZone.comandante.slice(0, 1);
+  const partner = byZone.comandanteParceiro.slice(0, 1);
   return {
-    commander: byZone.comandante[0]?.name ?? "",
-    partner: byZone.comandanteParceiro[0]?.name ?? "",
-    main: lines(byZone.mainDeck),
-    side: lines(byZone.sideboard),
-    maybe: lines(byZone.maybeboard),
+    lists: {
+      commander: commander[0]?.name ?? "",
+      partner: partner[0]?.name ?? "",
+      main: lines(byZone.mainDeck),
+      side: lines(byZone.sideboard),
+      maybe: lines(byZone.maybeboard),
+    },
+    lineCardIds: {
+      commander: ids(commander),
+      partner: ids(partner),
+      main: ids(byZone.mainDeck),
+      side: ids(byZone.sideboard),
+      maybe: ids(byZone.maybeboard),
+    },
   };
+}
+
+/** Builds LigaMagic's five list fields from the deckbuilder's cards. */
+export function buildSaveLists(cards: DeckCard[]): SaveLists {
+  return buildSaveListsWithCards(cards).lists;
 }
 
 /** Typed prices by card name; the name is how a recaptured card is matched. */

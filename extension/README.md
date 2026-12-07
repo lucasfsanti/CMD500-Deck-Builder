@@ -85,7 +85,7 @@ node scripts/verify-mana-cost-and-filter.mjs    # ícones de custo de mana e fil
 node scripts/verify-legality.mjs  # formato lido do deck + resumo de legalidade
 node scripts/verify-bugfixes.mjs  # escopo do orçamento, volume de enriquecimento em lote, legalidade, arte, eixos de agrupamento
 node scripts/verify-card-search.mjs  # busca e adição de carta com respostas simuladas do LigaMagic: preço, orçamento, desafio que bloqueia novas requisições
-node scripts/verify-save.mjs     # "Salvar": editor da fixture, POST interceptado, volta ao deck; e um salvamento recusado com "Voltar ao CMD500"
+node scripts/verify-save.mjs     # "Salvar": editor da fixture num frame escondido, POST interceptado, a aba fica no deck; um salvamento recusado com a mensagem e a linha marcada no deckbuilder; e o "Abrir no editor do LigaMagic" com "Voltar ao CMD500"
 ```
 
 Esses scripts ainda acessam a API real do Scryfall para enriquecer as cartas do deck de exemplo. O enriquecimento é feito em lote (`ScryfallClient.lookupCards`, em `src/lib/scryfall/client.ts`) contra o endpoint `/cards/collection` do Scryfall — um deck de ~90 cartas resolve em um punhado de requisições, não uma por carta, bem dentro do limite de uso justo do Scryfall (menos de 10 requisições/segundo). Uma busca fuzzy por carta individual (`/cards/named?fuzzy=`) só roda como alternativa para o que a chamada em lote não conseguiu resolver diretamente, então raramente é exercitada na prática.

@@ -13,14 +13,18 @@ import {
 import {
   applyManualPrices,
   buildSaveLists,
+  buildSaveListsWithCards,
   collectManualPrices,
   deletePendingSave,
   editorUrl,
   readPendingSave,
   writePendingSave,
   type PendingSave,
+  type SaveLineCardIds,
+  type SaveLists,
   type SaveStorage,
 } from "../lib/ligamagic/save-handoff";
+import { createHiddenFrame, saveInHiddenEditor, type HiddenSaveOutcome } from "../lib/ligamagic/hidden-editor-save";
 import type { CardSearchResult } from "../lib/ligamagic/card-search";
 import type { CardPriceLookup } from "../lib/ligamagic/card-price";
 import { backgroundClient } from "../lib/messaging/client";
@@ -37,6 +41,13 @@ export interface UseDeckOptions {
   saveStorage?: SaveStorage;
   /** Opens a URL in this tab; `location.assign` by default. */
   navigate?: (url: string) => void;
+  /** Reloads this tab after a save; `location.reload` by default. */
+  reload?: () => void;
+  /**
+   * Runs the save in LigaMagic's editor without leaving the page
+   * (save-without-leaving-deck); a hidden frame on this document by default.
+   */
+  hiddenSave?: (input: { editorUrl: string; lists: SaveLists; lineCardIds: SaveLineCardIds }) => Promise<HiddenSaveOutcome>;
   /** The LigaMagic origin the editor URL is built on. */
   origin?: string;
   now?: () => number;
@@ -45,6 +56,13 @@ export interface UseDeckOptions {
    * true: a non-basic card is kept at one copy.
    */
   singleton?: boolean;
+}
+
+/** A save that didn't go through (save-without-leaving-deck Decision 4). */
+export type SaveError = Exclude<HiddenSaveOutcome, { kind: "saved" }>;
+
+function defaultHiddenSave(input: { editorUrl: string; lists: SaveLists; lineCardIds: SaveLineCardIds }): Promise<HiddenSaveOutcome> {
+  return saveInHiddenEditor({ frame: createHiddenFrame(document, input.editorUrl), lists: input.lists, lineCardIds: input.lineCardIds });
 }
 
 function defaultSaveStorage(): SaveStorage | undefined {
@@ -127,6 +145,8 @@ export function useDeck(
     priceLookup,
     saveStorage = defaultSaveStorage(),
     navigate = (url) => globalThis.location.assign(url),
+    reload = () => globalThis.location.reload(),
+    hiddenSave = defaultHiddenSave,
     origin = globalThis.location?.origin ?? "https://www.ligamagic.com.br",
     now = Date.now,
     singleton = true,
@@ -137,6 +157,7 @@ export function useDeck(
   const [baseline, setBaseline] = useState<DeckCard[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | undefined>();
+  const [saveError, setSaveError] = useState<SaveError | undefined>();
   // A save coming back to this page (design Decision 9, steps 3 and 4), read once.
   const returningSave = useRef<PendingSave | undefined | null>(null);
   if (returningSave.current === null) {
@@ -199,29 +220,75 @@ export function useDeck(
     return () => globalThis.removeEventListener?.("beforeunload", onBeforeUnload);
   }, []);
 
+  function pendingEntry(lists: SaveLists, status: PendingSave["status"]): PendingSave {
+    return { createdAt: now(), status, lists, workingCopy: cards, manualPrices: collectManualPrices(cards) };
+  }
+
   /**
-   * "Salvar no LigaMagic" (design Decision 9, step 1): writes the lists and
-   * the working copy to this tab's sessionStorage, then opens LigaMagic's
-   * editor for this deck in the same tab. Returns false when it can't.
+   * "Salvar" (save-without-leaving-deck): runs LigaMagic's editor in a hidden
+   * frame. Saved → reloads this page through the `submitted` hand-off, which
+   * shows the deck as LigaMagic now has it. Otherwise the edits stay and
+   * `saveError` says why. Returns false when it can't start.
    */
   function startSave(): boolean {
+    if (!deckId || savingRef.current) return false;
+    const { lists, lineCardIds } = buildSaveListsWithCards(cards);
+    savingRef.current = true;
+    setSaving(true);
+    setSaveNotice(undefined);
+    setSaveError(undefined);
+    void hiddenSave({ editorUrl: editorUrl(origin, deckId), lists, lineCardIds })
+      .catch((): HiddenSaveOutcome => ({ kind: "unavailable", reason: "no-editor" }))
+      .then((outcome) => {
+        if (outcome.kind === "saved") {
+          try {
+            if (saveStorage) writePendingSave(saveStorage, deckId, pendingEntry(lists, "submitted"));
+          } catch {
+            // Without the hand-off the reload still shows the saved deck, only without the notice.
+          }
+          reload();
+          return;
+        }
+        savingRef.current = false;
+        setSaving(false);
+        setSaveError(outcome);
+      });
+    return true;
+  }
+
+  /**
+   * "Abrir no editor do LigaMagic": today's save through LigaMagic's editor
+   * page in this tab (archived design Decision 9), the fallback when the hidden
+   * editor can't be used. Returns false when it can't.
+   */
+  function openEditorSave(): boolean {
     if (!deckId || !saveStorage || savingRef.current) return false;
     try {
-      writePendingSave(saveStorage, deckId, {
-        createdAt: now(),
-        status: "pending",
-        lists: buildSaveLists(cards),
-        workingCopy: cards,
-        manualPrices: collectManualPrices(cards),
-      });
+      writePendingSave(saveStorage, deckId, pendingEntry(buildSaveLists(cards), "pending"));
     } catch {
       return false;
     }
     savingRef.current = true;
     setSaving(true);
     setSaveNotice(undefined);
+    setSaveError(undefined);
     navigate(editorUrl(origin, deckId));
     return true;
+  }
+
+  function dismissSaveError() {
+    setSaveError(undefined);
+  }
+
+  const flaggedCardIds = useMemo(
+    () => new Set(saveError?.kind === "rejected" ? saveError.errors.lines.flatMap((l) => (l.cardId ? [l.cardId] : [])) : []),
+    [saveError],
+  );
+
+  /** An edit: the deck is now the working copy, and an old save error no longer describes it. */
+  function edited() {
+    hasLocalEdits.current = true;
+    setSaveError(undefined);
   }
 
   // Requests every pending card's enrichment in one batched call (the
@@ -257,7 +324,7 @@ export function useDeck(
   }, [cards]);
 
   function moveCard(cardId: string, toZone: Zone) {
-    hasLocalEdits.current = true;
+    edited();
     setSaveNotice(undefined);
     const result = moveCardInState(cards, cardId, toZone);
     if (result.error) {
@@ -269,22 +336,22 @@ export function useDeck(
   }
 
   function setQuantity(cardId: string, quantity: number) {
-    hasLocalEdits.current = true;
+    edited();
     setCards((prev) => setCardQuantity(prev, cardId, quantity));
   }
 
   function setPrice(cardId: string, price: number | undefined) {
-    hasLocalEdits.current = true;
+    edited();
     setCards((prev) => setCardPrice(prev, cardId, price));
   }
 
   function removeCard(cardId: string) {
-    hasLocalEdits.current = true;
+    edited();
     setCards((prev) => removeCardInState(prev, cardId));
   }
 
   function reorderWithinGroup(groupingAxis: GroupingAxis, groupKey: string, orderedCardIds: string[]) {
-    hasLocalEdits.current = true;
+    edited();
     setCards((prev) => reorderWithinGroupInState(prev, groupingAxis, groupKey, orderedCardIds));
   }
 
@@ -300,7 +367,7 @@ export function useDeck(
       setZoneError({ zone, message: outcome.message });
       return outcome.kind;
     }
-    hasLocalEdits.current = true;
+    edited();
     setZoneError(undefined);
     setCards(outcome.cards);
 
@@ -317,7 +384,7 @@ export function useDeck(
   }
 
   function clearCustomOrder() {
-    hasLocalEdits.current = true;
+    edited();
     setCards((prev) => clearCustomOrderInState(prev));
   }
 
@@ -335,6 +402,10 @@ export function useDeck(
     isDirty,
     saving,
     saveNotice,
+    saveError,
+    flaggedCardIds,
+    dismissSaveError,
     startSave,
+    openEditorSave,
   };
 }

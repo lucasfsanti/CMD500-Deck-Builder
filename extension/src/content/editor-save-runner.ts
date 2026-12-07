@@ -14,6 +14,9 @@ import {
   type PendingSave,
   type SaveStorage,
 } from "../lib/ligamagic/save-handoff";
+import { fillForm, showsRejection, submitForm } from "../lib/ligamagic/editor-form";
+
+export { fillForm, showsRejection };
 
 export const SAVE_OVERLAY_ID = "commander-500-save-overlay";
 export const SAVE_RETURN_ID = "commander-500-save-return";
@@ -105,10 +108,8 @@ export function runEditorSave(deps: EditorSaveDeps): EditorSaveRun | undefined {
         clearTimeout(timer);
       });
 
-      const button = form.querySelector<HTMLElement>('[name="btCadDeck"]');
       try {
-        if (typeof form.requestSubmit === "function") form.requestSubmit(button ?? undefined);
-        else button?.click();
+        submitForm(form);
       } catch {
         reject();
         return;
@@ -118,41 +119,6 @@ export function runEditorSave(deps: EditorSaveDeps): EditorSaveRun | undefined {
   });
 
   return { done, stop };
-}
-
-function setField(form: HTMLFormElement, name: string, value: string): void {
-  const field = form.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(`[name="${name}"]`);
-  if (!field) return;
-  field.value = value;
-  field.dispatchEvent(new Event("input", { bubbles: true }));
-  field.dispatchEvent(new Event("change", { bubbles: true }));
-}
-
-/** Writes the five list fields; every other field keeps what LigaMagic loaded. */
-export function fillForm(form: HTMLFormElement, entry: PendingSave): void {
-  const commander = form.querySelector<HTMLInputElement>('[name="txt_deck_commander"]');
-  const commanderChanged = (commander?.value ?? "").trim().toLowerCase() !== entry.lists.commander.trim().toLowerCase();
-  setField(form, "txt_deck_commander", entry.lists.commander);
-  // The chosen printing belongs to the old commander.
-  if (commanderChanged) setField(form, "txt_deck_commander_edicao", "");
-  setField(form, "txt_deck_commanderparceiro", entry.lists.partner);
-  setField(form, "txt_deck", entry.lists.main);
-  setField(form, "txt_side", entry.lists.side);
-  setField(form, "txt_maybe", entry.lists.maybe);
-}
-
-/** LigaMagic's own rejection signs: its alert popup, or a marked list line. */
-export function showsRejection(doc: Document): boolean {
-  const visible = (el: Element | null): boolean => {
-    if (!(el instanceof HTMLElement)) return false;
-    for (let node: HTMLElement | null = el; node; node = node.parentElement) {
-      if (node.style.display === "none" || node.hidden) return false;
-    }
-    return true;
-  };
-  const popup = doc.getElementById("popupAlertMsg");
-  if (popup && visible(popup) && (popup.textContent ?? "").trim()) return true;
-  return [...doc.querySelectorAll("#formNewDeck .dks-lst-error")].some((el) => visible(el) && el.childElementCount + (el.textContent ?? "").trim().length > 0);
 }
 
 function waitForForm(doc: Document, timeoutMs: number, cleanups: Array<() => void>): Promise<HTMLFormElement | undefined> {

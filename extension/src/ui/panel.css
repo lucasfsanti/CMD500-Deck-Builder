@@ -1658,3 +1658,122 @@ input[type="number"] {
   background: var(--c500-bg);
   overflow: hidden;
 }
+
+/*
+  Save error panel (save-without-leaving-deck Decision 4): under the deck
+  bar, LigaMagic's own message and the lines it flagged, with the fallback to
+  LigaMagic's editor page. The flagged cards get the "!" mark below.
+*/
+.c500-save-error {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: 8px 12px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--c500-status-bad);
+  border-left-width: 4px;
+  border-radius: var(--c500-radius);
+  background: var(--c500-bg);
+  color: var(--c500-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.c500-save-error__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.c500-save-error__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c500-status-bad);
+}
+
+.c500-save-error__message {
+  margin: 0;
+}
+
+.c500-save-error__message strong,
+.c500-save-error__line {
+  display: block;
+}
+
+.c500-save-error__flagged ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+
+.c500-save-error__zone {
+  color: var(--c500-text-soft);
+  font-weight: 600;
+}
+
+.c500-save-error__hint {
+  margin: 2px 0 0;
+  color: var(--c500-text-soft);
+  font-size: 12px;
+}
+
+.c500-save-error__actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.c500-save-error__open,
+.c500-save-error__close {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--c500-radius);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.c500-save-error__open {
+  border: 1px solid var(--c500-primary-strong);
+  background: var(--c500-bg);
+  color: var(--c500-primary-strong);
+}
+
+.c500-save-error__open:hover {
+  background: var(--c500-bg-hover);
+}
+
+.c500-save-error__close {
+  border: 1px solid var(--c500-line-strong);
+  background: var(--c500-bg);
+  color: var(--c500-text);
+}
+
+.c500-save-error__close:hover {
+  background: var(--c500-bg-hover);
+}
+
+.c500-card__flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c500-status-bad);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.c500-tile__art .c500-card__flag {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  box-shadow: 0 0 0 2px #ffffff;
+}

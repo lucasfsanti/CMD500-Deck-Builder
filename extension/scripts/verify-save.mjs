@@ -1,8 +1,11 @@
-// Task 8.5: "Salvar no LigaMagic" end to end, against fixtures. The deck
-// page (with the owner's edit link), LigaMagic's editor (the sanitized 5.1
-// fixture, with a stand-in for its `mydecks.saveValidation`), the form POST
-// intercepted, and the redirect back to the deck page. Then a rejected save:
-// LigaMagic's alert popup, "Voltar ao CMD500", and the work restored.
+// "Salvar" end to end, against fixtures (save-without-leaving-deck). The deck
+// page (with the owner's edit link) loads LigaMagic's editor (the sanitized
+// fixture, with a stand-in for its `mydecks.saveValidation`) in a hidden
+// frame; the form POST is intercepted and leads to the deck page, and the
+// tab never shows the editor. Then a rejected save: LigaMagic's message and
+// flagged line in the deckbuilder, the edits kept. Then the fallback, "Abrir
+// no editor do LigaMagic": the editor in the tab, "Voltar ao CMD500", and the
+// work restored.
 import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, fixture, buildDeckPage, SAMPLE_DECK_SPEC } from "./lib/fixture-harness.mjs";
 
 const DECK_URL = "https://www.ligamagic.com.br/?view=dks/deck&id=1";
@@ -18,11 +21,20 @@ const editorAccepting = fixture("ligamagic-editor/editar.html").replace(
   "</body>",
   "<script>window.mydecks = { saveValidation: function () { return true; } };</script></body>",
 );
+// What LigaMagic's `validateLists` + `showPopupPredefinido(1)` do for a line
+// it doesn't accept: one marker row per line, the bad one with a titled
+// arrow, and its "Preenchimento inválido" popup.
 const editorRejecting = fixture("ligamagic-editor/editar.html").replace(
   "</body>",
   `<script>window.mydecks = { saveValidation: function () {
+     var lines = document.getElementById("txt_deck").value.split("\\n");
+     var marker = document.getElementById("lst-error-dk");
+     marker.innerHTML = lines.map(function (line) {
+       return /Preordain/.test(line) ? "<div><img src='data:,' title='Linha inválida.'/></div>" : "<div><img src='data:,'/></div>";
+     }).join("");
+     marker.style.display = "";
+     document.getElementById("popupAlertMsg").innerHTML = "<b>Preenchimento inválido</b><hr/><div align='center'><div class='alertaErro'><b>Ops!</b> Identificamos linhas com valores inv&aacute;lidos.</div><br/><b>Corrija os valores em suas listas para continuar.</b></div><br/><br/><b>Exemplo de Formatos válidos:</b><br/>1 Optar";
      document.getElementById("popupAlert").style.display = "block";
-     document.getElementById("popupAlertMsg").textContent = "Linha inválida: Preordain";
      return false;
    } };</script></body>`,
 );
@@ -59,6 +71,11 @@ await context.route(/ligamagic\.com\.br\/\?view=dks\/editar&id=1&edt=1/, (route)
 });
 
 const page = await openPage(context, DECK_URL);
+// Every URL the tab itself shows; the hidden frame's navigations don't count.
+const tabUrls = [];
+page.on("framenavigated", (frame) => {
+  if (frame === page.mainFrame()) tabUrls.push(frame.url());
+});
 const dialogs = [];
 page.on("dialog", (dialog) => {
   dialogs.push(dialog.type());
@@ -83,7 +100,11 @@ await addViaSearch("Opt", "Opt");
 report.check("adding a card shows unsaved changes", (await unsaved()) === 1);
 
 // --- Save ---
-await Promise.all([page.waitForURL((url) => url.href === DECK_URL && posts.length === 1, { timeout: 20000 }), saveButton().click()]);
+await saveButton().click();
+await page.getByText("Salvando no LigaMagic…").waitFor({ timeout: 5000 }).catch(() => {});
+await page.waitForEvent("load", { timeout: 20000 });
+report.check("the tab never showed LigaMagic's editor", tabUrls.every((url) => url === DECK_URL), tabUrls.join(", "));
+report.check("the tab reloaded the deck page once", tabUrls.filter((url) => url === DECK_URL).length === 1, tabUrls.join(", "));
 report.check("no leave-page prompt during the save", !dialogs.includes("beforeunload"), dialogs.join(", "));
 report.check("LigaMagic's form was posted once", posts.length === 1);
 // Browsers submit textarea values with CRLF line breaks.
@@ -114,18 +135,36 @@ report.check("the deckbuilder is clean afterwards", (await unsaved()) === 0);
 const mainDeck = page.locator(".c500-zone", { hasText: "Main Deck" }).first();
 report.check("the saved card is in Main Deck, as LigaMagic now has it", (await mainDeck.locator(".c500-card", { hasText: "Opt" }).count()) === 1);
 report.check("the hand-off entry is gone", (await page.evaluate(() => sessionStorage.getItem("cmd500:pendingSave:1"))) === null);
+report.check("the hidden frame is gone", (await page.locator("html > iframe").count()) === 0);
 await page.screenshot({ path: "verify-save-saved.png" });
 
-// --- A rejected save keeps the work ---
+// --- A rejected save keeps the work and shows LigaMagic's errors ---
 pages[EDITOR_URL] = editorRejecting;
+tabUrls.length = 0;
 await addViaSearch("Preordain", "Preordain");
-await Promise.all([page.waitForURL(EDITOR_URL, { timeout: 10000 }), saveButton().click()]);
+await saveButton().click();
+const panel = page.getByRole("alert").filter({ hasText: "não salvou o deck" });
+await panel.waitFor({ timeout: 20000 }).catch(() => {});
+report.check("the error panel says LigaMagic didn't save", (await panel.count()) === 1);
+const panelText = (await panel.count()) ? await panel.innerText() : "";
+report.check("it shows LigaMagic's title and text", /Preenchimento inválido/.test(panelText) && /Identificamos linhas com valores inválidos\./.test(panelText), panelText);
+report.check("without LigaMagic's hand-typing examples", !/Exemplo/.test(panelText), panelText);
+report.check("it lists the flagged line", /Main Deck\s+1 Preordain/.test(panelText), panelText);
+const preordain = mainDeck.locator(".c500-card", { hasText: "Preordain" });
+report.check("the flagged card is marked", (await preordain.getByRole("img", { name: "O LigaMagic não reconheceu esta linha" }).count()) === 1);
+report.check("other cards are not marked", (await page.getByRole("img", { name: "O LigaMagic não reconheceu esta linha" }).count()) === 1);
+report.check("the deck still shows unsaved changes", (await unsaved()) === 1);
+report.check("the tab stayed on the deck page", tabUrls.length === 0 && page.url() === DECK_URL, tabUrls.join(", "));
+report.check("no second POST", posts.length === 1);
+report.check("the hidden frame is gone", (await page.locator("html > iframe").count()) === 0);
+await page.screenshot({ path: "verify-save-rejected.png" });
+
+// --- Fallback: LigaMagic's editor in the tab, then back ---
+await Promise.all([page.waitForURL(EDITOR_URL, { timeout: 10000 }), panel.getByRole("button", { name: "Abrir no editor do LigaMagic" }).click()]);
 const back = page.locator("#commander-500-save-return button");
 await back.waitFor({ timeout: 10000 });
-report.check("LigaMagic's own message stays visible", await page.locator("#popupAlertMsg").isVisible());
-report.check("the saving overlay is gone", (await page.locator("#commander-500-save-overlay").count()) === 0);
-report.check("no second POST", posts.length === 1);
-await page.screenshot({ path: "verify-save-rejected.png" });
+report.check("on the editor, LigaMagic's own message stays visible", await page.locator("#popupAlertMsg").isVisible());
+report.check("no POST from the editor either", posts.length === 1);
 await Promise.all([page.waitForURL(DECK_URL, { timeout: 10000 }), back.click()]);
 await waitForDeckbuilder(page, { enrichment: false });
 await mainDeck.locator(".c500-card", { hasText: "Preordain" }).waitFor({ timeout: 5000 }).catch(() => {});

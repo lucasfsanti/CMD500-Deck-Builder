@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import * as messagingClient from "../lib/messaging/client";
+import type { HiddenSaveOutcome } from "../lib/ligamagic/hidden-editor-save";
 import { useDeck } from "./use-deck";
 import type { CaptureSource } from "../lib/capture/capture-emitter";
 import type { CaptureResult } from "../lib/capture/deck-page-parser";
@@ -419,10 +420,17 @@ describe("useDeck save (ligamagic-deck-save)", () => {
     };
   });
 
-  async function renderDeck(storage = memoryStorage(), navigate = vi.fn()) {
-    const hook = renderHook(() => useDeck(captures, "42", { saveStorage: storage, navigate, origin: "https://www.ligamagic.com.br", now: () => 5000 }));
+  async function renderDeck(
+    storage = memoryStorage(),
+    navigate = vi.fn(),
+    hiddenSave = vi.fn((): Promise<HiddenSaveOutcome> => new Promise(() => {})),
+    reload = vi.fn(),
+  ) {
+    const hook = renderHook(() =>
+      useDeck(captures, "42", { saveStorage: storage, navigate, reload, hiddenSave, origin: "https://www.ligamagic.com.br", now: () => 5000 }),
+    );
     await waitFor(() => expect(hook.result.current.cards).toHaveLength(5));
-    return { ...hook, storage, navigate };
+    return { ...hook, storage, navigate, hiddenSave, reload };
   }
 
   it("is clean right after a capture", async () => {
@@ -466,13 +474,81 @@ describe("useDeck save (ligamagic-deck-save)", () => {
     expect(leave()).toBe(false);
   });
 
-  it("hands the lists, working copy and manual prices to the editor in this tab", async () => {
+  it("saves in LigaMagic's editor without leaving the page, with the card behind each line", async () => {
+    const { result, hiddenSave, navigate } = await renderDeck();
+    act(() => result.current.moveCard("c4", "mainDeck"));
+    let started = false;
+    act(() => {
+      started = result.current.startSave();
+    });
+    expect(started).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(hiddenSave).toHaveBeenCalledWith({
+      editorUrl: "https://www.ligamagic.com.br/?view=dks/editar&id=42",
+      lists: { commander: "Xyris, the Writhing Storm", partner: "", main: "1 Sol Ring\n1 Rhystic Study\n10 Forest", side: "1 Ponder", maybe: "" },
+      lineCardIds: { commander: ["c1"], partner: [], main: ["c2", "c4", "c5"], side: ["c3"], maybe: [] },
+    });
+    expect(result.current.saving).toBe(true);
+    // A second click while it runs does nothing.
+    act(() => {
+      expect(result.current.startSave()).toBe(false);
+    });
+    expect(hiddenSave).toHaveBeenCalledTimes(1);
+  });
+
+  it("once saved, hands the manual prices to the reloaded page and reloads it", async () => {
+    const { result, storage, reload } = await renderDeck(memoryStorage(), vi.fn(), vi.fn(async (): Promise<HiddenSaveOutcome> => ({ kind: "saved" })));
+    act(() => result.current.setPrice("c2", 3.5));
+    act(() => result.current.moveCard("c4", "mainDeck"));
+    act(() => {
+      result.current.startSave();
+    });
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(storage.data.get("cmd500:pendingSave:42") ?? "null")).toMatchObject({ status: "submitted", manualPrices: { "Sol Ring": 3.5 } });
+    expect(result.current.saving).toBe(true);
+  });
+
+  it("when LigaMagic rejects the deck, keeps the edits and shows its errors and flagged cards", async () => {
+    const errors = {
+      message: { title: "Preenchimento inválido", lines: ["Identificamos linhas com valores inválidos."] },
+      lines: [{ list: "main" as const, index: 1, text: "1 Rhystic Study", cardId: "c4" }],
+    };
+    const { result, reload } = await renderDeck(memoryStorage(), vi.fn(), vi.fn(async (): Promise<HiddenSaveOutcome> => ({ kind: "rejected", errors })));
+    act(() => result.current.moveCard("c4", "mainDeck"));
+    act(() => {
+      result.current.startSave();
+    });
+    await waitFor(() => expect(result.current.saveError).toEqual({ kind: "rejected", errors }));
+    expect(result.current.saving).toBe(false);
+    expect(result.current.isDirty).toBe(true);
+    expect([...result.current.flaggedCardIds]).toEqual(["c4"]);
+    expect(reload).not.toHaveBeenCalled();
+
+    // An edit clears the old errors and marks.
+    act(() => result.current.removeCard("c4"));
+    expect(result.current.saveError).toBeUndefined();
+    expect(result.current.flaggedCardIds.size).toBe(0);
+  });
+
+  it("when the hidden editor can't be used, says so and can be dismissed", async () => {
+    const { result } = await renderDeck(memoryStorage(), vi.fn(), vi.fn(async (): Promise<HiddenSaveOutcome> => ({ kind: "unavailable", reason: "no-editor" })));
+    act(() => result.current.moveCard("c4", "mainDeck"));
+    act(() => {
+      result.current.startSave();
+    });
+    await waitFor(() => expect(result.current.saveError).toEqual({ kind: "unavailable", reason: "no-editor" }));
+    act(() => result.current.dismissSaveError());
+    expect(result.current.saveError).toBeUndefined();
+    expect(result.current.isDirty).toBe(true);
+  });
+
+  it("'Abrir no editor do LigaMagic' hands the lists, working copy and manual prices to the editor in this tab", async () => {
     const { result, storage, navigate } = await renderDeck();
     act(() => result.current.setPrice("c2", 3.5));
     act(() => result.current.moveCard("c4", "mainDeck"));
     let started = false;
     act(() => {
-      started = result.current.startSave();
+      started = result.current.openEditorSave();
     });
     expect(started).toBe(true);
     expect(navigate).toHaveBeenCalledWith("https://www.ligamagic.com.br/?view=dks/editar&id=42");

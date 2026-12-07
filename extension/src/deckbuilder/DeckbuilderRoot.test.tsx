@@ -23,8 +23,9 @@ vi.mock("@dnd-kit/core", async (importOriginal) => {
 });
 
 const mockUseDeck = vi.fn();
+// The real hook always returns the flagged cards; most tests below leave them out.
 vi.mock("./use-deck", () => ({
-  useDeck: () => mockUseDeck(),
+  useDeck: () => ({ flaggedCardIds: new Set<string>(), ...mockUseDeck() }),
 }));
 
 const onShowOriginal = vi.fn();
@@ -963,7 +964,11 @@ describe("DeckbuilderRoot save controls (ligamagic-deck-save)", () => {
       isDirty: false,
       saving: false,
       saveNotice: undefined,
+      saveError: undefined,
+      flaggedCardIds: new Set<string>(),
+      dismissSaveError: vi.fn(),
       startSave: vi.fn(() => true),
+      openEditorSave: vi.fn(() => true),
       ...extra,
     };
   }
@@ -999,5 +1004,50 @@ describe("DeckbuilderRoot save controls (ligamagic-deck-save)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} canEdit />);
     expect(screen.getByText("Deck salvo no LigaMagic")).toBeTruthy();
+  });
+
+  it('shows "Salvando no LigaMagic…" while the save runs', async () => {
+    mockUseDeck.mockReturnValue(deckState({ isDirty: true, saving: true }));
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    render(<DeckbuilderRoot {...rootProps} canEdit />);
+    expect(screen.getByText("Salvando no LigaMagic…")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Salvando…" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("shows LigaMagic's message and flagged lines, marks the flagged card, and offers its editor", async () => {
+    const state = deckState({
+      isDirty: true,
+      cards: [card("a", "Sol Ring", "mainDeck"), card("b", "Preordain", "mainDeck")],
+      saveError: {
+        kind: "rejected",
+        errors: {
+          message: { title: "Preenchimento inválido", lines: ["Identificamos linhas com valores inválidos."] },
+          lines: [{ list: "main", index: 1, text: "1 Preordain", cardId: "b" }],
+        },
+      },
+      flaggedCardIds: new Set(["b"]),
+    });
+    mockUseDeck.mockReturnValue(state);
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    render(<DeckbuilderRoot {...rootProps} canEdit />);
+    const panel = screen.getByRole("alert");
+    expect(within(panel).getByText("O LigaMagic não salvou o deck")).toBeTruthy();
+    expect(within(panel).getByText(/Preenchimento inválido/)).toBeTruthy();
+    expect(within(panel).getByText("Identificamos linhas com valores inválidos.")).toBeTruthy();
+    expect(within(panel).getByText(/1 Preordain/)).toBeTruthy();
+    expect(screen.getAllByRole("img", { name: "O LigaMagic não reconheceu esta linha" })).toHaveLength(1);
+    fireEvent.click(within(panel).getByRole("button", { name: "Abrir no editor do LigaMagic" }));
+    expect(state.openEditorSave).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(panel).getByRole("button", { name: "Fechar" }));
+    expect(state.dismissSaveError).toHaveBeenCalledTimes(1);
+  });
+
+  it("says why when the save couldn't run in the background", async () => {
+    mockUseDeck.mockReturnValue(deckState({ isDirty: true, saveError: { kind: "unavailable", reason: "no-answer" } }));
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    render(<DeckbuilderRoot {...rootProps} canEdit />);
+    const panel = screen.getByRole("alert");
+    expect(within(panel).getByText("O deck não foi salvo")).toBeTruthy();
+    expect(within(panel).getByText(/não respondeu a tempo/)).toBeTruthy();
   });
 });

@@ -7,7 +7,8 @@ import type { GroupingAxis, SortAxis } from "../lib/organizer/group-sort";
 import { isInsertAfter, resolveDragOutcome } from "../lib/organizer/resolve-drop";
 import { validateDeck } from "../lib/format/deck-validation";
 import { unknownFormat } from "../lib/format/formats";
-import { SingletonFormatContext } from "../ui/format-context";
+import { FlaggedCardsContext, SingletonFormatContext } from "../ui/format-context";
+import { SaveErrorPanel } from "../ui/components/SaveErrorPanel";
 import type { ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
@@ -85,7 +86,11 @@ export function DeckbuilderRoot({
     isDirty,
     saving,
     saveNotice,
+    saveError,
+    flaggedCardIds,
+    dismissSaveError,
     startSave,
+    openEditorSave,
   } = useDeck(captures, deckId, { priceLookup: ligamagic.priceLookup, singleton: format.singleton });
   const { language: nameLanguage, setLanguage: setNameLanguage } = useNameLanguagePreference();
   const [viewMode, setViewMode] = useState<ViewMode>("list");
@@ -169,6 +174,7 @@ export function DeckbuilderRoot({
 
   return (
     <SingletonFormatContext.Provider value={format.singleton}>
+      <FlaggedCardsContext.Provider value={flaggedCardIds}>
       <div className="c500-tab">
         {/* The deck bar, in the style of LigaMagic's own deck header: its "☰"
             menu, the deck's name and saved format, card search and save.
@@ -206,13 +212,17 @@ export function DeckbuilderRoot({
               type="button"
               className="c500-tab__save"
               disabled={!isDirty || saving}
-              title={isDirty ? "Salvar este deck no LigaMagic pelo editor do próprio LigaMagic" : "Nenhuma alteração para salvar"}
+              title={isDirty ? "Salvar este deck no LigaMagic, sem sair desta página" : "Nenhuma alteração para salvar"}
               onClick={() => startSave()}
             >
               {saving ? "Salvando…" : "Salvar"}
             </button>
           )}
         </header>
+
+        {saveError && !saving && (
+          <SaveErrorPanel error={saveError} onOpenEditor={() => openEditorSave()} onDismiss={dismissSaveError} />
+        )}
 
         {pageStatus === "reading" && <p className="c500-tab__status">Lendo este deck…</p>}
         {pageStatus === "unrecognized-page" && (
@@ -333,6 +343,7 @@ export function DeckbuilderRoot({
         />
 
       </div>
+      </FlaggedCardsContext.Provider>
     </SingletonFormatContext.Provider>
   );
 }

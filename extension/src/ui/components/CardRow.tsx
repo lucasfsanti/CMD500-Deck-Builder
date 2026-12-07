@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { isBasicLand, type DeckCard } from "../../lib/deck/types";
-import { useSingletonFormat } from "../format-context";
+import { useIsFlaggedCard, useSingletonFormat } from "../format-context";
+
+const FLAG_TITLE = "O LigaMagic não reconheceu esta linha";
 import { displayName, type NameLanguage } from "../../lib/deck/display-name";
 import { resolveCardArt } from "./card-art";
 import { ManaCostIcons } from "./ManaCostIcons";
@@ -38,9 +40,15 @@ function CardRowContent({
   // a basic land shows only its quantity, since it never counts toward budget.
   const singleton = useSingletonFormat();
   const showQuantity = basicLand || !singleton;
+  const flagged = useIsFlaggedCard(card.id);
   return (
     <>
       {illegal && <span className="c500-card__badge c500-card__badge--illegal" title="Ilegal neste formato" />}
+      {flagged && (
+        <span className="c500-card__flag" role="img" title={FLAG_TITLE} aria-label={FLAG_TITLE}>
+          !
+        </span>
+      )}
       <span className="c500-card__name" title={name}>
         {name}
       </span>

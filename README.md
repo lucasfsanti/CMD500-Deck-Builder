@@ -42,14 +42,16 @@ não um sistema de torneio.
 2. Ao abrir a página do deck, o deckbuilder aparece no lugar do conteúdo
    do deck, logo abaixo da barra superior do LigaMagic, que continua lá e
    funcionando (busca, conta, notificações, mensagens, carrinho e menu). O
-   deck já vem carregado — comandante(s), deck principal e maybeboard,
+   deck já vem carregado — comandante(s), deck principal, sideboard e maybeboard,
    preços, arte e o formato com que o deck está salvo no LigaMagic. Não é preciso clicar em nada na
    barra de ferramentas.
 3. O botão "Ver página original" esconde o deckbuilder e mostra a página do
    LigaMagic; o botão flutuante "Deckbuilder Enhancer" volta para ele, sem perder
    suas edições. A escolha fica lembrada para as próximas páginas de deck.
 4. Você organiza, verifica orçamento/legalidade e salva de volta no
-   LigaMagic pelo próprio editor dele. O menu ☰ do deck traz todas as
+   LigaMagic pelo próprio editor dele, aberto em segundo plano: a aba não
+   sai da página do deck, e se o LigaMagic recusar o deck a mensagem dele
+   aparece no deckbuilder, com as cartas que ele não reconheceu marcadas. O menu ☰ do deck traz todas as
    opções do LigaMagic (comprar, copiar, compartilhar, simular mão,
    exportar, imprimir…).
 
@@ -141,7 +143,10 @@ mão.
 **🔀 Reorganizar e salvar no LigaMagic**
 Arraste cartas entre Deck Principal, Maybeboard e Comandante Parceiro à
 vontade (ou use o clique direito), recolha zonas que não está editando no
-momento, e quando terminar use "Salvar". Para exportar, use
+momento, e quando terminar use "Salvar", sem sair da página. Se o
+LigaMagic recusar o deck, a mensagem dele aparece logo abaixo da barra do
+deck e as cartas que ele não reconheceu ganham um "!" vermelho; suas
+alterações continuam lá. Para exportar, use
 "Exportar" no menu ☰ do deck, que é o do próprio LigaMagic.
 
 ## 📦 Instalação
