@@ -75,8 +75,9 @@ report.check(
   /já tem um comandante/.test((await page.locator(".c500-zone__error").allTextContents()).join(" ")),
 );
 
-// 3. Back from Maybeboard onto a card of its own group in Main Deck: a slot
-// opens before that card, as in a reorder, and the drop lands there.
+// 3. Back from Maybeboard onto a card of its own group in Main Deck: a line
+// marks the spot before that card, steady while the pointer rests there
+// (nothing moves under it), and the drop lands there.
 {
   const from = await zone("maybeboard").locator(".c500-card .c500-card__name", { hasText: "Llanowar Elves" }).boundingBox();
   const birds = zone("mainDeck").locator(".c500-card", { hasText: "Birds of Paradise" });
@@ -87,16 +88,24 @@ report.check(
   // The upper part of the row: the lifted card's middle is above Birds', so it goes before.
   await page.mouse.move(to.x + 60, to.y + 4, { steps: 12 });
   await page.waitForTimeout(250);
-  const midDrag = await page.evaluate((id) => {
-    const root = document.getElementById(id).shadowRoot;
-    const gap = root.querySelector(".c500-zone[data-zone='mainDeck'] .c500-insert-gap");
-    return {
-      gap: Boolean(gap),
-      beforeBirds: gap?.nextElementSibling?.textContent?.includes("Birds of Paradise") ?? false,
-      highlighted: Boolean(root.querySelector(".c500-zone[data-zone='mainDeck'] .c500-zone__dropzone--active")),
-    };
-  }, HOST_ID);
-  report.check("over a Main Deck creature, a slot opens before it and Main Deck is highlighted", midDrag.gap && midDrag.beforeBirds && midDrag.highlighted, JSON.stringify(midDrag));
+  // Sampled for a second: the mark must not come and go.
+  const samples = [];
+  for (let i = 0; i < 20; i++) {
+    samples.push(
+      await page.evaluate((id) => {
+        const root = document.getElementById(id).shadowRoot;
+        const marks = [...root.querySelectorAll(".c500-zone[data-zone='mainDeck'] .c500-insert-mark")];
+        const highlighted = Boolean(root.querySelector(".c500-zone[data-zone='mainDeck'] .c500-zone__dropzone--active"));
+        const ok = marks.length === 1 && marks[0].classList.contains("c500-insert-mark--before") && marks[0].textContent.includes("Birds of Paradise");
+        return ok && highlighted ? "ok" : `marks=${marks.map((m) => `${m.className}:${m.textContent.slice(0, 12)}`).join("|")} highlighted=${highlighted}`;
+      }, HOST_ID),
+    );
+    await page.waitForTimeout(50);
+  }
+  const bad = samples.filter((s) => s !== "ok");
+  report.check("over a Main Deck creature, a line marks the spot before it, steadily, and Main Deck is highlighted", bad.length === 0, bad.slice(0, 3).join(" ; "));
+  const birdsAfter = await birds.boundingBox();
+  report.check("nothing moved under the pointer", birdsAfter && Math.abs(birdsAfter.y - to.y) < 1, `${to.y} → ${birdsAfter?.y}`);
   await page.screenshot({ path: "verify-drag-gap.png" });
   await page.mouse.up();
   await page.waitForTimeout(400);
@@ -106,7 +115,7 @@ report.check(
     .allTextContents();
   const at = creatures.indexOf("Llanowar Elves");
   report.check("the drop puts Llanowar Elves right before Birds of Paradise", at !== -1 && creatures[at + 1] === "Birds of Paradise", creatures.join(", "));
-  report.check("no slot left after the drop", (await page.locator(".c500-insert-gap").count()) === 0);
+  report.check("no mark left after the drop", (await page.locator(".c500-insert-mark").count()) === 0);
 }
 
 await page.screenshot({ path: "verify-drag-result.png" });

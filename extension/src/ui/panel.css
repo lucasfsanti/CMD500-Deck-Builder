@@ -632,20 +632,51 @@ input[type="number"] {
 /* The slot a card from another zone opens in its own group there, where
    the drop will put it: the same empty space a reorder within a group
    leaves, one row (or one tile) tall. */
-.c500-insert-gap {
-  height: 34px;
-  border-bottom: 1px solid var(--c500-bg-hover);
-  break-inside: avoid-column;
+/*
+  Where a card dragged in from another zone will land: an orange line on the
+  edge of the card under the pointer (above or below a row, left or right
+  of a tile). Drawn over the card, without moving anything, so the card
+  stays under the pointer.
+*/
+.c500-insert-mark {
+  position: relative;
 }
 
-.c500-insert-gap--tile {
-  /* A tile's width; the grid's flex line stretches it to the tiles' height. */
-  width: 210px;
-  height: auto;
-  min-height: 120px;
-  border: none;
-  border-radius: var(--c500-radius);
-  background: rgba(255, 90, 0, 0.06);
+.c500-insert-mark::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  border-radius: 2px;
+  background: var(--c500-primary);
+  pointer-events: none;
+}
+
+.c500-card.c500-insert-mark::before {
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.c500-card.c500-insert-mark--before::before {
+  top: -2px;
+}
+
+.c500-card.c500-insert-mark--after::before {
+  bottom: -2px;
+}
+
+.c500-tile.c500-insert-mark::before {
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+.c500-tile.c500-insert-mark--before::before {
+  left: -6px;
+}
+
+.c500-tile.c500-insert-mark--after::before {
+  right: -6px;
 }
 
 .c500-group__hint {

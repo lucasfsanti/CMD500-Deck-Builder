@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { useDndContext, useDroppable } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import type { DeckCard, Zone } from "../../lib/deck/types";
@@ -96,11 +95,15 @@ function CardGroup({
   label: string;
   cards: DeckCard[];
   blocked?: boolean;
-  /** A card from another zone is over `cardId`: open a slot before (or after) it, where the drop will put the card. */
+  /**
+   * A card from another zone is over `cardId`: a line marks where the drop
+   * will put the card, before (or after) it. A line, not an open slot: a
+   * slot would push the card out from under the pointer, which closes the
+   * slot again, and the list would flicker.
+   */
   gap?: { cardId: string; after: boolean };
 }) {
   const visual = p.viewMode === "visual";
-  const slot = <div className={visual ? "c500-insert-gap c500-insert-gap--tile" : "c500-insert-gap"} aria-hidden="true" />;
   return (
     <>
       <div className="c500-group__label">
@@ -126,14 +129,11 @@ function CardGroup({
               onContextMenu: p.onCardContextMenu,
               onHover: p.onCardHover,
             };
-            const rendered = visual ? <CardVisualTile key={card.id} {...shared} /> : <CardRow key={card.id} {...shared} />;
-            if (gap?.cardId !== card.id) return rendered;
-            return (
-              <Fragment key={card.id}>
-                {!gap.after && slot}
-                {rendered}
-                {gap.after && slot}
-              </Fragment>
+            const mark = gap?.cardId === card.id ? `c500-insert-mark c500-insert-mark--${gap.after ? "after" : "before"}` : undefined;
+            return visual ? (
+              <CardVisualTile key={card.id} {...shared} className={mark} />
+            ) : (
+              <CardRow key={card.id} {...shared} className={mark} />
             );
           })}
         </div>

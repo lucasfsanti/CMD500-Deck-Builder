@@ -32,7 +32,7 @@
 - [x] 5.5 Review round (design Decision 13): commander groups inside Main Deck (hidden while empty), multi-column groups, plural titles with a rule, no rail, charts in one card, universal filter and toolbar, fixed footer with validity and "Ver página original", search placeholder, presence and width, "Salvar". Verify: `ZoneSection.test.tsx`, `CardSearch.test.tsx`, `DeckbuilderRoot.test.tsx`; `verify-load.mjs` (bar, toolbar, footer, groups, columns), `verify-drag.mjs` (drop on Maybeboard and on the Comandante group), `verify-zone-collapse.mjs`, `verify-mana-cost-and-filter.mjs` (universal filter), `verify-save.mjs` ("Salvar").
 - [x] 5.6 Keep drop targets right when the page scrolls mid-drag (`RemeasureOnScroll`, design Decision 13). Verify: `verify-drag-scroll.mjs` (wheel during a drag; the zone under the pointer highlights and receives the drop).
 - [x] 5.7 Feedback with the pointer on another card mid-drag: the target zone highlights; another group of the same zone shows "não muda de grupo" (design Decision 13). Verify: `resolve-drop.test.ts` (`dropFeedback`), `verify-drag.mjs`.
-- [x] 5.8 Onto a card of its own group in another zone: a slot opens as in a reorder and the drop lands there (design Decision 13). Verify: `resolve-drop.test.ts` (placement, gap, `isInsertAfter`), `verify-drag.mjs` (Maybeboard → before Birds of Paradise).
+- [x] 5.8 Onto a card of its own group in another zone: a line marks the spot (first an opened slot, replaced because it flickered: it pushed the card out from under the pointer) and the drop lands there (design Decision 13). Verify: `resolve-drop.test.ts` (placement, gap, `isInsertAfter`), `verify-drag.mjs` (Maybeboard → before Birds of Paradise).
 
 ## 6. Integration check
 

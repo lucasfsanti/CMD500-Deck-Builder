@@ -33,7 +33,7 @@ In List view, each zone card SHALL lay its card groups out in as many columns, e
 - **THEN** the group titles read "Criaturas", "Artefatos", "Terrenos" and so on, each with a rule beneath it
 
 ### Requirement: Drag feedback over another card
-While a card is dragged, the deckbuilder SHALL show what a drop at the pointer would do when the pointer is on another card, not only on a zone's empty space. On a card of another zone (Comandante and Companheiro included), that zone SHALL be highlighted as it is when the pointer is on its empty space, since the drop moves the card there. When that card is in the dragged card's own group (Main Deck or Maybeboard), a slot SHALL also open before it (or after it, once the dragged card is past its middle), exactly as when reordering within a group, and the drop SHALL put the card in that slot: the group's order becomes custom, as after a reorder. On a card of another group in the dragged card's own zone, that group SHALL be greyed with the note "não muda de grupo" beside its title, since a card's group comes from the card and the drop changes nothing. Within the card's own group, the existing gap preview SHALL remain the feedback. The feedback SHALL clear when the drag ends.
+While a card is dragged, the deckbuilder SHALL show what a drop at the pointer would do when the pointer is on another card, not only on a zone's empty space. On a card of another zone (Comandante and Companheiro included), that zone SHALL be highlighted as it is when the pointer is on its empty space, since the drop moves the card there. When that card is in the dragged card's own group (Main Deck or Maybeboard), a line SHALL also mark the spot before it (or after it, once the dragged card is past its middle), and the drop SHALL put the card there: the group's order becomes custom, as after a reorder. The line SHALL be drawn over the card without moving any card, so the card stays under the pointer and the mark stays steady. On a card of another group in the dragged card's own zone, that group SHALL be greyed with the note "não muda de grupo" beside its title, since a card's group comes from the card and the drop changes nothing. Within the card's own group, the existing gap preview SHALL remain the feedback. The feedback SHALL clear when the drag ends.
 
 #### Scenario: Pointer on a Maybeboard card
 - **WHEN** the user drags a Main Deck card onto a card in Maybeboard
@@ -41,7 +41,7 @@ While a card is dragged, the deckbuilder SHALL show what a drop at the pointer w
 
 #### Scenario: Pointer on a card of its own group in another zone
 - **WHEN** the user drags a Maybeboard creature onto the upper part of a Main Deck creature, grouped by type
-- **THEN** Main Deck is highlighted and a slot opens before that creature; dropping moves the card into Main Deck right before it
+- **THEN** Main Deck is highlighted and a line marks the spot before that creature, steady while the pointer rests there; dropping moves the card into Main Deck right before it
 
 #### Scenario: Pointer on a card of another group
 - **WHEN** the user drags a Main Deck creature onto a Main Deck instant, grouped by type
