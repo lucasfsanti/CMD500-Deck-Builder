@@ -27,3 +27,8 @@ The extension was built for Commander 500: every deck is checked against the R$5
 - `deck-size-limit`: applies only to formats with a commander, with the format's deck size.
 - `deck-organizer`: singleton rule only in singleton formats.
 - `card-data-service`: enrichment carries Scryfall's legality for every format.
+- `card-search`: results close on a click outside the search, show each card's mana cost (from Scryfall) and decode LigaMagic's accented names.
+- `deck-page-capture`: the Portuguese name comes from the link's `data-lc-name`, so it is right when LigaMagic shows the deck in English.
+- `deck-page-capture`: Sideboard captured into its own zone; the Sideboard-origin mark is removed.
+- `ligamagic-deck-save`: Sideboard zone saved to LigaMagic's Sideboard list.
+- `budget-tracking`: Sideboard counts toward the budget.

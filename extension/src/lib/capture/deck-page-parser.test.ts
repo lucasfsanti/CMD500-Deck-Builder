@@ -152,6 +152,13 @@ describe("parseDeckPage Portuguese name capture", () => {
     expect(card?.pageNamePt).toBe("Xyris, a Tempestade Serpenteante");
   });
 
+  it("reads the Portuguese name from data-lc-name when LigaMagic shows the deck in English", () => {
+    const result = parseDeckPage(loadFixture("ligamagic-deck-own/deck.html"));
+    if (result.status !== "ok") throw new Error("expected ok");
+    expect(byName(result.cards, "Sol Ring")?.pageNamePt).toBe("Anel Solar");
+    expect(byName(result.cards, "Yisan, the Wanderer Bard")?.pageNamePt).toBe("Yisan, o Bardo Andarilho");
+  });
+
   it("falls back to the page's own display text for both name and pageNamePt when the href can't be parsed", () => {
     const doc = new DOMParser().parseFromString(
       `

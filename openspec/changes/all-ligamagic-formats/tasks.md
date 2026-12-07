@@ -21,6 +21,7 @@
 ## 5. Browser checks
 
 - [x] 5.1 Fixture harness: deck pages carry a format header (Commander 500 by default; `deckFormatHeader`, `withDeckFormat`). `verify-legality.mjs` also loads Modern (no gauges, legality checked, quantity controls) and Commander 10 (over its R$10 cap).
+
 ## 6. Sideboard zone
 
 - [x] 6.1 `sideboard` zone in types, capture (`zone-labels`, parser fallback), save (`txt_side`), dirty check and `groupCardsByZone`; `fromSideboard` removed (Decision 5). Verify: `deck-page-parser.test.ts`, `save-handoff.test.ts`, `end-to-end.test.ts`, `verify-save.mjs`.
@@ -36,3 +37,7 @@
 - [x] 8.1 Results close on a click outside the search and reopen from the field, keeping the query. Verify: `CardSearch.test.tsx`, `verify-card-search.mjs`.
 - [x] 8.2 Decode LigaMagic's HTML entities in search names (`decodeHtmlEntities`). Verify: `card-search.test.ts`, `verify-card-search.mjs`.
 - [x] 8.3 Mana cost beside each result, from one batched Scryfall lookup (`lookupCards` prop, `scryfallLookupName`). Verify: `CardSearch.test.tsx`, `verify-card-search.mjs`.
+
+## 9. Card names
+
+- [x] 9.1 Portuguese name from the link's `data-lc-name`, so the language toggle works when LigaMagic shows the deck in English. Verify: `deck-page-parser.test.ts`, `verify-card-search.mjs`.

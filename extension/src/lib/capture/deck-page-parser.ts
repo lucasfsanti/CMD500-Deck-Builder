@@ -100,11 +100,14 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
       const pageText = cardEl.textContent?.trim();
       const name = englishName ?? pageText;
       if (!name) continue;
-      // Whenever the href resolved a canonical English name, the anchor's own
-      // visible text is LigaMagic's Portuguese display name. When it didn't,
-      // there's no distinct Portuguese text to fall back to either — `name`
-      // already holds `pageText` in that case, so both fields end up equal.
-      const pageNamePt = englishName ? pageText : name;
+      // LigaMagic's Portuguese name: the link's `data-lc-name`, which the page
+      // carries whatever language it shows the deck in (the deck menu's
+      // language option can show English text). Without it, the visible text
+      // is the Portuguese name whenever the href resolved a canonical English
+      // name; when it didn't, `name` already holds `pageText`, so both fields
+      // end up equal.
+      const lcName = cardEl.getAttribute("data-lc-name")?.trim();
+      const pageNamePt = lcName || (englishName ? pageText : name);
 
       const qtyEl = line.querySelector(":scope > .deck-box-left > .deck-qty");
       const quantity = extractQuantity(qtyEl);

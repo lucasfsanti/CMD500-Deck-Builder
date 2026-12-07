@@ -62,6 +62,17 @@ const budget = async () => {
 };
 const budgetBefore = await budget();
 
+// --- Name language: this page shows the deck in English; the toggle still
+// switches to LigaMagic's Portuguese names (data-lc-name). ---
+const langButton = page.locator(".c500-toolbar button", { hasText: /^(PT|EN)$/ });
+const solRingName = () => page.locator(".c500-card__name", { hasText: /^(Sol Ring|Anel Solar)$/ }).first().textContent();
+const nameBefore = await solRingName();
+await langButton.click();
+const nameAfter = await solRingName();
+report.check("the language button switches card names", nameBefore !== nameAfter && [nameBefore, nameAfter].includes("Anel Solar"), `${nameBefore} -> ${nameAfter}`);
+await langButton.click();
+report.check("and switches them back", (await solRingName()) === nameBefore);
+
 // --- Search ---
 const input = page.getByLabel("Procure e adicione cartas ao deck");
 report.check("search field shown on the user's own deck", (await input.count()) === 1);
