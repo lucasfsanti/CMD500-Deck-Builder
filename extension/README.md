@@ -78,6 +78,17 @@ npm install --no-save playwright
 node scripts/render-icons.mjs
 ```
 
+## 🖼️ Imagens e textos das lojas
+
+`store/` guarda o que as listagens pedem: as capturas de 1280×800 (`screenshot-1.png` a `screenshot-4.png`), os tiles promocionais (`promo-440x280.png` e `marquee-1400x560.png`), o logo de 300 px e, em `store/listing.md`, os textos para copiar em cada painel (resumo, descrição, justificativas de permissão, notas para o revisor). A política de privacidade é `docs/privacidade.html`, publicada pelo GitHub Pages.
+
+As capturas são montadas por `scripts/store-assets.mjs` a partir de `store/raw/`: telas tiradas à mão num navegador de verdade, num deck público do LigaMagic ao vivo (o Cloudflare do LigaMagic bloqueia navegadores automatizados), com o nome da conta escondido do cabeçalho. Cada uma ganha uma moldura laranja com legenda; as legendas ficam no script. Depois de trocar uma captura ou uma legenda:
+
+```bash
+npm install --no-save playwright
+node scripts/store-assets.mjs
+```
+
 ## 📦 Publicando nas lojas
 
 ```bash
