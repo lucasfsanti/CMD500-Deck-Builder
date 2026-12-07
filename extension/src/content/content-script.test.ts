@@ -169,7 +169,7 @@ describe("content script and the save hand-off (ligamagic-deck-save)", () => {
     const result = start({
       url: new URL("https://www.ligamagic.com.br/?view=dks/editar&id=1"),
       loadUi,
-      sessionStorage: sessionWith({ "cmd500:pendingSave:1": saved("pending") }),
+      sessionStorage: sessionWith({ "ligamagic-deckbuilder-enhancer:pendingSave:1": saved("pending") }),
     });
     expect(result).toBeUndefined();
     expect(loadUi).not.toHaveBeenCalled();
@@ -191,7 +191,7 @@ describe("content script and the save hand-off (ligamagic-deck-save)", () => {
     const store = new MemoryStore();
     await store.set(DECKBUILDER_VIEW_KEY, "original");
     const { loadUi } = fakeUi();
-    const result = start({ store, loadUi, sessionStorage: sessionWith({ "cmd500:pendingSave:1": saved(status) }) })!;
+    const result = start({ store, loadUi, sessionStorage: sessionWith({ "ligamagic-deckbuilder-enhancer:pendingSave:1": saved(status) }) })!;
     await result.ready;
     expect(loadUi).toHaveBeenCalledTimes(1);
     expect(result.host.isVisible()).toBe(true);

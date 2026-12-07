@@ -107,12 +107,12 @@ export function DeckColumns({
   }
 
   return (
-    <div className="c500-tab__main-row">
-      <aside className="c500-tab__side">
+    <div className="lmde-tab__main-row">
+      <aside className="lmde-tab__side">
         <CardPreview card={previewCard} nameLanguage={nameLanguage} />
         <DeckCharts cards={cards} />
       </aside>
-      <div className="c500-tab__deck-list">
+      <div className="lmde-tab__deck-list">
         {zone("mainDeck", {
           leadGroups: [
             { zone: "comandante", cards: shown.comandante, error: errorFor("comandante"), showWhenEmpty: hasCommander && !filterText.trim() },

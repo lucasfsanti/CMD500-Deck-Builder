@@ -76,14 +76,14 @@ const look = await deck.evaluate((id) => {
     return el ? getComputedStyle(el) : undefined;
   };
   return {
-    bg: getComputedStyle(host).getPropertyValue("--c500-bg").trim(),
+    bg: getComputedStyle(host).getPropertyValue("--lmde-bg").trim(),
     hostTheme: host.dataset.theme,
-    toggle: Boolean(root.querySelector(".c500-tab__theme-toggle")),
+    toggle: Boolean(root.querySelector(".lmde-tab__theme-toggle")),
     title: root.querySelector("h1")?.textContent.trim(),
-    formatSelect: Boolean(root.querySelector("select.c500-tab__format-select")),
-    exportMenu: Boolean(root.querySelector(".c500-export")),
-    rowFont: style(".c500-card")?.fontFamily,
-    priceNumerals: style(".c500-card__price")?.fontVariantNumeric,
+    formatSelect: Boolean(root.querySelector("select.lmde-tab__format-select")),
+    exportMenu: Boolean(root.querySelector(".lmde-export")),
+    rowFont: style(".lmde-card")?.fontFamily,
+    priceNumerals: style(".lmde-card__price")?.fontVariantNumeric,
   };
 }, HOST_ID);
 report.check("light tokens apply inside the shadow root", look.bg === "#ffffff", look.bg);
@@ -94,7 +94,7 @@ report.check("card rows use Open Sans first", /^"?Open Sans"?,/.test(look.rowFon
 report.check("prices use tabular numerals", look.priceNumerals === "tabular-nums", look.priceNumerals);
 report.check("LigaMagic's <html> has no data-theme", (await deck.evaluate(() => document.documentElement.dataset.theme)) === undefined);
 
-const filter = deck.locator(".c500-toolbar__filter");
+const filter = deck.locator(".lmde-toolbar__filter");
 await filter.focus();
 const ring = await filter.evaluate((el) => getComputedStyle(el).boxShadow);
 report.check("focused input shows the orange focus ring", ring.includes("rgba(255, 90, 0"), ring);
@@ -102,7 +102,7 @@ report.check("focused input shows the orange focus ring", ring.includes("rgba(25
 // "Ver página original" sits bottom-right, in the fixed footer, where
 // "Deckbuilder Enhancer" sits on LigaMagic's page.
 const floating = await deck.evaluate((id) => {
-  const button = document.getElementById(id).shadowRoot.querySelector(".c500-floating-action");
+  const button = document.getElementById(id).shadowRoot.querySelector(".lmde-floating-action");
   if (!button) return undefined;
   const rect = button.getBoundingClientRect();
   return {
@@ -110,7 +110,7 @@ const floating = await deck.evaluate((id) => {
     right: Math.round(window.innerWidth - rect.right),
     bottom: Math.round(window.innerHeight - rect.bottom),
     bg: getComputedStyle(button).backgroundColor,
-    inFooter: Boolean(button.closest("footer.c500-footer")),
+    inFooter: Boolean(button.closest("footer.lmde-footer")),
   };
 }, HOST_ID);
 report.check(
@@ -127,38 +127,38 @@ report.check(
 const layout = await deck.evaluate((id) => {
   const root = document.getElementById(id).shadowRoot;
   const rect = (el) => el?.getBoundingClientRect();
-  const preview = rect(root.querySelector(".c500-preview"));
-  const charts = rect(root.querySelector(".c500-charts"));
-  const footer = root.querySelector("footer.c500-footer");
-  const main = root.querySelector(".c500-zone[data-zone='mainDeck']");
-  const columns = main.querySelector(".c500-zone__dropzone--columns");
-  const cards = Array.from(columns.querySelectorAll(".c500-card")).map(rect);
+  const preview = rect(root.querySelector(".lmde-preview"));
+  const charts = rect(root.querySelector(".lmde-charts"));
+  const footer = root.querySelector("footer.lmde-footer");
+  const main = root.querySelector(".lmde-zone[data-zone='mainDeck']");
+  const columns = main.querySelector(".lmde-zone__dropzone--columns");
+  const cards = Array.from(columns.querySelectorAll(".lmde-card")).map(rect);
   const columnLefts = new Set(cards.map((r) => Math.round(r.left)));
   const rightmost = Math.max(...cards.map((r) => r.right));
   return {
-    bars: root.querySelectorAll(".c500-deckbar").length,
-    barSticky: getComputedStyle(root.querySelector(".c500-deckbar")).position,
-    barHasNumbers: Boolean(root.querySelector(".c500-deckbar .c500-legality, .c500-deckbar select")),
-    toolbarBelowBar: rect(root.querySelector(".c500-toolbar")).top >= rect(root.querySelector(".c500-deckbar")).bottom,
-    toolbarSticky: getComputedStyle(root.querySelector(".c500-toolbar")).position,
+    bars: root.querySelectorAll(".lmde-deckbar").length,
+    barSticky: getComputedStyle(root.querySelector(".lmde-deckbar")).position,
+    barHasNumbers: Boolean(root.querySelector(".lmde-deckbar .lmde-legality, .lmde-deckbar select")),
+    toolbarBelowBar: rect(root.querySelector(".lmde-toolbar")).top >= rect(root.querySelector(".lmde-deckbar")).bottom,
+    toolbarSticky: getComputedStyle(root.querySelector(".lmde-toolbar")).position,
     footerFixed: footer && getComputedStyle(footer).position,
     footerAtBottom: footer && Math.round(window.innerHeight - rect(footer).bottom),
-    footerHasValidity: Boolean(footer?.querySelector(".c500-legality") && footer.querySelectorAll(".c500-gauge").length === 2),
+    footerHasValidity: Boolean(footer?.querySelector(".lmde-legality") && footer.querySelectorAll(".lmde-gauge").length === 2),
     preview: preview && { w: Math.round(preview.width), h: Math.round(preview.height) },
     chartsBelowPreview: Boolean(preview && charts && charts.top >= preview.bottom && Math.abs(charts.left - preview.left) < 2),
-    chartCards: root.querySelectorAll(".c500-charts").length,
-    zones: Array.from(root.querySelectorAll(".c500-tab__deck-list > .c500-zone")).map((z) => z.dataset.zone),
-    firstGroup: main.querySelector(".c500-group")?.dataset.zone,
+    chartCards: root.querySelectorAll(".lmde-charts").length,
+    zones: Array.from(root.querySelectorAll(".lmde-tab__deck-list > .lmde-zone")).map((z) => z.dataset.zone),
+    firstGroup: main.querySelector(".lmde-group")?.dataset.zone,
     // This deck has a partner: Comandante Parceiro shows as Main Deck's second group.
-    groups: Array.from(main.querySelectorAll(".c500-group--lead")).map((g) => g.dataset.zone),
+    groups: Array.from(main.querySelectorAll(".lmde-group--lead")).map((g) => g.dataset.zone),
     columns: columnLefts.size,
     emptyRight: Math.round(rect(columns).right - rightmost),
-    railColor: getComputedStyle(columns.querySelector(".c500-card")).borderLeftWidth,
+    railColor: getComputedStyle(columns.querySelector(".lmde-card")).borderLeftWidth,
     // Every row, the Comandante's included, shows its "⋮" menu button.
-    menuButtons: columns.querySelectorAll(".c500-card__menu").length === columns.querySelectorAll(".c500-card").length &&
-      getComputedStyle(columns.querySelector(".c500-card__menu")).opacity === "1",
-    columnWidth: Math.round(rect(columns.querySelector(".c500-card")).width),
-    groupRule: getComputedStyle(columns.querySelector(".c500-group__label")).borderBottomStyle,
+    menuButtons: columns.querySelectorAll(".lmde-card__menu").length === columns.querySelectorAll(".lmde-card").length &&
+      getComputedStyle(columns.querySelector(".lmde-card__menu")).opacity === "1",
+    columnWidth: Math.round(rect(columns.querySelector(".lmde-card")).width),
+    groupRule: getComputedStyle(columns.querySelector(".lmde-group__label")).borderBottomStyle,
   };
 }, HOST_ID);
 report.check("one sticky deck bar, with no numbers or view controls in it", layout.bars === 1 && layout.barSticky === "sticky" && !layout.barHasNumbers, JSON.stringify(layout));
@@ -181,7 +181,7 @@ report.check("no color rail on rows; group titles have a rule below", layout.rai
 await deck.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 await deck.waitForTimeout(300);
 const footerOnTop = await deck.evaluate((id) => {
-  const f = document.getElementById(id).shadowRoot.querySelector("footer.c500-footer").getBoundingClientRect();
+  const f = document.getElementById(id).shadowRoot.querySelector("footer.lmde-footer").getBoundingClientRect();
   const hit = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2);
   return hit?.id === id;
 }, HOST_ID);
@@ -194,7 +194,7 @@ await deck.evaluate(() => window.scrollTo(0, 0));
 await waitForDeckbuilder(deck);
 // The page scrolls normally now, and the menu closes on scroll: bring the
 // row into view first, so the scroll doesn't land after the menu opens.
-const mainDeckRow = deck.locator(".c500-zone[data-zone='mainDeck'] .c500-group:not(.c500-group--lead) .c500-card").first();
+const mainDeckRow = deck.locator(".lmde-zone[data-zone='mainDeck'] .lmde-group:not(.lmde-group--lead) .lmde-card").first();
 await mainDeckRow.scrollIntoViewIfNeeded();
 await deck.waitForTimeout(300);
 await mainDeckRow.click({ button: "right" });
@@ -220,7 +220,7 @@ await deck.keyboard.press("Escape");
 report.check("Escape closes the card menu", (await deck.getByRole("menu").count()) === 0);
 
 // The row's "⋮" button opens the same menu, just below the button.
-const menuButton = mainDeckRow.locator(".c500-card__menu");
+const menuButton = mainDeckRow.locator(".lmde-card__menu");
 await menuButton.click();
 const buttonBox = await menuButton.boundingBox();
 const menuBox = await deck.getByRole("menu").boundingBox();
@@ -235,11 +235,11 @@ await deck.keyboard.press("Escape");
 await waitForDeckbuilder(deck);
 report.check(
   "cards enriched from Scryfall (legality known)",
-  (await deck.locator(".c500-legality--unknown").count()) === 0,
-  (await deck.locator(".c500-legality").textContent())?.trim(),
+  (await deck.locator(".lmde-legality--unknown").count()) === 0,
+  (await deck.locator(".lmde-legality").textContent())?.trim(),
 );
 // After enrichment, so the rows no longer re-render under the pointer.
-const hovered = deck.locator(".c500-zone[data-zone='mainDeck'] .c500-group:not(.c500-group--lead) .c500-card").first();
+const hovered = deck.locator(".lmde-zone[data-zone='mainDeck'] .lmde-group:not(.lmde-group--lead) .lmde-card").first();
 await hovered.scrollIntoViewIfNeeded();
 await deck.waitForTimeout(300);
 await hovered.hover();
@@ -250,11 +250,11 @@ const box = await hovered.boundingBox();
 const hover = await deck.evaluate(
   ({ id, x, y }) => {
     const root = document.getElementById(id).shadowRoot;
-    const preview = root.querySelector(".c500-preview");
+    const preview = root.querySelector(".lmde-preview");
     return {
       // A card without artwork shows its name in the preview instead.
       shown: preview.querySelector("img")?.alt ?? preview.textContent.trim(),
-      under: root.elementFromPoint(x, y)?.closest(".c500-card")?.querySelector(".c500-card__name")?.textContent.trim(),
+      under: root.elementFromPoint(x, y)?.closest(".lmde-card")?.querySelector(".lmde-card__name")?.textContent.trim(),
     };
   },
   { id: HOST_ID, x: box.x + box.width / 2, y: box.y + box.height / 2 },
@@ -268,13 +268,13 @@ const own = await openPage(context, OWN_DECK_URL);
 await waitForDeckbuilder(own, { enrichment: false });
 report.check(
   "deck bar shows the deck's name and LigaMagic's saved format",
-  (await own.locator(".c500-deckbar__name").textContent()) === "[500] Deck de Exemplo" &&
-    (await own.locator(".c500-deckbar__format").textContent()) === "Commander 500",
+  (await own.locator(".lmde-deckbar__name").textContent()) === "[500] Deck de Exemplo" &&
+    (await own.locator(".lmde-deckbar__format").textContent()) === "Commander 500",
 );
 // Every deck bar and toolbar control has the same height.
 const heights = await own.evaluate((id) => {
   const root = document.getElementById(id).shadowRoot;
-  const sel = [".c500-search__input", ".c500-tab__save", ".c500-toolbar__filter", ".c500-toolbar select", ".c500-toolbar .c500-tab__view-toggle button"];
+  const sel = [".lmde-search__input", ".lmde-tab__save", ".lmde-toolbar__filter", ".lmde-toolbar select", ".lmde-toolbar .lmde-tab__view-toggle button"];
   return Object.fromEntries(sel.map((s) => [s, root.querySelector(s) && Math.round(root.querySelector(s).getBoundingClientRect().height)]));
 }, HOST_ID);
 const present = Object.values(heights).filter((h) => h != null);

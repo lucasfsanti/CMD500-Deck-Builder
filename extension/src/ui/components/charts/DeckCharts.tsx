@@ -12,7 +12,7 @@ export interface DeckChartsProps {
  */
 export function DeckCharts({ cards }: DeckChartsProps) {
   return (
-    <section className="c500-charts" aria-label="Gráficos do Main Deck">
+    <section className="lmde-charts" aria-label="Gráficos do Main Deck">
       <BarChart title="Curva de Mana" buckets={manaCurveBuckets(cards)} />
       <BarChart title="Cor" buckets={colorBuckets(cards)} />
       <BarChart title="Tipo" buckets={typeBuckets(cards)} />

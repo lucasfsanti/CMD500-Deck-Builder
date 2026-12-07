@@ -24,7 +24,7 @@ describe("BudgetGauge (task 5.4)", () => {
     const { container } = render(<BudgetGauge budget={calculateBudget([card("A", 480)])} />);
     expect(screen.getByText("R$480,00 usados")).toBeTruthy();
     expect(screen.getByText("R$20,00 restantes")).toBeTruthy();
-    expect(container.querySelector(".c500-gauge--over")).toBeNull();
+    expect(container.querySelector(".lmde-gauge--over")).toBeNull();
     expect(screen.queryByText(/over$/)).toBeNull();
   });
 
@@ -32,7 +32,7 @@ describe("BudgetGauge (task 5.4)", () => {
     const { container } = render(<BudgetGauge budget={calculateBudget([card("A", 540)])} />);
     expect(screen.getByText("R$540,00 usados")).toBeTruthy();
     expect(screen.getByText("R$0,00 restantes")).toBeTruthy();
-    expect(container.querySelector(".c500-gauge--over")).not.toBeNull();
+    expect(container.querySelector(".lmde-gauge--over")).not.toBeNull();
     expect(screen.getByText("R$40,00 acima")).toBeTruthy();
   });
 

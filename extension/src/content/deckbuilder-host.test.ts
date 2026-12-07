@@ -138,8 +138,8 @@ describe("theme variables inside the shadow root (task 2.2)", () => {
   it("keys the single light token set to :host, with no theme variants", () => {
     const css = toShadowCss(panelStyles);
 
-    expect(tokenIn(css, ":host", "--c500-bg")).toBe("#ffffff");
-    expect(tokenIn(css, ":host", "--c500-primary")).toBe("#ff5a00");
+    expect(tokenIn(css, ":host", "--lmde-bg")).toBe("#ffffff");
+    expect(tokenIn(css, ":host", "--lmde-primary")).toBe("#ff5a00");
     expect(css).not.toContain("data-theme");
   });
 });

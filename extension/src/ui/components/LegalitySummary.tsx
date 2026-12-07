@@ -14,7 +14,7 @@ export interface LegalitySummaryProps {
  */
 function DuelBanlistAsOf() {
   return (
-    <span className="c500-legality__as-of">
+    <span className="lmde-legality__as-of">
       Lista de banidos do Duel atualizada em {commander500DuelBanlistAsOf}
     </span>
   );
@@ -25,8 +25,8 @@ export function LegalitySummary({ legality, format }: LegalitySummaryProps) {
 
   if (legality.status === "unchecked") {
     return (
-      <div className="c500-legality c500-legality--unchecked">
-        <span className="c500-legality__dot" aria-hidden="true" />
+      <div className="lmde-legality lmde-legality--unchecked">
+        <span className="lmde-legality__dot" aria-hidden="true" />
         Legalidade não verificada neste formato
       </div>
     );
@@ -34,8 +34,8 @@ export function LegalitySummary({ legality, format }: LegalitySummaryProps) {
 
   if (legality.status === "unknown") {
     return (
-      <div className="c500-legality c500-legality--unknown">
-        <span className="c500-legality__dot" aria-hidden="true" />
+      <div className="lmde-legality lmde-legality--unknown">
+        <span className="lmde-legality__dot" aria-hidden="true" />
         Não foi possível verificar a legalidade — o Scryfall está inacessível
       </div>
     );
@@ -44,8 +44,8 @@ export function LegalitySummary({ legality, format }: LegalitySummaryProps) {
   const count = legality.illegalCardIds.size;
   if (count === 0) {
     return (
-      <div className="c500-legality">
-        <span className="c500-legality__dot" aria-hidden="true" />
+      <div className="lmde-legality">
+        <span className="lmde-legality__dot" aria-hidden="true" />
         Nenhuma carta ilegal
         {showAsOf && <DuelBanlistAsOf />}
       </div>
@@ -53,8 +53,8 @@ export function LegalitySummary({ legality, format }: LegalitySummaryProps) {
   }
 
   return (
-    <div className="c500-legality c500-legality--illegal">
-      <span className="c500-legality__dot" aria-hidden="true" />
+    <div className="lmde-legality lmde-legality--illegal">
+      <span className="lmde-legality__dot" aria-hidden="true" />
       {count} {count === 1 ? "carta ilegal" : "cartas ilegais"}
       {showAsOf && <DuelBanlistAsOf />}
     </div>

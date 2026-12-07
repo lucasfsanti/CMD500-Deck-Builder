@@ -123,10 +123,10 @@ export function CardSearch({ onShowOriginal, onAdd, gate, search, deckCards = []
   }
 
   return (
-    <div className="c500-search" role="search" ref={rootRef}>
+    <div className="lmde-search" role="search" ref={rootRef}>
       <input
         type="search"
-        className="c500-search__input"
+        className="lmde-search__input"
         aria-label="Procure e adicione cartas ao deck"
         placeholder="Procure e adicione cartas ao deck"
         autoComplete="off"
@@ -143,17 +143,17 @@ export function CardSearch({ onShowOriginal, onAdd, gate, search, deckCards = []
         }}
       />
       {showPanel && (
-        <div className="c500-search__panel" id={listId} aria-live="polite">
-          {state.status === "loading" && <p className="c500-search__message">Buscando…</p>}
+        <div className="lmde-search__panel" id={listId} aria-live="polite">
+          {state.status === "loading" && <p className="lmde-search__message">Buscando…</p>}
           {state.status === "unavailable" && (
-            <p className="c500-search__message c500-search__message--warning">busca indisponível</p>
+            <p className="lmde-search__message lmde-search__message--warning">busca indisponível</p>
           )}
           {state.status === "blocked" && (
-            <div className="c500-search__message c500-search__message--warning">
+            <div className="lmde-search__message lmde-search__message--warning">
               <p>O LigaMagic interrompeu a busca ou pediu uma verificação. Resolva na página original e digite de novo para voltar a buscar.</p>
               <button
                 type="button"
-                className="c500-search__show-original"
+                className="lmde-search__show-original"
                 onClick={() => {
                   releaseBlock();
                   onShowOriginal();
@@ -164,26 +164,26 @@ export function CardSearch({ onShowOriginal, onAdd, gate, search, deckCards = []
             </div>
           )}
           {state.status === "results" && state.results.length === 0 && (
-            <p className="c500-search__message">nenhuma carta encontrada</p>
+            <p className="lmde-search__message">nenhuma carta encontrada</p>
           )}
           {state.status === "results" && state.results.length > 0 && (
-            <ul className="c500-search__results" aria-label="Resultados da busca">
+            <ul className="lmde-search__results" aria-label="Resultados da busca">
               {state.results.map((result) => {
                 const name = result.nameSecondary ?? result.namePrimary;
                 const presence = deckPresence(result, deckCards);
                 const cost = costGroups(costs[scryfallLookupName(result)]);
                 return (
-                  <li key={result.cardId} className="c500-search__result">
-                    <span className="c500-search__names">
-                      <span className="c500-search__title">
-                        <span className="c500-search__name">{result.namePrimary}</span>
+                  <li key={result.cardId} className="lmde-search__result">
+                    <span className="lmde-search__names">
+                      <span className="lmde-search__title">
+                        <span className="lmde-search__name">{result.namePrimary}</span>
                         {cost && <ManaCostIcons symbolGroups={cost} />}
                       </span>
-                      {result.nameSecondary && <span className="c500-search__name-secondary">{result.nameSecondary}</span>}
+                      {result.nameSecondary && <span className="lmde-search__name-secondary">{result.nameSecondary}</span>}
                       {presence.length > 0 && (
-                        <span className="c500-search__presence">
+                        <span className="lmde-search__presence">
                           {presence.map((p) => (
-                            <span key={p.zone} className="c500-search__in-deck">
+                            <span key={p.zone} className="lmde-search__in-deck">
                               {p.quantity}× no {ZONE_LABELS[p.zone]}
                             </span>
                           ))}
@@ -191,9 +191,9 @@ export function CardSearch({ onShowOriginal, onAdd, gate, search, deckCards = []
                       )}
                     </span>
                     {onAdd && (
-                      <span className="c500-search__add">
+                      <span className="lmde-search__add">
                         <select
-                          className="c500-search__zone"
+                          className="lmde-search__zone"
                           aria-label={`Zona para ${name}`}
                           value={zones[result.cardId] ?? "mainDeck"}
                           onChange={(e) => setZones((prev) => ({ ...prev, [result.cardId]: e.target.value as Zone }))}
@@ -204,7 +204,7 @@ export function CardSearch({ onShowOriginal, onAdd, gate, search, deckCards = []
                             </option>
                           ))}
                         </select>
-                        <button type="button" className="c500-search__add-button" aria-label={`Adicionar ${name}`} onClick={() => add(result)}>
+                        <button type="button" className="lmde-search__add-button" aria-label={`Adicionar ${name}`} onClick={() => add(result)}>
                           Adicionar
                         </button>
                       </span>
@@ -215,7 +215,7 @@ export function CardSearch({ onShowOriginal, onAdd, gate, search, deckCards = []
             </ul>
           )}
           {feedback && (
-            <p className={`c500-search__feedback c500-search__feedback--${feedback.kind}`} role="status">
+            <p className={`lmde-search__feedback lmde-search__feedback--${feedback.kind}`} role="status">
               {feedback.text}
             </p>
           )}

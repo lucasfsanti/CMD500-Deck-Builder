@@ -36,7 +36,7 @@ export type SaveStatus =
   | "pending"
   /** The editor runner submitted LigaMagic's form. */
   | "submitted"
-  /** LigaMagic rejected it and the user chose "Voltar ao CMD500". */
+  /** LigaMagic rejected it and the user chose "Voltar ao LigaMagic Deckbuilder Enhancer". */
   | "restore";
 
 export interface PendingSave {
@@ -53,7 +53,7 @@ export interface PendingSave {
 export type SaveStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export function pendingSaveKey(deckId: string): string {
-  return `cmd500:pendingSave:${deckId}`;
+  return `ligamagic-deckbuilder-enhancer:pendingSave:${deckId}`;
 }
 
 /** The deckbuilder card id behind each line of each list field, by line index. */

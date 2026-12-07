@@ -22,26 +22,26 @@ export function BudgetGauge({ budget }: BudgetGaugeProps) {
   const remaining = Math.max(0, budget.cap - budget.total);
 
   return (
-    <div className={`c500-gauge${budget.isOverCap ? " c500-gauge--over" : ""}`}>
-      <svg className="c500-gauge__dial" width="48" height="28" viewBox="0 0 48 28">
+    <div className={`lmde-gauge${budget.isOverCap ? " lmde-gauge--over" : ""}`}>
+      <svg className="lmde-gauge__dial" width="48" height="28" viewBox="0 0 48 28">
         <path
-          className="c500-gauge__arc-track"
+          className="lmde-gauge__arc-track"
           d={`M 6 24 A ${RADIUS} ${RADIUS} 0 0 1 42 24`}
         />
         <path
-          className="c500-gauge__arc-fill"
+          className="lmde-gauge__arc-fill"
           d={`M 6 24 A ${RADIUS} ${RADIUS} 0 0 1 42 24`}
           strokeDasharray={`${dash} ${CIRCUMFERENCE}`}
         />
       </svg>
-      <div className="c500-gauge__body">
-        <div className="c500-gauge__amount">{formatBrl(budget.total)} usados</div>
-        <div className="c500-gauge__cap">{formatBrl(remaining)} restantes</div>
+      <div className="lmde-gauge__body">
+        <div className="lmde-gauge__amount">{formatBrl(budget.total)} usados</div>
+        <div className="lmde-gauge__cap">{formatBrl(remaining)} restantes</div>
         {budget.isOverCap && (
-          <div className="c500-gauge__over-note">{formatBrl(budget.overAmount)} acima</div>
+          <div className="lmde-gauge__over-note">{formatBrl(budget.overAmount)} acima</div>
         )}
         {!budget.isComplete && (
-          <div className="c500-gauge__incomplete-note">
+          <div className="lmde-gauge__incomplete-note">
             {budget.cardsMissingPrice.length}{" "}
             {budget.cardsMissingPrice.length === 1 ? "carta sem preço" : "cartas sem preço"}
           </div>

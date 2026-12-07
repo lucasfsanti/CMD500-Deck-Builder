@@ -192,7 +192,7 @@ function readMessage(popup: HTMLElement): EditorMessage {
   const title = toLines(nodes.slice(0, hr).map(flatten).join("")).join(" ");
   const body = toLines(nodes.slice(hr + 1).map(flatten).join(""));
   // "Preenchimento inválido" ends with examples of line formats for typing by
-  // hand; CMD500 writes the lines, so they don't help here.
+  // hand; LigaMagic Deckbuilder Enhancer writes the lines, so they don't help here.
   const examples = body.findIndex((line) => /^Exemplo/i.test(line));
   return { title: title || undefined, lines: examples > 0 ? body.slice(0, examples) : body };
 }

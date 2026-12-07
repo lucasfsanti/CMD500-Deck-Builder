@@ -1,7 +1,7 @@
 ## 1. Rename
 
-- [x] 1.1 Update `extension/public/manifest.json`: `name` → `CMD500 Deck Builder - LigaMagic Deck Enhancer`, rewrite `description` as a short PT-BR one-liner, update `action.default_title`. Verify `npm run build` still succeeds and `dist/manifest.json` reflects the new values.
-- [x] 1.2 Update `extension/package.json` `name` → `cmd500-deck-builder`. Verify `npm install` and `npm run build` still succeed with no broken references.
+- [x] 1.1 Update `extension/public/manifest.json`: `name` → `LigaMagic Deckbuilder Enhancer`, rewrite `description` as a short PT-BR one-liner, update `action.default_title`. Verify `npm run build` still succeeds and `dist/manifest.json` reflects the new values.
+- [x] 1.2 Update `extension/package.json` `name` → `ligamagic-deckbuilder-enhancer`. Verify `npm install` and `npm run build` still succeed with no broken references.
 - [x] 1.3 Update the H1 in `README.md` and `extension/README.md` to the new name. Verify by grepping the repo for the old strings (`Montador de Decks Commander 500`, `commander-500-deckbuilder`) and confirming no remaining references outside `openspec/changes/archive/`.
 
 ## 2. License

@@ -1,4 +1,4 @@
-import { BudgetGauge, calculateBudget } from "cmd500-design-system";
+import { BudgetGauge, calculateBudget } from "ligamagic-deckbuilder-enhancer-design-system";
 import { mainDeck, mainDeckSpells } from "./_fixtures";
 
 export function UnderBudget() {

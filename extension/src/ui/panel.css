@@ -1,14 +1,14 @@
 /*
   Design system for the Commander 500 deckbuilder.
 
-  Concept: native to LigaMagic, branded CMD500 (ligamagic-visual-identity).
+  Concept: native to LigaMagic, branded LigaMagic Deckbuilder Enhancer (ligamagic-visual-identity).
   The deckbuilder renders on LigaMagic's own deck page and hands off to its
   editor to save, so it speaks the site's visual language: a white canvas,
   light gray surfaces and hairlines, near-black text, LigaMagic's orange as
   the primary accent, its green for positive status and its red for errors,
   in Open Sans. Only values are matched (colors, the font family name,
   radii, sizes); no LigaMagic stylesheet, logo or icon is used, and the
-  header carries CMD500's own name and mark.
+  header carries LigaMagic Deckbuilder Enhancer's own name and mark.
 
   Two signature elements carry over from the earlier "Night Ledger"
   identity: the ledger tape (budget, count and legality, now fused into the
@@ -20,7 +20,7 @@
   every surface it sits on; large text and non-text marks 3:1. LigaMagic's
   exact orange (#ff5a00) is 3.13:1 against white, so it is used for the
   header bar, large text and non-text accents, and a darker shade of the
-  same hue (--c500-primary-strong) for small text and small-label buttons.
+  same hue (--lmde-primary-strong) for small text and small-label buttons.
 */
 
 :host,
@@ -31,33 +31,33 @@
 
 :host,
 :root {
-  --c500-text: #212529;
-  /* LigaMagic's #6c757d, darkened slightly so it holds 4.5:1 on --c500-bg-raised. */
-  --c500-text-soft: #5f666d;
-  --c500-bg: #ffffff;
-  --c500-bg-raised: #f7f7f7;
-  --c500-bg-hover: #f0f0f0;
-  --c500-line: #dee2e6;
+  --lmde-text: #212529;
+  /* LigaMagic's #6c757d, darkened slightly so it holds 4.5:1 on --lmde-bg-raised. */
+  --lmde-text-soft: #5f666d;
+  --lmde-bg: #ffffff;
+  --lmde-bg-raised: #f7f7f7;
+  --lmde-bg-hover: #f0f0f0;
+  --lmde-line: #dee2e6;
   /* Input and secondary-button borders, as on LigaMagic's own forms. */
-  --c500-line-strong: #ced4da;
+  --lmde-line-strong: #ced4da;
 
-  /* LigaMagic orange. --c500-primary is the exact site color (header bar,
-     focus rings, active indicators); --c500-primary-strong and its hover
+  /* LigaMagic orange. --lmde-primary is the exact site color (header bar,
+     focus rings, active indicators); --lmde-primary-strong and its hover
      carry small white labels at >=4.5:1. */
-  --c500-primary: #ff5a00;
-  --c500-primary-strong: #c74600;
-  --c500-primary-hover: #b84100;
-  --c500-focus-ring: 0 0 0 0.2rem rgba(255, 90, 0, 0.35);
+  --lmde-primary: #ff5a00;
+  --lmde-primary-strong: #c74600;
+  --lmde-primary-hover: #b84100;
+  --lmde-focus-ring: 0 0 0 0.2rem rgba(255, 90, 0, 0.35);
 
   /* Status: LigaMagic's green and red. Text uses the darker green; the
      brighter green (LigaMagic's #22b14c, nudged darker to reach 3:1 on white) is for non-text fills such as gauge arcs and dots. Red is
-     Bootstrap's darker danger shade so it holds 4.5:1 on --c500-bg-raised. */
-  --c500-status-good: #137430;
-  --c500-status-good-fill: #1a9641;
-  --c500-status-bad: #c82333;
-  --c500-status-warn: #b07800;
-  --c500-status-good-soft: rgba(34, 177, 76, 0.12);
-  --c500-status-bad-soft: rgba(220, 53, 69, 0.1);
+     Bootstrap's darker danger shade so it holds 4.5:1 on --lmde-bg-raised. */
+  --lmde-status-good: #137430;
+  --lmde-status-good-fill: #1a9641;
+  --lmde-status-bad: #c82333;
+  --lmde-status-warn: #b07800;
+  --lmde-status-good-soft: rgba(34, 177, 76, 0.12);
+  --lmde-status-bad-soft: rgba(220, 53, 69, 0.1);
 
   /*
     Mana-identity colors for rails and the "Cor" chart, tuned for a white
@@ -67,54 +67,54 @@
     vision deficiencies. Colorless is a deliberate gray (it means "no
     color"); the chart's text labels carry its identity.
   */
-  --c500-mana-c: #6c707a;
-  --c500-mana-w: #b2843a;
-  --c500-mana-u: #3383d8;
-  --c500-mana-b: #66417e;
-  --c500-mana-r: #c33b27;
-  --c500-mana-g: #16907f;
-  --c500-mana-gold: #9c8400;
+  --lmde-mana-c: #6c707a;
+  --lmde-mana-w: #b2843a;
+  --lmde-mana-u: #3383d8;
+  --lmde-mana-b: #66417e;
+  --lmde-mana-r: #c33b27;
+  --lmde-mana-g: #16907f;
+  --lmde-mana-gold: #9c8400;
   /* Terrenos (deck-analytics's dedicated land bucket). */
-  --c500-mana-land: #924a18;
+  --lmde-mana-land: #924a18;
 
   /* Card prices: near-black like LigaMagic's own price columns, so the
      orange stays reserved for actions and the over-budget red stands out. */
-  --c500-price: #212529;
+  --lmde-price: #212529;
 
-  --c500-radius: 0.25rem;
-  --c500-radius-card: 8px;
-  --c500-shadow-menu: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  --lmde-radius: 0.25rem;
+  --lmde-radius-card: 8px;
+  --lmde-shadow-menu: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 
   /* LigaMagic's typeface. The page already loads it; @font-face rules from
      the document apply inside the shadow tree, so the extension never
      fetches it. The system stack is the fallback. */
-  --c500-font-body: "Open Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --lmde-font-body: "Open Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  /* Approximate rendered height of the sticky deck bar (.c500-deckbar),
+  /* Approximate rendered height of the sticky deck bar (.lmde-deckbar),
      used to offset the sticky side column so it clears the bar. */
-  --c500-bar-height: 64px;
+  --lmde-bar-height: 64px;
   /* One height for every control in the deck bar and toolbar: search,
      filter, selects, toggles and "Salvar". */
-  --c500-control-height: 32px;
-  /* The fixed footer's height (.c500-footer). */
-  --c500-footer-height: 56px;
+  --lmde-control-height: 32px;
+  /* The fixed footer's height (.lmde-footer). */
+  --lmde-footer-height: 56px;
 
   color-scheme: light;
 }
 
 /* ---------- Card rows (deck-organizer / card-visual-view, List mode) ---------- */
 
-.c500-card {
+.lmde-card {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
   border-radius: 0;
-  background: var(--c500-bg);
+  background: var(--lmde-bg);
   margin-bottom: 0;
   cursor: grab;
   border: none;
-  border-bottom: 1px solid var(--c500-bg-hover);
+  border-bottom: 1px solid var(--lmde-bg-hover);
   font-size: 14px;
   /* Without these, a pointer-down-and-move on the row starts the browser's
      native text/drag selection instead of dnd-kit's drag gesture. */
@@ -123,8 +123,8 @@
   touch-action: none;
 }
 
-.c500-card:hover {
-  background: var(--c500-bg-raised);
+.lmde-card:hover {
+  background: var(--lmde-bg-raised);
 }
 
 /*
@@ -135,7 +135,7 @@
   the layout (not display: none) so those neighbors' shift is measured
   against a stable set of item sizes.
 */
-.c500-card--dragging {
+.lmde-card--dragging {
   opacity: 0;
   pointer-events: none;
 }
@@ -144,13 +144,13 @@
   The DragOverlay clone (deck-organizer's drag visual feedback): a
   semi-transparent card that follows the pointer, reading as "lifted" off
   the list via a slight scale-up and shadow, distinct from the dimmed
-  in-place original (.c500-card--dragging) it floats above.
+  in-place original (.lmde-card--dragging) it floats above.
 */
-.c500-drag-overlay {
+.lmde-drag-overlay {
   opacity: 0.85;
   cursor: grabbing;
-  box-shadow: var(--c500-shadow-menu);
-  border: 1px solid var(--c500-line);
+  box-shadow: var(--lmde-shadow-menu);
+  border: 1px solid var(--lmde-line);
   transform: scale(1.03);
 }
 
@@ -158,17 +158,17 @@
   The card's quantity, left of its name (Moxfield-style): plain text until
   the row is hovered or the field focused, when it shows as a box to type in.
 */
-.c500-qty {
+.lmde-qty {
   box-sizing: border-box;
   width: 2.4em;
   height: 24px;
   flex-shrink: 0;
   padding: 0 4px;
   border: 1px solid transparent;
-  border-radius: var(--c500-radius);
+  border-radius: var(--lmde-radius);
   background: transparent;
-  color: var(--c500-text);
-  font-family: var(--c500-font-body);
+  color: var(--lmde-text);
+  font-family: var(--lmde-font-body);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -176,29 +176,29 @@
   transition: border-color 0.1s ease, background 0.1s ease;
 }
 
-.c500-qty--static {
+.lmde-qty--static {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   cursor: inherit;
 }
 
-.c500-card:hover .c500-qty:not(.c500-qty--static),
-.c500-tile:hover .c500-qty:not(.c500-qty--static),
-.c500-qty:hover:not(.c500-qty--static) {
-  border-color: var(--c500-line-strong);
-  background: var(--c500-bg);
+.lmde-card:hover .lmde-qty:not(.lmde-qty--static),
+.lmde-tile:hover .lmde-qty:not(.lmde-qty--static),
+.lmde-qty:hover:not(.lmde-qty--static) {
+  border-color: var(--lmde-line-strong);
+  background: var(--lmde-bg);
 }
 
-.c500-tab .c500-qty:focus-visible,
-.c500-tab .c500-qty:focus {
+.lmde-tab .lmde-qty:focus-visible,
+.lmde-tab .lmde-qty:focus {
   outline: none;
-  border-color: var(--c500-primary);
-  background: var(--c500-bg);
-  box-shadow: var(--c500-focus-ring);
+  border-color: var(--lmde-primary);
+  background: var(--lmde-bg);
+  box-shadow: var(--lmde-focus-ring);
 }
 
-.c500-card__name {
+.lmde-card__name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -207,14 +207,14 @@
   font-size: 14px;
 }
 
-.c500-mana-cost {
+.lmde-mana-cost {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
 }
 
-.c500-mana-cost__icon {
+.lmde-mana-cost__icon {
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -222,33 +222,33 @@
 
 /* Separates per-face cost groups (double-faced/split/adventure cards) — the
    same "//" LigaMagic's and Scryfall's own names for these cards already use. */
-.c500-mana-cost__divider {
-  font-family: var(--c500-font-body);
+.lmde-mana-cost__divider {
+  font-family: var(--lmde-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
-.c500-card__price {
-  font-family: var(--c500-font-body);
+.lmde-card__price {
+  font-family: var(--lmde-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
-  color: var(--c500-price);
+  color: var(--lmde-price);
   cursor: pointer;
   flex-shrink: 0;
 }
 
-.c500-price-input {
-  font-family: var(--c500-font-body);
+.lmde-price-input {
+  font-family: var(--lmde-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
   width: 4.6em;
   padding: 2px 4px;
   text-align: right;
-  color: var(--c500-text);
-  background: var(--c500-bg);
-  border: 1px solid var(--c500-line-strong);
-  border-radius: var(--c500-radius);
+  color: var(--lmde-text);
+  background: var(--lmde-bg);
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
   cursor: text;
   flex-shrink: 0;
 }
@@ -270,28 +270,28 @@ input[type="number"] {
   appearance: textfield;
 }
 
-.c500-card__price--unknown {
-  color: var(--c500-status-bad);
+.lmde-card__price--unknown {
+  color: var(--lmde-status-bad);
   font-style: italic;
 }
 
-.c500-card__price--over-budget {
-  color: var(--c500-status-bad);
+.lmde-card__price--over-budget {
+  color: var(--lmde-status-bad);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-style: dotted;
   text-underline-offset: 2px;
 }
 
-.c500-card__badge {
+.lmde-card__badge {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-.c500-card__badge--illegal {
-  background: var(--c500-status-bad);
+.lmde-card__badge--illegal {
+  background: var(--lmde-status-bad);
 }
 
 /*
@@ -299,7 +299,7 @@ input[type="number"] {
   tile, at the row's right end; it opens the same menu as a right-click. It
   stops pointerdown itself, so pressing it never starts a drag.
 */
-.c500-card__menu {
+.lmde-card__menu {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
@@ -309,7 +309,7 @@ input[type="number"] {
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   font-size: 16px;
   font-weight: 700;
   line-height: 1;
@@ -317,10 +317,10 @@ input[type="number"] {
   transition: background 0.1s ease, color 0.1s ease;
 }
 
-.c500-card__menu:hover,
-.c500-card__menu:focus-visible {
-  background: var(--c500-bg-hover);
-  color: var(--c500-text);
+.lmde-card__menu:hover,
+.lmde-card__menu:focus-visible {
+  background: var(--lmde-bg-hover);
+  color: var(--lmde-text);
 }
 
 /*
@@ -329,23 +329,23 @@ input[type="number"] {
   never sits directly under the cursor. Reuses the tile art's own
   img/placeholder classes for a consistent look with Visual view.
 */
-.c500-hover-preview {
+.lmde-hover-preview {
   position: fixed;
   width: 312px;
   height: 445px;
   transform: translate(16px, -50%);
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid var(--c500-line);
-  background: var(--c500-bg);
-  box-shadow: var(--c500-shadow-menu);
+  border: 1px solid var(--lmde-line);
+  background: var(--lmde-bg);
+  box-shadow: var(--lmde-shadow-menu);
   pointer-events: none;
   z-index: 2000;
 }
 
 /* ---------- Visual view (card-visual-view) ---------- */
 
-.c500-tile {
+.lmde-tile {
   display: flex;
   flex-direction: column;
   width: 210px;
@@ -356,30 +356,30 @@ input[type="number"] {
   touch-action: none;
 }
 
-/* See .c500-card--dragging's comment — same reasoning, List/Visual parity. */
-.c500-tile--dragging {
+/* See .lmde-card--dragging's comment — same reasoning, List/Visual parity. */
+.lmde-tile--dragging {
   opacity: 0;
   pointer-events: none;
 }
 
-.c500-tile__art {
+.lmde-tile__art {
   position: relative;
   width: 210px;
   height: 294px;
-  border-radius: var(--c500-radius-card);
+  border-radius: var(--lmde-radius-card);
   overflow: hidden;
-  border: 1px solid var(--c500-line);
-  background: var(--c500-bg-raised);
+  border: 1px solid var(--lmde-line);
+  background: var(--lmde-bg-raised);
 }
 
-.c500-tile__img {
+.lmde-tile__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.c500-tile__placeholder {
+.lmde-tile__placeholder {
   width: 100%;
   height: 100%;
   display: flex;
@@ -388,15 +388,15 @@ input[type="number"] {
   text-align: center;
   padding: 10px;
   font-size: 14px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
-.c500-tile__placeholder--unresolved {
+.lmde-tile__placeholder--unresolved {
   font-style: italic;
-  color: var(--c500-status-bad);
+  color: var(--lmde-status-bad);
 }
 
-.c500-tile__menu {
+.lmde-tile__menu {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -408,7 +408,7 @@ input[type="number"] {
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
-  color: var(--c500-text);
+  color: var(--lmde-text);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   font-size: 16px;
   font-weight: 700;
@@ -417,12 +417,12 @@ input[type="number"] {
   transition: background 0.1s ease, color 0.1s ease;
 }
 
-.c500-tile__menu:hover,
-.c500-tile__menu:focus-visible {
+.lmde-tile__menu:hover,
+.lmde-tile__menu:focus-visible {
   background: #ffffff;
 }
 
-.c500-tile__footer {
+.lmde-tile__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -430,15 +430,15 @@ input[type="number"] {
   padding: 2px 2px 0;
 }
 
-.c500-tile__price {
-  font-family: var(--c500-font-body);
+.lmde-tile__price {
+  font-family: var(--lmde-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
-  color: var(--c500-price);
+  color: var(--lmde-price);
   cursor: pointer;
 }
 
-.c500-tile-grid {
+.lmde-tile-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -447,8 +447,8 @@ input[type="number"] {
 
 /* ---------- Zones (deck-organizer) ---------- */
 
-.c500-zone {
-  border-bottom: 1px solid var(--c500-line);
+.lmde-zone {
+  border-bottom: 1px solid var(--lmde-line);
 }
 
 /*
@@ -459,21 +459,21 @@ input[type="number"] {
   assignment on each region below, not DOM order, so a zone with no filter
   still puts the toggle in exactly the same corner as one that has it.
 */
-.c500-zone__header {
+.lmde-zone__header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 6px;
   padding: 10px 14px 8px;
   margin-bottom: 4px;
-  border-bottom: 1px solid var(--c500-line);
-  font-family: var(--c500-font-body);
+  border-bottom: 1px solid var(--lmde-line);
+  font-family: var(--lmde-font-body);
   font-size: 16px;
   font-weight: 700;
-  color: var(--c500-text);
+  color: var(--lmde-text);
 }
 
-.c500-zone__title {
+.lmde-zone__title {
   grid-column: 1;
   grid-row: 1;
   display: flex;
@@ -482,11 +482,11 @@ input[type="number"] {
   min-width: 0;
 }
 
-.c500-zone__count {
-  font-family: var(--c500-font-body);
+.lmde-zone__count {
+  font-family: var(--lmde-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   font-weight: 400;
 }
 
@@ -495,106 +495,106 @@ input[type="number"] {
   control, with a faint hover tint, a pointer, and on the right a chevron
   in a ring that turns orange on hover.
 */
-.c500-zone__header--toggle {
+.lmde-zone__header--toggle {
   width: 100%;
   margin: 0 0 4px;
   border: none;
-  border-bottom: 1px solid var(--c500-line);
+  border-bottom: 1px solid var(--lmde-line);
   background: transparent;
   text-align: left;
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
-.c500-zone__header--toggle:hover {
-  background: var(--c500-bg-raised);
+.lmde-zone__header--toggle:hover {
+  background: var(--lmde-bg-raised);
 }
 
-.c500-tab .c500-zone__header--toggle:focus-visible {
+.lmde-tab .lmde-zone__header--toggle:focus-visible {
   outline: none;
-  box-shadow: inset var(--c500-focus-ring);
+  box-shadow: inset var(--lmde-focus-ring);
 }
 
-.c500-zone__toggle {
+.lmde-zone__toggle {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
-.c500-zone__chevron {
+.lmde-zone__chevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 26px;
   height: 26px;
-  border: 1px solid var(--c500-line-strong);
+  border: 1px solid var(--lmde-line-strong);
   border-radius: 50%;
-  background: var(--c500-bg);
+  background: var(--lmde-bg);
   transition:
     border-color 0.15s ease,
     color 0.15s ease;
 }
 
-.c500-zone__chevron-icon {
+.lmde-zone__chevron-icon {
   transition: transform 0.2s ease;
 }
 
-.c500-zone__chevron-icon--collapsed {
+.lmde-zone__chevron-icon--collapsed {
   transform: rotate(-90deg);
 }
 
-.c500-zone__header--toggle:hover .c500-zone__toggle,
-.c500-zone__header--toggle:focus-visible .c500-zone__toggle {
-  color: var(--c500-primary-strong);
+.lmde-zone__header--toggle:hover .lmde-zone__toggle,
+.lmde-zone__header--toggle:focus-visible .lmde-zone__toggle {
+  color: var(--lmde-primary-strong);
 }
 
-.c500-zone__header--toggle:hover .c500-zone__chevron,
-.c500-zone__header--toggle:focus-visible .c500-zone__chevron {
-  border-color: var(--c500-primary-strong);
+.lmde-zone__header--toggle:hover .lmde-zone__chevron,
+.lmde-zone__header--toggle:focus-visible .lmde-zone__chevron {
+  border-color: var(--lmde-primary-strong);
 }
 
 /* Collapsed: just the header, without the rule that separates it from cards. */
-.c500-zone--collapsed .c500-zone__header--toggle {
+.lmde-zone--collapsed .lmde-zone__header--toggle {
   margin-bottom: 0;
   border-bottom-color: transparent;
 }
 
 /* A card dragged over a collapsed zone: the whole card lights up, as a drop there moves the card in. */
-.c500-zone--drop-active .c500-zone__header--toggle {
+.lmde-zone--drop-active .lmde-zone__header--toggle {
   background: rgba(255, 90, 0, 0.08);
 }
 
-.c500-tab__deck-list .c500-zone--drop-active {
-  border-color: var(--c500-primary);
+.lmde-tab__deck-list .lmde-zone--drop-active {
+  border-color: var(--lmde-primary);
 }
 
-.c500-zone__dropzone {
+.lmde-zone__dropzone {
   min-height: 28px;
   padding: 0 8px 8px;
-  border-radius: var(--c500-radius);
+  border-radius: var(--lmde-radius);
   transition: background 0.15s ease;
 }
 
-.c500-zone__dropzone--active {
+.lmde-zone__dropzone--active {
   background: rgba(255, 90, 0, 0.08);
 }
 
 /* Shown inside an open zone that holds no cards. */
-.c500-zone__empty {
+.lmde-zone__empty {
   column-span: all;
   margin: 4px 0 0;
   padding: 16px 12px;
-  border: 1px dashed var(--c500-line-strong);
-  border-radius: var(--c500-radius);
-  color: var(--c500-text-soft);
+  border: 1px dashed var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
+  color: var(--lmde-text-soft);
   font-size: 13px;
   text-align: center;
 }
 
-.c500-zone__empty-hint {
+.lmde-zone__empty-hint {
   display: block;
   margin-top: 2px;
   font-size: 12px;
@@ -608,57 +608,57 @@ input[type="number"] {
   of the card empty; a group title never ends a column, and a row is never
   split.
 */
-.c500-zone__dropzone--columns {
+.lmde-zone__dropzone--columns {
   column-width: 300px;
   column-gap: 24px;
   column-fill: balance;
 }
 
-.c500-zone__dropzone--columns .c500-group {
+.lmde-zone__dropzone--columns .lmde-group {
   margin-bottom: 12px;
 }
 
-.c500-zone__dropzone--columns .c500-group__label {
+.lmde-zone__dropzone--columns .lmde-group__label {
   break-after: avoid-column;
   break-inside: avoid-column;
 }
 
-.c500-zone__dropzone--columns .c500-card {
+.lmde-zone__dropzone--columns .lmde-card {
   break-inside: avoid-column;
 }
 
 /* Comandante or Comandante Parceiro as a group inside Main Deck: its own drop target. */
-.c500-group--lead {
-  border-radius: var(--c500-radius);
+.lmde-group--lead {
+  border-radius: var(--lmde-radius);
   transition: background 0.15s ease;
 }
 
 /* An empty Comandante slot in a commander format. */
-.c500-group__empty {
+.lmde-group__empty {
   margin: 4px 0 8px;
   padding: 10px 12px;
-  border: 1px dashed var(--c500-line-strong);
-  border-radius: var(--c500-radius);
-  color: var(--c500-text-soft);
+  border: 1px dashed var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
+  color: var(--lmde-text-soft);
   font-size: 13px;
   text-align: center;
 }
 
-.c500-group--active {
+.lmde-group--active {
   background: rgba(255, 90, 0, 0.08);
 }
 
 /* Mid-drag, the pointer is on a card of another group in the dragged card's
    own zone: a drop there changes nothing (a card's group comes from the
    card), so the group is greyed with a note beside its title. */
-.c500-group--blocked {
-  background: var(--c500-bg-raised);
-  outline: 1px dashed var(--c500-line-strong);
+.lmde-group--blocked {
+  background: var(--lmde-bg-raised);
+  outline: 1px dashed var(--lmde-line-strong);
   outline-offset: -1px;
 }
 
-.c500-group--blocked .c500-group__cards,
-.c500-group--blocked .c500-tile-grid {
+.lmde-group--blocked .lmde-group__cards,
+.lmde-group--blocked .lmde-tile-grid {
   opacity: 0.55;
 }
 
@@ -671,193 +671,193 @@ input[type="number"] {
   of a tile). Drawn over the card, without moving anything, so the card
   stays under the pointer.
 */
-.c500-insert-mark {
+.lmde-insert-mark {
   position: relative;
 }
 
-.c500-insert-mark::before {
+.lmde-insert-mark::before {
   content: "";
   position: absolute;
   z-index: 2;
   border-radius: 2px;
-  background: var(--c500-primary);
+  background: var(--lmde-primary);
   pointer-events: none;
 }
 
-.c500-card.c500-insert-mark::before {
+.lmde-card.lmde-insert-mark::before {
   left: 0;
   right: 0;
   height: 3px;
 }
 
-.c500-card.c500-insert-mark--before::before {
+.lmde-card.lmde-insert-mark--before::before {
   top: -2px;
 }
 
-.c500-card.c500-insert-mark--after::before {
+.lmde-card.lmde-insert-mark--after::before {
   bottom: -2px;
 }
 
-.c500-tile.c500-insert-mark::before {
+.lmde-tile.lmde-insert-mark::before {
   top: 0;
   bottom: 0;
   width: 3px;
 }
 
-.c500-tile.c500-insert-mark--before::before {
+.lmde-tile.lmde-insert-mark--before::before {
   left: -6px;
 }
 
-.c500-tile.c500-insert-mark--after::before {
+.lmde-tile.lmde-insert-mark--after::before {
   right: -6px;
 }
 
-.c500-group__hint {
+.lmde-group__hint {
   margin-left: 8px;
   font-size: 12px;
   font-weight: 400;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
-.c500-zone__dropzone--visual .c500-group {
+.lmde-zone__dropzone--visual .lmde-group {
   margin-bottom: 8px;
 }
 
-.c500-zone__error {
+.lmde-zone__error {
   margin: 0 14px 8px;
   padding: 6px 8px;
-  border-radius: var(--c500-radius);
-  background: var(--c500-status-bad-soft);
-  color: var(--c500-status-bad);
+  border-radius: var(--lmde-radius);
+  background: var(--lmde-status-bad-soft);
+  color: var(--lmde-status-bad);
   font-size: 12px;
 }
 
 /* A group's title, with a rule below it as on Moxfield. */
-.c500-group__label {
+.lmde-group__label {
   display: flex;
   align-items: baseline;
   gap: 6px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--c500-text);
+  color: var(--lmde-text);
   padding: 8px 8px 4px;
-  border-bottom: 1px solid var(--c500-line-strong);
+  border-bottom: 1px solid var(--lmde-line-strong);
 }
 
-.c500-group__count {
-  font-family: var(--c500-font-body);
+.lmde-group__count {
+  font-family: var(--lmde-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 400;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
 /* ---------- Charts (deck-analytics) ---------- */
 
 /* The three charts share one compact card (DeckCharts), so the side
    column fits in the viewport. A standalone chart keeps its own card. */
-.c500-chart {
-  border: 1px solid var(--c500-line);
-  border-radius: var(--c500-radius-card);
-  background: var(--c500-bg);
+.lmde-chart {
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius-card);
+  background: var(--lmde-bg);
   padding: 12px 14px;
 }
 
-.c500-chart__title {
-  font-family: var(--c500-font-body);
+.lmde-chart__title {
+  font-family: var(--lmde-font-body);
   font-size: 16px;
   font-weight: 700;
   margin-bottom: 10px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--c500-line);
+  border-bottom: 1px solid var(--lmde-line);
 }
 
-.c500-charts {
-  border: 1px solid var(--c500-line);
-  border-radius: var(--c500-radius-card);
-  background: var(--c500-bg);
+.lmde-charts {
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius-card);
+  background: var(--lmde-bg);
   padding: 8px 12px;
 }
 
-.c500-charts .c500-chart {
+.lmde-charts .lmde-chart {
   border: none;
   border-radius: 0;
   padding: 0;
 }
 
-.c500-charts .c500-chart + .c500-chart {
+.lmde-charts .lmde-chart + .lmde-chart {
   margin-top: 8px;
 }
 
-.c500-charts .c500-chart__title {
+.lmde-charts .lmde-chart__title {
   font-size: 12px;
   margin-bottom: 4px;
   padding-bottom: 2px;
 }
 
-.c500-charts .c500-chart__rows {
+.lmde-charts .lmde-chart__rows {
   gap: 1px;
 }
 
-.c500-charts .c500-chart__label,
-.c500-charts .c500-chart__count {
+.lmde-charts .lmde-chart__label,
+.lmde-charts .lmde-chart__count {
   font-size: 11px;
   line-height: 15px;
 }
 
-.c500-charts .c500-chart__track {
+.lmde-charts .lmde-chart__track {
   height: 8px;
 }
 
-.c500-chart__empty {
+.lmde-chart__empty {
   font-size: 13px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   font-style: italic;
   margin: 0;
 }
 
-.c500-chart__rows {
+.lmde-chart__rows {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.c500-chart__row {
+.lmde-chart__row {
   display: grid;
   grid-template-columns: 64px 1fr 24px;
   align-items: center;
   gap: 8px;
 }
 
-.c500-chart__label {
+.lmde-chart__label {
   font-size: 12px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.c500-chart__track {
+.lmde-chart__track {
   height: 10px;
   border-radius: 5px;
-  background: var(--c500-bg-hover);
+  background: var(--lmde-bg-hover);
 }
 
-.c500-chart__bar {
+.lmde-chart__bar {
   height: 100%;
   min-width: 4px;
   border-radius: 5px;
   /* Curva/Tipo buckets carry no color-identity meaning, so they fall back to
      this neutral hue; Cor buckets set their own color inline (see BarChart). */
-  background: var(--c500-text-soft);
+  background: var(--lmde-text-soft);
   transition: width 0.2s ease, background 0.2s ease;
 }
 
-.c500-chart__count {
-  font-family: var(--c500-font-body);
+.lmde-chart__count {
+  font-family: var(--lmde-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   text-align: right;
 }
 
@@ -868,53 +868,53 @@ input[type="number"] {
    compact/overlay variant to maintain here anymore.
    ========================================================================== */
 
-.c500-tab {
+.lmde-tab {
   min-height: 100vh;
   /* Room for the fixed footer, so the deck's last rows aren't under it. */
-  padding-bottom: var(--c500-footer-height);
-  font-family: var(--c500-font-body);
+  padding-bottom: var(--lmde-footer-height);
+  font-family: var(--lmde-font-body);
   font-size: 14px;
   line-height: 1.5;
-  color: var(--c500-text);
-  background: var(--c500-bg);
+  color: var(--lmde-text);
+  background: var(--lmde-bg);
 }
 
 /* Controls never pick up a UA font; focus looks like LigaMagic's inputs. */
-.c500-tab button,
-.c500-tab input,
-.c500-tab select {
-  font-family: var(--c500-font-body);
+.lmde-tab button,
+.lmde-tab input,
+.lmde-tab select {
+  font-family: var(--lmde-font-body);
 }
 
-.c500-tab input:focus,
-.c500-tab select:focus,
-.c500-tab button:focus-visible {
+.lmde-tab input:focus,
+.lmde-tab select:focus,
+.lmde-tab button:focus-visible {
   outline: none;
-  border-color: var(--c500-primary);
-  box-shadow: var(--c500-focus-ring);
+  border-color: var(--lmde-primary);
+  box-shadow: var(--lmde-focus-ring);
 }
 
-.c500-tab__header {
+.lmde-tab__header {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
   padding: 10px 24px;
-  background: var(--c500-primary);
+  background: var(--lmde-primary);
   color: #ffffff;
 }
 
 /* On the orange bar the focus ring needs a white edge to show. */
-.c500-tab__header input:focus,
-.c500-tab__header select:focus,
-.c500-tab__header button:focus-visible {
+.lmde-tab__header input:focus,
+.lmde-tab__header select:focus,
+.lmde-tab__header button:focus-visible {
   border-color: #ffffff;
   box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.6);
 }
 
 /* The header's title (h1): white bold, large text (>=18.66px bold, so 3:1
-   on --c500-primary is enough). */
-.c500-tab__wordmark {
+   on --lmde-primary is enough). */
+.lmde-tab__wordmark {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
@@ -922,8 +922,8 @@ input[type="number"] {
   white-space: nowrap;
 }
 
-.c500-tab__title {
-  font-family: var(--c500-font-body);
+.lmde-tab__title {
+  font-family: var(--lmde-font-body);
   font-size: 21px;
   font-weight: 700;
   margin: 0;
@@ -934,7 +934,7 @@ input[type="number"] {
    display: none / visibility: hidden, which would remove it) but renders
    nothing visible. Used to keep an element's accessible name without
    showing its text on screen. */
-.c500-visually-hidden {
+.lmde-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -947,13 +947,13 @@ input[type="number"] {
 }
 
 /* The demo page's "Live Demo" badge (src/demo/DemoRoot.tsx). */
-.c500-demo__badge {
+.lmde-demo__badge {
   margin-left: 4px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--c500-primary-strong);
-  background: var(--c500-bg);
-  border-radius: var(--c500-radius);
+  color: var(--lmde-primary-strong);
+  background: var(--lmde-bg);
+  border-radius: var(--lmde-radius);
   padding: 2px 8px;
 }
 
@@ -961,174 +961,174 @@ input[type="number"] {
    always in view at the bottom of the viewport, with "Ver página original"
    at its right end. Fixed inside the host's own stacking context, so
    LigaMagic's dialogs still open over it. */
-.c500-footer {
+.lmde-footer {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 30;
   box-sizing: border-box;
-  height: var(--c500-footer-height);
+  height: var(--lmde-footer-height);
   display: flex;
   align-items: center;
   gap: 24px;
   padding: 0 20px 0 24px;
-  border-top: 1px solid var(--c500-line);
-  background: var(--c500-bg);
+  border-top: 1px solid var(--lmde-line);
+  background: var(--lmde-bg);
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
-  font-family: var(--c500-font-body);
+  font-family: var(--lmde-font-body);
   font-size: 14px;
-  color: var(--c500-text);
+  color: var(--lmde-text);
 }
 
-.c500-footer__action {
+.lmde-footer__action {
   margin-left: auto;
 }
 
 /* "Ver página original": at the footer's right end, in the same spot and
    style as the page's "Deckbuilder Enhancer" button (content/open-button.ts),
-   so the two read as one toggle. White on --c500-primary-strong (4.88:1). */
-.c500-floating-action {
+   so the two read as one toggle. White on --lmde-primary-strong (4.88:1). */
+.lmde-floating-action {
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
   color: #ffffff;
-  background: var(--c500-primary-strong);
-  border: 1px solid var(--c500-primary-strong);
+  background: var(--lmde-primary-strong);
+  border: 1px solid var(--lmde-primary-strong);
   border-radius: 999px;
   padding: 10px 16px;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-.c500-floating-action:hover {
-  background: var(--c500-primary-hover);
-  border-color: var(--c500-primary-hover);
+.lmde-floating-action:hover {
+  background: var(--lmde-primary-hover);
+  border-color: var(--lmde-primary-hover);
 }
 
-.c500-floating-action:focus-visible {
+.lmde-floating-action:focus-visible {
   outline: none;
-  box-shadow: var(--c500-focus-ring), 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--lmde-focus-ring), 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 /* Right-click menu on a card (CardContextMenu): move to another zone or
    remove. Above the hover preview (z-index 2000). */
-.c500-context-menu {
+.lmde-context-menu {
   position: fixed;
   z-index: 2100;
   min-width: 200px;
   max-width: 280px;
   padding: 4px 0;
-  background: var(--c500-bg);
-  border: 1px solid var(--c500-line);
-  border-radius: var(--c500-radius);
-  box-shadow: var(--c500-shadow-menu);
+  background: var(--lmde-bg);
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius);
+  box-shadow: var(--lmde-shadow-menu);
   font-size: 13px;
 }
 
-.c500-context-menu__title {
+.lmde-context-menu__title {
   padding: 6px 12px 4px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.c500-context-menu__item {
+.lmde-context-menu__item {
   display: block;
   width: 100%;
   font: inherit;
   text-align: left;
-  color: var(--c500-text);
+  color: var(--lmde-text);
   background: none;
   border: 0;
   padding: 6px 12px;
   cursor: pointer;
 }
 
-.c500-context-menu__item:disabled {
-  color: var(--c500-line-strong);
+.lmde-context-menu__item:disabled {
+  color: var(--lmde-line-strong);
   cursor: default;
 }
 
-.c500-context-menu__item:hover:not(:disabled),
-.c500-context-menu__item:focus-visible {
+.lmde-context-menu__item:hover:not(:disabled),
+.lmde-context-menu__item:focus-visible {
   outline: none;
-  background: var(--c500-bg-hover);
+  background: var(--lmde-bg-hover);
 }
 
-.c500-context-menu__item--danger {
-  color: var(--c500-status-bad);
+.lmde-context-menu__item--danger {
+  color: var(--lmde-status-bad);
 }
 
-.c500-context-menu__separator {
+.lmde-context-menu__separator {
   height: 1px;
   margin: 4px 0;
-  background: var(--c500-line);
+  background: var(--lmde-line);
 }
 
 /* Unsaved-changes indicator, save notice and "Salvar no LigaMagic"
    (ligamagic-deck-save). */
-.c500-tab__unsaved,
-.c500-tab__saved {
+.lmde-tab__unsaved,
+.lmde-tab__saved {
   font-size: 12px;
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 999px;
   white-space: nowrap;
-  background: var(--c500-bg);
+  background: var(--lmde-bg);
 }
 
-.c500-tab__unsaved {
-  color: var(--c500-status-bad);
+.lmde-tab__unsaved {
+  color: var(--lmde-status-bad);
 }
 
-.c500-tab__saved {
-  color: var(--c500-status-good);
+.lmde-tab__saved {
+  color: var(--lmde-status-good);
 }
 
-.c500-tab__save {
+.lmde-tab__save {
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   padding: 5px 12px;
-  border-radius: var(--c500-radius);
+  border-radius: var(--lmde-radius);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  background: var(--c500-primary-strong);
+  background: var(--lmde-primary-strong);
   color: #ffffff;
   cursor: pointer;
   white-space: nowrap;
 }
 
-.c500-tab__save:hover:not(:disabled) {
-  background: var(--c500-primary-hover);
+.lmde-tab__save:hover:not(:disabled) {
+  background: var(--lmde-primary-hover);
 }
 
 /* Disabled: a muted white chip rather than a faded orange one, so the
    label keeps its contrast. */
-.c500-tab__save:disabled {
+.lmde-tab__save:disabled {
   cursor: default;
   background: rgba(255, 255, 255, 0.85);
   border-color: transparent;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
 /* The deck bar (ligamagic-native-chrome): replaces the orange header inside
    the extension, since LigaMagic's own orange header now sits right above
    the deckbuilder. White, like LigaMagic's deck header: its "☰" menu, the
    deck's name in bold and the saved format below it, then the controls.
-   The demo keeps the orange .c500-tab__header, having no LigaMagic header. */
-.c500-deckbar {
+   The demo keeps the orange .lmde-tab__header, having no LigaMagic header. */
+.lmde-deckbar {
   display: flex;
   align-items: center;
   gap: 10px 20px;
   flex-wrap: wrap;
   padding: 10px 24px;
-  border-bottom: 1px solid var(--c500-line);
-  background: var(--c500-bg);
+  border-bottom: 1px solid var(--lmde-line);
+  background: var(--lmde-bg);
   /* One bar for the deck and its numbers: it stays visible while the deck
      list (routinely ~90-100 rows) scrolls past. Opaque, so nothing shows
      through. */
@@ -1137,11 +1137,11 @@ input[type="number"] {
   z-index: 10;
 }
 
-.c500-deckbar > * {
+.lmde-deckbar > * {
   flex-shrink: 0;
 }
 
-.c500-deckbar__title {
+.lmde-deckbar__title {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1150,48 +1150,48 @@ input[type="number"] {
   margin-right: auto;
 }
 
-.c500-deckbar__name {
+.lmde-deckbar__name {
   font-size: 18px;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--c500-text);
+  color: var(--lmde-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.c500-deckbar__format {
+.lmde-deckbar__format {
   font-size: 12px;
   font-weight: 600;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
 /* On the white bar, chips get a border instead of sitting on orange. */
-.c500-deckbar .c500-search__input,
-.c500-deckbar .c500-tab__unsaved,
-.c500-deckbar .c500-tab__saved {
-  border: 1px solid var(--c500-line-strong);
+.lmde-deckbar .lmde-search__input,
+.lmde-deckbar .lmde-tab__unsaved,
+.lmde-deckbar .lmde-tab__saved {
+  border: 1px solid var(--lmde-line-strong);
 }
 
-.c500-deckbar .c500-tab__save {
-  border-color: var(--c500-primary-strong);
+.lmde-deckbar .lmde-tab__save {
+  border-color: var(--lmde-primary-strong);
 }
 
 /* "Salvar" stays orange with nothing to save; the save state beside it
    ("Salvo" / "Alterações não salvas") says whether there is anything to save. */
-.c500-deckbar .c500-tab__save:disabled {
-  background: var(--c500-primary-strong);
-  border-color: var(--c500-primary-strong);
+.lmde-deckbar .lmde-tab__save:disabled {
+  background: var(--lmde-primary-strong);
+  border-color: var(--lmde-primary-strong);
   color: #ffffff;
 }
 
 /* LigaMagic's deck menu, mirrored (DeckMenu.tsx). */
-.c500-deck-menu {
+.lmde-deck-menu {
   position: relative;
   flex-shrink: 0;
 }
 
-.c500-deck-menu__button {
+.lmde-deck-menu__button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1199,32 +1199,32 @@ input[type="number"] {
   height: 32px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--c500-radius);
+  border-radius: var(--lmde-radius);
   background: none;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   cursor: pointer;
 }
 
-.c500-deck-menu__button:hover,
-.c500-deck-menu__button[aria-expanded="true"] {
-  background: var(--c500-bg-hover);
-  color: var(--c500-text);
+.lmde-deck-menu__button:hover,
+.lmde-deck-menu__button[aria-expanded="true"] {
+  background: var(--lmde-bg-hover);
+  color: var(--lmde-text);
 }
 
-.c500-deck-menu__list {
+.lmde-deck-menu__list {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   z-index: 30;
   min-width: 240px;
   padding: 0;
-  background: var(--c500-bg-raised);
-  border: 1px solid var(--c500-line);
-  border-radius: var(--c500-radius);
-  box-shadow: var(--c500-shadow-menu);
+  background: var(--lmde-bg-raised);
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius);
+  box-shadow: var(--lmde-shadow-menu);
 }
 
-.c500-deck-menu__item {
+.lmde-deck-menu__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1233,67 +1233,67 @@ input[type="number"] {
   font-size: 13px;
   font-weight: 600;
   text-align: left;
-  color: var(--c500-text);
+  color: var(--lmde-text);
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--c500-line);
+  border-bottom: 1px solid var(--lmde-line);
   padding: 9px 14px;
   cursor: pointer;
 }
 
-.c500-deck-menu__item:hover,
-.c500-deck-menu__item:focus-visible {
+.lmde-deck-menu__item:hover,
+.lmde-deck-menu__item:focus-visible {
   outline: none;
   box-shadow: none;
-  background: var(--c500-bg-hover);
+  background: var(--lmde-bg-hover);
 }
 
-.c500-deck-menu__group:last-child > .c500-deck-menu__item,
-.c500-deck-menu__list > .c500-deck-menu__item:last-child {
+.lmde-deck-menu__group:last-child > .lmde-deck-menu__item,
+.lmde-deck-menu__list > .lmde-deck-menu__item:last-child {
   border-bottom: 0;
 }
 
-.c500-deck-menu__sub {
-  background: var(--c500-bg);
-  border-bottom: 1px solid var(--c500-line);
+.lmde-deck-menu__sub {
+  background: var(--lmde-bg);
+  border-bottom: 1px solid var(--lmde-line);
 }
 
-.c500-deck-menu__sub .c500-deck-menu__item {
+.lmde-deck-menu__sub .lmde-deck-menu__item {
   padding-left: 28px;
   font-weight: 400;
 }
 
-.c500-deck-menu__arrow {
-  color: var(--c500-text-soft);
+.lmde-deck-menu__arrow {
+  color: var(--lmde-text-soft);
 }
 
-.c500-deck-menu__empty {
+.lmde-deck-menu__empty {
   padding: 9px 14px;
   font-size: 13px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
 /* Card search (card-search spec): only on decks the user can edit. The
    results panel drops below the field, over the deck. */
-.c500-search {
+.lmde-search {
   position: relative;
   flex: 1 1 360px;
   max-width: 560px;
 }
 
-.c500-search__input {
+.lmde-search__input {
   box-sizing: border-box;
   width: 100%;
   font: inherit;
   font-size: 14px;
   padding: 8px 12px;
-  color: var(--c500-text);
-  background: var(--c500-bg);
+  color: var(--lmde-text);
+  background: var(--lmde-bg);
   border: 1px solid transparent;
-  border-radius: var(--c500-radius);
+  border-radius: var(--lmde-radius);
 }
 
-.c500-search__panel {
+.lmde-search__panel {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
@@ -1301,20 +1301,20 @@ input[type="number"] {
   z-index: 20;
   max-height: 60vh;
   overflow-y: auto;
-  background: var(--c500-bg);
-  color: var(--c500-text);
-  border: 1px solid var(--c500-line);
-  border-radius: var(--c500-radius);
-  box-shadow: var(--c500-shadow-menu);
+  background: var(--lmde-bg);
+  color: var(--lmde-text);
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius);
+  box-shadow: var(--lmde-shadow-menu);
 }
 
-.c500-search__results {
+.lmde-search__results {
   list-style: none;
   margin: 0;
   padding: 4px 0;
 }
 
-.c500-search__result {
+.lmde-search__result {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1322,7 +1322,7 @@ input[type="number"] {
   font-size: 13px;
 }
 
-.c500-search__names {
+.lmde-search__names {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -1330,117 +1330,117 @@ input[type="number"] {
 }
 
 /* The result's name with its mana cost beside it, as in the deck's rows. */
-.c500-search__title {
+.lmde-search__title {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
 
-.c500-search__add {
+.lmde-search__add {
   display: flex;
   gap: 4px;
   flex-shrink: 0;
 }
 
-.c500-search__zone,
-.c500-search__add-button {
+.lmde-search__zone,
+.lmde-search__add-button {
   font: inherit;
   font-size: 12px;
   padding: 2px 6px;
-  color: var(--c500-text);
-  background: var(--c500-bg);
-  border: 1px solid var(--c500-line-strong);
-  border-radius: var(--c500-radius);
+  color: var(--lmde-text);
+  background: var(--lmde-bg);
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
 }
 
 /* Adding a card is the positive action here: LigaMagic's green. */
-.c500-search__add-button {
+.lmde-search__add-button {
   cursor: pointer;
   font-weight: 600;
   color: #ffffff;
-  background: var(--c500-status-good);
-  border-color: var(--c500-status-good);
+  background: var(--lmde-status-good);
+  border-color: var(--lmde-status-good);
 }
 
-.c500-search__add-button:hover {
+.lmde-search__add-button:hover {
   background: #0f5f27;
 }
 
-.c500-search__feedback {
+.lmde-search__feedback {
   margin: 0;
   padding: 6px 10px;
   font-size: 12px;
-  border-top: 1px solid var(--c500-line);
-  color: var(--c500-text-soft);
+  border-top: 1px solid var(--lmde-line);
+  color: var(--lmde-text-soft);
 }
 
-.c500-search__feedback--duplicate,
-.c500-search__feedback--rejected {
-  color: var(--c500-text);
-  background: var(--c500-status-bad-soft);
+.lmde-search__feedback--duplicate,
+.lmde-search__feedback--rejected {
+  color: var(--lmde-text);
+  background: var(--lmde-status-bad-soft);
 }
 
-.c500-search__result + .c500-search__result {
-  border-top: 1px solid var(--c500-line);
+.lmde-search__result + .lmde-search__result {
+  border-top: 1px solid var(--lmde-line);
 }
 
-.c500-search__name-secondary {
+.lmde-search__name-secondary {
   font-size: 12px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
 /* Where a result already is in the deck, and how many. */
-.c500-search__presence {
+.lmde-search__presence {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 2px;
 }
 
-.c500-search__in-deck {
+.lmde-search__in-deck {
   font-size: 11px;
   font-weight: 600;
-  color: var(--c500-status-good);
-  background: var(--c500-status-good-soft);
-  border-radius: var(--c500-radius);
+  color: var(--lmde-status-good);
+  background: var(--lmde-status-good-soft);
+  border-radius: var(--lmde-radius);
   padding: 0 6px;
 }
 
-.c500-search__message {
+.lmde-search__message {
   margin: 0;
   padding: 8px 10px;
   font-size: 13px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
-.c500-search__message p {
+.lmde-search__message p {
   margin: 0 0 6px;
 }
 
-.c500-search__message--warning {
-  color: var(--c500-text);
-  background: var(--c500-status-bad-soft);
+.lmde-search__message--warning {
+  color: var(--lmde-text);
+  background: var(--lmde-status-bad-soft);
 }
 
-.c500-search__show-original {
+.lmde-search__show-original {
   font: inherit;
   font-size: 12px;
   padding: 3px 8px;
-  color: var(--c500-text);
-  background: var(--c500-bg);
-  border: 1px solid var(--c500-line-strong);
-  border-radius: var(--c500-radius);
+  color: var(--lmde-text);
+  background: var(--lmde-bg);
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
   cursor: pointer;
 }
 
-.c500-tab__status {
+.lmde-tab__status {
   padding: 40px 24px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   font-size: 16px;
 }
 
-.c500-tab__body {
+.lmde-tab__body {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1449,209 +1449,209 @@ input[type="number"] {
   margin: 0 auto;
 }
 
-.c500-gauge {
+.lmde-gauge {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.c500-gauge__dial {
+.lmde-gauge__dial {
   flex-shrink: 0;
 }
 
-.c500-gauge__arc-track {
+.lmde-gauge__arc-track {
   fill: none;
-  stroke: var(--c500-line);
+  stroke: var(--lmde-line);
   stroke-width: 6;
 }
 
-.c500-gauge__arc-fill {
+.lmde-gauge__arc-fill {
   fill: none;
-  stroke: var(--c500-status-good-fill);
+  stroke: var(--lmde-status-good-fill);
   stroke-width: 6;
   stroke-linecap: round;
   transition: stroke-dasharray 0.25s ease, stroke 0.25s ease;
 }
 
-.c500-gauge--over .c500-gauge__arc-fill {
-  stroke: var(--c500-status-bad);
+.lmde-gauge--over .lmde-gauge__arc-fill {
+  stroke: var(--lmde-status-bad);
 }
 
-.c500-gauge__body {
+.lmde-gauge__body {
   min-width: 0;
 }
 
-.c500-gauge__amount {
-  font-family: var(--c500-font-body);
+.lmde-gauge__amount {
+  font-family: var(--lmde-font-body);
   font-variant-numeric: tabular-nums;
   font-size: 16px;
   font-weight: 700;
 }
 
-.c500-gauge--over .c500-gauge__amount {
-  color: var(--c500-status-bad);
+.lmde-gauge--over .lmde-gauge__amount {
+  color: var(--lmde-status-bad);
 }
 
-.c500-gauge__cap {
+.lmde-gauge__cap {
   font-size: 12px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
-.c500-gauge__over-note {
+.lmde-gauge__over-note {
   margin-top: 2px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--c500-status-bad);
+  color: var(--lmde-status-bad);
 }
 
-.c500-gauge__incomplete-note {
+.lmde-gauge__incomplete-note {
   margin-top: 2px;
   font-size: 12px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   font-style: italic;
 }
 
-.c500-legality {
+.lmde-legality {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
 }
 
-.c500-legality__dot {
+.lmde-legality__dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--c500-status-good-fill);
+  background: var(--lmde-status-good-fill);
   flex-shrink: 0;
 }
 
-.c500-legality--illegal .c500-legality__dot {
-  background: var(--c500-status-bad);
+.lmde-legality--illegal .lmde-legality__dot {
+  background: var(--lmde-status-bad);
 }
 
-.c500-legality--unknown .c500-legality__dot {
-  background: var(--c500-status-warn);
+.lmde-legality--unknown .lmde-legality__dot {
+  background: var(--lmde-status-warn);
 }
 
 /* A format with no legality data (all-ligamagic-formats): neutral, not "all legal". */
-.c500-legality--unchecked {
-  color: var(--c500-text-soft);
+.lmde-legality--unchecked {
+  color: var(--lmde-text-soft);
 }
 
-.c500-legality--unchecked .c500-legality__dot {
-  background: var(--c500-text-soft);
+.lmde-legality--unchecked .lmde-legality__dot {
+  background: var(--lmde-text-soft);
 }
 
-.c500-legality__as-of {
+.lmde-legality__as-of {
   font-size: 11px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   flex-shrink: 0;
 }
 
-.c500-tab__view-toggle {
+.lmde-tab__view-toggle {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.c500-tab__view-toggle-label {
+.lmde-tab__view-toggle-label {
   font-size: 13px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
-.c500-tab__view-toggle button {
+.lmde-tab__view-toggle button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--c500-line-strong);
-  border-radius: var(--c500-radius);
-  background: var(--c500-bg);
-  color: var(--c500-text);
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
+  background: var(--lmde-bg);
+  color: var(--lmde-text);
   padding: 5px 7px;
   cursor: pointer;
 }
 
-.c500-tab__view-toggle button:hover {
-  background: var(--c500-bg-hover);
+.lmde-tab__view-toggle button:hover {
+  background: var(--lmde-bg-hover);
 }
 
-.c500-tab__view-toggle button[aria-pressed="true"] {
-  background: var(--c500-primary-strong);
-  border-color: var(--c500-primary-strong);
+.lmde-tab__view-toggle button[aria-pressed="true"] {
+  background: var(--lmde-primary-strong);
+  border-color: var(--lmde-primary-strong);
   color: #ffffff;
 }
 
-.c500-tab__grouping {
+.lmde-tab__grouping {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
-.c500-tab__grouping select {
-  font-family: var(--c500-font-body);
+.lmde-tab__grouping select {
+  font-family: var(--lmde-font-body);
   font-size: 13px;
-  border: 1px solid var(--c500-line-strong);
-  border-radius: var(--c500-radius);
-  background: var(--c500-bg);
-  color: var(--c500-text);
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
+  background: var(--lmde-bg);
+  color: var(--lmde-text);
   padding: 4px 8px;
 }
 
 /* ---------- Toolbar: filter and view controls (scrolls away) ---------- */
 
-.c500-toolbar {
+.lmde-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 24px;
 }
 
-.c500-toolbar__filter {
+.lmde-toolbar__filter {
   flex: 0 1 320px;
   min-width: 200px;
   box-sizing: border-box;
   font: inherit;
   font-size: 14px;
   padding: 6px 10px;
-  color: var(--c500-text);
-  background: var(--c500-bg);
-  border: 1px solid var(--c500-line-strong);
-  border-radius: var(--c500-radius);
+  color: var(--lmde-text);
+  background: var(--lmde-bg);
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
 }
 
 /* The filter on the left; view, grouping, sort and language on the right. */
-.c500-toolbar__filter + * {
+.lmde-toolbar__filter + * {
   margin-left: auto;
 }
 
-.c500-toolbar__filter::placeholder {
-  color: var(--c500-text-soft);
+.lmde-toolbar__filter::placeholder {
+  color: var(--lmde-text-soft);
 }
 
 /* Deck bar and toolbar controls share one height, so the two text fields
    don't stand taller than the buttons beside them. */
-.c500-deckbar .c500-search__input,
-.c500-deckbar .c500-tab__save,
-.c500-toolbar__filter,
-.c500-toolbar select,
-.c500-toolbar .c500-tab__view-toggle button,
-.c500-toolbar .c500-tab__resync-sort {
+.lmde-deckbar .lmde-search__input,
+.lmde-deckbar .lmde-tab__save,
+.lmde-toolbar__filter,
+.lmde-toolbar select,
+.lmde-toolbar .lmde-tab__view-toggle button,
+.lmde-toolbar .lmde-tab__resync-sort {
   box-sizing: border-box;
-  height: var(--c500-control-height);
+  height: var(--lmde-control-height);
   padding-top: 0;
   padding-bottom: 0;
 }
 
-.c500-deckbar .c500-search__input,
-.c500-toolbar__filter {
+.lmde-deckbar .lmde-search__input,
+.lmde-toolbar__filter {
   font-size: 13px;
 }
 
-.c500-toolbar .c500-tab__view-toggle button {
-  width: var(--c500-control-height);
+.lmde-toolbar .lmde-tab__view-toggle button {
+  width: var(--lmde-control-height);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1665,7 +1665,7 @@ input[type="number"] {
   then Maybeboard). The side column is Moxfield's: 251px for the card image
   plus a 21px gutter.
 */
-.c500-tab__main-row {
+.lmde-tab__main-row {
   display: grid;
   grid-template-columns: 251px minmax(0, 1fr);
   gap: 21px;
@@ -1673,12 +1673,12 @@ input[type="number"] {
 }
 
 @media (max-width: 900px) {
-  .c500-tab__main-row {
+  .lmde-tab__main-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.c500-tab__side {
+.lmde-tab__side {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1687,64 +1687,64 @@ input[type="number"] {
 /* Sticky beside the long deck list, just under the sticky deck bar. The
    preview and the compact charts card fit between the bar and the footer. */
 @media (min-width: 901px) {
-  .c500-tab__side {
+  .lmde-tab__side {
     position: sticky;
-    top: calc(var(--c500-bar-height) + 16px);
+    top: calc(var(--lmde-bar-height) + 16px);
   }
 }
 
 /* Moxfield's preview: 251×350, a card's corner radius. */
-.c500-preview {
+.lmde-preview {
   margin: 0;
   width: 251px;
   height: 350px;
   border-radius: 4.75% / 3.5%;
   overflow: hidden;
-  background: var(--c500-bg-raised);
+  background: var(--lmde-bg-raised);
 }
 
-.c500-preview__img {
+.lmde-preview__img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.c500-preview__placeholder {
+.lmde-preview__placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 100%;
   padding: 16px;
-  border: 1px dashed var(--c500-line-strong);
+  border: 1px dashed var(--lmde-line-strong);
   border-radius: inherit;
   text-align: center;
   font-size: 14px;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
 }
 
-.c500-preview__placeholder--unresolved {
+.lmde-preview__placeholder--unresolved {
   font-style: italic;
-  color: var(--c500-status-bad);
+  color: var(--lmde-status-bad);
 }
 
-.c500-tab__analytics {
+.lmde-tab__analytics {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.c500-tab__deck-list {
+.lmde-tab__deck-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
 }
 
-.c500-tab__deck-list .c500-zone {
-  border: 1px solid var(--c500-line);
-  border-radius: var(--c500-radius-card);
-  background: var(--c500-bg);
+.lmde-tab__deck-list .lmde-zone {
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius-card);
+  background: var(--lmde-bg);
   overflow: hidden;
 }
 
@@ -1753,99 +1753,99 @@ input[type="number"] {
   bar, LigaMagic's own message and the lines it flagged, with the fallback to
   LigaMagic's editor page. The flagged cards get the "!" mark below.
 */
-.c500-save-error {
+.lmde-save-error {
   display: flex;
   gap: 16px;
   align-items: flex-start;
   justify-content: space-between;
   margin: 8px 12px 0;
   padding: 10px 14px;
-  border: 1px solid var(--c500-status-bad);
+  border: 1px solid var(--lmde-status-bad);
   border-left-width: 4px;
-  border-radius: var(--c500-radius);
-  background: var(--c500-bg);
-  color: var(--c500-text);
+  border-radius: var(--lmde-radius);
+  background: var(--lmde-bg);
+  color: var(--lmde-text);
   font-size: 13px;
   line-height: 1.4;
 }
 
-.c500-save-error__body {
+.lmde-save-error__body {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
 
-.c500-save-error__title {
+.lmde-save-error__title {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: var(--c500-status-bad);
+  color: var(--lmde-status-bad);
 }
 
-.c500-save-error__message {
+.lmde-save-error__message {
   margin: 0;
 }
 
-.c500-save-error__message strong,
-.c500-save-error__line {
+.lmde-save-error__message strong,
+.lmde-save-error__line {
   display: block;
 }
 
-.c500-save-error__flagged ul {
+.lmde-save-error__flagged ul {
   margin: 2px 0 0;
   padding-left: 18px;
 }
 
-.c500-save-error__zone {
-  color: var(--c500-text-soft);
+.lmde-save-error__zone {
+  color: var(--lmde-text-soft);
   font-weight: 600;
 }
 
-.c500-save-error__hint {
+.lmde-save-error__hint {
   margin: 2px 0 0;
-  color: var(--c500-text-soft);
+  color: var(--lmde-text-soft);
   font-size: 12px;
 }
 
-.c500-save-error__actions {
+.lmde-save-error__actions {
   display: flex;
   gap: 8px;
   flex-shrink: 0;
 }
 
-.c500-save-error__open,
-.c500-save-error__close {
+.lmde-save-error__open,
+.lmde-save-error__close {
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   padding: 5px 12px;
-  border-radius: var(--c500-radius);
+  border-radius: var(--lmde-radius);
   cursor: pointer;
   white-space: nowrap;
 }
 
-.c500-save-error__open {
-  border: 1px solid var(--c500-primary-strong);
-  background: var(--c500-bg);
-  color: var(--c500-primary-strong);
+.lmde-save-error__open {
+  border: 1px solid var(--lmde-primary-strong);
+  background: var(--lmde-bg);
+  color: var(--lmde-primary-strong);
 }
 
-.c500-save-error__open:hover {
-  background: var(--c500-bg-hover);
+.lmde-save-error__open:hover {
+  background: var(--lmde-bg-hover);
 }
 
-.c500-save-error__close {
-  border: 1px solid var(--c500-line-strong);
-  background: var(--c500-bg);
-  color: var(--c500-text);
+.lmde-save-error__close {
+  border: 1px solid var(--lmde-line-strong);
+  background: var(--lmde-bg);
+  color: var(--lmde-text);
 }
 
-.c500-save-error__close:hover {
-  background: var(--c500-bg-hover);
+.lmde-save-error__close:hover {
+  background: var(--lmde-bg-hover);
 }
 
-.c500-card__flag {
+.lmde-card__flag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1853,14 +1853,14 @@ input[type="number"] {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--c500-status-bad);
+  background: var(--lmde-status-bad);
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
 }
 
-.c500-tile__art .c500-card__flag {
+.lmde-tile__art .lmde-card__flag {
   position: absolute;
   left: 6px;
   bottom: 6px;

@@ -1,4 +1,4 @@
-import { CardCountGauge, calculateCardCount } from "cmd500-design-system";
+import { CardCountGauge, calculateCardCount } from "ligamagic-deckbuilder-enhancer-design-system";
 import { mainDeck } from "./_fixtures";
 
 export function UnderCap() {

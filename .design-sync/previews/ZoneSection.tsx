@@ -1,5 +1,5 @@
 import { DndContext } from "@dnd-kit/core";
-import { ZoneSection } from "cmd500-design-system";
+import { ZoneSection } from "ligamagic-deckbuilder-enhancer-design-system";
 import { mainDeck, commander, illegalCardIds } from "./_fixtures";
 
 export function MainDeckList() {

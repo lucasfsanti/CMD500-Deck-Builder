@@ -4,7 +4,7 @@
 // frame; the form POST is intercepted and leads to the deck page, and the
 // tab never shows the editor. Then a rejected save: LigaMagic's message and
 // flagged line in the deckbuilder, the edits kept. Then the fallback, "Abrir
-// no editor do LigaMagic": the editor in the tab, "Voltar ao CMD500", and the
+// no editor do LigaMagic": the editor in the tab, "Voltar ao LigaMagic Deckbuilder Enhancer", and the
 // work restored.
 import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, fixture, buildDeckPage, SAMPLE_DECK_SPEC } from "./lib/fixture-harness.mjs";
 
@@ -125,16 +125,16 @@ const untouched = {
   txt_card_capa: "Xyris, the Writhing Storm",
 };
 const changed = Object.entries(untouched).filter(([name, value]) => body.get(name) !== value);
-report.check("fields CMD500 doesn't manage keep LigaMagic's values", changed.length === 0, changed.map(([n]) => `${n}=${body.get(n)}`).join(", "));
+report.check("fields LigaMagic Deckbuilder Enhancer doesn't manage keep LigaMagic's values", changed.length === 0, changed.map(([n]) => `${n}=${body.get(n)}`).join(", "));
 
 // --- Back on the deck page ---
 await waitForDeckbuilder(page, { enrichment: false });
 await page.getByText("Deck salvo no LigaMagic").waitFor({ timeout: 5000 }).catch(() => {});
 report.check('"Deck salvo no LigaMagic" is shown', (await page.getByText("Deck salvo no LigaMagic").count()) === 1);
 report.check("the deckbuilder is clean afterwards", (await unsaved()) === 0);
-const mainDeck = page.locator(".c500-zone", { hasText: "Main Deck" }).first();
-report.check("the saved card is in Main Deck, as LigaMagic now has it", (await mainDeck.locator(".c500-card", { hasText: "Opt" }).count()) === 1);
-report.check("the hand-off entry is gone", (await page.evaluate(() => sessionStorage.getItem("cmd500:pendingSave:1"))) === null);
+const mainDeck = page.locator(".lmde-zone", { hasText: "Main Deck" }).first();
+report.check("the saved card is in Main Deck, as LigaMagic now has it", (await mainDeck.locator(".lmde-card", { hasText: "Opt" }).count()) === 1);
+report.check("the hand-off entry is gone", (await page.evaluate(() => sessionStorage.getItem("ligamagic-deckbuilder-enhancer:pendingSave:1"))) === null);
 report.check("the hidden frame is gone", (await page.locator("html > iframe").count()) === 0);
 await page.screenshot({ path: "verify-save-saved.png" });
 
@@ -151,7 +151,7 @@ report.check("it shows LigaMagic's title and text", /Preenchimento inválido/.te
 report.check("without LigaMagic's hand-typing examples", !/Exemplo/.test(panelText), panelText);
 report.check("it lists the flagged line", /Main Deck\s+1 Preordain/.test(panelText), panelText);
 // The sample page shows no English names, so the added card shows in Portuguese.
-const preordain = mainDeck.locator(".c500-card", { hasText: "Preordenar" });
+const preordain = mainDeck.locator(".lmde-card", { hasText: "Preordenar" });
 report.check("the flagged card is marked", (await preordain.getByRole("img", { name: "O LigaMagic não reconheceu esta linha" }).count()) === 1);
 report.check("other cards are not marked", (await page.getByRole("img", { name: "O LigaMagic não reconheceu esta linha" }).count()) === 1);
 report.check("the deck still shows unsaved changes", (await unsaved()) === 1);
@@ -169,7 +169,7 @@ report.check("no POST from the editor either", posts.length === 1);
 await Promise.all([page.waitForURL(DECK_URL, { timeout: 10000 }), back.click()]);
 await waitForDeckbuilder(page, { enrichment: false });
 await preordain.waitFor({ timeout: 5000 }).catch(() => {});
-report.check('"Voltar ao CMD500" restores the unsaved card', (await preordain.count()) === 1);
+report.check('"Voltar ao LigaMagic Deckbuilder Enhancer" restores the unsaved card', (await preordain.count()) === 1);
 report.check("and the deck still shows unsaved changes", (await unsaved()) === 1);
 
 await context.close();

@@ -14,11 +14,11 @@ export interface FooterStatProps {
  */
 export function FooterStat({ amount, label, note }: FooterStatProps) {
   return (
-    <div className="c500-gauge c500-stat">
-      <div className="c500-gauge__body">
-        <div className="c500-gauge__amount">{amount}</div>
-        <div className="c500-gauge__cap">{label}</div>
-        {note && <div className="c500-gauge__incomplete-note">{note}</div>}
+    <div className="lmde-gauge lmde-stat">
+      <div className="lmde-gauge__body">
+        <div className="lmde-gauge__amount">{amount}</div>
+        <div className="lmde-gauge__cap">{label}</div>
+        {note && <div className="lmde-gauge__incomplete-note">{note}</div>}
       </div>
     </div>
   );

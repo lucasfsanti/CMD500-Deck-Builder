@@ -3,9 +3,9 @@
 See proposal.md for motivation and the two confirmed decisions (hide the original row entirely rather than fade it in place; ship the gap preview everywhere and only special-case Main Deck's CSS multi-column List view if it turns out to actually look wrong).
 
 Current state this builds on:
-- `ZoneSection.tsx`'s header (`c500-zone__header`) renders the label, count, an optional toggle button (`onToggleCollapse &&`), and an optional filter input (`filterable && !collapsed &&`) as a flat sequence of flex children. `panel.css`'s `.c500-zone__toggle` and `.c500-zone__filter` both carry `margin-left: auto` (`panel.css:561`, `:576`), which is why they cluster together instead of anchoring independently.
+- `ZoneSection.tsx`'s header (`lmde-zone__header`) renders the label, count, an optional toggle button (`onToggleCollapse &&`), and an optional filter input (`filterable && !collapsed &&`) as a flat sequence of flex children. `panel.css`'s `.lmde-zone__toggle` and `.lmde-zone__filter` both carry `margin-left: auto` (`panel.css:561`, `:576`), which is why they cluster together instead of anchoring independently.
 - `CardRow.tsx:146` and `CardVisualTile.tsx:146` already call `useSortable({ id: card.id, data: { card } })` (added by `custom-group-order`) but destructure only `{ attributes, listeners, setNodeRef, isDragging }` — the `transform`/`transition` values `useSortable` computes are discarded.
-- `.c500-card--dragging`/`.c500-tile--dragging` (`panel.css`) currently set `opacity: 0.5` on the original row/tile while `isDragging` is true; the `DragOverlay` in `TabRoot.tsx` renders a separate ghost clone.
+- `.lmde-card--dragging`/`.lmde-tile--dragging` (`panel.css`) currently set `opacity: 0.5` on the original row/tile while `isDragging` is true; the `DragOverlay` in `TabRoot.tsx` renders a separate ghost clone.
 - Each group already has its own `SortableContext` (`ZoneSection.tsx`, added by `custom-group-order`), scoped to that group's own card ids — this is what makes the gap preview naturally not leak across zones or groups (see Decisions).
 
 ## Goals / Non-Goals
@@ -27,7 +27,7 @@ Current state this builds on:
 
 **Cross-zone and cross-group hovers naturally show no gap preview, with no extra guard needed.** A dragged item's transform is only meaningful relative to items in the *same* `SortableContext` it started in; hovering over a different zone's (or a different group's) own `SortableContext` doesn't feed back into the origin group's transform math. This falls out of already having one `SortableContext` per group (from `custom-group-order`) rather than needing an explicit "only show this within the same group" check.
 
-**Hiding the original row is a CSS change, not a rendering change.** `.c500-card--dragging`/`.c500-tile--dragging` change from `opacity: 0.5` to something that removes it from the visual flow while dragging (e.g. `opacity: 0; pointer-events: none`, keeping it laid out so neighbors' transforms still measure correctly against a stable set of item sizes, rather than `display: none`, which would change the list's flow and could jitter the very gap-opening animation this change is adding).
+**Hiding the original row is a CSS change, not a rendering change.** `.lmde-card--dragging`/`.lmde-tile--dragging` change from `opacity: 0.5` to something that removes it from the visual flow while dragging (e.g. `opacity: 0; pointer-events: none`, keeping it laid out so neighbors' transforms still measure correctly against a stable set of item sizes, rather than `display: none`, which would change the list's flow and could jitter the very gap-opening animation this change is adding).
 
 ## Risks / Trade-offs
 

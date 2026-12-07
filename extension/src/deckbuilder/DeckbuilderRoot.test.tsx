@@ -114,9 +114,9 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
 
-    const budgetBefore = container.querySelector(".c500-gauge__amount")?.textContent;
-    const cardCountBefore = container.querySelectorAll(".c500-gauge__amount")[1]?.textContent;
-    const legalityBefore = container.querySelector(".c500-legality")?.textContent;
+    const budgetBefore = container.querySelector(".lmde-gauge__amount")?.textContent;
+    const cardCountBefore = container.querySelectorAll(".lmde-gauge__amount")[1]?.textContent;
+    const legalityBefore = container.querySelector(".lmde-legality")?.textContent;
 
     fireEvent.change(screen.getByLabelText("Filtrar cartas do deck por nome"), {
       target: { value: "Llanowar" },
@@ -125,10 +125,10 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(screen.getByText("Llanowar Elves")).toBeTruthy();
     expect(screen.queryByText("Sol Ring")).toBeNull();
     // The commander is filtered out too: the filter covers every zone.
-    expect(container.querySelector(".c500-tab__deck-list")?.textContent).not.toContain("Xyris");
-    expect(container.querySelector(".c500-gauge__amount")?.textContent).toBe(budgetBefore);
-    expect(container.querySelectorAll(".c500-gauge__amount")[1]?.textContent).toBe(cardCountBefore);
-    expect(container.querySelector(".c500-legality")?.textContent).toBe(legalityBefore);
+    expect(container.querySelector(".lmde-tab__deck-list")?.textContent).not.toContain("Xyris");
+    expect(container.querySelector(".lmde-gauge__amount")?.textContent).toBe(budgetBefore);
+    expect(container.querySelectorAll(".lmde-gauge__amount")[1]?.textContent).toBe(cardCountBefore);
+    expect(container.querySelector(".lmde-legality")?.textContent).toBe(legalityBefore);
   });
 
   it("exposes the view-mode toggle as icon buttons with accessible names (task 7.2)", async () => {
@@ -168,19 +168,19 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
 
-    const mainRow = container.querySelector(".c500-tab__main-row")!;
-    const side = container.querySelector(".c500-tab__side")!;
-    const deckList = container.querySelector(".c500-tab__deck-list")!;
+    const mainRow = container.querySelector(".lmde-tab__main-row")!;
+    const side = container.querySelector(".lmde-tab__side")!;
+    const deckList = container.querySelector(".lmde-tab__deck-list")!;
     expect(side.parentElement).toBe(mainRow);
     expect(deckList.parentElement).toBe(mainRow);
     // The preview comes first, the charts beneath it.
-    expect(Array.from(side.children).map((el) => el.className)).toEqual(["c500-preview", "c500-charts"]);
+    expect(Array.from(side.children).map((el) => el.className)).toEqual(["lmde-preview", "lmde-charts"]);
     // Three zone cards down the deck list: Main Deck, Sideboard, Maybeboard.
-    const titles = Array.from(deckList.querySelectorAll(".c500-zone__title")).map((el) => el.firstChild?.textContent);
+    const titles = Array.from(deckList.querySelectorAll(".lmde-zone__title")).map((el) => el.firstChild?.textContent);
     expect(titles).toEqual(["Main Deck", "Sideboard", "Maybeboard"]);
     // The Comandante is Main Deck's first group, as its own drop target.
-    const mainDeck = deckList.querySelector(".c500-zone[data-zone='mainDeck']")!;
-    const firstGroup = mainDeck.querySelector(".c500-group")!;
+    const mainDeck = deckList.querySelector(".lmde-zone[data-zone='mainDeck']")!;
+    const firstGroup = mainDeck.querySelector(".lmde-group")!;
     expect(firstGroup.getAttribute("data-zone")).toBe("comandante");
     expect(firstGroup.textContent).toContain("Xyris");
     expect(mainDeck.querySelector("[data-zone='comandanteParceiro']")).toBeNull();
@@ -197,17 +197,17 @@ describe("DeckbuilderRoot (task 3.1)", () => {
 
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
-    const preview = () => container.querySelector<HTMLImageElement>(".c500-preview img");
+    const preview = () => container.querySelector<HTMLImageElement>(".lmde-preview img");
 
     expect(preview()?.alt).toBe("Xyris, the Writhing Storm");
-    const solRing = Array.from(container.querySelectorAll(".c500-card")).find((el) => el.textContent?.includes("Sol Ring"))!;
+    const solRing = Array.from(container.querySelectorAll(".lmde-card")).find((el) => el.textContent?.includes("Sol Ring"))!;
     fireEvent.pointerEnter(solRing);
     expect(preview()?.alt).toBe("Sol Ring");
     expect(preview()?.src).toBe("https://example.com/b.jpg");
     fireEvent.pointerLeave(solRing);
     expect(preview()?.alt).toBe("Sol Ring");
     // No floating preview at the pointer any more.
-    expect(container.querySelector(".c500-hover-preview")).toBeNull();
+    expect(container.querySelector(".lmde-hover-preview")).toBeNull();
   });
 
   it("wires price edits on the Comandante's own card through to setPrice (editable-card-price)", async () => {
@@ -303,9 +303,9 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     });
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
-    expect(container.querySelector(".c500-group--lead[data-zone='comandante']")).not.toBeNull();
+    expect(container.querySelector(".lmde-group--lead[data-zone='comandante']")).not.toBeNull();
     // Comandante Parceiro stays hidden while empty.
-    expect(container.querySelector(".c500-group--lead[data-zone='comandanteParceiro']")).toBeNull();
+    expect(container.querySelector(".lmde-group--lead[data-zone='comandanteParceiro']")).toBeNull();
   });
 
   it("re-orders Main Deck cards when the sort axis switches to Price (task 12.3)", async () => {
@@ -350,7 +350,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
 
     const button = screen.getByRole("button", { name: "Ver página original" });
     // Floating bottom-right like the page's "Deckbuilder Enhancer", not in the header.
-    expect(button.classList.contains("c500-floating-action")).toBe(true);
+    expect(button.classList.contains("lmde-floating-action")).toBe(true);
     expect(button.closest("header")).toBeNull();
     fireEvent.click(button);
     expect(onShowOriginal).toHaveBeenCalledTimes(1);
@@ -413,14 +413,14 @@ describe("DeckbuilderRoot (task 3.1)", () => {
 
       const heading = screen.getByRole("heading", { level: 1 });
       expect(heading.textContent).toBe("Deckbuilder Enhancer");
-      expect(heading.classList.contains("c500-visually-hidden")).toBe(true);
+      expect(heading.classList.contains("lmde-visually-hidden")).toBe(true);
       expect(screen.getByText("[500] Deck de Exemplo")).toBeTruthy();
-      expect(container.querySelector(".c500-deckbar__format")?.textContent).toBe("Commander 500");
+      expect(container.querySelector(".lmde-deckbar__format")?.textContent).toBe("Commander 500");
       // No logo: the bar's only images are its gauges and button icons.
-      expect(container.querySelector("header img, .c500-deckbar__title svg")).toBeNull();
-      expect(container.querySelector("select.c500-tab__format-select")).toBeNull();
+      expect(container.querySelector("header img, .lmde-deckbar__title svg")).toBeNull();
+      expect(container.querySelector("select.lmde-tab__format-select")).toBeNull();
       expect(screen.queryByRole("button", { name: /copiar|baixar/i })).toBeNull();
-      expect(container.querySelector(".c500-export")).toBeNull();
+      expect(container.querySelector(".lmde-export")).toBeNull();
     });
 
     it("checks legality against the deck's saved format", async () => {
@@ -441,11 +441,11 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       setup();
       const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
       // Gauges validate against a cap; plain stats only show a total (all-ligamagic-formats).
-      const gauges = (root: HTMLElement) => root.querySelectorAll(".c500-footer .c500-gauge:not(.c500-stat)").length;
-      const stats = (root: HTMLElement) => Array.from(root.querySelectorAll(".c500-footer .c500-stat")).map((el) => el.textContent);
+      const gauges = (root: HTMLElement) => root.querySelectorAll(".lmde-footer .lmde-gauge:not(.lmde-stat)").length;
+      const stats = (root: HTMLElement) => Array.from(root.querySelectorAll(".lmde-footer .lmde-stat")).map((el) => el.textContent);
 
       const modern = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Modern", rules: formatById("3")! }} />);
-      expect(modern.container.querySelector(".c500-deckbar__format")?.textContent).toBe("Modern");
+      expect(modern.container.querySelector(".lmde-deckbar__format")?.textContent).toBe("Modern");
       // Modern: legality checked; value and card total shown, neither validated.
       expect(screen.queryByText("Nenhuma carta ilegal")).toBeTruthy();
       expect(gauges(modern.container)).toBe(0);
@@ -457,7 +457,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       const commander = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Commander", rules: formatById("9")! }} />);
       // Commander: card count validated, value only shown.
       expect(gauges(commander.container)).toBe(1);
-      expect(commander.container.querySelector(".c500-footer")?.textContent).toContain("de 99 cartas");
+      expect(commander.container.querySelector(".lmde-footer")?.textContent).toContain("de 99 cartas");
       expect(stats(commander.container)).toHaveLength(1);
       expect(stats(commander.container)[0]).toContain("valor total");
       commander.unmount();
@@ -519,7 +519,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     }
 
     function cardElement(name: string): HTMLElement {
-      const el = screen.getAllByText(name)[0]?.closest<HTMLElement>(".c500-card, .c500-tile");
+      const el = screen.getAllByText(name)[0]?.closest<HTMLElement>(".lmde-card, .lmde-tile");
       if (!el) throw new Error(`no card element for ${name}`);
       return el;
     }
@@ -607,9 +607,9 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
 
-    const footer = container.querySelector("footer.c500-footer")!;
-    expect(footer.querySelectorAll(".c500-gauge")).toHaveLength(2);
-    expect(footer.querySelector(".c500-legality")).not.toBeNull();
+    const footer = container.querySelector("footer.lmde-footer")!;
+    expect(footer.querySelectorAll(".lmde-gauge")).toHaveLength(2);
+    expect(footer.querySelector(".lmde-legality")).not.toBeNull();
     fireEvent.click(within(footer as HTMLElement).getByRole("button", { name: "Ver página original" }));
     expect(onShowOriginal).toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: "Feito por Lucas Santiago" })).toBeNull();
@@ -619,8 +619,8 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     mockUseDeck.mockReturnValue({ cards: [], pageStatus: "reading", zoneError: undefined, moveCard: vi.fn(), setQuantity: vi.fn() });
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
-    const footer = container.querySelector("footer.c500-footer")!;
-    expect(footer.querySelector(".c500-gauge")).toBeNull();
+    const footer = container.querySelector("footer.lmde-footer")!;
+    expect(footer.querySelector(".lmde-gauge")).toBeNull();
     expect(within(footer as HTMLElement).getByRole("button", { name: "Ver página original" })).toBeTruthy();
   });
 
@@ -636,13 +636,13 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} canEdit deckName="[500] Deck de Exemplo" />);
 
-    const bar = container.querySelector(".c500-deckbar")!;
+    const bar = container.querySelector(".lmde-deckbar")!;
     expect(bar.textContent).toContain("[500] Deck de Exemplo");
     expect(within(bar as HTMLElement).getByLabelText("Procure e adicione cartas ao deck")).toBeTruthy();
     expect(within(bar as HTMLElement).getByRole("button", { name: "Salvar" })).toBeTruthy();
-    expect(bar.querySelector(".c500-gauge, .c500-legality, select")).toBeNull();
+    expect(bar.querySelector(".lmde-gauge, .lmde-legality, select")).toBeNull();
 
-    const toolbar = container.querySelector(".c500-toolbar")!;
+    const toolbar = container.querySelector(".lmde-toolbar")!;
     expect(toolbar.previousElementSibling).toBeNull(); // first thing in the body, under the bar
     expect(within(toolbar as HTMLElement).getByLabelText("Filtrar cartas do deck por nome")).toBeTruthy();
     expect(within(toolbar as HTMLElement).getByRole("group", { name: "Modo de visualização" })).toBeTruthy();
@@ -651,7 +651,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     // Card names follow LigaMagic's own deck-menu language option: no toggle here.
     expect(within(toolbar as HTMLElement).queryByRole("button", { name: /Mudar nomes das cartas/ })).toBeNull();
     // No per-zone filters any more (only the cards' quantity fields).
-    expect(container.querySelector(".c500-zone input:not(.c500-qty)")).toBeNull();
+    expect(container.querySelector(".lmde-zone input:not(.lmde-qty)")).toBeNull();
   });
 
   it("has a single light theme: no theme toggle in the header (ligamagic-visual-identity)", async () => {
@@ -685,7 +685,7 @@ describe("DeckbuilderRoot card names follow the page's language", () => {
   }
 
   function names(container: HTMLElement): (string | null)[] {
-    return [...container.querySelectorAll(".c500-card__name")].map((el) => el.textContent);
+    return [...container.querySelectorAll(".lmde-card__name")].map((el) => el.textContent);
   }
 
   it("shows Portuguese names when LigaMagic shows the deck in Portuguese, and sorts by them", async () => {

@@ -9,10 +9,10 @@ A "Salvar" control SHALL be offered in the deck bar whenever the card search is 
 - **WHEN** the user has added a card to Main Deck and clicks "Salvar"
 - **THEN** LigaMagic saves the deck through its editor, returns to the deck page, and the deckbuilder shows the deck as LigaMagic now has it, including the added card, with no unsaved-changes indicator
 
-#### Scenario: Fields CMD500 doesn't manage
+#### Scenario: Fields LigaMagic Deckbuilder Enhancer doesn't manage
 - **WHEN** the deck has a name, description, format, privacy setting and cover card on LigaMagic, and the user saves from the deckbuilder
 - **THEN** each of those fields is unchanged on LigaMagic after the save
 
 #### Scenario: Save is in progress
 - **WHEN** the save is running on LigaMagic's editor page
-- **THEN** the page shows a CMD500 "Salvando no LigaMagic…" notice covering the editor, so the user does not edit LigaMagic's form at the same time
+- **THEN** the page shows a LigaMagic Deckbuilder Enhancer "Salvando no LigaMagic…" notice covering the editor, so the user does not edit LigaMagic's form at the same time

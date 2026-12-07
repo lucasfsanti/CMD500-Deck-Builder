@@ -40,13 +40,13 @@ function CardRowContent({
   return (
     <>
       <QuantityField card={card} name={name} onQuantityChange={isCommanderZone(card.zone) ? undefined : onQuantityChange} />
-      {illegal && <span className="c500-card__badge c500-card__badge--illegal" title="Ilegal neste formato" />}
+      {illegal && <span className="lmde-card__badge lmde-card__badge--illegal" title="Ilegal neste formato" />}
       {flagged && (
-        <span className="c500-card__flag" role="img" title={FLAG_TITLE} aria-label={FLAG_TITLE}>
+        <span className="lmde-card__flag" role="img" title={FLAG_TITLE} aria-label={FLAG_TITLE}>
           !
         </span>
       )}
-      <span className="c500-card__name" title={name}>
+      <span className="lmde-card__name" title={name}>
         {name}
       </span>
       {card.enrichment?.faceManaCosts ? (
@@ -59,12 +59,12 @@ function CardRowContent({
           card={card}
           name={name}
           overBudget={overBudget}
-          className="c500-card__price"
+          className="lmde-card__price"
           title={overBudget ? "Conta para o deck estar acima do limite de orçamento" : undefined}
           onPriceChange={onPriceChange}
         />
       )}
-      {onOpenMenu && <CardMenuButton name={name} className="c500-card__menu" onOpen={onOpenMenu} />}
+      {onOpenMenu && <CardMenuButton name={name} className="lmde-card__menu" onOpen={onOpenMenu} />}
     </>
   );
 }
@@ -81,11 +81,11 @@ function CardHoverPreview({ card, x, y, nameLanguage = "en" }: CardHoverPreviewP
   const { imageUrl, unresolved } = resolveCardArt(card);
   const name = displayName(card, nameLanguage);
   return (
-    <div className="c500-hover-preview" style={{ left: x, top: y }}>
+    <div className="lmde-hover-preview" style={{ left: x, top: y }}>
       {imageUrl ? (
-        <img src={imageUrl} alt={name} className="c500-tile__img" />
+        <img src={imageUrl} alt={name} className="lmde-tile__img" />
       ) : (
-        <div className={`c500-tile__placeholder${unresolved ? " c500-tile__placeholder--unresolved" : ""}`}>
+        <div className={`lmde-tile__placeholder${unresolved ? " lmde-tile__placeholder--unresolved" : ""}`}>
           {name}
         </div>
       )}
@@ -138,7 +138,7 @@ export function CardRow({
 
   if (dragOverlay) {
     return (
-      <div className={`c500-card${className ? ` ${className}` : ""}`}>
+      <div className={`lmde-card${className ? ` ${className}` : ""}`}>
         <CardRowContent card={card} illegal={illegal} overBudget={overBudget} nameLanguage={nameLanguage} />
       </div>
     );
@@ -161,7 +161,7 @@ export function CardRow({
   return (
     <div
       ref={setNodeRef}
-      className={`c500-card${isDragging ? " c500-card--dragging" : ""}${className ? ` ${className}` : ""}`}
+      className={`lmde-card${isDragging ? " lmde-card--dragging" : ""}${className ? ` ${className}` : ""}`}
       style={sortableStyle}
       {...listeners}
       {...attributes}

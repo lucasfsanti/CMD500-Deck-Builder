@@ -9,7 +9,7 @@ A "Salvar no LigaMagic" control SHALL be offered whenever the card search is off
 - **WHEN** the user has added a card to Main Deck and clicks "Salvar no LigaMagic"
 - **THEN** LigaMagic saves the deck without the tab showing its editor, the deck page reloads, and the deckbuilder shows the deck as LigaMagic now has it, including the added card, with no unsaved-changes indicator
 
-#### Scenario: Fields CMD500 doesn't manage
+#### Scenario: Fields LigaMagic Deckbuilder Enhancer doesn't manage
 - **WHEN** the deck has a name, description, format, privacy setting and cover card on LigaMagic, and the user saves from the deckbuilder
 - **THEN** each of those fields is unchanged on LigaMagic after the save
 

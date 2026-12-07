@@ -15,7 +15,7 @@ How LigaMagic reports problems, read from its `decks-v75` script (maintainer-sav
 
 ### 1. Hidden same-origin frame, driven from the deck page
 
-The deck page's content script appends an `<iframe>` to the page, off-screen and invisible (`visibility: hidden`, `aria-hidden`, out of the tab order), at a normal desktop size so LigaMagic's scripts lay out as usual. The extension's content script only runs in the top frame, so nothing of CMD500 runs inside the frame; the deck page reads and fills the frame's document directly. Rejected alternatives: posting the form with `fetch` (skips `saveValidation`, and fields LigaMagic's scripts adjust could be sent wrong); a background tab (visible to the user, and needs the `tabs` permission).
+The deck page's content script appends an `<iframe>` to the page, off-screen and invisible (`visibility: hidden`, `aria-hidden`, out of the tab order), at a normal desktop size so LigaMagic's scripts lay out as usual. The extension's content script only runs in the top frame, so nothing of LigaMagic Deckbuilder Enhancer runs inside the frame; the deck page reads and fills the frame's document directly. Rejected alternatives: posting the form with `fetch` (skips `saveValidation`, and fields LigaMagic's scripts adjust could be sent wrong); a background tab (visible to the user, and needs the `tabs` permission).
 
 ### 2. Steps and outcomes
 

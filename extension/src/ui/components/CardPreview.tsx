@@ -16,19 +16,19 @@ export interface CardPreviewProps {
 export function CardPreview({ card, nameLanguage = "en" }: CardPreviewProps) {
   if (!card) {
     return (
-      <figure className="c500-preview" aria-label="Pré-visualização da carta">
-        <div className="c500-preview__placeholder">Passe o mouse sobre uma carta para vê-la aqui.</div>
+      <figure className="lmde-preview" aria-label="Pré-visualização da carta">
+        <div className="lmde-preview__placeholder">Passe o mouse sobre uma carta para vê-la aqui.</div>
       </figure>
     );
   }
   const { imageUrl, unresolved } = resolveCardArt(card);
   const name = displayName(card, nameLanguage);
   return (
-    <figure className="c500-preview" aria-label="Pré-visualização da carta" data-card-id={card.id}>
+    <figure className="lmde-preview" aria-label="Pré-visualização da carta" data-card-id={card.id}>
       {imageUrl ? (
-        <img src={imageUrl} alt={name} className="c500-preview__img" />
+        <img src={imageUrl} alt={name} className="lmde-preview__img" />
       ) : (
-        <div className={`c500-preview__placeholder${unresolved ? " c500-preview__placeholder--unresolved" : ""}`}>
+        <div className={`lmde-preview__placeholder${unresolved ? " lmde-preview__placeholder--unresolved" : ""}`}>
           {name}
         </div>
       )}

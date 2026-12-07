@@ -62,17 +62,17 @@ export interface DeckToolbarProps {
  */
 export function DeckToolbar(p: DeckToolbarProps) {
   return (
-    <div className="c500-toolbar">
+    <div className="lmde-toolbar">
       <input
         type="search"
-        className="c500-toolbar__filter"
+        className="lmde-toolbar__filter"
         placeholder="Filtrar cartas por nome…"
         aria-label="Filtrar cartas do deck por nome"
         value={p.filterText}
         onChange={(e) => p.onFilterTextChange(e.target.value)}
       />
-      <div className="c500-tab__view-toggle" role="group" aria-label="Modo de visualização">
-        <span className="c500-tab__view-toggle-label">Visualização</span>
+      <div className="lmde-tab__view-toggle" role="group" aria-label="Modo de visualização">
+        <span className="lmde-tab__view-toggle-label">Visualização</span>
         <button
           type="button"
           aria-pressed={p.viewMode === "list"}
@@ -92,7 +92,7 @@ export function DeckToolbar(p: DeckToolbarProps) {
           <GridIcon />
         </button>
       </div>
-      <label className="c500-tab__grouping">
+      <label className="lmde-tab__grouping">
         Agrupar por
         <select value={p.groupingAxis} onChange={(e) => p.onGroupingAxisChange(e.target.value as GroupingAxis)}>
           {Object.entries(GROUPING_AXIS_LABELS).map(([value, label]) => (
@@ -102,7 +102,7 @@ export function DeckToolbar(p: DeckToolbarProps) {
           ))}
         </select>
       </label>
-      <label className="c500-tab__grouping">
+      <label className="lmde-tab__grouping">
         Ordenar por
         <select value={p.sortAxis} onChange={(e) => p.onSortAxisChange(e.target.value as SortAxis)}>
           {Object.entries(SORT_AXIS_LABELS).map(([value, label]) => (
@@ -115,7 +115,7 @@ export function DeckToolbar(p: DeckToolbarProps) {
       {p.showResync && (
         <button
           type="button"
-          className="c500-tab__resync-sort"
+          className="lmde-tab__resync-sort"
           title="Redefine a ordenação para o eixo ativo, descartando a ordem manual"
           aria-label="Redefinir ordenação para o eixo ativo"
           onClick={p.onResync}

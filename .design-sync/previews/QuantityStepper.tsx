@@ -1,4 +1,4 @@
-import { QuantityStepper } from "cmd500-design-system";
+import { QuantityStepper } from "ligamagic-deckbuilder-enhancer-design-system";
 import { forest } from "./_fixtures";
 
 export function Default() {

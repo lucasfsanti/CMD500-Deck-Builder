@@ -55,26 +55,26 @@ function renderCard(props: Partial<Parameters<typeof CardRow>[0]>) {
 describe("CardRow illegal vs over-budget markers (task 6.4)", () => {
   it("shows neither marker when the card is legal and not over budget", () => {
     const { container } = renderCard({});
-    expect(container.querySelector(".c500-card__badge--illegal")).toBeNull();
-    expect(container.querySelector(".c500-card__price--over-budget")).toBeNull();
+    expect(container.querySelector(".lmde-card__badge--illegal")).toBeNull();
+    expect(container.querySelector(".lmde-card__price--over-budget")).toBeNull();
   });
 
   it("shows only the illegal badge when illegal but not over budget", () => {
     const { container } = renderCard({ illegal: true, overBudget: false });
-    expect(container.querySelector(".c500-card__badge--illegal")).not.toBeNull();
-    expect(container.querySelector(".c500-card__price--over-budget")).toBeNull();
+    expect(container.querySelector(".lmde-card__badge--illegal")).not.toBeNull();
+    expect(container.querySelector(".lmde-card__price--over-budget")).toBeNull();
   });
 
   it("shows only the over-budget price style when over budget but legal", () => {
     const { container } = renderCard({ illegal: false, overBudget: true });
-    expect(container.querySelector(".c500-card__badge--illegal")).toBeNull();
-    expect(container.querySelector(".c500-card__price--over-budget")).not.toBeNull();
+    expect(container.querySelector(".lmde-card__badge--illegal")).toBeNull();
+    expect(container.querySelector(".lmde-card__price--over-budget")).not.toBeNull();
   });
 
   it("shows both distinct markers at once when a card is both illegal and over-budget-relevant", () => {
     const { container } = renderCard({ illegal: true, overBudget: true });
-    expect(container.querySelector(".c500-card__badge--illegal")).not.toBeNull();
-    expect(container.querySelector(".c500-card__price--over-budget")).not.toBeNull();
+    expect(container.querySelector(".lmde-card__badge--illegal")).not.toBeNull();
+    expect(container.querySelector(".lmde-card__price--over-budget")).not.toBeNull();
   });
 });
 
@@ -82,9 +82,9 @@ describe("CardRow quantity field", () => {
   it("puts an editable quantity before the name, for every card", () => {
     const { container, getByLabelText } = renderCard({ card: { ...baseCard, quantity: 2 }, onQuantityChange: vi.fn() });
     expect((getByLabelText("quantidade de Test Card") as HTMLInputElement).value).toBe("2");
-    const row = container.querySelector(".c500-card")!;
-    expect(row.querySelector(".c500-qty")!.compareDocumentPosition(row.querySelector(".c500-card__name")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(container.querySelector(".c500-card__price")).toBeTruthy();
+    const row = container.querySelector(".lmde-card")!;
+    expect(row.querySelector(".lmde-qty")!.compareDocumentPosition(row.querySelector(".lmde-card__name")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector(".lmde-card__price")).toBeTruthy();
   });
 
   it("shows a basic land's quantity without a price", () => {
@@ -175,7 +175,7 @@ describe("CardRow price edit (deck-organizer manual-price-edit)", () => {
 describe("CardRow: no color-identity rail", () => {
   it("draws no colored left edge", () => {
     const { container } = renderCard({});
-    const el = container.querySelector(".c500-card") as HTMLElement;
+    const el = container.querySelector(".lmde-card") as HTMLElement;
     expect(el.style.borderLeftColor).toBe("");
   });
 });
@@ -183,19 +183,19 @@ describe("CardRow: no color-identity rail", () => {
 describe("CardRow mana cost icons", () => {
   it("shows mana-cost icons between the name and price for a card with a captured cost", () => {
     const { container } = renderCard({ card: { ...baseCard, pageManaCostSymbols: ["2", "G", "U", "R"] } });
-    const row = container.querySelector(".c500-card")!;
+    const row = container.querySelector(".lmde-card")!;
     const children = [...row.children];
-    const nameIndex = children.findIndex((el) => el.classList.contains("c500-card__name"));
-    const manaCostIndex = children.findIndex((el) => el.classList.contains("c500-mana-cost"));
-    const priceIndex = children.findIndex((el) => el.classList.contains("c500-card__price"));
+    const nameIndex = children.findIndex((el) => el.classList.contains("lmde-card__name"));
+    const manaCostIndex = children.findIndex((el) => el.classList.contains("lmde-mana-cost"));
+    const priceIndex = children.findIndex((el) => el.classList.contains("lmde-card__price"));
     expect(manaCostIndex).toBeGreaterThan(nameIndex);
     expect(manaCostIndex).toBeLessThan(priceIndex);
-    expect(container.querySelectorAll(".c500-mana-cost__icon")).toHaveLength(4);
+    expect(container.querySelectorAll(".lmde-mana-cost__icon")).toHaveLength(4);
   });
 
   it("shows no mana-cost icons for a card with no captured cost", () => {
     const { container } = renderCard({ card: { ...baseCard, pageManaCostSymbols: undefined } });
-    expect(container.querySelector(".c500-mana-cost")).toBeNull();
+    expect(container.querySelector(".lmde-mana-cost")).toBeNull();
   });
 
   const enrichmentWith = (faceManaCosts: string[][] | undefined) => ({
@@ -222,8 +222,8 @@ describe("CardRow mana cost icons", () => {
         ]),
       },
     });
-    expect(container.querySelectorAll(".c500-mana-cost__divider")).toHaveLength(1);
-    expect(container.querySelectorAll(".c500-mana-cost__icon")).toHaveLength(4);
+    expect(container.querySelectorAll(".lmde-mana-cost__divider")).toHaveLength(1);
+    expect(container.querySelectorAll(".lmde-mana-cost__icon")).toHaveLength(4);
   });
 
   it("falls back to the page-captured cost once enrichment resolves with no faceManaCosts (a normal single-cost card)", () => {
@@ -235,15 +235,15 @@ describe("CardRow mana cost icons", () => {
         enrichment: enrichmentWith(undefined),
       },
     });
-    expect(container.querySelectorAll(".c500-mana-cost__divider")).toHaveLength(0);
-    expect(container.querySelectorAll(".c500-mana-cost__icon")).toHaveLength(4);
+    expect(container.querySelectorAll(".lmde-mana-cost__divider")).toHaveLength(0);
+    expect(container.querySelectorAll(".lmde-mana-cost__icon")).toHaveLength(4);
   });
 
   it("shows the page-captured cost, not suppressed, while enrichment is still pending", () => {
     const { container } = renderCard({
       card: { ...baseCard, pageManaCostSymbols: ["5", "W", "W"] },
     });
-    expect(container.querySelectorAll(".c500-mana-cost__icon")).toHaveLength(3);
+    expect(container.querySelectorAll(".lmde-mana-cost__icon")).toHaveLength(3);
   });
 });
 
@@ -264,8 +264,8 @@ describe("CardRow name-language toggle (card-name-language spec)", () => {
     expect(getByText("Anel Solar")).not.toBeNull();
     expect(getByLabelText("Ações para Anel Solar")).not.toBeNull();
 
-    fireEvent.pointerEnter(container.querySelector(".c500-card")!, { clientX: 10, clientY: 20 });
-    const preview = container.querySelector(".c500-hover-preview");
+    fireEvent.pointerEnter(container.querySelector(".lmde-card")!, { clientX: 10, clientY: 20 });
+    const preview = container.querySelector(".lmde-hover-preview");
     expect(preview!.querySelector("img")).toHaveProperty("alt", "Anel Solar");
   });
 
@@ -278,37 +278,37 @@ describe("CardRow name-language toggle (card-name-language spec)", () => {
 describe("CardRow artwork hover preview (task 5.4)", () => {
   it("shows the artwork preview on hover", () => {
     const { container } = renderCard({});
-    expect(container.querySelector(".c500-hover-preview")).toBeNull();
+    expect(container.querySelector(".lmde-hover-preview")).toBeNull();
 
-    fireEvent.pointerEnter(container.querySelector(".c500-card")!, { clientX: 10, clientY: 20 });
+    fireEvent.pointerEnter(container.querySelector(".lmde-card")!, { clientX: 10, clientY: 20 });
 
-    const preview = container.querySelector(".c500-hover-preview");
+    const preview = container.querySelector(".lmde-hover-preview");
     expect(preview).not.toBeNull();
     expect(preview!.querySelector("img")).toHaveProperty("src", baseCard.pageImageUrl);
   });
 
   it("hides the preview when the pointer leaves the row", () => {
     const { container } = renderCard({});
-    const row = container.querySelector(".c500-card")!;
+    const row = container.querySelector(".lmde-card")!;
 
     fireEvent.pointerEnter(row, { clientX: 10, clientY: 20 });
-    expect(container.querySelector(".c500-hover-preview")).not.toBeNull();
+    expect(container.querySelector(".lmde-hover-preview")).not.toBeNull();
 
     fireEvent.pointerLeave(row);
-    expect(container.querySelector(".c500-hover-preview")).toBeNull();
+    expect(container.querySelector(".lmde-hover-preview")).toBeNull();
   });
 
   it("shows the same name-only placeholder Visual view uses when artwork can't be resolved", () => {
     const { container } = renderCard({
       card: { ...baseCard, pageImageUrl: undefined, enrichmentStatus: "unavailable" },
     });
-    const row = container.querySelector(".c500-card")!;
+    const row = container.querySelector(".lmde-card")!;
 
     fireEvent.pointerEnter(row, { clientX: 10, clientY: 20 });
 
-    const preview = container.querySelector(".c500-hover-preview");
+    const preview = container.querySelector(".lmde-hover-preview");
     expect(preview!.querySelector("img")).toBeNull();
-    expect(preview!.querySelector(".c500-tile__placeholder--unresolved")?.textContent).toBe(
+    expect(preview!.querySelector(".lmde-tile__placeholder--unresolved")?.textContent).toBe(
       baseCard.name,
     );
   });
@@ -323,26 +323,26 @@ describe("CardRow reorder-preview transform (zone-header-and-reorder-preview)", 
   it("keeps the dragging class applied while isDragging is true (now fully hidden via CSS, not just faded)", () => {
     mockIsDragging.current = true;
     const { container } = renderCard({});
-    expect(container.querySelector(".c500-card--dragging")).not.toBeNull();
+    expect(container.querySelector(".lmde-card--dragging")).not.toBeNull();
   });
 
   it("does not apply the dragging class while isDragging is false", () => {
     mockIsDragging.current = false;
     const { container } = renderCard({});
-    expect(container.querySelector(".c500-card--dragging")).toBeNull();
+    expect(container.querySelector(".lmde-card--dragging")).toBeNull();
   });
 
   it("applies the transform/transition useSortable reports to the row's own style", () => {
     mockTransform.current = { x: 12, y: -8, scaleX: 1, scaleY: 1 };
     const { container } = renderCard({});
-    const row = container.querySelector(".c500-card") as HTMLElement;
+    const row = container.querySelector(".lmde-card") as HTMLElement;
     expect(row.style.transform).toBe("translate3d(12px, -8px, 0) scaleX(1) scaleY(1)");
     expect(row.style.transition).toBe("transform 200ms ease");
   });
 
   it("renders no transform when useSortable reports none (unchanged default behavior)", () => {
     const { container } = renderCard({});
-    const row = container.querySelector(".c500-card") as HTMLElement;
+    const row = container.querySelector(".lmde-card") as HTMLElement;
     expect(row.style.transform).toBe("");
   });
 });

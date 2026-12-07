@@ -47,7 +47,7 @@ export function QuantityField({ card, name, onQuantityChange }: QuantityFieldPro
 
   if (!onQuantityChange) {
     return (
-      <span className="c500-qty c500-qty--static" aria-label={`quantidade de ${name}`}>
+      <span className="lmde-qty lmde-qty--static" aria-label={`quantidade de ${name}`}>
         {card.quantity}
       </span>
     );
@@ -57,7 +57,7 @@ export function QuantityField({ card, name, onQuantityChange }: QuantityFieldPro
     <input
       type="text"
       inputMode="numeric"
-      className="c500-qty"
+      className="lmde-qty"
       value={draft}
       size={2}
       maxLength={2}

@@ -155,7 +155,7 @@ describe("CardSearch (card-search spec)", () => {
 
     expect(lookupCards).toHaveBeenCalledTimes(1);
     expect(lookupCards.mock.calls[0]![0]).toContain("Sol Ring");
-    const icons = container.querySelectorAll(".c500-search__result .c500-mana-cost__icon");
+    const icons = container.querySelectorAll(".lmde-search__result .lmde-mana-cost__icon");
     expect(Array.from(icons).map((img) => img.getAttribute("alt"))).toEqual(["1"]);
     // The name itself is unchanged.
     expect(screen.getByText("Anel Solar").textContent).toBe("Anel Solar");
@@ -167,7 +167,7 @@ describe("CardSearch (card-search spec)", () => {
     await type("anel solar");
     await act(async () => {});
     expect(screen.getByText("Anel Solar")).toBeTruthy();
-    expect(container.querySelectorAll(".c500-mana-cost__icon")).toHaveLength(0);
+    expect(container.querySelectorAll(".lmde-mana-cost__icon")).toHaveLength(0);
   });
 
   it("looks results up by English name without LigaMagic's variant suffix", () => {
@@ -202,7 +202,7 @@ describe("CardSearch (card-search spec)", () => {
     );
     await type("anel solar");
     const solRing = screen.getByRole("button", { name: "Adicionar Sol Ring" }).closest("li")!;
-    expect(Array.from(solRing.querySelectorAll(".c500-search__in-deck")).map((el) => el.textContent)).toEqual([
+    expect(Array.from(solRing.querySelectorAll(".lmde-search__in-deck")).map((el) => el.textContent)).toEqual([
       "1× no Main Deck",
       "2× no Maybeboard",
     ]);

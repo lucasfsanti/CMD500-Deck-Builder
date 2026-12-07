@@ -23,14 +23,14 @@ describe("CardCountGauge", () => {
   it("renders the within-limit visual state, with no over-cap note, at or under 99", () => {
     const { container } = render(<CardCountGauge cardCount={calculateCardCount([card(90)])} />);
     expect(screen.getByText("90")).toBeTruthy();
-    expect(container.querySelector(".c500-gauge--over")).toBeNull();
+    expect(container.querySelector(".lmde-gauge--over")).toBeNull();
     expect(screen.queryByText(/over$/)).toBeNull();
   });
 
   it("renders the over-limit visual state with the exact overage when over 99", () => {
     const { container } = render(<CardCountGauge cardCount={calculateCardCount([card(105)])} />);
     expect(screen.getByText("105")).toBeTruthy();
-    expect(container.querySelector(".c500-gauge--over")).not.toBeNull();
+    expect(container.querySelector(".lmde-gauge--over")).not.toBeNull();
     expect(screen.getByText("6 acima")).toBeTruthy();
   });
 });

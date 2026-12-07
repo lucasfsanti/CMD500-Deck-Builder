@@ -88,7 +88,7 @@ export function startContentScript(deps: ContentScriptDeps): RunningContentScrip
       // page itself, and let a later "Deckbuilder Enhancer" click try again.
       mounting = undefined;
       showOriginal();
-      console.error("CMD500: failed to load the deckbuilder", error);
+      console.error("LigaMagic Deckbuilder Enhancer: failed to load the deckbuilder", error);
     }
   }
 

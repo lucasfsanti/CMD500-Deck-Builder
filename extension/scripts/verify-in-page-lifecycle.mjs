@@ -43,13 +43,13 @@ report.check("tab 2 unaffected by tab 1's edit", (await forestQty(two)) === "9",
 
 // Switch tab 1 to LigaMagic's page and back.
 await one.evaluate(() => {
-  window.__c500NoReload = true;
+  window.__lmdeNoReload = true;
 });
 await one.getByRole("button", { name: "Ver página original" }).click();
 report.check("deckbuilder hidden", !(await deckbuilderShown(one)));
 report.check(
   "LigaMagic's content is shown again",
-  await one.evaluate(() => !document.querySelector("body > main").hasAttribute("data-c500-hidden")),
+  await one.evaluate(() => !document.querySelector("body > main").hasAttribute("data-lmde-hidden")),
 );
 report.check(
   "floating 'Deckbuilder Enhancer' button shown",
@@ -60,7 +60,7 @@ await one.screenshot({ path: "verify-in-page-original.png" });
 await one.locator(`#${OPEN_BUTTON_ID} button`).click();
 await one.waitForFunction((id) => document.getElementById(id)?.style.display === "block", HOST_ID);
 report.check("deckbuilder shown again", await deckbuilderShown(one));
-report.check("page was not reloaded in between", await one.evaluate(() => window.__c500NoReload === true));
+report.check("page was not reloaded in between", await one.evaluate(() => window.__lmdeNoReload === true));
 report.check("unsaved edit kept across the switch", (await forestQty(one)) === "10", await forestQty(one));
 
 // Remembered choice: pick the original page, then open another deck page.

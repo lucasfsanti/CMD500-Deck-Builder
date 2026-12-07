@@ -2,7 +2,7 @@
 
 ## Why
 
-"Salvar no LigaMagic" opens LigaMagic's editor page in the tab, fills it and submits it there. The user watches the page change twice, and when LigaMagic rejects the deck they land on LigaMagic's editor and have to find the error in its form, then click "Voltar ao CMD500". The maintainer wants the save to happen without leaving the deck page, with LigaMagic's errors shown in the deckbuilder, next to the cards they are about.
+"Salvar no LigaMagic" opens LigaMagic's editor page in the tab, fills it and submits it there. The user watches the page change twice, and when LigaMagic rejects the deck they land on LigaMagic's editor and have to find the error in its form, then click "Voltar ao LigaMagic Deckbuilder Enhancer". The maintainer wants the save to happen without leaving the deck page, with LigaMagic's errors shown in the deckbuilder, next to the cards they are about.
 
 ## What Changes
 

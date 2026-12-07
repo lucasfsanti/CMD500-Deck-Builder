@@ -1,6 +1,6 @@
-# CMD500 Deck Builder design system: native to LigaMagic, branded CMD500
+# LigaMagic Deckbuilder Enhancer design system: native to LigaMagic, branded LigaMagic Deckbuilder Enhancer
 
-The design system for CMD500 Deck Builder, a Chrome extension that turns a
+The design system for LigaMagic Deckbuilder Enhancer, a Chrome extension that turns a
 LigaMagic deck page into a Commander 500 / Commander 500 Duel deckbuilding
 tool with real-time budget tracking, legality checks, drag-and-drop zone
 organization and composition charts.
@@ -25,25 +25,25 @@ icons, the "Cor" chart and the color grouping.
 
 ## Color tokens
 
-All tokens are CSS custom properties (`--c500-*`) defined once, on
+All tokens are CSS custom properties (`--lmde-*`) defined once, on
 `:root`/`:host`. There is a single light theme, with no dark variant and no
 OS color-scheme following.
 
 | Token | Value | Role |
 |---|---|---|
-| `--c500-bg` | `#ffffff` | Page canvas, cards, inputs |
-| `--c500-bg-raised` | `#f7f7f7` | Deck menu, preview placeholder, row hover |
-| `--c500-bg-hover` | `#f0f0f0` | Row separators, chart tracks, button hover |
-| `--c500-line` / `--c500-line-strong` | `#dee2e6` / `#ced4da` | Hairlines / input and secondary-button borders |
-| `--c500-text` / `--c500-text-soft` | `#212529` / `#5f666d` | Body text / muted text |
-| `--c500-primary` | `#ff5a00` | LigaMagic orange: header bar, focus ring, large text and non-text accents |
-| `--c500-primary-strong` / `--c500-primary-hover` | `#c74600` / `#b84100` | Small orange text and small-label orange buttons |
-| `--c500-status-good` / `--c500-status-good-fill` | `#137430` / `#1a9641` | Positive status text / non-text fills (gauge arc, legality dot) |
-| `--c500-status-bad` | `#c82333` | Errors, over budget, illegal |
-| `--c500-status-warn` | `#b07800` | Legality not yet known |
-| `--c500-status-good-soft` / `--c500-status-bad-soft` | low-alpha tints | Status backgrounds |
-| `--c500-mana-c/w/u/b/r/g/gold/land` | see `panel.css` | The "Cor" chart |
-| `--c500-price` | `#212529` | Card prices |
+| `--lmde-bg` | `#ffffff` | Page canvas, cards, inputs |
+| `--lmde-bg-raised` | `#f7f7f7` | Deck menu, preview placeholder, row hover |
+| `--lmde-bg-hover` | `#f0f0f0` | Row separators, chart tracks, button hover |
+| `--lmde-line` / `--lmde-line-strong` | `#dee2e6` / `#ced4da` | Hairlines / input and secondary-button borders |
+| `--lmde-text` / `--lmde-text-soft` | `#212529` / `#5f666d` | Body text / muted text |
+| `--lmde-primary` | `#ff5a00` | LigaMagic orange: header bar, focus ring, large text and non-text accents |
+| `--lmde-primary-strong` / `--lmde-primary-hover` | `#c74600` / `#b84100` | Small orange text and small-label orange buttons |
+| `--lmde-status-good` / `--lmde-status-good-fill` | `#137430` / `#1a9641` | Positive status text / non-text fills (gauge arc, legality dot) |
+| `--lmde-status-bad` | `#c82333` | Errors, over budget, illegal |
+| `--lmde-status-warn` | `#b07800` | Legality not yet known |
+| `--lmde-status-good-soft` / `--lmde-status-bad-soft` | low-alpha tints | Status backgrounds |
+| `--lmde-mana-c/w/u/b/r/g/gold/land` | see `panel.css` | The "Cor" chart |
+| `--lmde-price` | `#212529` | Card prices |
 
 Status colors and mana colors are separate on purpose. LigaMagic's
 saturated status green and red would make a green or red mana bar read as
@@ -55,7 +55,7 @@ Status is never shown by color alone; it always comes with text or an icon.
 LigaMagic's exact orange, `#ff5a00`, is only 3.13:1 against white. It is
 used where 3:1 is enough: the header bar behind the large bold wordmark,
 focus rings, active indicators and fills. Small white labels sit on
-`--c500-primary-strong` (4.88:1), a darker shade of the same hue, so it
+`--lmde-primary-strong` (4.88:1), a darker shade of the same hue, so it
 still reads as LigaMagic orange.
 
 ### Contrast floor
@@ -97,7 +97,7 @@ color-vision deficiencies. Colorless is a deliberate gray, since it means
 - Drag feedback: the target zone or Comandante/Companheiro group gets a
   light orange tint (over a card of the dragged card's own group there, an
   empty row or tile also opens where it will land, as in a reorder); a group the card can't join (another group of its own
-  zone) turns `--c500-bg-raised` with a dashed outline, its cards at 55%
+  zone) turns `--lmde-bg-raised` with a dashed outline, its cards at 55%
   opacity and "não muda de grupo" beside its title.
 - Card rows: white, separated by `#f0f0f0`, with a `#f7f7f7` hover and an always-visible "⋮" at the right end that opens the card menu.
 
@@ -109,10 +109,10 @@ left exactly as LigaMagic renders it.
 
 The deckbuilder's first row is the deck bar, styled like LigaMagic's deck
 header: white with a hairline below, the "☰" deck menu (LigaMagic's own
-entries, on `--c500-bg-raised` with `--c500-line` separators), the deck's
-name in bold over its saved format in `--c500-text-soft`, then the card
+entries, on `--lmde-bg-raised` with `--lmde-line` separators), the deck's
+name in bold over its saved format in `--lmde-text-soft`, then the card
 search (the widest control, "Procure e adicione cartas ao deck"), the save
-state and "Salvar", a `--c500-primary-strong` button with a white label. It
+state and "Salvar", a `--lmde-primary-strong` button with a white label. It
 wraps on narrow windows and stays at the top of the viewport while the deck
 list scrolls.
 
@@ -124,7 +124,7 @@ the budget and card-count gauges and the legality summary on the left,
 "Ver página original" on the right.
 
 The GitHub Pages demo, with no LigaMagic header around it, keeps an orange
-bar (`--c500-primary`) titled "Deckbuilder Enhancer" in white bold, above
+bar (`--lmde-primary`) titled "Deckbuilder Enhancer" in white bold, above
 the same deck bar.
 
 ## Layout
@@ -141,14 +141,14 @@ After Moxfield's deck view: a 251px side column and the deck list.
   while they hold a card.
 - In List view the groups flow in 300px columns that fill the card's width;
   a long group continues in the next column. Each group title (plural for
-  type groups: "Criaturas", "Terrenos") has a `--c500-line-strong` rule
+  type groups: "Criaturas", "Terrenos") has a `--lmde-line-strong` rule
   below it.
 
 ## Floating toggle
 
 "Ver página original" (at the right end of the deckbuilder's footer) and "Deckbuilder Enhancer" (over
 LigaMagic's page) are the same pill in the same bottom-right spot: white
-label on `--c500-primary-strong`, `--c500-primary-hover` on hover. Switching
+label on `--lmde-primary-strong`, `--lmde-primary-hover` on hover. Switching
 views never moves the control.
 
 ## Card menu
@@ -156,8 +156,8 @@ views never moves the control.
 Right-clicking a card, its "⋮" button (or the keyboard's Menu key /
 Shift+F10 on a focused card) opens a menu with "Mover para <zona>" for every other zone and
 "Excluir". The primary Comandante gets no removal item, matching its
-missing removal control. The menu is white, `--c500-radius`, with
-`--c500-shadow-menu`; the removal item uses `--c500-status-bad`.
+missing removal control. The menu is white, `--lmde-radius`, with
+`--lmde-shadow-menu`; the removal item uses `--lmde-status-bad`.
 
 ## Accessibility conventions
 

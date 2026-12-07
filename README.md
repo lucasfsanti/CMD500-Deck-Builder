@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src=".github/images/banner.png" width="100%" alt="Banner do CMD500 Deck Builder" />
-
-# CMD500 Deck Builder — LigaMagic Deck Enhancer
+# LigaMagic Deckbuilder Enhancer
 
 [![Licença: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blueviolet.svg)](LICENSE)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-orange.svg)
@@ -30,8 +28,8 @@ no seu navegador, sem servidor próprio.
 O LigaMagic é o principal site brasileiro de compra/venda de cartas e
 montagem de decks de Magic, mas seu editor não confere as regras do formato
 do deck: cartas banidas, tamanho do deck nos formatos com comandante e o teto
-de orçamento dos formatos brasileiros como o Commander 500. O CMD500 Deck
-Builder lê a página do seu deck, já aberta no LigaMagic, e adiciona a ela
+de orçamento dos formatos brasileiros como o Commander 500. O LigaMagic
+Deckbuilder Enhancer lê a página do seu deck, já aberta no LigaMagic, e adiciona a ela
 exatamente o que falta, seguindo o formato com que o deck está salvo:
 Commander e suas versões de orçamento, Duel Commander, Brawl, Oathbreaker,
 Standard, Pioneer, Modern, Legacy, Pauper, Premodern e os demais formatos da
@@ -104,8 +102,9 @@ flowchart LR
 - 🔎 **Um filtro por nome para o deck todo**, abaixo da barra do deck, sem
   afetar orçamento, contagem de cartas, legalidade ou gráficos.
 - ⋮ **Menu em cada carta**: o botão "⋮" (ou o clique direito) abre o
-  menu para mover a carta de zona ou excluí-la; o Comandante principal não
-  tem "Excluir" (ele sai sendo movido para outra zona).
+  menu para aumentar ou diminuir a quantidade, mover a carta de zona,
+  copiar o nome, abrir a carta no LigaMagic ou no Scryfall, ou excluí-la
+  (o Comandante também).
 - ⚠️ **Aviso ao vivo** quando o deck ultrapassa o tamanho do formato, nos
   formatos com comandante (99 + comandante no Commander, 59 + 1 no Brawl e
   no Oathbreaker, 49 + 1 no Tiny Leaders). Nos outros formatos o rodapé
@@ -129,10 +128,10 @@ flowchart LR
   ganham um "!" vermelho. Se o editor não puder ser usado em segundo plano
   (uma verificação ou um novo login, por exemplo), "Abrir no editor do
   LigaMagic" salva pelo editor visível, como antes.
-- ✏️ **Edição inline** de quantidade e preço, direto na lista.
-- 🌐 **Toggle de idioma da carta** (EN ⇄ PT-BR): alterna o nome exibido
-  entre o nome canônico em inglês e o nome em português do próprio
-  LigaMagic.
+- ✏️ **Edição inline** de quantidade e preço, direto na lista: a
+  quantidade fica à esquerda do nome, em todos os formatos.
+- 🌐 **Nomes no idioma do LigaMagic**: os nomes das cartas seguem a opção
+  "Alterar idioma" do menu do deck no LigaMagic.
 - 🎨 **Visual do próprio LigaMagic**: mesmas cores, fonte e componentes do
   site, com a barra superior e o menu do deck originais, para o deckbuilder
   parecer parte da página em que você já está.
@@ -174,16 +173,6 @@ alterações continuam lá. Para exportar, use
 ## 📦 Instalação
 
 Este repositório tem um único pacote, `extension/`. O passo a passo completo de instalação e desenvolvimento — build, carregar como extensão descompactada no Chrome, rodar os testes, e os scripts de verificação manual contra o site real — está em **[`extension/README.md`](extension/README.md)**.
-
-## 📣 Material promocional
-
-Artes usadas em divulgação (ex.: uma futura listagem na Chrome Web Store), geradas a partir da identidade visual real da extensão.
-
-<div align="center">
-<img src=".github/images/promo-tile-marquee.png" width="70%" alt="Banner promocional largo do CMD500 Deck Builder" />
-<br /><br />
-<img src=".github/images/promo-tile-pequeno.png" width="35%" alt="Banner promocional pequeno do CMD500 Deck Builder" />
-</div>
 
 ## 🛠️ Seção técnica
 

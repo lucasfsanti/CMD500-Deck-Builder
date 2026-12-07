@@ -5,17 +5,17 @@
  * grouping axis agree on one mapping.
  */
 const MANA_VAR_BY_LABEL: Record<string, string> = {
-  Colorless: "var(--c500-mana-c)",
-  White: "var(--c500-mana-w)",
-  Blue: "var(--c500-mana-u)",
-  Black: "var(--c500-mana-b)",
-  Red: "var(--c500-mana-r)",
-  Green: "var(--c500-mana-g)",
-  Multicolor: "var(--c500-mana-gold)",
+  Colorless: "var(--lmde-mana-c)",
+  White: "var(--lmde-mana-w)",
+  Blue: "var(--lmde-mana-u)",
+  Black: "var(--lmde-mana-b)",
+  Red: "var(--lmde-mana-r)",
+  Green: "var(--lmde-mana-g)",
+  Multicolor: "var(--lmde-mana-gold)",
 };
 
 /** The neutral fallback for a label with no mana color. */
-export const MANA_PENDING_VAR = "var(--c500-line)";
+export const MANA_PENDING_VAR = "var(--lmde-line)";
 
 export function manaVarForColorLabel(label: string): string {
   return MANA_VAR_BY_LABEL[label] ?? MANA_PENDING_VAR;

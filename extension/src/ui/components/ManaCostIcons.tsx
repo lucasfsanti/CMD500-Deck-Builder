@@ -28,14 +28,14 @@ export function ManaCostIcons({ symbols, symbolGroups }: ManaCostIconsProps) {
   if (groups.length === 0) return null;
 
   return (
-    <span className="c500-mana-cost">
+    <span className="lmde-mana-cost">
       {groups.map((group, groupIndex) => (
         <Fragment key={groupIndex}>
-          {groupIndex > 0 && <span className="c500-mana-cost__divider">//</span>}
+          {groupIndex > 0 && <span className="lmde-mana-cost__divider">//</span>}
           {group.map((symbol, symbolIndex) => (
             <img
               key={`${symbol}-${symbolIndex}`}
-              className="c500-mana-cost__icon"
+              className="lmde-mana-cost__icon"
               src={`${LIGAMAGIC_SYMBOL_BASE}/${encodeURIComponent(symbol)}.svg`}
               alt={symbol}
             />

@@ -160,18 +160,18 @@ export function DeckbuilderRoot({
   return (
     <SingletonFormatContext.Provider value={format.singleton}>
       <FlaggedCardsContext.Provider value={flaggedCardIds}>
-      <div className="c500-tab">
+      <div className="lmde-tab">
         {/* The deck bar, in the style of LigaMagic's own deck header: its "☰"
             menu, the deck's name and saved format, card search and save.
             LigaMagic's site header stays above, untouched
             (ligamagic-native-chrome). Sticky, so it stays in reach while the
             deck list scrolls. */}
-        <header className="c500-deckbar">
-          <h1 className="c500-visually-hidden">Deckbuilder Enhancer</h1>
+        <header className="lmde-deckbar">
+          <h1 className="lmde-visually-hidden">Deckbuilder Enhancer</h1>
           {readDeckMenu && <DeckMenu readEntries={readDeckMenu} />}
-          <div className="c500-deckbar__title">
-            {deckName && <span className="c500-deckbar__name">{deckName}</span>}
-            {deckFormat && <span className="c500-deckbar__format">{deckFormat.label}</span>}
+          <div className="lmde-deckbar__title">
+            {deckName && <span className="lmde-deckbar__name">{deckName}</span>}
+            {deckFormat && <span className="lmde-deckbar__format">{deckFormat.label}</span>}
           </div>
           {canEdit && (
             <CardSearch
@@ -183,19 +183,19 @@ export function DeckbuilderRoot({
             />
           )}
           {isDirty && (
-            <span className="c500-tab__unsaved" role="status">
+            <span className="lmde-tab__unsaved" role="status">
               {saving ? "Salvando no LigaMagic…" : "Alterações não salvas"}
             </span>
           )}
           {!isDirty && saveNotice && (
-            <span className="c500-tab__saved" role="status">
+            <span className="lmde-tab__saved" role="status">
               {saveNotice}
             </span>
           )}
           {canEdit && (
             <button
               type="button"
-              className="c500-tab__save"
+              className="lmde-tab__save"
               disabled={!isDirty || saving}
               title={isDirty ? "Salvar este deck no LigaMagic, sem sair desta página" : "Nenhuma alteração para salvar"}
               onClick={() => startSave()}
@@ -209,15 +209,15 @@ export function DeckbuilderRoot({
           <SaveErrorPanel error={saveError} onOpenEditor={() => openEditorSave()} onDismiss={dismissSaveError} />
         )}
 
-        {pageStatus === "reading" && <p className="c500-tab__status">Lendo este deck…</p>}
+        {pageStatus === "reading" && <p className="lmde-tab__status">Lendo este deck…</p>}
         {pageStatus === "unrecognized-page" && (
-          <p className="c500-tab__status">
+          <p className="lmde-tab__status">
             Não foi possível ler esta página. O LigaMagic pode ter mudado o layout.
           </p>
         )}
 
         {pageStatus === "ok" && (
-          <div className="c500-tab__body">
+          <div className="lmde-tab__body">
             <DeckToolbar
               filterText={filterText}
               onFilterTextChange={setFilterText}
@@ -283,14 +283,14 @@ export function DeckbuilderRoot({
                       card={draggedCard}
                       nameLanguage={nameLanguage}
                       dragOverlay
-                      className="c500-drag-overlay"
+                      className="lmde-drag-overlay"
                     />
                   ) : (
                     <CardRow
                       card={draggedCard}
                       nameLanguage={nameLanguage}
                       dragOverlay
-                      className="c500-drag-overlay"
+                      className="lmde-drag-overlay"
                     />
                   ))}
               </DragOverlay>
@@ -317,7 +317,7 @@ export function DeckbuilderRoot({
         <DeckFooter
           status={pageStatus === "ok" ? { ...validation, format } : undefined}
           action={
-            <button type="button" className="c500-floating-action" onClick={onShowOriginal}>
+            <button type="button" className="lmde-floating-action" onClick={onShowOriginal}>
               Ver página original
             </button>
           }

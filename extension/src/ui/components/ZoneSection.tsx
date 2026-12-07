@@ -36,7 +36,7 @@ function ChevronIcon({ collapsed }: { collapsed: boolean }) {
       height="12"
       viewBox="0 0 10 10"
       aria-hidden="true"
-      className={`c500-zone__chevron-icon${collapsed ? " c500-zone__chevron-icon--collapsed" : ""}`}
+      className={`lmde-zone__chevron-icon${collapsed ? " lmde-zone__chevron-icon--collapsed" : ""}`}
     >
       <path
         d="M1 3 L5 7 L9 3"
@@ -106,17 +106,17 @@ function CardGroup({
   const visual = p.viewMode === "visual";
   return (
     <>
-      <div className="c500-group__label">
+      <div className="lmde-group__label">
         {label}
-        <span className="c500-group__count">({cards.reduce((sum, c) => sum + c.quantity, 0)})</span>
+        <span className="lmde-group__count">({cards.reduce((sum, c) => sum + c.quantity, 0)})</span>
         {blocked && (
-          <span className="c500-group__hint" role="status">
+          <span className="lmde-group__hint" role="status">
             não muda de grupo
           </span>
         )}
       </div>
       <SortableContext items={cards.map((c) => c.id)} strategy={visual ? rectSortingStrategy : verticalListSortingStrategy}>
-        <div className={visual ? "c500-tile-grid" : "c500-group__cards"}>
+        <div className={visual ? "lmde-tile-grid" : "lmde-group__cards"}>
           {cards.map((card) => {
             const shared = {
               card,
@@ -129,7 +129,7 @@ function CardGroup({
               onContextMenu: p.onCardContextMenu,
               onHover: p.onCardHover,
             };
-            const mark = gap?.cardId === card.id ? `c500-insert-mark c500-insert-mark--${gap.after ? "after" : "before"}` : undefined;
+            const mark = gap?.cardId === card.id ? `lmde-insert-mark lmde-insert-mark--${gap.after ? "after" : "before"}` : undefined;
             return visual ? (
               <CardVisualTile key={card.id} {...shared} className={mark} />
             ) : (
@@ -167,14 +167,14 @@ function LeadZoneGroup({ group, feedback, ...p }: CardProps & { group: LeadGroup
   return (
     <div
       ref={setNodeRef}
-      className={`c500-group c500-group--lead${active ? " c500-group--active" : ""}`}
+      className={`lmde-group lmde-group--lead${active ? " lmde-group--active" : ""}`}
       data-zone={group.zone}
     >
       <CardGroup {...p} label={ZONE_LABELS[group.zone]} cards={group.cards} />
       {group.cards.length === 0 && (
-        <p className="c500-group__empty">Arraste uma carta para cá ou use "Mover para {ZONE_LABELS[group.zone]}".</p>
+        <p className="lmde-group__empty">Arraste uma carta para cá ou use "Mover para {ZONE_LABELS[group.zone]}".</p>
       )}
-      {group.error && <div className="c500-zone__error">{group.error}</div>}
+      {group.error && <div className="lmde-zone__error">{group.error}</div>}
     </div>
   );
 }
@@ -286,9 +286,9 @@ export function ZoneSection({
   const shownLeadGroups = leadGroups.filter((g) => g.cards.length > 0 || g.showWhenEmpty);
 
   const title = (
-    <span className="c500-zone__title">
+    <span className="lmde-zone__title">
       {ZONE_LABELS[zone]}
-      <span className="c500-zone__count">({cardCount})</span>
+      <span className="lmde-zone__count">({cardCount})</span>
     </span>
   );
 
@@ -298,40 +298,40 @@ export function ZoneSection({
   return (
     <section
       ref={collapsed ? setNodeRef : undefined}
-      className={`c500-zone${collapsed ? " c500-zone--collapsed" : ""}${collapsed && zoneActive ? " c500-zone--drop-active" : ""}`}
+      className={`lmde-zone${collapsed ? " lmde-zone--collapsed" : ""}${collapsed && zoneActive ? " lmde-zone--drop-active" : ""}`}
       data-zone={zone}
     >
       {onToggleCollapse ? (
         // The whole header toggles the zone.
         <button
           type="button"
-          className="c500-zone__header c500-zone__header--toggle"
+          className="lmde-zone__header lmde-zone__header--toggle"
           aria-expanded={!collapsed}
           aria-label={collapsed ? `expandir ${ZONE_LABELS[zone]}` : `recolher ${ZONE_LABELS[zone]}`}
           title={collapsed ? `Expandir ${ZONE_LABELS[zone]}` : `Recolher ${ZONE_LABELS[zone]}`}
           onClick={onToggleCollapse}
         >
           {title}
-          <span className="c500-zone__toggle" aria-hidden="true">
-            <span className="c500-zone__chevron">
+          <span className="lmde-zone__toggle" aria-hidden="true">
+            <span className="lmde-zone__chevron">
               <ChevronIcon collapsed={collapsed} />
             </span>
           </span>
         </button>
       ) : (
-        <div className="c500-zone__header">{title}</div>
+        <div className="lmde-zone__header">{title}</div>
       )}
-      {error && <div className="c500-zone__error">{error}</div>}
+      {error && <div className="lmde-zone__error">{error}</div>}
       {!collapsed && (
         <div
           ref={setNodeRef}
-          className={`c500-zone__dropzone${zoneActive ? " c500-zone__dropzone--active" : ""}${viewMode === "visual" ? " c500-zone__dropzone--visual" : " c500-zone__dropzone--columns"}`}
+          className={`lmde-zone__dropzone${zoneActive ? " lmde-zone__dropzone--active" : ""}${viewMode === "visual" ? " lmde-zone__dropzone--visual" : " lmde-zone__dropzone--columns"}`}
         >
           {groups.length === 0 && shownLeadGroups.length === 0 && (
             // An open zone with no cards says so, instead of a blank strip.
-            <p className="c500-zone__empty">
+            <p className="lmde-zone__empty">
               Nenhuma carta nesta zona.
-              <span className="c500-zone__empty-hint">Arraste cartas para cá ou adicione pela busca.</span>
+              <span className="lmde-zone__empty-hint">Arraste cartas para cá ou adicione pela busca.</span>
             </p>
           )}
           {shownLeadGroups.map((group) => (
@@ -340,7 +340,7 @@ export function ZoneSection({
           {groups.map((group) => {
             const blocked = feedback.kind === "blocked" && feedback.zone === zone && feedback.groupKey === group.type;
             return (
-              <div key={group.type} className={`c500-group${blocked ? " c500-group--blocked" : ""}`}>
+              <div key={group.type} className={`lmde-group${blocked ? " lmde-group--blocked" : ""}`}>
                 <CardGroup
                   {...cardProps}
                   label={groupDisplayLabel(groupingAxis, group.type)}

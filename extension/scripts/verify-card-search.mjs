@@ -57,15 +57,15 @@ const page = await openPage(context, OWN_DECK_URL);
 await waitForDeckbuilder(page, { enrichment: false });
 
 const budget = async () => {
-  const text = await page.locator(".c500-gauge__amount").first().textContent();
+  const text = await page.locator(".lmde-gauge__amount").first().textContent();
   return Number.parseFloat((text ?? "").replace(/[^\d,]/g, "").replace(",", "."));
 };
 const budgetBefore = await budget();
 
 // --- Name language: this page shows the deck in English (LigaMagic's deck
 // menu sets it), so the deckbuilder does too, with no toggle of its own. ---
-report.check("card names follow the page's language", (await page.locator(".c500-card__name", { hasText: /^Sol Ring$/ }).count()) === 1);
-report.check("no language button of its own", (await page.locator(".c500-toolbar button", { hasText: /^(PT|EN)$/ }).count()) === 0);
+report.check("card names follow the page's language", (await page.locator(".lmde-card__name", { hasText: /^Sol Ring$/ }).count()) === 1);
+report.check("no language button of its own", (await page.locator(".lmde-toolbar button", { hasText: /^(PT|EN)$/ }).count()) === 0);
 report.check(
   "LigaMagic's own language option is in the deck menu",
   await page.evaluate(() => [...document.querySelectorAll("#deck-header .menu-opcoes div")].some((el) => /Alterar idioma/.test(el.textContent))),
@@ -75,26 +75,26 @@ report.check(
 const input = page.getByLabel("Procure e adicione cartas ao deck");
 report.check("search field shown on the user's own deck", (await input.count()) === 1);
 await input.pressSequentially("Tempestade", { delay: 40 });
-await page.locator(".c500-search__result").first().waitFor({ timeout: 5000 });
-const results = await page.locator(".c500-search__result .c500-search__names").allInnerTexts();
+await page.locator(".lmde-search__result").first().waitFor({ timeout: 5000 });
+const results = await page.locator(".lmde-search__result .lmde-search__names").allInnerTexts();
 report.check("one card result, product dropped", results.length === 1 && results[0].includes("Brainstorm"), results.join(" | "));
 report.check("typing sent a single search request", searchRequests.length === 1, searchRequests.join(", "));
-const costIcon = page.locator(".c500-search__result .c500-mana-cost__icon").first();
+const costIcon = page.locator(".lmde-search__result .lmde-mana-cost__icon").first();
 await costIcon.waitFor({ timeout: 15000 }).catch(() => {});
-const costAlts = await page.locator(".c500-search__result .c500-mana-cost__icon").evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt")));
+const costAlts = await page.locator(".lmde-search__result .lmde-mana-cost__icon").evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt")));
 report.check("the result shows its mana cost from Scryfall (Brainstorm: U)", JSON.stringify(costAlts) === JSON.stringify(["U"]), JSON.stringify(costAlts));
 
 // --- Add to Main Deck ---
 await page.getByRole("button", { name: "Adicionar Brainstorm" }).click();
-const mainDeck = page.locator(".c500-zone", { hasText: "Main Deck" }).first();
-const added = mainDeck.locator(".c500-card", { hasText: /Brainstorm|Tempestade Cerebral/ }).first();
+const mainDeck = page.locator(".lmde-zone", { hasText: "Main Deck" }).first();
+const added = mainDeck.locator(".lmde-card", { hasText: /Brainstorm|Tempestade Cerebral/ }).first();
 await added.waitFor({ timeout: 5000 });
 report.check("the card appears in Main Deck", (await added.count()) === 1);
-report.check("feedback names the zone", (await page.locator(".c500-search__feedback").textContent())?.includes("Main Deck"));
+report.check("feedback names the zone", (await page.locator(".lmde-search__feedback").textContent())?.includes("Main Deck"));
 await page.waitForFunction(
   () => {
     const host = document.getElementById("commander-500-deckbuilder-root");
-    const cards = [...(host?.shadowRoot?.querySelectorAll(".c500-card") ?? [])];
+    const cards = [...(host?.shadowRoot?.querySelectorAll(".lmde-card") ?? [])];
     return cards.some((c) => /Brainstorm|Tempestade/.test(c.textContent ?? "") && /7,54/.test(c.textContent ?? ""));
   },
   undefined,
@@ -110,9 +110,9 @@ report.check("the budget includes the price", Math.abs(budgetAfter - budgetBefor
 const groupOfAdded = () =>
   page.evaluate(() => {
     const host = document.getElementById("commander-500-deckbuilder-root");
-    for (const group of host?.shadowRoot?.querySelectorAll(".c500-zone__dropzone > div") ?? []) {
-      if ([...group.querySelectorAll(".c500-card")].some((c) => /Brainstorm|Tempestade/.test(c.textContent ?? ""))) {
-        return group.querySelector(".c500-group__label")?.textContent?.trim();
+    for (const group of host?.shadowRoot?.querySelectorAll(".lmde-zone__dropzone > div") ?? []) {
+      if ([...group.querySelectorAll(".lmde-card")].some((c) => /Brainstorm|Tempestade/.test(c.textContent ?? ""))) {
+        return group.querySelector(".lmde-group__label")?.textContent?.trim();
       }
     }
     return undefined;
@@ -126,27 +126,27 @@ report.check("Scryfall enrichment groups it by its real type", Boolean(group) &&
 
 // --- Adding it again keeps one copy and sends nothing ---
 await page.getByRole("button", { name: "Adicionar Brainstorm" }).click();
-report.check("adding it again says it's already in the deck", (await page.locator(".c500-search__feedback").textContent())?.includes("já está no deck"));
+report.check("adding it again says it's already in the deck", (await page.locator(".lmde-search__feedback").textContent())?.includes("já está no deck"));
 report.check("no second card-page request", cardPageRequests.length === 1);
 await page.screenshot({ path: "verify-card-search-added.png" });
 
 // --- Accented names show decoded ---
 await input.fill("");
 await input.pressSequentially("contramágica", { delay: 40 });
-await page.locator(".c500-search__result", { hasText: "Counterspell" }).waitFor({ timeout: 5000 });
-const accented = await page.locator(".c500-search__result .c500-search__name").first().textContent();
+await page.locator(".lmde-search__result", { hasText: "Counterspell" }).waitFor({ timeout: 5000 });
+const accented = await page.locator(".lmde-search__result .lmde-search__name").first().textContent();
 report.check("accented names show decoded, not as HTML entities", accented === "Contramágica", accented);
 await input.fill("");
 await input.pressSequentially("Tempestade", { delay: 40 });
-await page.locator(".c500-search__result", { hasText: "Brainstorm" }).waitFor({ timeout: 5000 });
+await page.locator(".lmde-search__result", { hasText: "Brainstorm" }).waitFor({ timeout: 5000 });
 
 // --- A click outside the search closes the results; the field reopens them ---
-const panel = page.locator(".c500-search__panel");
-await page.locator(".c500-zone__title", { hasText: "Maybeboard" }).click();
+const panel = page.locator(".lmde-search__panel");
+await page.locator(".lmde-zone__title", { hasText: "Maybeboard" }).click();
 report.check("a click outside the search closes the results", (await panel.count()) === 0);
 report.check("the query is kept", (await input.inputValue()) === "Tempestade");
 await input.click();
-report.check("a click on the field reopens them", (await panel.count()) === 1 && (await page.locator(".c500-search__result").count()) === 1);
+report.check("a click on the field reopens them", (await panel.count()) === 1 && (await page.locator(".lmde-search__result").count()) === 1);
 
 // --- A challenge stops every further request ---
 challenge = true;
@@ -154,7 +154,7 @@ await input.fill("");
 await input.pressSequentially("ponder", { delay: 40 });
 await page.getByText(/pediu uma verificação/).waitFor({ timeout: 5000 });
 report.check("the challenge message is shown", true);
-report.check("its control shows the original page", (await page.locator(".c500-search__show-original").count()) === 1);
+report.check("its control shows the original page", (await page.locator(".lmde-search__show-original").count()) === 1);
 const requestsAtChallenge = searchRequests.length;
 await input.fill("");
 await input.pressSequentially("ponderar", { delay: 40 });

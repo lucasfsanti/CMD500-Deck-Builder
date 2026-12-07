@@ -31,11 +31,11 @@ await context.route(/ligamagic\.com\.br\/\?view=dks\/editar&id=1&edt=1/, (route)
 const page = await openPage(context, DECK_URL);
 page.on("dialog", (dialog) => void dialog.accept());
 await waitForDeckbuilder(page, { enrichment: false });
-const mainDeck = page.locator(".c500-zone[data-zone='mainDeck']");
-const commanderGroup = mainDeck.locator(".c500-group--lead[data-zone='comandante']");
+const mainDeck = page.locator(".lmde-zone[data-zone='mainDeck']");
+const commanderGroup = mainDeck.locator(".lmde-group--lead[data-zone='comandante']");
 
 async function menu(name, item) {
-  await mainDeck.locator(".c500-card", { hasText: name }).first().click({ button: "right" });
+  await mainDeck.locator(".lmde-card", { hasText: name }).first().click({ button: "right" });
   await page.getByRole("menuitem", { name: item, exact: true }).click();
 }
 
@@ -48,13 +48,13 @@ async function save() {
 
 // --- 1. Swap the commander: Xyris to Main Deck, Birds of Paradise in, a partner too ---
 await menu("Xyris, the Writhing Storm", "Mover para Main Deck");
-report.check("the old commander is now a Main Deck card", (await commanderGroup.locator(".c500-card").count()) === 0);
+report.check("the old commander is now a Main Deck card", (await commanderGroup.locator(".lmde-card").count()) === 0);
 await menu("Birds of Paradise", "Mover para Comandante");
-report.check("the new commander fills the slot", (await commanderGroup.locator(".c500-card", { hasText: "Birds of Paradise" }).count()) === 1);
+report.check("the new commander fills the slot", (await commanderGroup.locator(".lmde-card", { hasText: "Birds of Paradise" }).count()) === 1);
 await menu("Llanowar Elves", "Mover para Comandante Parceiro");
 report.check(
   "a partner shows as its own group",
-  (await mainDeck.locator(".c500-group--lead[data-zone='comandanteParceiro'] .c500-card", { hasText: "Llanowar Elves" }).count()) === 1,
+  (await mainDeck.locator(".lmde-group--lead[data-zone='comandanteParceiro'] .lmde-card", { hasText: "Llanowar Elves" }).count()) === 1,
 );
 const body = await save();
 report.check("the save reached LigaMagic's editor", Boolean(body));
@@ -72,7 +72,7 @@ if (body) {
 await page.goto(DECK_URL);
 await waitForDeckbuilder(page, { enrichment: false });
 await menu("Xyris, the Writhing Storm", "Excluir");
-report.check("the commander can be removed", (await commanderGroup.locator(".c500-card").count()) === 0);
+report.check("the commander can be removed", (await commanderGroup.locator(".lmde-card").count()) === 0);
 report.check("its slot stays, as a drop target", (await commanderGroup.count()) === 1 && /Arraste uma carta/.test(await commanderGroup.innerText()));
 const emptied = await save();
 report.check("the save sends an empty commander", emptied?.get("txt_deck_commander") === "", emptied?.get("txt_deck_commander"));

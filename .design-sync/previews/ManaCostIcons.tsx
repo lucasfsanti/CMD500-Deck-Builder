@@ -1,4 +1,4 @@
-import { ManaCostIcons } from "cmd500-design-system";
+import { ManaCostIcons } from "ligamagic-deckbuilder-enhancer-design-system";
 
 export function MulticolorCost() {
   return <ManaCostIcons symbols={["3", "B", "G", "U"]} />;
@@ -20,7 +20,7 @@ export function DoubleFacedCost() {
 /** No captured mana cost (e.g. a basic land) — renders nothing. */
 export function NoCost() {
   return (
-    <div style={{ color: "var(--c500-text-soft)", fontSize: 12 }}>
+    <div style={{ color: "var(--lmde-text-soft)", fontSize: 12 }}>
       (renders nothing — <ManaCostIcons symbols={undefined} />)
     </div>
   );

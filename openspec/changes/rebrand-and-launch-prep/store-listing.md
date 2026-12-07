@@ -9,7 +9,7 @@ separado do README.
 ## Nome do item (manifest `name`)
 
 ```
-CMD500 Deck Builder - LigaMagic Deck Enhancer
+LigaMagic Deckbuilder Enhancer
 ```
 
 47 caracteres — bem abaixo do limite de 75 caracteres do Chrome para o
@@ -31,7 +31,7 @@ O LigaMagic é o principal site brasileiro de compra/venda de cartas e
 montagem de decks de Magic, mas seu editor não conhece as regras do
 Commander 500 nem do Commander 500 Duel — formatos de orçamento
 populares na comunidade brasileira, com teto de R$500 no deck e suas
-próprias listas de banidos. O CMD500 Deck Builder lê a página do seu
+próprias listas de banidos. O LigaMagic Deckbuilder Enhancer lê a página do seu
 deck, já aberta no LigaMagic, e adiciona por cima dela exatamente o
 que falta para jogar nesses formatos.
 
@@ -43,7 +43,7 @@ COMO FUNCIONA
 1. Monte ou edite seu deck normalmente no LigaMagic.
 2. Com a página do deck aberta, clique no ícone da extensão na barra
    de ferramentas do navegador.
-3. O CMD500 Deck Builder abre em sua própria aba, já com seu deck
+3. O LigaMagic Deckbuilder Enhancer abre em sua própria aba, já com seu deck
    carregado.
 4. Organize, verifique orçamento/legalidade e exporte de volta para o
    LigaMagic quando terminar.
@@ -78,7 +78,7 @@ Coast ou pelo Commander Rules Committee. Não coleta, armazena ou
 transmite nenhum dado pessoal — todo o processamento acontece
 localmente, no seu navegador.
 
-Código-fonte: https://github.com/lucasfsanti/CMD500-Deck-Builder
+Código-fonte: https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer
 ```
 
 ## Categoria sugerida
@@ -115,7 +115,7 @@ no dashboard do Chrome e da AMO, mesmo declarando "nenhum dado
 coletado"):
 
 ```
-Política de Privacidade — CMD500 Deck Builder
+Política de Privacidade — LigaMagic Deckbuilder Enhancer
 
 Esta extensão não coleta, armazena ou transmite nenhum dado pessoal.
 Todo o processamento acontece localmente, no navegador do usuário:
@@ -131,12 +131,12 @@ Todo o processamento acontece localmente, no navegador do usuário:
   descritas acima.
 
 Código-fonte aberto (GPL-3.0):
-https://github.com/lucasfsanti/CMD500-Deck-Builder
+https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer
 ```
 
 Hospedagem sugerida: publicar este texto como uma página do GitHub
 Pages do repositório, ou usar a URL do `PRIVACY.md` renderizado
-diretamente pelo GitHub (`https://github.com/lucasfsanti/CMD500-Deck-Builder/blob/main/PRIVACY.md`)
+diretamente pelo GitHub (`https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/blob/main/PRIVACY.md`)
 — ambas satisfazem o requisito de "URL pública alcançável" das lojas.
 Nenhuma das duas opções foi provisionada por esta mudança (ver tasks.md
 — 5.1/5.3); é uma ação manual antes da submissão.

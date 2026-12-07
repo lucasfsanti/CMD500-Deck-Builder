@@ -79,9 +79,9 @@ describe("colorBuckets (task 5.1)", () => {
       card("Multi", { colorIdentity: ["W", "U"] }),
     ];
     expect(colorBuckets(cards)).toEqual([
-      { label: "Incolor", count: 1, color: "var(--c500-mana-c)" },
-      { label: "Branco", count: 2, color: "var(--c500-mana-w)" },
-      { label: "Multicolor", count: 1, color: "var(--c500-mana-gold)" },
+      { label: "Incolor", count: 1, color: "var(--lmde-mana-c)" },
+      { label: "Branco", count: 2, color: "var(--lmde-mana-w)" },
+      { label: "Multicolor", count: 1, color: "var(--lmde-mana-gold)" },
     ]);
   });
 
@@ -94,11 +94,11 @@ describe("colorBuckets (task 5.1)", () => {
       card("G", { colorIdentity: ["G"] }),
     ];
     expect(colorBuckets(cards).map((b) => b.color)).toEqual([
-      "var(--c500-mana-w)",
-      "var(--c500-mana-u)",
-      "var(--c500-mana-b)",
-      "var(--c500-mana-r)",
-      "var(--c500-mana-g)",
+      "var(--lmde-mana-w)",
+      "var(--lmde-mana-u)",
+      "var(--lmde-mana-b)",
+      "var(--lmde-mana-r)",
+      "var(--lmde-mana-g)",
     ]);
   });
 
@@ -112,8 +112,8 @@ describe("colorBuckets (task 5.1)", () => {
     ];
     const buckets = colorBuckets(cards);
     expect(buckets).toEqual([
-      { label: "Verde", count: 1, color: "var(--c500-mana-g)" },
-      { label: "Terrenos", count: 2, color: "var(--c500-mana-land)" },
+      { label: "Verde", count: 1, color: "var(--lmde-mana-g)" },
+      { label: "Terrenos", count: 2, color: "var(--lmde-mana-land)" },
     ]);
   });
 });

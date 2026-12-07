@@ -44,7 +44,7 @@ export function createHiddenFrame(hostDoc: Document, url: string): HiddenFrame {
   const iframe = hostDoc.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
   iframe.tabIndex = -1;
-  iframe.title = "CMD500: salvando no LigaMagic";
+  iframe.title = "LigaMagic Deckbuilder Enhancer: salvando no LigaMagic";
   iframe.style.cssText =
     "position:fixed;left:-10000px;top:0;width:1280px;height:900px;border:0;visibility:hidden;pointer-events:none;";
   iframe.src = url;

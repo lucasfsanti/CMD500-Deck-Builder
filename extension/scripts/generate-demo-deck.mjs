@@ -28,7 +28,7 @@ if (!htmlPath) {
 // Bundle the real parser (TS) to a temp ESM file and import it, rather than
 // hand-porting its logic here — this is the actual capture code the
 // extension ships, not a reimplementation that could drift from it.
-const tmpDir = mkdtempSync(path.join(tmpdir(), "cmd500-demo-gen-"));
+const tmpDir = mkdtempSync(path.join(tmpdir(), "ligamagic-deckbuilder-enhancer-demo-gen-"));
 const bundlePath = path.join(tmpDir, "deck-page-parser.mjs");
 await esbuild.build({
   entryPoints: [path.join(extensionRoot, "src/lib/capture/deck-page-parser.ts")],
@@ -61,7 +61,7 @@ for (let i = 0; i < uniqueNames.length; i += 75) {
       "content-type": "application/json",
       accept: "application/json",
       // Scryfall rejects a default HTTP-library User-Agent (400 generic_user_agent).
-      "user-agent": "CMD500DeckBuilderDemoGenerator/1.0 (+https://github.com/lucasfsanti/CMD500-Deck-Builder)",
+      "user-agent": "LigaMagicDeckbuilderEnhancerDemoGenerator/1.0 (+https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer)",
     },
     body: JSON.stringify({ identifiers: batch.map((name) => ({ name })) }),
   });
@@ -90,7 +90,7 @@ for (const name of uniqueNames) {
   const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(name)}`, {
     headers: {
       accept: "application/json",
-      "user-agent": "CMD500DeckBuilderDemoGenerator/1.0 (+https://github.com/lucasfsanti/CMD500-Deck-Builder)",
+      "user-agent": "LigaMagicDeckbuilderEnhancerDemoGenerator/1.0 (+https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer)",
     },
   });
   if (res.ok) {

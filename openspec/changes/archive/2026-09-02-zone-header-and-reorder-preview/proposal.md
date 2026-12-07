@@ -18,7 +18,7 @@ Every zone header currently bunches its collapse toggle and (where present) its 
 
 ## Impact
 
-- `extension/src/ui/panel.css`: `.c500-zone__header` becomes a three-column grid; `.c500-card--dragging`/`.c500-tile--dragging` change from reduced opacity to fully hidden.
+- `extension/src/ui/panel.css`: `.lmde-zone__header` becomes a three-column grid; `.lmde-card--dragging`/`.lmde-tile--dragging` change from reduced opacity to fully hidden.
 - `extension/src/ui/components/CardRow.tsx` and `CardVisualTile.tsx`: apply the `transform`/`transition` values `useSortable` already returns (currently destructured and discarded) to each row/tile's inline style, via `@dnd-kit/utilities`'s `CSS.Transform.toString`.
 - `package.json`: promotes `@dnd-kit/utilities` from a transitive dependency (pulled in via `@dnd-kit/sortable`) to a direct one.
 - No data-model or drag-resolution changes — `resolveDragOutcome`/`reorderWithinGroup` (from `custom-group-order`) already commit the final order on drop; this only adds the live, uncommitted visual preview during the drag itself.

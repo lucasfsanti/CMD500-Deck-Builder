@@ -9,27 +9,27 @@ const page = await openPage(context, DECK_URL);
 await waitForDeckbuilder(page);
 
 // --- Mana cost icons ---
-const elves = page.locator(".c500-card", { hasText: "Llanowar Elves" }).first();
-const icons = await elves.locator(".c500-mana-cost__icon").evaluateAll((els) => els.map((el) => el.getAttribute("src")));
+const elves = page.locator(".lmde-card", { hasText: "Llanowar Elves" }).first();
+const icons = await elves.locator(".lmde-mana-cost__icon").evaluateAll((els) => els.map((el) => el.getAttribute("src")));
 report.check("Llanowar Elves shows one mana icon, for {G}", icons.length === 1 && Boolean(icons[0]), icons.join(", "));
-const forest = page.locator(".c500-card", { hasText: "Forest" }).first();
-report.check("Forest (a land) shows no mana cost", (await forest.locator(".c500-mana-cost").count()) === 0);
+const forest = page.locator(".lmde-card", { hasText: "Forest" }).first();
+report.check("Forest (a land) shows no mana cost", (await forest.locator(".lmde-mana-cost").count()) === 0);
 await page.screenshot({ path: "verify-mana-cost.png" });
 
 // --- Universal filter ---
 const filter = page.getByLabel("Filtrar cartas do deck por nome");
-report.check("one filter for the whole deck, none per zone", (await filter.count()) === 1 && (await page.locator(".c500-zone__filter").count()) === 0);
+report.check("one filter for the whole deck, none per zone", (await filter.count()) === 1 && (await page.locator(".lmde-zone__filter").count()) === 0);
 
 const snapshot = async () => ({
-  budget: await page.locator(".c500-gauge__amount").first().textContent(),
-  count: await page.locator(".c500-gauge__amount").nth(1).textContent(),
-  legality: await page.locator(".c500-legality").textContent(),
+  budget: await page.locator(".lmde-gauge__amount").first().textContent(),
+  count: await page.locator(".lmde-gauge__amount").nth(1).textContent(),
+  legality: await page.locator(".lmde-legality").textContent(),
 });
 const before = await snapshot();
 
 await filter.fill("Llanowar");
 await page.waitForTimeout(300);
-const visible = await page.locator(".c500-tab__deck-list .c500-card .c500-card__name").allTextContents();
+const visible = await page.locator(".lmde-tab__deck-list .lmde-card .lmde-card__name").allTextContents();
 report.check("every zone shows only matching cards", visible.length > 0 && visible.every((n) => n.includes("Llanowar")), visible.join(", "));
 
 const after = await snapshot();
@@ -39,7 +39,7 @@ report.check("legality unaffected by the filter", before.legality === after.lega
 
 await filter.fill("");
 await page.waitForTimeout(300);
-report.check("clearing the filter brings every card back", (await page.locator(".c500-tab__deck-list .c500-card").count()) > visible.length);
+report.check("clearing the filter brings every card back", (await page.locator(".lmde-tab__deck-list .lmde-card").count()) > visible.length);
 await page.screenshot({ path: "verify-filter.png" });
 await context.close();
 report.finish(errors);
