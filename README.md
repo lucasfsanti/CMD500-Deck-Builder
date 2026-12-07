@@ -67,8 +67,8 @@ flowchart LR
 - 💰 **Orçamento ao vivo nos formatos com teto** (Commander 10, 250, 300 e
   500, Duel Commander 500): soma o menor preço do Deck Principal, do
   Comandante Parceiro e do Sideboard (excluindo o comandante principal, o
-  Maybeboard e terrenos básicos) contra o teto do formato. Os outros
-  formatos não têm orçamento.
+  Maybeboard e terrenos básicos) contra o teto do formato. Nos outros
+  formatos o rodapé mostra só o valor total do deck, sem teto.
 - ✅ **Verificação de legalidade no formato do deck**: Standard, Pioneer,
   Modern, Legacy, Vintage, Pauper, Commander, Brawl, Oathbreaker e os demais
   formatos que o Scryfall cobre usam a legalidade do Scryfall (sempre
@@ -97,7 +97,8 @@ flowchart LR
   tem "Excluir" (ele sai sendo movido para outra zona).
 - ⚠️ **Aviso ao vivo** quando o deck ultrapassa o tamanho do formato, nos
   formatos com comandante (99 + comandante no Commander, 59 + 1 no Brawl e
-  no Oathbreaker, 49 + 1 no Tiny Leaders).
+  no Oathbreaker, 49 + 1 no Tiny Leaders). Nos outros formatos o rodapé
+  mostra só o total de cartas, sem limite.
 - 🔢 **Cópias conforme o formato**: nos formatos singleton cada carta tem uma
   cópia; nos outros (Modern, Pauper…) cada carta tem sua quantidade.
 - 📊 **Gráficos** de curva de mana, cor e tipo do Deck Principal,

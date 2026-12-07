@@ -419,33 +419,42 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       expect(screen.queryByText("Nenhuma carta ilegal")).toBeNull();
     });
 
-    it("shows the saved format's name with no Commander 500 note, and only the checks the format has", async () => {
+    it("shows the saved format's name with no Commander 500 note, every total, and validates only what the format checks", async () => {
       setup();
       const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-      const { container, unmount } = render(
-        <DeckbuilderRoot {...rootProps} deckFormat={{ label: "Modern", rules: formatById("3")! }} />,
-      );
-      expect(container.querySelector(".c500-deckbar__format")?.textContent).toBe("Modern");
-      // Modern: legality checked, no budget, no card count (all-ligamagic-formats).
+      // Gauges validate against a cap; plain stats only show a total (all-ligamagic-formats).
+      const gauges = (root: HTMLElement) => root.querySelectorAll(".c500-footer .c500-gauge:not(.c500-stat)").length;
+      const stats = (root: HTMLElement) => Array.from(root.querySelectorAll(".c500-footer .c500-stat")).map((el) => el.textContent);
+
+      const modern = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Modern", rules: formatById("3")! }} />);
+      expect(modern.container.querySelector(".c500-deckbar__format")?.textContent).toBe("Modern");
+      // Modern: legality checked; value and card total shown, neither validated.
       expect(screen.queryByText("Nenhuma carta ilegal")).toBeTruthy();
-      expect(container.querySelectorAll(".c500-footer .c500-gauge")).toHaveLength(0);
-      unmount();
+      expect(gauges(modern.container)).toBe(0);
+      expect(stats(modern.container)).toHaveLength(2);
+      expect(stats(modern.container)[0]).toContain("valor total");
+      expect(stats(modern.container)[1]).toMatch(/cartas?$/);
+      modern.unmount();
 
       const commander = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Commander", rules: formatById("9")! }} />);
-      // Commander: card count but no budget.
-      expect(commander.container.querySelectorAll(".c500-footer .c500-gauge")).toHaveLength(1);
+      // Commander: card count validated, value only shown.
+      expect(gauges(commander.container)).toBe(1);
       expect(commander.container.querySelector(".c500-footer")?.textContent).toContain("de 99 cartas");
+      expect(stats(commander.container)).toHaveLength(1);
+      expect(stats(commander.container)[0]).toContain("valor total");
       commander.unmount();
 
       const c250 = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Commander 250", rules: formatById("30")! }} />);
-      expect(c250.container.querySelectorAll(".c500-footer .c500-gauge")).toHaveLength(2);
+      expect(gauges(c250.container)).toBe(2);
+      expect(stats(c250.container)).toHaveLength(0);
       c250.unmount();
 
-      const livre = render(
+      const unknown = render(
         <DeckbuilderRoot {...rootProps} deckFormat={{ label: "Mystery", rules: unknownFormat("Mystery") }} />,
       );
       expect(screen.getByText("Legalidade não verificada neste formato")).toBeTruthy();
-      expect(livre.container.querySelectorAll(".c500-footer .c500-gauge")).toHaveLength(0);
+      expect(gauges(unknown.container)).toBe(0);
+      expect(stats(unknown.container)).toHaveLength(2);
     });
 
     it("lists LigaMagic's deck menu and activates the page's own element", async () => {

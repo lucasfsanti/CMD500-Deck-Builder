@@ -1,18 +1,12 @@
 import type { ReactNode } from "react";
-import type { BudgetResult } from "../../lib/budget/calculate-budget";
-import type { CardCountResult } from "../../lib/organizer/calculate-card-count";
-import type { LegalityResult } from "../../lib/legality/check-legality";
+import type { DeckValidation } from "../../lib/format/deck-validation";
 import type { FormatRules } from "../../lib/format/formats";
 import { BudgetGauge } from "./BudgetGauge";
 import { CardCountGauge } from "./CardCountGauge";
+import { FooterStat } from "./FooterStat";
 import { LegalitySummary } from "./LegalitySummary";
 
-export interface DeckStatus {
-  /** Only for a budget format (all-ligamagic-formats). */
-  budget?: BudgetResult;
-  /** Only for a format built around a commander. */
-  cardCount?: CardCountResult;
-  legality: LegalityResult;
+export interface DeckStatus extends DeckValidation {
   format: FormatRules;
 }
 
@@ -23,10 +17,20 @@ export interface DeckFooterProps {
   action?: ReactNode;
 }
 
+function formatBrl(amount: number): string {
+  return `R$${amount.toFixed(2).replace(".", ",")}`;
+}
+
+function missingPriceNote(count: number): string | undefined {
+  if (count === 0) return undefined;
+  return `${count} ${count === 1 ? "carta sem preço" : "cartas sem preço"}`;
+}
+
 /**
  * Whether the deck is valid, always in view: a footer fixed to the bottom
- * of the viewport with the budget and the card count (where the format has
- * them) and legality.
+ * of the viewport with the deck's value, its card total and legality. The
+ * value and the total are gauges against the format's cap only where the
+ * format has one (all-ligamagic-formats); otherwise plain totals.
  */
 export function DeckFooter({ status, action }: DeckFooterProps) {
   return (
@@ -34,7 +38,17 @@ export function DeckFooter({ status, action }: DeckFooterProps) {
       {status && (
         <>
           {status.budget && <BudgetGauge budget={status.budget} />}
+          {status.value && (
+            <FooterStat
+              amount={formatBrl(status.value.total)}
+              label="valor total"
+              note={missingPriceNote(status.value.cardsMissingPrice.length)}
+            />
+          )}
           {status.cardCount && <CardCountGauge cardCount={status.cardCount} />}
+          {status.deckCards !== undefined && (
+            <FooterStat amount={String(status.deckCards)} label={status.deckCards === 1 ? "carta" : "cartas"} />
+          )}
           <LegalitySummary legality={status.legality} format={status.format} />
         </>
       )}

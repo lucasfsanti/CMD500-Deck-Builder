@@ -44,3 +44,19 @@ export function calculateCardCount(cards: DeckCard[], cap: number = CARD_COUNT_C
     overAmount: isOverCap ? total - cap : 0,
   };
 }
+
+/** The deck's own slots: commanders and Main Deck (not Sideboard or Maybeboard). */
+const DECK_SIZE_ZONES = new Set(["comandante", "comandanteParceiro", "mainDeck"]);
+
+/**
+ * The deck's card total in a format without a card-count limit
+ * (all-ligamagic-formats): commanders plus Main Deck, Sideboard and
+ * Maybeboard left out. Shown without a limit.
+ */
+export function countDeckCards(cards: DeckCard[]): number {
+  let total = 0;
+  for (const card of cards) {
+    if (DECK_SIZE_ZONES.has(card.zone)) total += card.quantity;
+  }
+  return total;
+}

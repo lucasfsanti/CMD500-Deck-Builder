@@ -39,11 +39,15 @@ Leviathan Commander is listed with Commander's size and banlist: its published v
 
 ### 3. Budget and count take the cap
 
-`calculateBudget(cards, cap)` and `calculateCardCount(cards, cap)` return the cap they used; the gauges read it. The root only computes and shows them when the format has the cap.
+`calculateBudget(cards, cap)` and `calculateCardCount(cards, cap)` return the cap they used; the gauges read it. `validateDeck` returns them only when the format has the cap; otherwise it returns `value` (`calculateDeckValue`: every card in Comandante, Comandante Parceiro, Main Deck and Sideboard, basic lands included, as the deck's market value) and `deckCards` (`countDeckCards`: commanders plus Main Deck, the deck's own size). The footer shows those as `FooterStat`, a gauge's figure and label without dial or over state, so every format has a value and a card total but only the formats above validate them.
 
 ### 4. Singleton through a context
 
 The format's rules reach card rows through a React context (`FormatRulesContext`, default: singleton, so components outside a provider keep today's behavior). `useDeck` takes `singleton` for capture; `addCard` takes it for duplicates.
+
+### 5. Sideboard as a fifth zone
+
+`ZONES` gains `sideboard`, between `mainDeck` and `maybeboard`. LigaMagic's "Sideboard" header maps to it, and its block's subheaders fall back to it the way Maybeboard's do. `fromSideboard` is removed: the save writes `txt_side` from the Sideboard zone and `txt_maybe` from Maybeboard. Budget counts Main Deck, Comandante Parceiro and Sideboard; card count stays Main Deck and Comandante Parceiro, since the sideboard is not part of the deck's size. A pending save written before this change, whose working copy has Sideboard cards in Maybeboard, would restore them there; such a save expires in two minutes.
 
 ## Risks
 

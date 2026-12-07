@@ -121,7 +121,8 @@ export function DeckbuilderRoot({
     });
   }
 
-  const { budget, cardCount, legality } = validateDeck(cards, format);
+  const validation = validateDeck(cards, format);
+  const { budget, legality } = validation;
   const hasCustomOrder = cards.some((c) => c.customOrder !== undefined);
 
   /**
@@ -316,7 +317,7 @@ export function DeckbuilderRoot({
             original" at its right end, the same bottom-right spot as the
             page's "Deckbuilder Enhancer" button, so the two act as one toggle. */}
         <DeckFooter
-          status={pageStatus === "ok" ? { budget, cardCount, legality, format } : undefined}
+          status={pageStatus === "ok" ? { ...validation, format } : undefined}
           action={
             <button type="button" className="c500-floating-action" onClick={onShowOriginal}>
               Ver página original

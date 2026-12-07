@@ -56,3 +56,33 @@ export function calculateBudget(cards: DeckCard[], cap: number = BUDGET_CAP): Bu
     cardsMissingPrice,
   };
 }
+
+export interface DeckValueResult {
+  total: number;
+  isComplete: boolean;
+  cardsMissingPrice: DeckCard[];
+}
+
+/** Every zone of the deck itself: everything but Maybeboard. */
+const DECK_VALUE_ZONES = new Set(["comandante", "comandanteParceiro", "mainDeck", "sideboard"]);
+
+/**
+ * The deck's total value in a format without a budget (all-ligamagic-formats):
+ * the lowest LigaMagic price of every card in the deck — commanders, Main
+ * Deck and Sideboard, basic lands included — with Maybeboard left out. Shown
+ * without a cap; a card without a price marks the total incomplete, as in
+ * `calculateBudget`.
+ */
+export function calculateDeckValue(cards: DeckCard[]): DeckValueResult {
+  let total = 0;
+  const cardsMissingPrice: DeckCard[] = [];
+  for (const card of cards) {
+    if (!DECK_VALUE_ZONES.has(card.zone)) continue;
+    if (card.pageLowestPrice === undefined) {
+      cardsMissingPrice.push(card);
+      continue;
+    }
+    total += card.pageLowestPrice * card.quantity;
+  }
+  return { total, isComplete: cardsMissingPrice.length === 0, cardsMissingPrice };
+}

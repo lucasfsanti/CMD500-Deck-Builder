@@ -69,7 +69,8 @@ export function DemoRoot() {
     });
   }
 
-  const { budget, cardCount, legality } = validateDeck(cards, format);
+  const validation = validateDeck(cards, format);
+  const { budget, legality } = validation;
   const hasCustomOrder = cards.some((c) => c.customOrder !== undefined);
 
   function handleDragStart(event: DragStartEvent) {
@@ -197,7 +198,7 @@ export function DemoRoot() {
         />
       )}
 
-      <DeckFooter status={{ budget, cardCount, legality, format }} />
+      <DeckFooter status={{ ...validation, format }} />
 
     </div>
   );

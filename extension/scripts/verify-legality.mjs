@@ -18,7 +18,9 @@ const { context, errors } = await launchWithFixtures({
   },
 });
 
-const footerGauges = (page) => page.locator("footer.c500-footer .c500-gauge").count();
+// Gauges validate against a cap; .c500-stat totals are shown unvalidated.
+const footerGauges = (page) => page.locator("footer.c500-footer .c500-gauge:not(.c500-stat)").count();
+const footerStats = (page) => page.locator("footer.c500-footer .c500-stat").allTextContents();
 const gaugeCaps = (page) => page.locator("footer.c500-footer .c500-gauge__cap").allTextContents();
 
 const c500Page = await openPage(context, DECK_URL);
@@ -40,7 +42,9 @@ const modernPage = await openPage(context, MODERN_URL);
 await waitForDeckbuilder(modernPage);
 const modern = (await modernPage.locator(".c500-legality").textContent())?.trim();
 report.check("deck bar shows Modern, with no Commander 500 note", (await modernPage.locator(".c500-deckbar__format").textContent()) === "Modern");
-report.check("Modern shows no budget and no card count", (await footerGauges(modernPage)) === 0);
+const modernStats = await footerStats(modernPage);
+report.check("Modern validates neither budget nor card count", (await footerGauges(modernPage)) === 0);
+report.check("Modern still shows its total value and card total", modernStats.length === 2 && modernStats[0].includes("valor total") && /cartas$/.test(modernStats[1]), JSON.stringify(modernStats));
 report.check("Modern legality is checked", (await modernPage.locator(".c500-legality--unknown, .c500-legality--unchecked").count()) === 0, modern);
 report.check("Modern cards have a quantity control", (await modernPage.locator(".c500-zone[data-zone='mainDeck'] .c500-card .c500-qty-stepper").count()) > 1);
 

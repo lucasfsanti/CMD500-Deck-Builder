@@ -60,9 +60,19 @@ describe("validateDeck", () => {
     expect(result.cardCount).toMatchObject({ cap: 99, total: 1 });
   });
 
-  it("returns neither budget nor card count for a format without them", () => {
-    const result = validateDeck([card("A", 4, 260)], formatById("3")!);
+  it("returns an unchecked value and card total for a format without caps", () => {
+    const result = validateDeck([card("A", 4, 260), { ...card("Island", 20, 0.5), name: "Island" }, { ...card("B", 3, 10), zone: "sideboard" }, { ...card("C", 1, 99), zone: "maybeboard" }], formatById("3")!);
     expect(result.budget).toBeUndefined();
     expect(result.cardCount).toBeUndefined();
+    // Value: Main Deck (basic lands included) and Sideboard, not Maybeboard.
+    expect(result.value?.total).toBeCloseTo(4 * 260 + 20 * 0.5 + 3 * 10);
+    // Card total: the deck's own slots, not Sideboard or Maybeboard.
+    expect(result.deckCards).toBe(24);
+  });
+
+  it("returns no plain totals where the format validates them", () => {
+    const result = validateDeck([card("A", 1, 260)], formatById("30")!);
+    expect(result.value).toBeUndefined();
+    expect(result.deckCards).toBeUndefined();
   });
 });
