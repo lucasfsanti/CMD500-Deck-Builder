@@ -12,19 +12,24 @@ Se algum revisor pedir um nome que não comece pela marca, use: **Deckbuilder En
 
 Até 132 caracteres no Chrome (vem da `description` do manifesto) e até 250 no Firefox:
 
-> Legalidade, orçamento e organização para decks de qualquer formato no LigaMagic. Não oficial.
+> Interface mais prática para editar decks na LigaMagic, com validação em tempo real. Não oficial.
 
 ## Descrição
 
-> Transforma a página de deck do LigaMagic num deckbuilder completo, direto no site e sem cadastro extra.
+> Uma interface mais prática e organizada para editar seus decks na LigaMagic, direto na página do deck e sem cadastro extra, com o deck validado em tempo real enquanto você edita.
 >
+> Interface e edição
+> • Visão em lista compacta ou com a arte das cartas, com uma prévia grande da carta sob o mouse.
+> • Agrupe por tipo, cor ou custo de mana; ordene por custo, nome, cor ou preço; filtre pelo nome.
+> • Arraste cartas entre zonas e reordene; mude quantidades direto na linha da carta.
+> • Mova, copie, consulte ou exclua cartas pelo menu da carta (botão direito ou "⋮").
+> • Gráficos de curva de mana, cores e tipos, atualizados conforme você edita.
+> • Salve na sua conta pelo próprio editor da LigaMagic, sem sair da página.
+>
+> Validação em tempo real
 > • Legalidade: cada carta é verificada contra a lista de banidas do formato com que o deck está salvo (Commander, Duel Commander, Pauper, Modern, Pioneer, Standard e outros, inclusive Commander 500 e Duel Commander 500).
-> • Orçamento: nos formatos com teto (Commander 10, 250, 300 e 500, Duel Commander 500), mostra ao vivo quanto do orçamento o deck usa, pelo menor preço de cada carta no LigaMagic.
+> • Orçamento: nos formatos com teto (Commander 10, 250, 300 e 500, Duel Commander 500), mostra quanto do orçamento o deck usa, pelo menor preço de cada carta na LigaMagic.
 > • Contagem: avisa quando o deck passa do tamanho do formato.
-> • Organização: visão em lista ou com a arte das cartas; agrupamento por tipo, cor ou custo de mana; ordenação por custo, nome, cor ou preço; filtro por nome.
-> • Gráficos: curva de mana, cores e tipos, atualizados conforme você edita.
-> • Edição: arraste cartas entre zonas, mude quantidades e mova ou exclua cartas pelo menu da carta (botão direito ou "⋮").
-> • Salvar: grava o deck na sua conta pelo próprio editor do LigaMagic, sem sair da página.
 >
 > "Ver página original" volta à página do LigaMagic a qualquer momento.
 >

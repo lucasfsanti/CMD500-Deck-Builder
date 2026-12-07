@@ -35,10 +35,10 @@ const FONT = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?fam
  * footer it rests on.
  */
 const SCREENSHOTS = [
-  { raw: "1-lista.jpg", caption: "Legalidade, valor e contagem do deck ao vivo", cover: [792, 704, 24, 27] },
+  { raw: "1-lista.jpg", caption: "Interface mais prática, com validação em tempo real", cover: [792, 704, 24, 27] },
   { raw: "2-visual.jpg", caption: "Veja o deck em lista ou com a arte das cartas", cover: [792, 704, 24, 27] },
   { raw: "3-menu.jpg", caption: "Mova, ajuste e consulte cartas com um clique" },
-  { raw: "4-cor.jpg", caption: "Agrupe por tipo, cor ou custo e ordene por preço", cover: [792, 704, 24, 27] },
+  { raw: "4-cor.jpg", caption: "Agrupe e ordene as cartas do jeito que preferir", cover: [792, 704, 24, 27] },
 ];
 const RAW_WIDTH = 1568;
 const RAW_HEIGHT = 731;
@@ -76,9 +76,11 @@ try {
   // name and what it does. White bold text at these sizes is large text
   // (3:1 is enough on #ff5a00).
   const icon = readFileSync(path.join(root, "assets/icon.svg"), "utf8");
-  for (const { name, width, height, iconSize, title, tagline } of [
-    { name: "promo-440x280.png", width: 440, height: 280, iconSize: 150, title: 30, tagline: 19 },
-    { name: "marquee-1400x560.png", width: 1400, height: 560, iconSize: 340, title: 68, tagline: 36 },
+  for (const { name, width, height, iconSize, title, tagline, text } of [
+    { name: "promo-440x280.png", width: 440, height: 280, iconSize: 150, title: 30, tagline: 19,
+      text: "Interface mais prática e validação em tempo&nbsp;real" },
+    { name: "marquee-1400x560.png", width: 1400, height: 560, iconSize: 340, title: 68, tagline: 36,
+      text: "Uma interface mais prática para editar decks na LigaMagic, com validação em tempo&nbsp;real" },
   ]) {
     const tile = await browser.newPage({ viewport: { width, height } });
     await tile.setContent(`<!doctype html><html><head>${FONT}
@@ -91,7 +93,7 @@ try {
         p { margin: ${Math.round(title * 0.35)}px 0 0; font-size: ${tagline}px; font-weight: 700; line-height: 1.3; }
       </style></head><body>${icon}<div>
         <h1>Deckbuilder Enhancer</h1>
-        <p>Legalidade, orçamento e organização para seus decks no LigaMagic</p>
+        <p>${text}</p>
       </div></body></html>`);
     await tile.evaluate(() => document.fonts.ready);
     await tile.screenshot({ path: path.join(storeDir, name) });
