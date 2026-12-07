@@ -487,26 +487,85 @@ input[type="number"] {
   font-weight: 400;
 }
 
+/*
+  The whole header is the collapse toggle (a <button>): it reads as one
+  control, with a faint hover tint, a pointer, and on the right a chevron
+  in a ring that turns orange on hover.
+*/
+.c500-zone__header--toggle {
+  width: 100%;
+  margin: 0 0 4px;
+  border: none;
+  border-bottom: 1px solid var(--c500-line);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.c500-zone__header--toggle:hover {
+  background: var(--c500-bg-raised);
+}
+
+.c500-tab .c500-zone__header--toggle:focus-visible {
+  outline: none;
+  box-shadow: inset var(--c500-focus-ring);
+}
+
 .c500-zone__toggle {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
   color: var(--c500-text-soft);
-  cursor: pointer;
-  flex-shrink: 0;
 }
 
-.c500-zone__toggle:hover {
-  background: var(--c500-bg-hover);
-  color: var(--c500-text);
+.c500-zone__chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--c500-line-strong);
+  border-radius: 50%;
+  background: var(--c500-bg);
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.c500-zone__chevron-icon {
+  transition: transform 0.2s ease;
+}
+
+.c500-zone__chevron-icon--collapsed {
+  transform: rotate(-90deg);
+}
+
+.c500-zone__header--toggle:hover .c500-zone__toggle,
+.c500-zone__header--toggle:focus-visible .c500-zone__toggle {
+  color: var(--c500-primary-strong);
+}
+
+.c500-zone__header--toggle:hover .c500-zone__chevron,
+.c500-zone__header--toggle:focus-visible .c500-zone__chevron {
+  border-color: var(--c500-primary-strong);
+}
+
+/* Collapsed: just the header, without the rule that separates it from cards. */
+.c500-zone--collapsed .c500-zone__header--toggle {
+  margin-bottom: 0;
+  border-bottom-color: transparent;
+}
+
+/* A card dragged over a collapsed zone: the whole card lights up, as a drop there moves the card in. */
+.c500-zone--drop-active .c500-zone__header--toggle {
+  background: rgba(255, 90, 0, 0.08);
+}
+
+.c500-tab__deck-list .c500-zone--drop-active {
+  border-color: var(--c500-primary);
 }
 
 .c500-zone__dropzone {
@@ -514,18 +573,6 @@ input[type="number"] {
   padding: 0 8px 8px;
   border-radius: var(--c500-radius);
   transition: background 0.15s ease;
-}
-
-/*
-  Collapsed zone (zone-collapse-toggle): renders no children, but the
-  droppable ref stays on this same element (see ZoneSection.tsx) so
-  cross-zone drag-and-drop into it keeps working. A taller min-height than
-  the base 28px, plus a dashed outline, keeps it an easy, visibly-still-a-
-  dropzone target instead of shrinking to a sliver.
-*/
-.c500-zone__dropzone--collapsed {
-  min-height: 36px;
-  border: 1px dashed var(--c500-line-strong);
 }
 
 .c500-zone__dropzone--active {

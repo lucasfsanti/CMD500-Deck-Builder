@@ -423,15 +423,26 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
     expect(screen.getByText("Sol Ring")).toBeTruthy();
   });
 
-  it("keeps the droppable dropzone element mounted while collapsed", () => {
+  it("shows no empty drop box while collapsed: the zone is just its header", () => {
     const { container } = render(
       <DndContext>
         <ZoneSection zone="mainDeck" cards={[card()]} collapsed onToggleCollapse={vi.fn()} />
       </DndContext>,
     );
-    const dropzone = container.querySelector(".c500-zone__dropzone");
-    expect(dropzone).not.toBeNull();
-    expect(dropzone?.classList.contains("c500-zone__dropzone--collapsed")).toBe(true);
+    expect(container.querySelector(".c500-zone__dropzone")).toBeNull();
+    expect(container.querySelector(".c500-zone")?.classList.contains("c500-zone--collapsed")).toBe(true);
+  });
+
+  it("toggles from anywhere on the header, the title included", () => {
+    const onToggleCollapse = vi.fn();
+    render(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[card()]} onToggleCollapse={onToggleCollapse} />
+      </DndContext>,
+    );
+    fireEvent.click(screen.getByText("Main Deck"));
+    fireEvent.click(document.querySelector(".c500-zone__count")!);
+    expect(onToggleCollapse).toHaveBeenCalledTimes(2);
   });
 
   it("re-expands and shows cards again when collapsed flips back to false (round-trip via re-render)", () => {
@@ -441,7 +452,7 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
       </DndContext>,
     );
     expect(screen.queryByText("Sol Ring")).toBeNull();
-    expect(container.querySelector(".c500-zone__dropzone--collapsed")).not.toBeNull();
+    expect(container.querySelector(".c500-zone--collapsed")).not.toBeNull();
 
     rerender(
       <DndContext>
@@ -450,7 +461,8 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
     );
 
     expect(screen.getByText("Sol Ring")).toBeTruthy();
-    expect(container.querySelector(".c500-zone__dropzone--collapsed")).toBeNull();
+    expect(container.querySelector(".c500-zone--collapsed")).toBeNull();
+    expect(container.querySelector(".c500-zone__dropzone")).not.toBeNull();
     expect(screen.getByRole("button", { name: "recolher Main Deck" }).getAttribute("aria-expanded")).toBe(
       "true",
     );

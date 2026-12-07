@@ -32,11 +32,11 @@ function groupDisplayLabel(axis: GroupingAxis, type: string): string {
 function ChevronIcon({ collapsed }: { collapsed: boolean }) {
   return (
     <svg
-      width="10"
-      height="10"
+      width="12"
+      height="12"
       viewBox="0 0 10 10"
       aria-hidden="true"
-      style={{ transform: collapsed ? "rotate(-90deg)" : undefined }}
+      className={`c500-zone__chevron-icon${collapsed ? " c500-zone__chevron-icon--collapsed" : ""}`}
     >
       <path
         d="M1 3 L5 7 L9 3"
@@ -274,37 +274,52 @@ export function ZoneSection({
   };
   const shownLeadGroups = leadGroups.filter((g) => g.cards.length > 0);
 
+  const title = (
+    <span className="c500-zone__title">
+      {ZONE_LABELS[zone]}
+      <span className="c500-zone__count">({cardCount})</span>
+    </span>
+  );
+
+  // A collapsed zone is only its header: the whole card is then the drop
+  // target, so a card dropped on it still moves in (and the zone expands),
+  // without an empty box standing in for the hidden cards.
   return (
-    <section className={`c500-zone${collapsed ? " c500-zone--collapsed" : ""}`} data-zone={zone}>
-      <div className="c500-zone__header">
-        <span className="c500-zone__title">
-          {ZONE_LABELS[zone]}
-          <span className="c500-zone__count">({cardCount})</span>
-        </span>
-        {onToggleCollapse && (
-          <button
-            type="button"
-            className="c500-zone__toggle"
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? `expandir ${ZONE_LABELS[zone]}` : `recolher ${ZONE_LABELS[zone]}`}
-            title={collapsed ? `Expandir ${ZONE_LABELS[zone]}` : `Recolher ${ZONE_LABELS[zone]}`}
-            onClick={onToggleCollapse}
-          >
-            <ChevronIcon collapsed={collapsed} />
-          </button>
-        )}
-      </div>
+    <section
+      ref={collapsed ? setNodeRef : undefined}
+      className={`c500-zone${collapsed ? " c500-zone--collapsed" : ""}${collapsed && zoneActive ? " c500-zone--drop-active" : ""}`}
+      data-zone={zone}
+    >
+      {onToggleCollapse ? (
+        // The whole header toggles the zone.
+        <button
+          type="button"
+          className="c500-zone__header c500-zone__header--toggle"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? `expandir ${ZONE_LABELS[zone]}` : `recolher ${ZONE_LABELS[zone]}`}
+          title={collapsed ? `Expandir ${ZONE_LABELS[zone]}` : `Recolher ${ZONE_LABELS[zone]}`}
+          onClick={onToggleCollapse}
+        >
+          {title}
+          <span className="c500-zone__toggle" aria-hidden="true">
+            <span className="c500-zone__chevron">
+              <ChevronIcon collapsed={collapsed} />
+            </span>
+          </span>
+        </button>
+      ) : (
+        <div className="c500-zone__header">{title}</div>
+      )}
       {error && <div className="c500-zone__error">{error}</div>}
-      <div
-        ref={setNodeRef}
-        className={`c500-zone__dropzone${zoneActive ? " c500-zone__dropzone--active" : ""}${viewMode === "visual" ? " c500-zone__dropzone--visual" : " c500-zone__dropzone--columns"}${collapsed ? " c500-zone__dropzone--collapsed" : ""}`}
-      >
-        {!collapsed &&
-          shownLeadGroups.map((group) => (
+      {!collapsed && (
+        <div
+          ref={setNodeRef}
+          className={`c500-zone__dropzone${zoneActive ? " c500-zone__dropzone--active" : ""}${viewMode === "visual" ? " c500-zone__dropzone--visual" : " c500-zone__dropzone--columns"}`}
+        >
+          {shownLeadGroups.map((group) => (
             <LeadZoneGroup key={group.zone} group={group} feedback={feedback} {...cardProps} />
           ))}
-        {!collapsed &&
-          groups.map((group) => {
+          {groups.map((group) => {
             const blocked = feedback.kind === "blocked" && feedback.zone === zone && feedback.groupKey === group.type;
             return (
               <div key={group.type} className={`c500-group${blocked ? " c500-group--blocked" : ""}`}>
@@ -318,7 +333,8 @@ export function ZoneSection({
               </div>
             );
           })}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
