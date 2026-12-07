@@ -112,11 +112,11 @@ describe("CardSearch (card-search spec)", () => {
     expect(onAdd).toHaveBeenLastCalledWith(expect.objectContaining({ cardId: 16117 }), "maybeboard");
   });
 
-  it("offers all four zones", async () => {
+  it("offers all five zones", async () => {
     render(<CardSearch onShowOriginal={vi.fn()} onAdd={vi.fn(() => "added" as const)} search={answering(anelSolar)} />);
     await type("anel solar");
     const options = Array.from((screen.getByLabelText("Zona para Sol Ring") as HTMLSelectElement).options).map((o) => o.value);
-    expect(options).toEqual(["comandante", "comandanteParceiro", "mainDeck", "maybeboard"]);
+    expect(options).toEqual(["comandante", "comandanteParceiro", "mainDeck", "sideboard", "maybeboard"]);
   });
 
   it("says when the card was already in the deck", async () => {

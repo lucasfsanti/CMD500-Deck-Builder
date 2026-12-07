@@ -44,7 +44,7 @@ export function matchesNameFilter(card: DeckCard, filterText: string): boolean {
  * - a side column with the card under the pointer (at Moxfield's preview
  *   size) and the Curva/Cor/Tipo charts beneath it, in one card;
  * - the deck list: the Main Deck card, whose first groups are Comandante
- *   and Companheiro (when they hold a card), then Maybeboard.
+ *   and Companheiro (when they hold a card), then Sideboard, then Maybeboard.
  *
  * Comandante and Companheiro are only shown inside Main Deck: each stays
  * its own zone (its own drop target, its own data), as LigaMagic keeps them
@@ -118,6 +118,7 @@ export function DeckColumns({
             { zone: "comandanteParceiro", cards: shown.comandanteParceiro, error: errorFor("comandanteParceiro") },
           ],
         })}
+        {zone("sideboard", {})}
         {zone("maybeboard", {})}
       </div>
     </div>

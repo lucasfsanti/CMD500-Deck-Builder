@@ -180,9 +180,9 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(deckList.parentElement).toBe(mainRow);
     // The preview comes first, the charts beneath it.
     expect(Array.from(side.children).map((el) => el.className)).toEqual(["c500-preview", "c500-charts"]);
-    // Two zone cards down the deck list: Main Deck, then Maybeboard.
+    // Three zone cards down the deck list: Main Deck, Sideboard, Maybeboard.
     const titles = Array.from(deckList.querySelectorAll(".c500-zone__title")).map((el) => el.firstChild?.textContent);
-    expect(titles).toEqual(["Main Deck", "Maybeboard"]);
+    expect(titles).toEqual(["Main Deck", "Sideboard", "Maybeboard"]);
     // The Comandante is Main Deck's first group, as its own drop target.
     const mainDeck = deckList.querySelector(".c500-zone[data-zone='mainDeck']")!;
     const firstGroup = mainDeck.querySelector(".c500-group")!;
@@ -508,6 +508,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       expect(items).toEqual([
         "Mover para Comandante",
         "Mover para Companheiro",
+        "Mover para Sideboard",
         "Mover para Maybeboard",
         "Excluir",
       ]);
@@ -533,7 +534,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
 
       fireEvent.contextMenu(cardElement("Xyris, the Writhing Storm"), { clientX: 100, clientY: 120 });
       const items = screen.getAllByRole("menuitem").map((el) => el.textContent);
-      expect(items).toEqual(["Mover para Companheiro", "Mover para Main Deck", "Mover para Maybeboard"]);
+      expect(items).toEqual(["Mover para Companheiro", "Mover para Main Deck", "Mover para Sideboard", "Mover para Maybeboard"]);
     });
 
     it("closes on Escape and on a click outside", async () => {

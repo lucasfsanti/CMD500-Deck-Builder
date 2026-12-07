@@ -307,6 +307,7 @@ export function groupCardsByZone(cards: DeckCard[]): Record<Zone, DeckCard[]> {
     comandante: [],
     comandanteParceiro: [],
     mainDeck: [],
+    sideboard: [],
     maybeboard: [],
   };
   for (const card of cards) {

@@ -388,7 +388,7 @@ describe("useDeck.addCard (card-search: user adds a search result to a chosen zo
 });
 
 describe("useDeck save (ligamagic-deck-save)", () => {
-  const captured = (id: string, name: string, zone: "comandante" | "mainDeck" | "maybeboard", extra = {}) => ({
+  const captured = (id: string, name: string, zone: "comandante" | "mainDeck" | "sideboard" | "maybeboard", extra = {}) => ({
     id, name, quantity: 1, zone, pageLowestPrice: 2, pageImageUrl: undefined, pageManaCostSymbols: undefined, pageNamePt: undefined, ...extra,
   });
 
@@ -412,7 +412,7 @@ describe("useDeck save (ligamagic-deck-save)", () => {
       cards: [
         captured("c1", "Xyris, the Writhing Storm", "comandante"),
         captured("c2", "Sol Ring", "mainDeck"),
-        captured("c3", "Ponder", "maybeboard", { fromSideboard: true }),
+        captured("c3", "Ponder", "sideboard"),
         captured("c4", "Rhystic Study", "maybeboard"),
         captured("c5", "Forest", "mainDeck", { quantity: 10 }),
       ],
@@ -505,7 +505,7 @@ describe("useDeck save (ligamagic-deck-save)", () => {
       { ...captured("c1", "Xyris, the Writhing Storm", "comandante"), enrichment: undefined, enrichmentStatus: "pending" },
       { ...captured("added-3", "Brainstorm", "mainDeck"), enrichment: undefined, enrichmentStatus: "pending" },
       { ...captured("c2", "Sol Ring", "mainDeck"), enrichment: undefined, enrichmentStatus: "pending" },
-      { ...captured("c3", "Ponder", "maybeboard", { fromSideboard: true }), enrichment: undefined, enrichmentStatus: "pending" },
+      { ...captured("c3", "Ponder", "sideboard"), enrichment: undefined, enrichmentStatus: "pending" },
       { ...captured("c5", "Forest", "mainDeck", { quantity: 10 }), enrichment: undefined, enrichmentStatus: "pending" },
     ];
     storage.setItem("cmd500:pendingSave:42", JSON.stringify({

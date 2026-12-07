@@ -22,10 +22,10 @@ describe("parseDeckPage (tasks 3.1, 3.3)", () => {
     expect(result.status).toBe("ok");
   });
 
-  it("covers all four zones", () => {
+  it("covers all five zones", () => {
     if (result.status !== "ok") throw new Error("expected ok");
     const zones = new Set(result.cards.map((c) => c.zone));
-    expect(zones).toEqual(new Set(["comandante", "comandanteParceiro", "mainDeck", "maybeboard"]));
+    expect(zones).toEqual(new Set(["comandante", "comandanteParceiro", "mainDeck", "sideboard", "maybeboard"]));
   });
 
   it("assigns the commander to the comandante zone with its English name and lowest price", () => {
@@ -71,22 +71,16 @@ describe("parseDeckPage (tasks 3.1, 3.3)", () => {
     expect(result.cards.some((c) => c.zone === "mainDeck")).toBe(true);
   });
 
-  it("folds cards under a Sideboard header into the maybeboard zone", () => {
+  it("captures cards under a Sideboard header, subheaders included, into the Sideboard zone", () => {
     if (result.status !== "ok") throw new Error("expected ok");
-    const card = byName(result.cards, "Chalice of the Void");
-    expect(card).toMatchObject({ zone: "maybeboard", pageLowestPrice: 92.25 });
+    expect(byName(result.cards, "Chalice of the Void")).toMatchObject({ zone: "sideboard", pageLowestPrice: 92.25 });
+    expect(byName(result.cards, "Ponder")).toMatchObject({ zone: "sideboard" });
   });
 
-  it("marks cards under a Sideboard header, subheaders included, as coming from LigaMagic's Sideboard (Sideboard origin is recorded)", () => {
+  it("keeps LigaMagic's own maybeboard cards out of the Sideboard zone", () => {
     if (result.status !== "ok") throw new Error("expected ok");
-    expect(byName(result.cards, "Chalice of the Void")).toMatchObject({ zone: "maybeboard", fromSideboard: true });
-    expect(byName(result.cards, "Ponder")).toMatchObject({ zone: "maybeboard", fromSideboard: true });
-  });
-
-  it("does not mark LigaMagic's own maybeboard cards, or any other zone, as Sideboard origin", () => {
-    if (result.status !== "ok") throw new Error("expected ok");
-    expect(byName(result.cards, "Rhystic Study")?.fromSideboard).toBeUndefined();
-    expect(result.cards.filter((c) => c.fromSideboard).map((c) => c.name).sort()).toEqual([
+    expect(byName(result.cards, "Rhystic Study")?.zone).toBe("maybeboard");
+    expect(result.cards.filter((c) => c.zone === "sideboard").map((c) => c.name).sort()).toEqual([
       "Chalice of the Void",
       "Ponder",
     ]);

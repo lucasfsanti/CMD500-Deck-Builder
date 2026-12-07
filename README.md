@@ -65,18 +65,18 @@ flowchart LR
 ## ✨ O que ele adiciona ao seu deck do LigaMagic
 
 - 💰 **Orçamento ao vivo nos formatos com teto** (Commander 10, 250, 300 e
-  500, Duel Commander 500): soma o menor preço do Deck Principal e do
-  Comandante Parceiro (excluindo o comandante principal, o Maybeboard e
-  terrenos básicos) contra o teto do formato. Os outros formatos não têm
-  orçamento.
+  500, Duel Commander 500): soma o menor preço do Deck Principal, do
+  Comandante Parceiro e do Sideboard (excluindo o comandante principal, o
+  Maybeboard e terrenos básicos) contra o teto do formato. Os outros
+  formatos não têm orçamento.
 - ✅ **Verificação de legalidade no formato do deck**: Standard, Pioneer,
   Modern, Legacy, Vintage, Pauper, Commander, Brawl, Oathbreaker e os demais
   formatos que o Scryfall cobre usam a legalidade do Scryfall (sempre
   atualizada); Duel Commander 500 usa a lista do Duel Commander, mantida com
   curadoria própria. Formatos sem dados de legalidade (Livre, Sacola 50…)
   dizem que a legalidade não é verificada.
-- 🗂️ **Quatro zonas organizáveis** — Comandante, Comandante Parceiro, Deck
-  Principal, Maybeboard — com arrastar e soltar, ordem customizável e
+- 🗂️ **Cinco zonas organizáveis** — Comandante, Comandante Parceiro, Deck
+  Principal, Sideboard, Maybeboard — com arrastar e soltar, ordem customizável e
   zonas recolhíveis.
 - 👁️ **Duas visões**: Lista (compacta) e Visual (miniaturas com arte),
   agrupáveis por Tipo, Cor ou Custo de Mana. No estilo do Moxfield, a coluna

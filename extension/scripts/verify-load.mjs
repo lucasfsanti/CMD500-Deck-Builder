@@ -166,8 +166,8 @@ report.check("a fixed footer at the bottom with budget, card count and legality"
 report.check("card preview at Moxfield's 251×350", layout.preview?.w === 251 && layout.preview?.h === 350, JSON.stringify(layout.preview));
 report.check("charts in one card, beneath the preview", layout.chartsBelowPreview && layout.chartCards === 1);
 report.check(
-  "Main Deck then Maybeboard; Comandante and Companheiro are Main Deck's first groups",
-  layout.zones.join() === "mainDeck,maybeboard" && layout.firstGroup === "comandante" && layout.groups.join() === "comandante,comandanteParceiro",
+  "Main Deck, Sideboard, then Maybeboard; Comandante and Companheiro are Main Deck's first groups",
+  layout.zones.join() === "mainDeck,sideboard,maybeboard" && layout.firstGroup === "comandante" && layout.groups.join() === "comandante,comandanteParceiro",
 );
 report.check("List view fills the card's width with columns", layout.columns >= 3 && layout.emptyRight < 360, `${layout.columns} columns, ${layout.emptyRight}px empty`);
 report.check("a ⋮ menu button visible on every row without hovering", layout.menuButtons);
@@ -201,7 +201,7 @@ const menuItems = await deck.getByRole("menuitem").allTextContents();
 report.check(
   "right-click opens the card menu with moves and removal",
   JSON.stringify(menuItems) ===
-    JSON.stringify(["Mover para Comandante", "Mover para Companheiro", "Mover para Maybeboard", "Excluir"]),
+    JSON.stringify(["Mover para Comandante", "Mover para Companheiro", "Mover para Sideboard", "Mover para Maybeboard", "Excluir"]),
   JSON.stringify(menuItems),
 );
 await deck.keyboard.press("Escape");

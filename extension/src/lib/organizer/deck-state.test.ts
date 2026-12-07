@@ -25,12 +25,10 @@ describe("moveCard (task 4.3)", () => {
     expect(result.cards.find((c) => c.id === "a")?.zone).toBe("mainDeck");
   });
 
-  it("carries a card's Sideboard origin through moves out of and back into Maybeboard", () => {
-    const cards: DeckCard[] = [{ ...card("a", "maybeboard"), fromSideboard: true }];
-    const toMain = moveCard(cards, "a", "mainDeck").cards;
-    expect(toMain[0]).toMatchObject({ zone: "mainDeck", fromSideboard: true });
-    const back = moveCard(toMain, "a", "maybeboard").cards;
-    expect(back[0]).toMatchObject({ zone: "maybeboard", fromSideboard: true });
+  it("moves a card between Sideboard and Maybeboard", () => {
+    const toMaybe = moveCard([card("a", "sideboard")], "a", "maybeboard").cards;
+    expect(toMaybe[0]?.zone).toBe("maybeboard");
+    expect(moveCard(toMaybe, "a", "sideboard").cards[0]?.zone).toBe("sideboard");
   });
 
   it("leaves the deck unchanged when the card id does not exist", () => {

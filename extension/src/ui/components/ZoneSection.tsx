@@ -52,7 +52,7 @@ function ChevronIcon({ collapsed }: { collapsed: boolean }) {
 
 export type ViewMode = "list" | "visual";
 
-// "Comandante" and "Maybeboard" are kept exactly as LigaMagic's own page
+// "Comandante", "Sideboard" and "Maybeboard" are kept exactly as LigaMagic's own page
 // shows them (see zone-labels.ts); "Main Deck" and "Companheiro" are this
 // app's own display labels (LigaMagic's page has no header for the former,
 // and the latter is shortened from LigaMagic's "Comandante Parceiro") — the
@@ -61,6 +61,7 @@ export const ZONE_LABELS: Record<Zone, string> = {
   comandante: "Comandante",
   comandanteParceiro: "Companheiro",
   mainDeck: "Main Deck",
+  sideboard: "Sideboard",
   maybeboard: "Maybeboard",
 };
 

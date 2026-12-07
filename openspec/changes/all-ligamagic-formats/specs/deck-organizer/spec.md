@@ -1,5 +1,18 @@
 # Spec Delta
 
+## MODIFIED Requirements
+
+### Requirement: Four deck zones
+The deck view SHALL organize cards into exactly five zones: Comandante, Comandante Parceiro, Main Deck, Sideboard and Maybeboard, matching LigaMagic's own deck fields. Sideboard and Maybeboard SHALL be separate zones, each with its own card in the deck list, Sideboard first, both below the Main Deck card, and each a move and drop target.
+
+#### Scenario: Captured deck has cards in all five zones
+- **WHEN** the captured decklist includes cards assigned to each of the five zones
+- **THEN** the deck view shows Comandante and Companheiro as Main Deck's first groups, then the Sideboard card, then the Maybeboard card, each showing only the cards assigned to it
+
+#### Scenario: User moves a card from Sideboard to Maybeboard
+- **WHEN** the user moves a Sideboard card to Maybeboard through its "Mover para…" menu
+- **THEN** the card shows in Maybeboard and no longer counts toward the budget
+
 ## ADDED Requirements
 
 ### Requirement: Singleton only in singleton formats

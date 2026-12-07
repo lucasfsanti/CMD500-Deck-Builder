@@ -114,15 +114,15 @@ describe("end-to-end: capture → organize → budget → legality (task 8.1)", 
   const captured = parseDeckPage(doc);
   const cards = enrich(captured);
 
-  it("captures all four zones with real card data", () => {
+  it("captures all five zones with real card data", () => {
     expect(captured.status).toBe("ok");
     const byZone = groupCardsByZone(cards);
     expect(byZone.comandante).toHaveLength(1);
     expect(byZone.comandanteParceiro).toHaveLength(1);
     expect(byZone.mainDeck.length).toBeGreaterThan(0);
-    // The fixture's two Sideboard-headed cards fold into Maybeboard
-    // alongside the card already under a Maybeboard header.
-    expect(byZone.maybeboard).toHaveLength(3);
+    // Sideboard and Maybeboard are separate zones, as on LigaMagic.
+    expect(byZone.sideboard).toHaveLength(2);
+    expect(byZone.maybeboard).toHaveLength(1);
   });
 
   it("organizes Main Deck cards by type/color/CMC", () => {

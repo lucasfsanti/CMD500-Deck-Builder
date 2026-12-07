@@ -45,7 +45,7 @@ describe("buildSaveLists (ligamagic-deck-save: saved lists match LigaMagic's zon
     card("Tymna the Weaver", "comandanteParceiro"),
     card("Sol Ring", "mainDeck"),
     card("Forest", "mainDeck", { quantity: 10 }),
-    card("Ponder", "maybeboard", { fromSideboard: true }),
+    card("Ponder", "sideboard"),
     card("Rhystic Study", "maybeboard"),
   ];
 

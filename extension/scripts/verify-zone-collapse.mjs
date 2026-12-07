@@ -9,9 +9,9 @@ await waitForDeckbuilder(page);
 
 // 1. Every zone starts expanded.
 const toggles = await page.locator(".c500-zone__toggle").evaluateAll((els) => els.map((el) => el.getAttribute("aria-expanded")));
-// Two zone cards: Main Deck (with Comandante and Companheiro as its first
-// groups) and Maybeboard.
-report.check("two zone toggles, all expanded", toggles.length === 2 && toggles.every((v) => v === "true"), toggles.join(","));
+// Three zone cards: Main Deck (with Comandante and Companheiro as its first
+// groups), Sideboard and Maybeboard.
+report.check("three zone toggles, all expanded", toggles.length === 3 && toggles.every((v) => v === "true"), toggles.join(","));
 
 // 2. Collapsing Main Deck hides its cards (the Comandante's too), keeps header and count.
 const mainDeck = page.locator(".c500-zone[data-zone='mainDeck']");

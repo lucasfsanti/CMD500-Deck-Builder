@@ -18,9 +18,9 @@ export interface SaveLists {
   partner: string;
   /** `txt_deck`: Main Deck. */
   main: string;
-  /** `txt_side`: Maybeboard cards captured from LigaMagic's Sideboard. */
+  /** `txt_side`: Sideboard. */
   side: string;
-  /** `txt_maybe`: the other Maybeboard cards. */
+  /** `txt_maybe`: Maybeboard. */
   maybe: string;
 }
 
@@ -57,8 +57,8 @@ export function buildSaveLists(cards: DeckCard[]): SaveLists {
     commander: byZone.comandante[0]?.name ?? "",
     partner: byZone.comandanteParceiro[0]?.name ?? "",
     main: lines(byZone.mainDeck),
-    side: lines(byZone.maybeboard.filter((c) => c.fromSideboard)),
-    maybe: lines(byZone.maybeboard.filter((c) => !c.fromSideboard)),
+    side: lines(byZone.sideboard),
+    maybe: lines(byZone.maybeboard),
   };
 }
 

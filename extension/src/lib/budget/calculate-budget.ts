@@ -13,13 +13,13 @@ export interface BudgetResult {
   cardsMissingPrice: DeckCard[];
 }
 
-const BUDGET_COUNTED_ZONES = new Set(["mainDeck", "comandanteParceiro"]);
+const BUDGET_COUNTED_ZONES = new Set(["mainDeck", "comandanteParceiro", "sideboard"]);
 
 /**
- * Whether a card counts toward a budget format's total at all: only
- * Main Deck and the partner commander (Comandante Parceiro) count — the
+ * Whether a card counts toward a budget format's total at all: Main Deck,
+ * the partner commander (Comandante Parceiro) and Sideboard count — the
  * primary Comandante stays free, and Maybeboard isn't part of the submitted
- * decklist at all. Basic lands never count, in either zone.
+ * decklist at all. Basic lands never count, in any zone.
  */
 export function isBudgetCounted(card: DeckCard): boolean {
   return BUDGET_COUNTED_ZONES.has(card.zone) && !isBasicLand(card.name);
@@ -27,8 +27,8 @@ export function isBudgetCounted(card: DeckCard): boolean {
 
 /**
  * Computes the deck's budget total against its format's cap (R$500 for
- * Commander 500, R$250 for Commander 250…), per budget-tracking's spec: counts only Main Deck and Comandante Parceiro, excludes basic
- * lands, sums the lowest LigaMagic price across remaining cards, and flags
+ * Commander 500, R$250 for Commander 250…), per budget-tracking's spec: counts Main Deck, Comandante Parceiro and
+ * Sideboard, excludes basic lands, sums the lowest LigaMagic price across remaining cards, and flags
  * the total as incomplete rather than silently treating an unresolved price
  * as R$0.
  */

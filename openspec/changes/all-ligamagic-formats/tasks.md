@@ -21,3 +21,8 @@
 ## 5. Browser checks
 
 - [x] 5.1 Fixture harness: deck pages carry a format header (Commander 500 by default; `deckFormatHeader`, `withDeckFormat`). `verify-legality.mjs` also loads Modern (no gauges, legality checked, quantity controls) and Commander 10 (over its R$10 cap).
+## 6. Sideboard zone
+
+- [x] 6.1 `sideboard` zone in types, capture (`zone-labels`, parser fallback), save (`txt_side`), dirty check and `groupCardsByZone`; `fromSideboard` removed (Decision 5). Verify: `deck-page-parser.test.ts`, `save-handoff.test.ts`, `end-to-end.test.ts`, `verify-save.mjs`.
+- [x] 6.2 Budget counts Sideboard. Verify: `calculate-budget.test.ts`.
+- [x] 6.3 Sideboard card in the deck list, in "Mover para…" and card search. Verify: `DeckbuilderRoot.test.tsx`, `CardSearch.test.tsx`, `verify-load.mjs`, `verify-zone-collapse.mjs`.

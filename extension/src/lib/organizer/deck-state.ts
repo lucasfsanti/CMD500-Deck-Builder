@@ -96,7 +96,7 @@ export function setCardPrice(cards: DeckCard[], cardId: string, price: number | 
 
 /**
  * Whether the working copy differs from the last capture (design Decision 8):
- * both compared as multisets of (name, zone, fromSideboard) with summed
+ * both compared as multisets of (name, zone) with summed
  * quantities. Order, enrichment and prices don't count.
  */
 export function isDeckDirty(baseline: DeckCard[], cards: DeckCard[]): boolean {
@@ -104,7 +104,7 @@ export function isDeckDirty(baseline: DeckCard[], cards: DeckCard[]): boolean {
     const counts = new Map<string, number>();
     for (const c of list) {
       if (c.quantity <= 0) continue;
-      const key = `${c.name.trim().toLowerCase()}|${c.zone}|${c.fromSideboard ? 1 : 0}`;
+      const key = `${c.name.trim().toLowerCase()}|${c.zone}`;
       counts.set(key, (counts.get(key) ?? 0) + c.quantity);
     }
     return counts;

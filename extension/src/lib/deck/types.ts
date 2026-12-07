@@ -1,4 +1,4 @@
-export const ZONES = ["comandante", "comandanteParceiro", "mainDeck", "maybeboard"] as const;
+export const ZONES = ["comandante", "comandanteParceiro", "mainDeck", "sideboard", "maybeboard"] as const;
 
 export type Zone = (typeof ZONES)[number];
 
@@ -25,12 +25,6 @@ export interface CapturedCard {
   pageManaCostSymbols: string[] | undefined;
   /** LigaMagic's own Portuguese display name for this card, captured from the page's link text. Undefined only if the page's markup could not be parsed at all. */
   pageNamePt: string | undefined;
-  /**
-   * Set when the card was captured from under LigaMagic's Sideboard header.
-   * The deckbuilder folds Sideboard into Maybeboard, so this is what lets a
-   * save return the card to LigaMagic's Sideboard. Absent otherwise.
-   */
-  fromSideboard?: true;
 }
 
 export type CardLayout =
