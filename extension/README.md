@@ -29,6 +29,7 @@ Uma extensão de navegador que adiciona controle de orçamento e verificação d
 - 🔤 Mostra o custo de mana de cada carta com os ícones oficiais do LigaMagic na visão em Lista, inclusive por face em cartas de dois lados ou custo dividido.
 - 🔎 Oferece um só filtro de nome para todas as zonas, sem afetar orçamento, contagem de cartas, legalidade ou gráficos.
 - ➕ A busca de cartas mostra, em cada resultado, o custo de mana da carta (do Scryfall, numa só consulta por busca) e quantas cópias o deck já tem em cada zona.
+- 💾 "Salvar" grava o deck no LigaMagic pelo editor do próprio LigaMagic, carregado num frame invisível da página do deck: a validação e o envio são os do LigaMagic, e a aba não sai do deck. Se ele recusar o deck, a mensagem dele e as linhas que ele marcou como inválidas aparecem no deckbuilder, com as cartas correspondentes marcadas; se o editor não puder ser usado em segundo plano, "Abrir no editor do LigaMagic" salva pelo editor visível. Busca e "Salvar" só aparecem nos decks do próprio usuário.
 - 🌐 Alterna o nome exibido de cada carta entre inglês e português (LigaMagic) via um toggle na barra do deck.
 - 🎨 Usa a identidade visual do LigaMagic (cores, fonte Open Sans e componentes), para não destoar do site.
 
