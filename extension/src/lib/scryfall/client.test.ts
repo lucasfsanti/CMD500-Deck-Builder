@@ -104,6 +104,7 @@ describe("ScryfallClient.lookupCard", () => {
         cmc: 1,
         layout: "normal",
         legalInCommander: true,
+        legalities: { commander: "legal" },
         scryfallId: "abc-123",
         imageUrl: "https://cards.scryfall.io/normal/sol-ring.jpg",
       },
@@ -160,6 +161,24 @@ describe("ScryfallClient.lookupCard", () => {
     const result = await client.lookupCard("Sol Ring");
 
     expect(result.status === "ok" && result.card.faceManaCosts).toBeUndefined();
+  });
+
+  it("resolves a single-faced card's own manaCost, for cards added through search", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({ ...solRing, mana_cost: "{1}" }));
+    const client = new ScryfallClient({ fetchImpl });
+
+    const result = await client.lookupCard("Sol Ring");
+
+    expect(result.status === "ok" && result.card.manaCost).toEqual(["1"]);
+  });
+
+  it("leaves manaCost out for a card without a top-level cost", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse(solRing));
+    const client = new ScryfallClient({ fetchImpl });
+
+    const result = await client.lookupCard("Sol Ring");
+
+    expect(result.status === "ok" && "manaCost" in result.card).toBe(false);
   });
 
   it("returns not-found for a name with no Scryfall match, even after fuzzy matching (task 1.4)", async () => {

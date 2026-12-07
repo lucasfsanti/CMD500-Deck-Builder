@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveDropZone, resolveDragOutcome } from "./resolve-drop";
+import { dropFeedback, isInsertAfter, resolveDropZone, resolveDragOutcome } from "./resolve-drop";
 import type { DeckCard } from "../deck/types";
 
 describe("resolveDropZone (verification finding #4a: drop outside any zone)", () => {
@@ -60,8 +60,8 @@ describe("resolveDragOutcome (custom-group-order)", () => {
     expect(outcome).toEqual({ kind: "noop" });
   });
 
-  it("resolves a drop onto a card in a different zone as a plain zone move (append semantics)", () => {
-    const cards = [card("a", "Creature", "maybeboard"), card("b", "Creature", "mainDeck")];
+  it("resolves a drop onto a card of another group in a different zone as a plain zone move", () => {
+    const cards = [card("a", "Sorcery", "maybeboard"), card("b", "Creature", "mainDeck")];
     const outcome = resolveDragOutcome({ active: { id: "a" }, over: { id: "b" } }, cards, "type", "cmc", "en");
     expect(outcome).toEqual({ kind: "move", cardId: "a", toZone: "mainDeck" });
   });
@@ -102,5 +102,87 @@ describe("resolveDragOutcome (custom-group-order)", () => {
     expect(
       resolveDragOutcome({ active: { id: "missing" }, over: { id: "a" } }, cards, "type", "cmc", "en"),
     ).toEqual({ kind: "noop" });
+  });
+});
+
+describe("dropFeedback (mid-drag feedback over a card)", () => {
+  const elf = card("elf", "Creature — Elf");
+  const bird = card("bird", "Creature — Bird");
+  const bolt = card("bolt", "Instant");
+  const maybe = card("maybe", "Sorcery", "maybeboard");
+  const commander = card("cmd", "Legendary Creature — Leviathan", "comandante");
+
+  it("a card of another zone: the dragged card would move into that zone", () => {
+    expect(dropFeedback(elf, maybe, "type")).toEqual({ kind: "move", toZone: "maybeboard" });
+    expect(dropFeedback(elf, commander, "type")).toEqual({ kind: "move", toZone: "comandante" });
+  });
+
+  it("a card of another group in the same zone: blocked, naming that group", () => {
+    expect(dropFeedback(elf, bolt, "type")).toEqual({ kind: "blocked", zone: "mainDeck", groupKey: "Instant" });
+  });
+
+  it("a card of the same group, the card itself, or nothing: no extra feedback", () => {
+    expect(dropFeedback(elf, bird, "type")).toEqual({ kind: "none" });
+    expect(dropFeedback(elf, elf, "type")).toEqual({ kind: "none" });
+    expect(dropFeedback(elf, undefined, "type")).toEqual({ kind: "none" });
+    expect(dropFeedback(undefined, bolt, "type")).toEqual({ kind: "none" });
+  });
+
+  it("follows the grouping axis: by mana value, a creature and an instant of equal CMC share a group", () => {
+    expect(dropFeedback(elf, bolt, "cmc")).toEqual({ kind: "none" });
+  });
+});
+
+describe("a card dropped on its own group in another zone lands at the gap", () => {
+  const a = card("a", "Creature — Elf", "mainDeck", 1);
+  const b = card("b", "Creature — Bird", "mainDeck", 2);
+  const c = card("c", "Creature — Wolf", "mainDeck", 3);
+  const bolt = card("bolt", "Instant", "mainDeck", 1);
+  const maybeElf = card("maybeElf", "Creature — Elf", "maybeboard", 5);
+  const maybeSpell = card("maybeSpell", "Sorcery", "maybeboard", 1);
+  const deck = [a, b, c, bolt, maybeElf, maybeSpell];
+  const drop = (from: string, onto: string, after = false) =>
+    resolveDragOutcome({ active: { id: from }, over: { id: onto } }, deck, "type", "cmc", "en", after);
+
+  it("before the card it is over", () => {
+    expect(drop("maybeElf", "b")).toEqual({
+      kind: "move",
+      cardId: "maybeElf",
+      toZone: "mainDeck",
+      place: { groupingAxis: "type", groupKey: "Creature", orderedCardIds: ["a", "maybeElf", "b", "c"] },
+    });
+  });
+
+  it("after it, when past its middle", () => {
+    expect(drop("maybeElf", "c", true)).toMatchObject({ place: { orderedCardIds: ["a", "b", "c", "maybeElf"] } });
+  });
+
+  it("another group there: a plain move, sorted into its own group", () => {
+    expect(drop("maybeSpell", "a")).toEqual({ kind: "move", cardId: "maybeSpell", toZone: "mainDeck" });
+  });
+
+  it("onto the Comandante: a plain move (a one-card zone)", () => {
+    const commander = card("cmd", "Legendary Creature — Elf", "comandante");
+    expect(
+      resolveDragOutcome({ active: { id: "maybeElf" }, over: { id: "cmd" } }, [...deck, commander], "type", "cmc", "en"),
+    ).toEqual({ kind: "move", cardId: "maybeElf", toZone: "comandante" });
+  });
+
+  it("the preview opens the gap at the same place", () => {
+    expect(dropFeedback(maybeElf, b, "type")).toEqual({ kind: "move", toZone: "mainDeck", gap: { cardId: "b", after: false } });
+    expect(dropFeedback(maybeElf, c, "type", true)).toEqual({ kind: "move", toZone: "mainDeck", gap: { cardId: "c", after: true } });
+    expect(dropFeedback(maybeSpell, a, "type")).toEqual({ kind: "move", toZone: "mainDeck" });
+  });
+});
+
+describe("isInsertAfter", () => {
+  const over = { top: 100, left: 100, width: 200, height: 30 };
+  it("List view: below the middle of the target is after", () => {
+    expect(isInsertAfter({ top: 110, left: 100, width: 200, height: 30 }, over, false)).toBe(true);
+    expect(isInsertAfter({ top: 90, left: 100, width: 200, height: 30 }, over, false)).toBe(false);
+  });
+  it("Visual view: right of the middle is after", () => {
+    expect(isInsertAfter({ top: 100, left: 150, width: 200, height: 30 }, over, true)).toBe(true);
+    expect(isInsertAfter(null, over, true)).toBe(false);
   });
 });

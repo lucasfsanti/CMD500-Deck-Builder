@@ -10,26 +10,28 @@
 
 </div>
 
-Uma extensão de navegador que adiciona controle de orçamento e verificação de legalidade de formato às páginas de deck do LigaMagic, para os formatos brasileiros Commander 500 e Commander 500 Duel.
+Uma extensão de navegador que adiciona controle de orçamento e verificação de legalidade de formato às páginas de deck do LigaMagic, para qualquer formato que o LigaMagic oferece: legalidade no formato do deck, orçamento nos formatos com teto (Commander 10, 250, 300 e 500, Duel Commander 500) e tamanho do deck nos formatos com comandante.
 
 > Documentação voltada a instalação e desenvolvimento. Para a visão geral do produto e casos de uso, veja o [README principal](../README.md).
 
 ## ✨ O que ela faz
 
-- 🔍 Lê a página de deck do LigaMagic aberta no momento diretamente do HTML dela (sem precisar de conta ou acesso à API do LigaMagic) — comandante(s), deck principal, e maybeboard, o preço mais baixo listado de cada carta, e a arte de cada carta (o próprio LigaMagic já embute isso na página para seu recurso de pré-visualização ao passar o mouse).
-- 🗂️ Abre o montador de decks em sua própria aba do navegador (clique no ícone da extensão na barra de ferramentas em uma página de deck do LigaMagic) em vez de uma sobreposição apertada na própria página, para haver espaço para trabalhar no deck.
-- 🔮 Enriquece as cartas capturadas com dados de tipo/cor/CMC e legalidade no Commander 500 chamando diretamente a [API pública do Scryfall](https://scryfall.com/docs/api) pelo navegador (em lote, não uma requisição por carta) — nenhum backend nosso envolvido. A arte das cartas vem da própria página do LigaMagic, então a visão Visual continua mostrando arte de verdade mesmo se o Scryfall estiver inacessível.
+- 🔍 Lê a página de deck do LigaMagic aberta no momento diretamente do HTML dela (sem precisar de conta ou acesso à API do LigaMagic) — comandante(s), deck principal, sideboard e maybeboard, o preço mais baixo listado de cada carta, e a arte de cada carta (o próprio LigaMagic já embute isso na página para seu recurso de pré-visualização ao passar o mouse).
+- 🗂️ Mostra o montador de decks no lugar do conteúdo da página de deck do LigaMagic (`?view=dks/deck`; a lista de decks `?view=dks/decks` e as coleções ficam intocadas), logo abaixo da barra superior do próprio LigaMagic (que continua funcionando), sem nenhum clique na barra de ferramentas. O menu ☰ do deck traz as opções originais do LigaMagic. "Ver página original" volta à página do LigaMagic e o botão flutuante "Deckbuilder Enhancer" retorna ao montador sem perder edições; a escolha fica lembrada.
+- 🔮 Enriquece as cartas capturadas com dados de tipo/cor/CMC e a legalidade em cada formato chamando diretamente a [API pública do Scryfall](https://scryfall.com/docs/api) pelo navegador (em lote, não uma requisição por carta) — nenhum backend nosso envolvido. A arte das cartas vem da própria página do LigaMagic, então a visão Visual continua mostrando arte de verdade mesmo se o Scryfall estiver inacessível.
 - 👁️ Oferece tanto uma visão em Lista (linhas compactas) quanto uma visão Visual (miniaturas com a arte das cartas) para cada zona, com um eixo de agrupamento selecionável (Tipo, Cor ou Custo de Mana).
 - 📊 Mostra gráficos da curva de mana, distribuição de cor e distribuição de tipo do Deck Principal, recalculados ao vivo conforme você edita o deck.
-- 💰 Calcula o orçamento do deck no Commander 500 (menor preço somando o Deck Principal e o comandante parceiro, excluindo o comandante principal, o Maybeboard e terrenos básicos) contra o teto de R$500, com feedback visual ao vivo.
-- ⚠️ Mostra, ao vivo, um aviso visual quando o deck ultrapassa o limite de 99 cartas do Commander, contado nas mesmas zonas do orçamento (Deck Principal e Comandante Parceiro).
-- ✅ Verifica cada carta contra a lista de banidos do formato ativo: Commander 500 lê os dados de legalidade do próprio Commander do Scryfall ao vivo; Commander 500 Duel lê um conjunto de dados empacotado com a extensão (com curadoria a partir do [duelcommander.org](https://www.duelcommander.org/banlist/), já que esse formato não tem API pública).
-- 🖱️ Permite arrastar cartas entre zonas — com uma cópia semitransparente da carta acompanhando o cursor durante o arraste —, reordenar cartas dentro da própria zona, editar quantidades e preços, remover qualquer carta com um clique (exceto o Comandante principal, que só sai sendo arrastado para outra zona), ver uma pré-visualização da arte ao passar o mouse sobre uma carta na visão em Lista, e exportar o deck como texto simples — tanto no formato exato que o próprio importador/exportador do LigaMagic usa, quanto em uma versão legível por humanos com rótulos de zona.
+- 💰 Nos formatos com teto (Commander 10, 250, 300 e 500, Duel Commander 500), calcula o orçamento do deck (menor preço somando o Deck Principal, o comandante parceiro e o Sideboard, excluindo o comandante principal, o Maybeboard e terrenos básicos) contra o teto do formato, com feedback visual ao vivo. Nos outros formatos, o rodapé mostra o valor total do deck (comandantes, Deck Principal e Sideboard, sem o Maybeboard) sem validá-lo.
+- ⚠️ Nos formatos com comandante, mostra, ao vivo, um aviso visual quando o deck ultrapassa o tamanho do formato (99 no Commander, 59 no Brawl e no Oathbreaker, 49 no Tiny Leaders, sem contar o comandante principal), contado no Deck Principal e no Comandante Parceiro. Nos outros formatos, o rodapé mostra o total de cartas do deck (comandantes e Deck Principal) sem validá-lo. Nos formatos singleton cada carta não básica tem uma cópia; nos outros, a quantidade do LigaMagic é mantida e editável. As regras de cada formato ficam em `src/lib/format/formats.ts`.
+- ✅ Verifica cada carta contra a lista de banidos do formato com que o deck está salvo no LigaMagic: os formatos que o Scryfall cobre (Standard, Pioneer, Modern, Legacy, Vintage, Pauper, Commander e suas versões de orçamento, Duel Commander, Brawl, Oathbreaker…) leem a legalidade do Scryfall ao vivo; Duel Commander 500 lê um conjunto de dados empacotado com a extensão (com curadoria a partir do [duelcommander.org](https://www.duelcommander.org/banlist/), já que esse formato não tem API pública).
+- 🖱️ Permite arrastar cartas entre zonas — com uma cópia semitransparente da carta acompanhando o cursor durante o arraste —, reordenar cartas dentro da própria zona, editar quantidades e preços, mover ou excluir uma carta pelo menu que abre no botão "⋮" de cada carta ou no clique direito (o Comandante principal não tem "Excluir": ele sai sendo movido para outra zona). No estilo do Moxfield, a coluna lateral mostra em 251×350 a carta sob o mouse (o Comandante até você passar o mouse em outra), com os gráficos abaixo; Comandante e Companheiro são os primeiros grupos do Main Deck (só aparecem quando têm carta; uma zona vazia é preenchida pelo "Mover para…" do clique direito), e o Sideboard e o Maybeboard vêm logo abaixo, como zonas separadas (como no LigaMagic); os grupos se distribuem em colunas que ocupam toda a largura. Nome do deck, busca e "Salvar" ficam numa barra fixa no topo; filtro e controles de visualização logo abaixo dela; orçamento, contagem, legalidade e "Ver página original" num rodapé fixo. Para exportar, use "Exportar" no menu ☰ do deck, que é o do próprio LigaMagic.
 - 🔀 Ordena cada zona por Valor de Mana, Nome, Cor ou Preço, independentemente do eixo de agrupamento (Tipo/Cor/Custo de Mana).
 - 🔤 Mostra o custo de mana de cada carta com os ícones oficiais do LigaMagic na visão em Lista, inclusive por face em cartas de dois lados ou custo dividido.
-- 🔎 Oferece um filtro de nome independente para Deck Principal e Maybeboard, sem afetar orçamento, contagem de cartas ou legalidade.
-- 🌐 Alterna o nome exibido de cada carta entre inglês e português (LigaMagic) via um toggle no cabeçalho — a exportação sempre usa o nome canônico em inglês, independentemente do toggle.
-- 🌗 Alterna entre tema claro e escuro via um toggle no cabeçalho, seguindo a preferência do sistema por padrão e lembrando a escolha manual entre sessões.
+- 🔎 Oferece um só filtro de nome para todas as zonas, sem afetar orçamento, contagem de cartas, legalidade ou gráficos.
+- ➕ A busca de cartas mostra, em cada resultado, o custo de mana da carta (do Scryfall, numa só consulta por busca) e quantas cópias o deck já tem em cada zona.
+- 💾 "Salvar" grava o deck no LigaMagic pelo editor do próprio LigaMagic, carregado num frame invisível da página do deck: a validação e o envio são os do LigaMagic, e a aba não sai do deck. Se ele recusar o deck, a mensagem dele e as linhas que ele marcou como inválidas aparecem no deckbuilder, com as cartas correspondentes marcadas; se o editor não puder ser usado em segundo plano, "Abrir no editor do LigaMagic" salva pelo editor visível. Busca e "Salvar" só aparecem nos decks do próprio usuário.
+- 🌐 Alterna o nome exibido de cada carta entre inglês e português (LigaMagic) via um toggle na barra do deck.
+- 🎨 Usa a identidade visual do LigaMagic (cores, fonte Open Sans e componentes), para não destoar do site.
 
 ## 📋 Requisitos
 
@@ -43,7 +45,7 @@ npm install
 npm run build
 ```
 
-Isso gera `dist/`, contendo a extensão descompactada (`manifest.json`, `background.js`, `content.js`, `tab.html`/`tab.js`, ícones).
+Isso gera `dist/`, contendo a extensão descompactada (`manifest.json`, `background.js`, `content.js`, `ui.js`, ícones).
 
 ## 🧩 Carregando a extensão no Chrome
 
@@ -51,7 +53,7 @@ Isso gera `dist/`, contendo a extensão descompactada (`manifest.json`, `backgro
 2. Abra `chrome://extensions`.
 3. Ative o "Modo de desenvolvedor" (canto superior direito).
 4. Clique em "Carregar sem compactação" e selecione o diretório `dist/` deste projeto.
-5. Abra uma página de deck do LigaMagic (`https://www.ligamagic.com.br/?view=dks/deck&id=<n>`) ou de coleção, e então clique no ícone da extensão na barra de ferramentas — o montador de decks abre em sua própria aba. Clicar no ícone novamente enquanto essa aba ainda está aberta apenas foca nela em vez de abrir uma duplicata; se você fechar a aba de origem do LigaMagic, a aba de visualização continua mostrando seu último estado conhecido com um indicador de "não sincronizado".
+5. Abra uma página de deck do LigaMagic (`https://www.ligamagic.com.br/?view=dks/deck&id=<n>`) — o montador de decks aparece no lugar do conteúdo da página, abaixo da barra do LigaMagic. Use "Ver página original" para ver a página do LigaMagic e o botão flutuante "Deckbuilder Enhancer" para voltar. Cada aba mostra apenas o deck da sua própria página.
 
 Rode `npm run build` novamente após qualquer mudança no código-fonte e clique no ícone de recarregar no card da extensão em `chrome://extensions` para aplicá-la.
 
@@ -67,25 +69,27 @@ Os testes são de nível unitário/componente (Vitest + jsdom) e rodam contra fi
 
 ## 🕵️ Verificação manual no navegador
 
-`scripts/verify-*.mjs` são scripts Playwright independentes usados durante o desenvolvimento para checar a extensão contra o **site real do LigaMagic, ao vivo**: carregamento da extensão, arrastar e soltar, exibição de orçamento/legalidade, exportação, e a visão em aba disparada pelo ícone da barra de ferramentas. Eles não fazem parte do `npm test` e não são necessários para o desenvolvimento normal, mas são úteis ao mudar qualquer coisa que toque em leitura de DOM, chamadas ao Scryfall, ou a UI.
+`scripts/verify-*.mjs` são scripts Playwright independentes usados durante o desenvolvimento para checar a extensão num navegador de verdade: carregamento, o deckbuilder exibido sobre a página, arrastar e soltar, recolher zonas, filtro, orçamento/legalidade, exportação, busca de cartas e salvamento no LigaMagic. Eles servem páginas do LigaMagic a partir das fixtures (`test/fixtures/` e o deck de exemplo gerado em `scripts/lib/fixture-harness.mjs`), sem acessar o site ao vivo, e conduzem o deckbuilder dentro do shadow root `commander-500-deckbuilder-root`. Cada script imprime `PASS`/`FAIL` por verificação e sai com código 1 se algo falhar. Eles não fazem parte do `npm test`, mas são úteis ao mudar qualquer coisa que toque em leitura de DOM, chamadas ao Scryfall, ou a UI.
 
-Para usá-los, o Playwright precisa estar presente (deliberadamente não é uma dependência permanente, já que ele empacota um download completo do Chromium):
+Para usá-los, o Playwright precisa estar presente (deliberadamente não é uma dependência permanente). Os scripts rodam no Microsoft Edge instalado, num perfil temporário: o Google Chrome de marca ignora `--load-extension`. Use `C500_CHANNEL` para outro navegador (por exemplo `chromium`, depois de `npx playwright install chromium`) e `C500_HEADLESS=1` para rodar sem janela.
 
 ```bash
 npm install --no-save playwright
-npx playwright install chromium   # apenas na primeira vez
-node scripts/verify-load.mjs      # carregamento + relay de captura + controle de ativação (nenhuma sobreposição é injetada)
+npm run build                     # os scripts carregam dist/
+node scripts/verify-load.mjs      # carregamento, barra e menu do LigaMagic por cima, menu ☰ do deck, layout no estilo Moxfield, ativação só em `dks/deck` (nada em `dks/decks`, coleção ou outras páginas)
+node scripts/verify-in-page-lifecycle.mjs  # duas abas com decks diferentes, "Ver página original" e volta, escolha lembrada
 node scripts/verify-drag.mjs      # um arraste real com o ponteiro entre zonas
-node scripts/verify-legality.mjs  # troca de formato + resumo de legalidade
-node scripts/verify-export.mjs    # ambos os formatos de exportação via área de transferência
-node scripts/verify-tab-view.mjs  # visão em aba pelo ícone da barra de ferramentas: captura via relay, arte na visão Visual, renderização de gráficos
-node scripts/verify-tab-view-lifecycle.mjs  # fechar a aba de origem mostra o indicador de "não sincronizado"
-node scripts/verify-bugfixes.mjs  # escopo do orçamento, volume de enriquecimento em lote, legalidade, cobertura de arte, eixos de agrupamento
+node scripts/verify-drag-scroll.mjs   # arrastar e rolar a página no meio: o destaque e a soltura seguem o ponteiro
+node scripts/verify-zone-collapse.mjs      # recolher/expandir zonas, soltar numa zona recolhida
+node scripts/verify-header-and-gap-preview.mjs  # cabeçalho das zonas e prévia de espaço ao arrastar
+node scripts/verify-mana-cost-and-filter.mjs    # ícones de custo de mana e filtro universal
+node scripts/verify-legality.mjs  # formato lido do deck + resumo de legalidade
+node scripts/verify-bugfixes.mjs  # escopo do orçamento, volume de enriquecimento em lote, legalidade, arte, eixos de agrupamento
+node scripts/verify-card-search.mjs  # busca e adição de carta com respostas simuladas do LigaMagic: preço, orçamento, desafio que bloqueia novas requisições
+node scripts/verify-save.mjs     # "Salvar": editor da fixture num frame escondido, POST interceptado, a aba fica no deck; um salvamento recusado com a mensagem e a linha marcada no deckbuilder; e o "Abrir no editor do LigaMagic" com "Voltar ao CMD500"
 ```
 
-Nenhum dos dois scripts de visão em aba consegue clicar em um ícone real da barra de ferramentas do Chrome — é UI nativa do navegador, fora do DOM de qualquer página, e (confirmado ao construir isso) nem sequer alcançável por um atalho de teclado vinculado, já que o Chrome despacha os atalhos de comando da extensão no nível do *browser chrome* (a camada de interface do próprio navegador — barra de ferramentas, abas, endereço —, não a página nem o app "Google Chrome" em si), abaixo de qualquer coisa que a automação via CDP consiga injetar. Ambos os scripts, em vez disso, perguntam ao service worker de background o id da aba de origem e navegam diretamente para a URL `tab.html?sourceTabId=…&deckId=…` que um clique abriria, exercitando a mesma página de aba contra dados reais retransmitidos. A própria fiação de "o clique despacha uma aba" (incluindo o ramo de "focar a aba de visualização existente em vez de abrir uma duplicata") é coberta pelos testes unitários do `service-worker.test.ts`. Fechar a aba de origem, por outro lado, não precisa de nenhum clique simulado — `verify-tab-view-lifecycle.mjs` fecha uma página real do Playwright, o que dispara um `chrome.tabs.onRemoved` genuíno, e confirma que a aba de visualização mostra seu último estado conhecido com o indicador de "não sincronizado".
-
-Esses scripts acessam a API real do Scryfall para enriquecer as cartas do deck de exemplo. O enriquecimento é feito em lote (`ScryfallClient.lookupCards`, em `src/lib/scryfall/client.ts`) contra o endpoint `/cards/collection` do Scryfall — um deck de ~90 cartas resolve em um punhado de requisições, não uma por carta, bem dentro do limite de uso justo do Scryfall (menos de 10 requisições/segundo). Uma busca fuzzy por carta individual (`/cards/named?fuzzy=`) só roda como alternativa para o que a chamada em lote não conseguiu resolver diretamente, então raramente é exercitada na prática.
+Esses scripts ainda acessam a API real do Scryfall para enriquecer as cartas do deck de exemplo. O enriquecimento é feito em lote (`ScryfallClient.lookupCards`, em `src/lib/scryfall/client.ts`) contra o endpoint `/cards/collection` do Scryfall — um deck de ~90 cartas resolve em um punhado de requisições, não uma por carta, bem dentro do limite de uso justo do Scryfall (menos de 10 requisições/segundo). Uma busca fuzzy por carta individual (`/cards/named?fuzzy=`) só roda como alternativa para o que a chamada em lote não conseguiu resolver diretamente, então raramente é exercitada na prática.
 
 > [!NOTE]
 > Se você encontrar um 429 transitório iterando rápido demais, ele se resolve sozinho (veja a [documentação deles](https://scryfall.com/docs/api)) — não é sinal de um bug.
@@ -105,5 +109,4 @@ O Commander 500 (não-Duel) não precisa desse tipo de atualização — ele lê
 ## ⚠️ Lacunas conhecidas / suposições declaradas
 
 > [!WARNING]
-> - **A análise da página de coleção (`src/lib/capture/collection-page-parser.ts`) não foi verificada contra marcação real.** A página de coleção do LigaMagic exige uma conta autenticada, o que não estava disponível durante a construção disto. Ela foi modelada a partir das convenções de marcação confirmadas da página de deck, como melhor esforço; veja o comentário no topo do arquivo antes de confiar nela em produção.
 > - **Um backend e banco de dados hospedados pelo projeto propositalmente ainda não foram construídos** (veja "Decisions and Open Questions" em `design.md`) — isso troca cache centralizado e atualizações de lista de banidos independentes de versão por uma v1 mais simples, sem infraestrutura para rodar.

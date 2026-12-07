@@ -91,16 +91,14 @@ describe("CardVisualTile name-language toggle (card-name-language spec)", () => 
     expect(screen.getByAltText("Sol Ring")).not.toBeNull();
   });
 
-  it("shows the Portuguese name in artwork alt text, caption, and aria-labels when nameLanguage is pt", () => {
+  it("shows the Portuguese name in artwork alt text and aria-labels when nameLanguage is pt", () => {
     renderTile({
       card: card({ pageNamePt: "Anel Solar" }),
       nameLanguage: "pt",
-      size: "hero",
-      onRemove: () => {},
+      onContextMenu: () => {},
     });
     expect(screen.getByAltText("Anel Solar")).not.toBeNull();
-    expect(screen.getByLabelText("remover Anel Solar do deck")).not.toBeNull();
-    expect(screen.getByText("Anel Solar")).not.toBeNull();
+    expect(screen.getByLabelText("Ações para Anel Solar")).not.toBeNull();
   });
 
   it("falls back to the English name in Portuguese mode when pageNamePt is undefined", () => {
@@ -172,17 +170,17 @@ describe("CardVisualTile price edit (deck-organizer manual-price-edit)", () => {
   });
 });
 
-describe("CardVisualTile removal control", () => {
-  it("calls onRemove with the card's id when clicked", () => {
-    let removedId: string | undefined;
-    renderTile({ onRemove: (id) => (removedId = id) });
-    fireEvent.click(screen.getByLabelText("remover Sol Ring do deck"));
-    expect(removedId).toBe("a");
+describe("CardVisualTile menu button", () => {
+  it("opens the card's menu (the right-click one) for this card", () => {
+    const onContextMenu = vi.fn();
+    renderTile({ onContextMenu });
+    fireEvent.click(screen.getByLabelText("Ações para Sol Ring"));
+    expect(onContextMenu).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), expect.any(Number), expect.any(Number));
   });
 
-  it("does not render a removal control when onRemove is not provided", () => {
-    renderTile();
-    expect(screen.queryByLabelText("remover Sol Ring do deck")).toBeNull();
+  it("does not render a menu button when onContextMenu is not provided", () => {
+    renderTile({ onRemove: () => {} });
+    expect(screen.queryByLabelText("Ações para Sol Ring")).toBeNull();
   });
 
   it("stops the pointerdown from bubbling past it, so the tile's own drag-start listener never sees it", () => {
@@ -193,45 +191,30 @@ describe("CardVisualTile removal control", () => {
     render(
       <div onPointerDown={ancestorPointerDown}>
         <DndContext>
-          <CardVisualTile card={card()} onRemove={() => {}} />
+          <CardVisualTile card={card()} onContextMenu={() => {}} />
         </DndContext>
       </div>,
     );
 
-    fireEvent.pointerDown(screen.getByLabelText("remover Sol Ring do deck"));
+    fireEvent.pointerDown(screen.getByLabelText("Ações para Sol Ring"));
     expect(ancestorPointerDown).not.toHaveBeenCalled();
   });
 });
 
-describe("CardVisualTile color-identity rail (task 3.2)", () => {
-  it("colors the art tile's rail for a multicolor card's identity", () => {
+describe("CardVisualTile: no color-identity rail", () => {
+  it("draws no colored left edge", () => {
     const { container } = renderTile({ card: card({ enrichment: { ...card().enrichment!, colorIdentity: ["R", "G"] } }) });
-    const art = container.querySelector(".c500-tile__art") as HTMLElement;
-    expect(art.style.borderLeftColor).toBe("var(--c500-mana-gold)");
-  });
-
-  it("uses the neutral pending color while enrichment hasn't resolved", () => {
-    const { container } = renderTile({ card: card({ enrichment: undefined, enrichmentStatus: "pending" }) });
-    const art = container.querySelector(".c500-tile__art") as HTMLElement;
-    expect(art.style.borderLeftColor).toBe("var(--c500-line)");
+    const el = container.querySelector(".c500-tile__art") as HTMLElement;
+    expect(el.style.borderLeftColor).toBe("");
   });
 });
 
-describe("CardVisualTile hero size variant (task 5.1)", () => {
-  it("applies the hero modifier class", () => {
-    const { container } = renderTile({ size: "hero" });
-    expect(container.querySelector(".c500-tile--hero")).not.toBeNull();
-  });
-
-  it("still shows the placeholder when artwork is unresolved, at hero size", () => {
-    renderTile({ size: "hero", card: card({ enrichment: undefined, enrichmentStatus: "unavailable" }) });
-    expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getAllByText("Sol Ring").length).toBeGreaterThan(0);
-  });
-
-  it("shows a visible name caption at hero size (task 8.2)", () => {
-    const { container } = renderTile({ size: "hero" });
-    expect(container.querySelector(".c500-tile__caption")?.textContent).toBe("Sol Ring");
+describe("CardVisualTile hover (side preview)", () => {
+  it("reports the card when the pointer enters the tile", () => {
+    const onHover = vi.fn();
+    const { container } = renderTile({ onHover });
+    fireEvent.pointerEnter(container.querySelector(".c500-tile")!);
+    expect(onHover).toHaveBeenCalledWith(expect.objectContaining({ name: "Sol Ring" }));
   });
 });
 

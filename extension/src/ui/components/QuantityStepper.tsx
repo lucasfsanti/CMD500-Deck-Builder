@@ -10,8 +10,8 @@ export interface QuantityStepperProps {
 }
 
 /**
- * Shared add/remove/edit quantity control for basic lands in CardRow and
- * CardVisualTile, per deck-organizer's manual-quantity-edit requirement.
+ * Shared add/remove/edit quantity control in CardRow and CardVisualTile, for
+ * basic lands and, outside singleton formats, every card (all-ligamagic-formats), per deck-organizer's manual-quantity-edit requirement.
  * Reaching 0 — by the "−" button or by typing 0 directly — removes the card
  * entirely (the same path the dedicated removal control uses) instead of
  * leaving a visible 0-quantity row.

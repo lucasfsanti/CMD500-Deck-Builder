@@ -1,0 +1,226 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { MIN_SEARCH_CHARS, useCardSearch, type SearchFn } from "../../deckbuilder/use-card-search";
+import { normalizeSearchQuery, type CardSearchResult } from "../../lib/ligamagic/card-search";
+import type { RequestGate } from "../../lib/ligamagic/request-gate";
+import type { AddCardOutcome } from "../../lib/organizer/deck-state";
+import { ZONES, type DeckCard, type EnrichmentResult, type Zone } from "../../lib/deck/types";
+import { ManaCostIcons } from "./ManaCostIcons";
+import { ZONE_LABELS } from "./ZoneSection";
+
+export interface CardSearchProps {
+  /** Shows LigaMagic's page, so the user can resolve a challenge there. */
+  onShowOriginal(): void;
+  /** Adds a result to a zone; the outcome's kind drives the feedback line. */
+  onAdd?(result: CardSearchResult, zone: Zone): AddCardOutcome["kind"];
+  /** The page's shared blocked state, also used by price lookups. */
+  gate?: RequestGate;
+  /** Injected in tests; defaults to LigaMagic's search. */
+  search?: SearchFn;
+  /** The deck's cards, to show where a result already is and how many. */
+  deckCards?: DeckCard[];
+  /**
+   * Scryfall's batched card lookup (the background client's), for each
+   * result's mana cost. Without it, results show no cost.
+   */
+  lookupCards?(names: string[]): Promise<Record<string, EnrichmentResult>>;
+}
+
+/**
+ * The name to look a result up on Scryfall by: its English name without
+ * LigaMagic's variant suffix ("Counterspell (#7010)" → "Counterspell").
+ */
+export function scryfallLookupName(result: CardSearchResult): string {
+  return (result.nameSecondary ?? result.namePrimary).replace(/\s*\([^)]*\)\s*$/, "").trim();
+}
+
+/** A card's mana-cost symbol groups: one per face when faces have their own cost. */
+function costGroups(lookup: EnrichmentResult | undefined): string[][] | undefined {
+  if (lookup?.status !== "ok") return undefined;
+  const card = lookup.card;
+  return card.faceManaCosts ?? (card.manaCost ? [card.manaCost] : undefined);
+}
+
+const same = (a: string | undefined, b: string | undefined) =>
+  a !== undefined && b !== undefined && a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * How many copies of a search result the deck already holds, per zone, in
+ * zone order. Matched by name, the way adding it would be (the English name,
+ * or LigaMagic's Portuguese name).
+ */
+export function deckPresence(result: CardSearchResult, cards: DeckCard[]): { zone: Zone; quantity: number }[] {
+  const english = result.nameSecondary ?? result.namePrimary;
+  const matches = cards.filter(
+    (c) => same(c.name, english) || same(c.name, result.namePrimary) || same(c.pageNamePt, result.namePrimary),
+  );
+  return ZONES.map((zone) => ({
+    zone,
+    quantity: matches.filter((c) => c.zone === zone).reduce((sum, c) => sum + c.quantity, 0),
+  })).filter((p) => p.quantity > 0);
+}
+
+const FEEDBACK: Record<AddCardOutcome["kind"], (name: string, zone: Zone) => string> = {
+  added: (name, zone) => `${name} adicionada em ${ZONE_LABELS[zone]}.`,
+  duplicate: (name) => `${name} já está no deck.`,
+  rejected: (_name, zone) => `${ZONE_LABELS[zone]} já está ocupado.`,
+};
+
+/**
+ * The header's card search (card-search spec). Rendered only on decks
+ * LigaMagic lets the user edit, so the hook, and any request, exists only
+ * there.
+ */
+export function CardSearch({ onShowOriginal, onAdd, gate, search, deckCards = [], lookupCards }: CardSearchProps) {
+  const { query, state, setQuery, releaseBlock } = useCardSearch(search, gate);
+  const listId = useId();
+  const [zones, setZones] = useState<Record<number, Zone>>({});
+  const [feedback, setFeedback] = useState<{ kind: AddCardOutcome["kind"]; text: string } | undefined>();
+  // The results close on a click anywhere outside the search and reopen,
+  // with the same query, when the field is focused or typed in again.
+  const [open, setOpen] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const hasPanel = state.status === "blocked" || normalizeSearchQuery(query).length >= MIN_SEARCH_CHARS;
+  const showPanel = open && hasPanel;
+
+  // Each result's mana cost, from one batched Scryfall lookup per result
+  // list (cached by the background). Absent until it answers, or on failure.
+  const [costs, setCosts] = useState<Record<string, EnrichmentResult>>({});
+  const results = state.status === "results" ? state.results : undefined;
+  useEffect(() => {
+    if (!lookupCards || !results || results.length === 0) return;
+    const names = [...new Set(results.map(scryfallLookupName))].filter((name) => !(name in costs));
+    if (names.length === 0) return;
+    let current = true;
+    lookupCards(names)
+      .then((found) => {
+        if (current) setCosts((prev) => ({ ...prev, ...found }));
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+    // `costs` is left out on purpose: it is read only to skip names already
+    // looked up, and adding it would re-run the effect after every answer.
+  }, [results, lookupCards]);
+
+  useEffect(() => {
+    if (!showPanel) return;
+    function onPointerDown(event: PointerEvent) {
+      // composedPath, not target: the search lives in a shadow root.
+      const root = rootRef.current;
+      if (root && event.composedPath().includes(root)) return;
+      setOpen(false);
+    }
+    window.addEventListener("pointerdown", onPointerDown, true);
+    return () => window.removeEventListener("pointerdown", onPointerDown, true);
+  }, [showPanel]);
+
+  function add(result: CardSearchResult) {
+    if (!onAdd) return;
+    const zone = zones[result.cardId] ?? "mainDeck";
+    const kind = onAdd(result, zone);
+    setFeedback({ kind, text: FEEDBACK[kind](result.nameSecondary ?? result.namePrimary, zone) });
+  }
+
+  return (
+    <div className="c500-search" role="search" ref={rootRef}>
+      <input
+        type="search"
+        className="c500-search__input"
+        aria-label="Procure e adicione cartas ao deck"
+        placeholder="Procure e adicione cartas ao deck"
+        autoComplete="off"
+        spellCheck={false}
+        value={query}
+        aria-controls={showPanel ? listId : undefined}
+        aria-expanded={hasPanel ? showPanel : undefined}
+        onFocus={() => setOpen(true)}
+        onPointerDown={() => setOpen(true)}
+        onChange={(e) => {
+          setOpen(true);
+          setFeedback(undefined);
+          setQuery(e.target.value);
+        }}
+      />
+      {showPanel && (
+        <div className="c500-search__panel" id={listId} aria-live="polite">
+          {state.status === "loading" && <p className="c500-search__message">Buscando…</p>}
+          {state.status === "unavailable" && (
+            <p className="c500-search__message c500-search__message--warning">busca indisponível</p>
+          )}
+          {state.status === "blocked" && (
+            <div className="c500-search__message c500-search__message--warning">
+              <p>O LigaMagic interrompeu a busca ou pediu uma verificação. Resolva na página original e digite de novo para voltar a buscar.</p>
+              <button
+                type="button"
+                className="c500-search__show-original"
+                onClick={() => {
+                  releaseBlock();
+                  onShowOriginal();
+                }}
+              >
+                Ver página original
+              </button>
+            </div>
+          )}
+          {state.status === "results" && state.results.length === 0 && (
+            <p className="c500-search__message">nenhuma carta encontrada</p>
+          )}
+          {state.status === "results" && state.results.length > 0 && (
+            <ul className="c500-search__results" aria-label="Resultados da busca">
+              {state.results.map((result) => {
+                const name = result.nameSecondary ?? result.namePrimary;
+                const presence = deckPresence(result, deckCards);
+                const cost = costGroups(costs[scryfallLookupName(result)]);
+                return (
+                  <li key={result.cardId} className="c500-search__result">
+                    <span className="c500-search__names">
+                      <span className="c500-search__title">
+                        <span className="c500-search__name">{result.namePrimary}</span>
+                        {cost && <ManaCostIcons symbolGroups={cost} />}
+                      </span>
+                      {result.nameSecondary && <span className="c500-search__name-secondary">{result.nameSecondary}</span>}
+                      {presence.length > 0 && (
+                        <span className="c500-search__presence">
+                          {presence.map((p) => (
+                            <span key={p.zone} className="c500-search__in-deck">
+                              {p.quantity}× no {ZONE_LABELS[p.zone]}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                    {onAdd && (
+                      <span className="c500-search__add">
+                        <select
+                          className="c500-search__zone"
+                          aria-label={`Zona para ${name}`}
+                          value={zones[result.cardId] ?? "mainDeck"}
+                          onChange={(e) => setZones((prev) => ({ ...prev, [result.cardId]: e.target.value as Zone }))}
+                        >
+                          {ZONES.map((zone) => (
+                            <option key={zone} value={zone}>
+                              {ZONE_LABELS[zone]}
+                            </option>
+                          ))}
+                        </select>
+                        <button type="button" className="c500-search__add-button" aria-label={`Adicionar ${name}`} onClick={() => add(result)}>
+                          Adicionar
+                        </button>
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {feedback && (
+            <p className={`c500-search__feedback c500-search__feedback--${feedback.kind}`} role="status">
+              {feedback.text}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

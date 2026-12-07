@@ -1,166 +1,120 @@
-import { chromium } from "playwright";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Task 2.4: zone header layout, and dnd-kit's hover gap preview (same-group
+// reorder, no shift across zones or columns, Visual view), inside the
+// shadow root.
+import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, SAMPLE_DECK, DECK_URL } from "./lib/fixture-harness.mjs";
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const extensionPath = path.join(root, "dist");
-const userDataDir = mkdtempSync(path.join(tmpdir(), "c500-ext-headergap-"));
+const report = createReport("verify-header-and-gap-preview");
+const { context, errors } = await launchWithFixtures({ pages: { [DECK_URL]: SAMPLE_DECK }, viewport: { width: 1600, height: 3200 } });
+const page = await openPage(context, DECK_URL);
+await waitForDeckbuilder(page);
 
-const context = await chromium.launchPersistentContext(userDataDir, {
-  headless: false,
-  viewport: { width: 1600, height: 3200 },
-  args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
-});
+const near = (a, b, tolerance = 2) => Math.abs(a - b) <= tolerance;
+const sameBox = (a, b) => a && b && near(a.x, b.x) && near(a.y, b.y);
 
-await new Promise((r) => setTimeout(r, 1000));
-const workers = context.serviceWorkers();
-const backgroundWorker = workers.find((w) => w.url().endsWith("background.js"));
-const extensionId = backgroundWorker?.url().split("/")[2];
-
-const sourcePage = await context.newPage();
-await sourcePage.goto("https://www.ligamagic.com.br/?view=dks/deck&id=10174508", {
-  waitUntil: "domcontentloaded",
-});
-await sourcePage.waitForTimeout(1500);
-
-const [tab] = await backgroundWorker.evaluate(async () => {
-  const tabs = await chrome.tabs.query({ url: "*://*.ligamagic.com.br/*" });
-  return tabs.map((t) => ({ id: t.id, url: t.url }));
-});
-
-const page = await context.newPage();
-await page.goto(`chrome-extension://${extensionId}/tab.html?sourceTabId=${tab.id}&deckId=10174508`);
-await page.waitForTimeout(20000);
-
-// --- 1. Header layout: toggle in the same corner, with or without a filter ---
+// --- 1. Header layout: the toggle sits at the header's top-right content
+// edge whether or not the zone has a filter (the compact zones' headers have no
+// padding by design, so offsets are taken against each header's padding).
 async function toggleCornerOffset(zoneLabel) {
-  const zone = page.locator(".c500-zone", { hasText: zoneLabel }).first();
-  const header = zone.locator(".c500-zone__header").first();
-  const toggle = header.locator(".c500-zone__toggle");
+  const header = page.locator(".c500-zone", { hasText: zoneLabel }).first().locator(".c500-zone__header").first();
   const headerBox = await header.boundingBox();
-  const toggleBox = await toggle.boundingBox();
-  return { rightGap: headerBox.x + headerBox.width - (toggleBox.x + toggleBox.width), topGap: toggleBox.y - headerBox.y };
+  const toggleBox = await header.locator(".c500-zone__toggle").boundingBox();
+  const paddingRight = await header.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
+  return headerBox.x + headerBox.width - paddingRight - (toggleBox.x + toggleBox.width);
+}
+const withFilter = await toggleCornerOffset("Main Deck");
+const withoutFilter = await toggleCornerOffset("Comandante");
+report.check(
+  "toggle at the header's right edge, with and without a filter",
+  near(withFilter, 0) && near(withoutFilter, 0),
+  `${withFilter} / ${withoutFilter}`,
+);
+
+const mainDeck = page.locator(".c500-zone", { hasText: "Main Deck" }).first();
+
+async function drag(fromBox, toBox, { hold } = {}) {
+  await page.mouse.move(fromBox.x + 20, fromBox.y + fromBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(fromBox.x + 20, fromBox.y + 10, { steps: 5 });
+  await page.mouse.move(toBox.x + 20, toBox.y + toBox.height / 2, { steps: 15 });
+  await page.waitForTimeout(300);
+  const result = hold ? await hold() : undefined;
+  return result;
 }
 
-const mainDeckOffset = await toggleCornerOffset("Main Deck");
-const comandanteOffset = await toggleCornerOffset("Comandante");
-console.log("Main Deck toggle offset from header's top-right corner:", mainDeckOffset);
-console.log("Comandante toggle offset from header's top-right corner:", comandanteOffset);
-
-const mainDeckHeader = page.locator(".c500-zone", { hasText: "Main Deck" }).first().locator(".c500-zone__header").first();
-const mainDeckHeaderBox = await mainDeckHeader.boundingBox();
-const filterBox = await mainDeckHeader.locator(".c500-zone__filter").boundingBox();
-const filterCenterX = filterBox.x + filterBox.width / 2;
-const headerCenterX = mainDeckHeaderBox.x + mainDeckHeaderBox.width / 2;
-console.log("Main Deck filter center vs header center (px):", filterCenterX.toFixed(1), "vs", headerCenterX.toFixed(1));
-
-// --- 2. Gap preview: dragging a card within Main Deck shifts a neighbor, and hides the original ---
-const cards = page.locator(".c500-zone", { hasText: "Main Deck" }).first().locator(".c500-card");
-const firstCard = cards.nth(0);
-const thirdCard = cards.nth(2);
-
-const firstBoxBefore = await firstCard.boundingBox();
-const thirdBoxBefore = await thirdCard.boundingBox();
-const firstName = await firstCard.locator(".c500-card__name").textContent();
-const thirdName = await thirdCard.locator(".c500-card__name").textContent();
-console.log(`Dragging "${firstName}" toward "${thirdName}"'s position`);
-
-await page.mouse.move(firstBoxBefore.x + 20, firstBoxBefore.y + firstBoxBefore.height / 2);
-await page.mouse.down();
-await page.mouse.move(firstBoxBefore.x + 20, firstBoxBefore.y + 10, { steps: 5 });
-await page.mouse.move(thirdBoxBefore.x + 20, thirdBoxBefore.y + thirdBoxBefore.height / 2, { steps: 15 });
-await page.waitForTimeout(300);
-
-const firstRowOpacityMidDrag = await firstCard.evaluate((el) => getComputedStyle(el).opacity);
-const secondCardBoxMidDrag = await cards.nth(1).boundingBox();
-console.log("Original dragged row's computed opacity mid-drag (expect ~0):", firstRowOpacityMidDrag);
-
-await page.mouse.up();
-await page.waitForTimeout(500);
-
-const secondCardBoxAfter = await page
-  .locator(".c500-zone", { hasText: "Main Deck" })
-  .first()
-  .locator(".c500-card")
-  .nth(1)
-  .boundingBox();
-console.log("A neighbor's box mid-drag vs after-drop (shift expected to settle):", secondCardBoxMidDrag, secondCardBoxAfter);
-
-// --- 3. Cross-zone hover: dragging a Main Deck card over Comandante must not
-// shift anything inside Comandante (only same-group reorders open a gap) ---
-const comandanteCard = page.locator(".c500-zone", { hasText: "Comandante" }).first().locator(".c500-tile, .c500-card").first();
-const comandanteBoxBefore = await comandanteCard.boundingBox();
-
-const dragCard = cards.nth(0);
-const dragBoxBefore = await dragCard.boundingBox();
-await page.mouse.move(dragBoxBefore.x + 20, dragBoxBefore.y + dragBoxBefore.height / 2);
-await page.mouse.down();
-await page.mouse.move(dragBoxBefore.x + 20, dragBoxBefore.y - 10, { steps: 5 });
-await page.mouse.move(comandanteBoxBefore.x + comandanteBoxBefore.width / 2, comandanteBoxBefore.y + comandanteBoxBefore.height / 2, {
-  steps: 15,
+// --- 2. Gap preview within one group: the original hides, a neighbour shifts ---
+// Groups are the dropzone's direct children; take the first with 3+ cards.
+const groups = mainDeck.locator(".c500-zone__dropzone > div");
+let groupIndex = 0;
+while ((await groups.nth(groupIndex).locator(".c500-card").count()) < 3) groupIndex++;
+const groupCards = groups.nth(groupIndex).locator(".c500-card");
+const firstBox = await groupCards.nth(0).boundingBox();
+const secondBefore = await groupCards.nth(1).boundingBox();
+const thirdBox = await groupCards.nth(2).boundingBox();
+const mid = await drag(firstBox, thirdBox, {
+  hold: async () => ({
+    opacity: await groupCards.nth(0).evaluate((el) => getComputedStyle(el).opacity),
+    second: await groupCards.nth(1).boundingBox(),
+  }),
 });
-await page.waitForTimeout(300);
-const comandanteBoxDuring = await comandanteCard.boundingBox();
-console.log(
-  "Comandante card box before vs during a Main Deck card hovering over it (expect unchanged):",
-  comandanteBoxBefore,
-  comandanteBoxDuring,
-);
-await page.mouse.move(dragBoxBefore.x + 20, dragBoxBefore.y + dragBoxBefore.height / 2, { steps: 15 });
+await page.mouse.up();
+await page.waitForTimeout(500);
+report.check("dragged row hidden mid-drag", Number(mid.opacity) < 0.1, mid.opacity);
+report.check("a neighbour shifts to open a gap", !sameBox(secondBefore, mid.second), `${secondBefore?.y} -> ${mid.second?.y}`);
+
+// --- 3. Hovering a Main Deck card over Comandante shifts nothing there ---
+const commanderCard = page.locator(".c500-zone", { hasText: "Comandante" }).first().locator(".c500-tile, .c500-card").first();
+const commanderBefore = await commanderCard.boundingBox();
+const dragBox = await mainDeck.locator(".c500-card").nth(0).boundingBox();
+const commanderDuring = await drag(dragBox, commanderBefore, { hold: () => commanderCard.boundingBox() });
+await page.mouse.move(dragBox.x + 20, dragBox.y + dragBox.height / 2, { steps: 15 });
 await page.waitForTimeout(300);
 await page.mouse.up();
 await page.waitForTimeout(500);
+report.check("no shift inside another zone", sameBox(commanderBefore, commanderDuring));
 
-// --- 4. Main Deck multi-column List view: reorder within one column group
-// (CRIATURA) and confirm the shift stays within that column, doesn't leak
-// into the neighboring column ---
-const mainDeckZone = page.locator(".c500-zone", { hasText: "Main Deck" }).first();
-const criaturaCards = mainDeckZone.locator(".c500-zone__dropzone--columns .c500-card");
-const criaturaFirst = criaturaCards.nth(0);
-const criaturaThird = criaturaCards.nth(2);
-const feiticoGroup = mainDeckZone.locator("text=FEITIÇO").first();
-const feiticoBoxBefore = await feiticoGroup.boundingBox();
+// --- 4. Multi-column List view: a reorder in one column doesn't move the next column ---
+const columns = mainDeck.locator(".c500-zone__dropzone--columns > div");
+const columnCount = await columns.count();
+report.check("Main Deck lays out several type columns", columnCount > 1, columnCount);
+if (columnCount > 1) {
+  let source = -1;
+  for (let i = 0; i < columnCount; i++) {
+    if ((await columns.nth(i).locator(".c500-card").count()) >= 3) {
+      source = i;
+      break;
+    }
+  }
+  const other = columns.nth(source === 0 ? 1 : 0);
+  const otherBefore = await other.boundingBox();
+  const cards = columns.nth(source).locator(".c500-card");
+  const otherDuring = await drag(await cards.nth(0).boundingBox(), await cards.nth(2).boundingBox(), { hold: () => other.boundingBox() });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  report.check("same-column reorder leaves other columns in place", source >= 0 && sameBox(otherBefore, otherDuring));
+}
 
-const criFirstBox = await criaturaFirst.boundingBox();
-const criThirdBox = await criaturaThird.boundingBox();
-const criFirstName = await criaturaFirst.locator(".c500-card__name").textContent();
-const criThirdName = await criaturaThird.locator(".c500-card__name").textContent();
-console.log(`Reordering within CRIATURA column: "${criFirstName}" toward "${criThirdName}"`);
-
-await page.mouse.move(criFirstBox.x + 20, criFirstBox.y + criFirstBox.height / 2);
-await page.mouse.down();
-await page.mouse.move(criFirstBox.x + 20, criFirstBox.y + 10, { steps: 5 });
-await page.mouse.move(criThirdBox.x + 20, criThirdBox.y + criThirdBox.height / 2, { steps: 15 });
-await page.waitForTimeout(300);
-const feiticoBoxDuring = await feiticoGroup.boundingBox();
-console.log(
-  "FEITIÇO column header box before vs during a same-column CRIATURA drag (expect unchanged, i.e. no cross-column leak):",
-  feiticoBoxBefore,
-  feiticoBoxDuring,
-);
-await page.mouse.up();
-await page.waitForTimeout(500);
-
-// --- 5. Visual view: gap preview also works for tiles ---
+// --- 5. Visual view: the gap preview also works for tiles ---
 await page.getByRole("button", { name: "Ver em modo visual" }).click();
 await page.waitForTimeout(500);
-const tiles = page.locator(".c500-zone", { hasText: "Main Deck" }).first().locator(".c500-tile");
-const tileFirstBox = await tiles.nth(0).boundingBox();
-const tileThirdBox = await tiles.nth(2).boundingBox();
-const tileSecondBoxBefore = await tiles.nth(1).boundingBox();
-await page.mouse.move(tileFirstBox.x + tileFirstBox.width / 2, tileFirstBox.y + 10);
+// Tiles of one Main Deck group (not the Comandante group shown first): the
+// gap only opens within a group.
+const tileGroup = mainDeck.locator(".c500-group:not(.c500-group--lead)").filter({ has: page.locator(".c500-tile >> nth=2") }).first();
+const tiles = tileGroup.locator(".c500-tile");
+const tileFirst = await tiles.nth(0).boundingBox();
+const tileSecondBefore = await tiles.nth(1).boundingBox();
+const tileThird = await tiles.nth(2).boundingBox();
+await page.mouse.move(tileFirst.x + tileFirst.width / 2, tileFirst.y + 10);
 await page.mouse.down();
-await page.mouse.move(tileFirstBox.x + tileFirstBox.width / 2, tileFirstBox.y - 10, { steps: 5 });
-await page.mouse.move(tileThirdBox.x + tileThirdBox.width / 2, tileThirdBox.y + tileThirdBox.height / 2, { steps: 15 });
+await page.mouse.move(tileFirst.x + tileFirst.width / 2, tileFirst.y - 10, { steps: 5 });
+await page.mouse.move(tileThird.x + tileThird.width / 2, tileThird.y + tileThird.height / 2, { steps: 15 });
 await page.waitForTimeout(300);
-const tileFirstOpacityMidDrag = await tiles.nth(0).evaluate((el) => getComputedStyle(el).opacity);
-const tileSecondBoxMidDrag = await tiles.nth(1).boundingBox();
-console.log("Visual view: dragged tile opacity mid-drag (expect ~0):", tileFirstOpacityMidDrag);
-console.log("Visual view: neighbor tile box before-drag vs mid-drag (expect a shift):", tileSecondBoxBefore, tileSecondBoxMidDrag);
+const tileOpacity = await tiles.nth(0).evaluate((el) => getComputedStyle(el).opacity);
+const tileSecondDuring = await tiles.nth(1).boundingBox();
 await page.mouse.up();
 await page.waitForTimeout(500);
+report.check("Visual view: dragged tile hidden mid-drag", Number(tileOpacity) < 0.1, tileOpacity);
+report.check("Visual view: a neighbour tile shifts", !sameBox(tileSecondBefore, tileSecondDuring));
 
-await page.screenshot({ path: "verify-header-and-gap-preview.png", fullPage: true });
+await page.screenshot({ path: "verify-header-and-gap-preview.png" });
 await context.close();
+report.finish(errors);

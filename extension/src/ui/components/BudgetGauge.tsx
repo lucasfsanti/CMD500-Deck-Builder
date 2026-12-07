@@ -1,4 +1,4 @@
-import { BUDGET_CAP, type BudgetResult } from "../../lib/budget/calculate-budget";
+import type { BudgetResult } from "../../lib/budget/calculate-budget";
 
 // Compact dial sized for the ledger tape's horizontal strip (task 2.2),
 // down from the original stacked-sidebar gauge's 26px radius.
@@ -13,13 +13,13 @@ export interface BudgetGaugeProps {
   budget: BudgetResult;
 }
 
-/** The panel's signature element: a half-circle gauge of spend against the R$500 cap. */
+/** The panel's signature element: a half-circle gauge of spend against the format's cap. */
 export function BudgetGauge({ budget }: BudgetGaugeProps) {
-  const fraction = Math.min(1, budget.total / BUDGET_CAP);
+  const fraction = Math.min(1, budget.total / budget.cap);
   const dash = fraction * CIRCUMFERENCE;
   // Floored at 0 rather than going negative when over cap — the over-note
   // below already carries the exact overage amount.
-  const remaining = Math.max(0, BUDGET_CAP - budget.total);
+  const remaining = Math.max(0, budget.cap - budget.total);
 
   return (
     <div className={`c500-gauge${budget.isOverCap ? " c500-gauge--over" : ""}`}>

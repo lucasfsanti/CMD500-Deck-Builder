@@ -3,6 +3,7 @@ import { render, fireEvent } from "@testing-library/react";
 import { DndContext } from "@dnd-kit/core";
 import { CardRow } from "./CardRow";
 import type { DeckCard } from "../../lib/deck/types";
+import { SingletonFormatContext } from "../format-context";
 
 // Delegates to the real useSortable for every existing test (mockTransform/
 // mockIsDragging stay null), only overriding the specific field a test
@@ -101,16 +102,20 @@ describe("CardRow quantity field scoped to basic lands", () => {
   });
 });
 
-describe("CardRow removal control", () => {
-  it("calls onRemove with the card's id when clicked", () => {
-    let removedId: string | undefined;
-    const { getByLabelText } = renderCard({ onRemove: (id) => (removedId = id) });
-    fireEvent.click(getByLabelText("remover Test Card do deck"));
-    expect(removedId).toBe("a");
+describe("CardRow menu button", () => {
+  it("opens the card's menu (the right-click one) for this card", () => {
+    const onContextMenu = vi.fn();
+    const { getByLabelText } = renderCard({ onContextMenu });
+    const button = getByLabelText("Ações para Test Card");
+    expect(button.textContent).toBe("⋮");
+    expect(button.getAttribute("aria-haspopup")).toBe("menu");
+    fireEvent.click(button);
+    expect(onContextMenu).toHaveBeenCalledWith(baseCard, expect.any(Number), expect.any(Number));
   });
 
-  it("does not render a removal control when onRemove is not provided", () => {
-    const { queryByLabelText } = renderCard({});
+  it("does not render a menu button when onContextMenu is not provided", () => {
+    const { queryByLabelText } = renderCard({ onRemove: () => {} });
+    expect(queryByLabelText("Ações para Test Card")).toBeNull();
     expect(queryByLabelText("remover Test Card do deck")).toBeNull();
   });
 
@@ -124,12 +129,12 @@ describe("CardRow removal control", () => {
     const { getByLabelText } = render(
       <div onPointerDown={ancestorPointerDown}>
         <DndContext>
-          <CardRow card={baseCard} onRemove={() => {}} />
+          <CardRow card={baseCard} onContextMenu={() => {}} />
         </DndContext>
       </div>,
     );
 
-    fireEvent.pointerDown(getByLabelText("remover Test Card do deck"));
+    fireEvent.pointerDown(getByLabelText("Ações para Test Card"));
     expect(ancestorPointerDown).not.toHaveBeenCalled();
   });
 });
@@ -170,33 +175,11 @@ describe("CardRow price edit (deck-organizer manual-price-edit)", () => {
   });
 });
 
-describe("CardRow color-identity rail (task 3.2)", () => {
-  it("colors the rail for a mono-color card's identity", () => {
-    const { container } = renderCard({
-      card: {
-        ...baseCard,
-        enrichmentStatus: "ok",
-        enrichment: {
-          name: baseCard.name,
-          typeLine: "Instant",
-          colorIdentity: ["U"],
-          cmc: 1,
-          layout: "normal",
-          legalInCommander: true,
-          scryfallId: "a",
-          imageUrl: undefined,
-          faceManaCosts: undefined,
-        },
-      },
-    });
-    const row = container.querySelector(".c500-card") as HTMLElement;
-    expect(row.style.borderLeftColor).toBe("var(--c500-mana-u)");
-  });
-
-  it("uses the neutral pending color while enrichment hasn't resolved", () => {
+describe("CardRow: no color-identity rail", () => {
+  it("draws no colored left edge", () => {
     const { container } = renderCard({});
-    const row = container.querySelector(".c500-card") as HTMLElement;
-    expect(row.style.borderLeftColor).toBe("var(--c500-line)");
+    const el = container.querySelector(".c500-card") as HTMLElement;
+    expect(el.style.borderLeftColor).toBe("");
   });
 });
 
@@ -279,10 +262,10 @@ describe("CardRow name-language toggle (card-name-language spec)", () => {
     const { getByText, getByLabelText, container } = renderCard({
       card: ptCard,
       nameLanguage: "pt",
-      onRemove: () => {},
+      onContextMenu: () => {},
     });
     expect(getByText("Anel Solar")).not.toBeNull();
-    expect(getByLabelText("remover Anel Solar do deck")).not.toBeNull();
+    expect(getByLabelText("Ações para Anel Solar")).not.toBeNull();
 
     fireEvent.pointerEnter(container.querySelector(".c500-card")!, { clientX: 10, clientY: 20 });
     const preview = container.querySelector(".c500-hover-preview");
@@ -364,5 +347,24 @@ describe("CardRow reorder-preview transform (zone-header-and-reorder-preview)", 
     const { container } = renderCard({});
     const row = container.querySelector(".c500-card") as HTMLElement;
     expect(row.style.transform).toBe("");
+  });
+});
+
+describe("CardRow quantity by format (all-ligamagic-formats)", () => {
+  it("has no quantity control for a non-basic card in a singleton format", () => {
+    const { queryByLabelText } = renderCard({});
+    expect(queryByLabelText("quantidade de Test Card")).toBeNull();
+  });
+
+  it("has a quantity control and keeps the price outside singleton formats", () => {
+    const { getByLabelText, container } = render(
+      <SingletonFormatContext.Provider value={false}>
+        <DndContext>
+          <CardRow card={{ ...baseCard, quantity: 4 }} />
+        </DndContext>
+      </SingletonFormatContext.Provider>,
+    );
+    expect((getByLabelText("quantidade de Test Card") as HTMLInputElement).value).toBe("4");
+    expect(container.querySelector(".c500-card__price")).toBeTruthy();
   });
 });

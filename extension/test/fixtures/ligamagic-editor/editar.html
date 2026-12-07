@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!--
+  Sanitized fixture of LigaMagic's deck editor page (?view=dks/editar&id=<id>),
+  from a maintainer-saved page on 2026-12-03. Kept: #formNewDeck with all its
+  fields as rendered (including the mentionsInput wrappers around the list
+  textareas), #layerblocker and the #popupAlert validation popup. Dropped:
+  every script, the site header and footer, and 2,500 archetype options.
+  The CSRF token, deck id, deck name and lists are dummy sample data. The
+  form's inline handlers (mydecks, dksb, dkcapa, $) are LigaMagic globals
+  that this fixture does not define.
+-->
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Editar Deck | LigaMagic</title>
+</head>
+<body>
+<main role="main" class="main container"><div class="breadcrumb"><a href="https://www.ligamagic.com.br/?view=dks/decks">Decks</a> <span class="lj b">Editar Deck</span></div>
+<form method="post" id="formNewDeck" action="https://www.ligamagic.com.br/?view=dks/editar&amp;id=1&amp;edt=1" onsubmit="if (!mydecks.saveValidation('list', '1')) return false;"><input type="hidden" name="VALID_SEC_UNIQUE_TOKEN" id="VALID_SEC_UNIQUE_TOKEN" value="0123456789abcdef0123456789abcdef">
+            <input type="hidden" name="iddeck" value="1">
+
+            
+
+            <div class="box p10" id="deck-list-mainbox">
+                <div id="deck-list-info" class="boxshadow conteudo box-interna">
+                    <div>
+                        <b>Editar Deck</b>
+                    </div>
+                    
+                    
+
+                    
+
+                    <div class="form">
+                        <div class="titulo" style="margin-top:8px;">
+                            <h4>Nome do Deck</h4>
+                        </div>
+                        <ul>
+                            <li>
+                                <input style="width:90%" maxlength="70" type="text" name="deck_nome" id="deck_nome" value="Sample Deck">
+                            </li>
+                        </ul>
+                        <div class="titulo" style="margin-top:8px;">
+                            <h4>Formato</h4>
+                        </div>
+                        <ul>
+                            <li>
+                                <select style="width:90%" size="1" id="deck_formato" name="deck_formato" onchange="mydecks.refreshRulesFormat();loadTCGCards(this);">
+                                    <option value=""></option>
+                                    <option value="27" min="60">Alchemy</option><option value="32" min="60" max="100">Atemporal</option><option value="7">Block</option><option value="6" commander="1" min="100" max="100">Brawl</option><option value="25" commander="1" min="100" max="100">Brawl Historic</option><option value="8">Canadian Highlander</option><option value="9" commander="1" min="100" max="100">Commander</option><option value="37" commander="1" min="100" max="100" pricelimit="1">Commander 10</option><option value="30" commander="1" min="100" max="100" pricelimit="1">Commander 250</option><option value="34" commander="1" min="100" max="100" pricelimit="1">Commander 300</option><option value="35" commander="1" min="100" max="100" pricelimit="1" selected="">Commander 500</option><option value="36" commander="1" min="100" max="100">Competitive Brawl</option><option value="24" commander="1" min="80" max="100">Conquest</option><option value="10" commander="1" min="100" max="100">Duel Commander</option><option value="31" commander="1" min="100" max="100" pricelimit="1">Duel Commander 500</option><option value="28" min="60">Explorer</option><option value="11">Extended</option><option value="12">Frontier</option><option value="13">Highlander</option><option value="23" bestofone="1" min="60">Historic</option><option value="4" min="60">Legacy</option><option value="26" commander="1" min="100" max="100">Leviathan Commander</option><option value="14" min="40">Limited</option><option value="22" min="7" max="120">Livre (Sem formato definido)</option><option value="3" min="60">Modern</option><option value="29" commander="1" signaturespell="1" min="60" max="60">Oathbreaker</option><option value="15" min="60">Pauper</option><option value="16">Peasant</option><option value="21" min="60">Pioneer</option><option value="20">Premodern</option><option value="33" min="60" max="100" pricelimit="1">Sacola 50</option><option value="17">Silverblack</option><option value="1" bestofone="1" min="60">Standard</option><option value="19" commander="1" min="50" max="50">Tiny Leaders</option><option value="18">THG</option><option value="5">Vintage</option>
+                                </select>
+                                
+                                <div id="warning-pricelimit" style="margin-top: 5px; padding: 7px 10px; border-radius: 3px; background-color: rgb(245, 245, 245); color: rgb(51, 51, 51); font-size: 0.9em; max-width: 90%;">
+                                    Formatos que possuem validação de preço como regra não salvam edições específicas das cartas mesmo que informadas.
+                                    <br>Isso é necessário para forçar o sistema a utilizar o menor preço disponível para cada card.
+                                </div>
+
+                                <div id="deck_bestofone" style="display:none;">
+                                    <label><input type="checkbox" name="deck_formato_bo1" id="deck_formato_bo1" value="1"> Melhor de 1 <i>(Best of 1)</i></label>
+                                </div>
+                            </li>
+                        </ul>
+                        
+
+                        <div class="titulo" style="margin-top:8px;">
+                            <h4>Arquétipo</h4>
+                        </div>
+                        <ul>
+                            <li id="select2-arquetipo">
+                                <select style="width:90%" size="1" id="deck_arquetipo" name="deck_arquetipo" sel-value="0" data-select2-id="select2-data-deck_arquetipo" tabindex="-1" class="select2-hidden-accessible" aria-hidden="true"><option value="" data-select2-id="select2-data-2-4uze"></option><option value="5620"></option><option value="7389">032026a</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="select2-data-1-xg9m" style="width: 90%;"><span class="selection"><span class="select2-selection select2-selection--single" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-deck_arquetipo-container" aria-controls="select2-deck_arquetipo-container"><span class="select2-selection__rendered" id="select2-deck_arquetipo-container" role="textbox" aria-readonly="true" title=""><span class="select2-selection__placeholder"></span></span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+                            </li>
+                        </ul>
+
+                        <div class="titulo" style="margin-top:8px;">
+                            <h4>Privacidade</h4>
+                        </div>
+                        <ul>
+                            <li style="line-height:18px;">
+                                <label style="display:inline!important;"><input style="height:12px;" type="radio" id="deck_privacidade" name="deck_privacidade" checked="" value="2" onkeypress="if(event.keyCode==13){event.stopPropagation();return false;}"> Público</label> <font style="font-size:0.85em;font-style:italic;">(Qualquer pessoa consegue visualizar meu Deck)</font>
+                                <!-- <br><label style='display:inline!important;'><input style='height:12px;' type='radio' id='deck_privacidade' name='deck_privacidade'  value='7' onkeypress='if(event.keyCode==13){event.stopPropagation();return false;}'> Stream</label> <font style='font-size:0.85em;font-style:italic;'>(Deck utilizado em transmiss&atilde;o ao vivo e p&uacute;blico)</font> -->
+                                <br><label style="display:inline!important;"><input style="height:12px;" type="radio" id="deck_privacidade" name="deck_privacidade" value="1" onkeypress="if(event.keyCode==13){event.stopPropagation();return false;}"> Privado</label> <font style="font-size:0.85em;font-style:italic;">(Somente eu consigo acessar)</font>
+                                
+                            </li>
+                        </ul>
+                        
+                        <div class="titulo" style="margin-top:8px;">
+                            <h4>Descrição / Anotações</h4>
+                        </div>
+                        <ul>
+                            <li>
+                                <textarea class="dk-textarea" style="max-width:895.5px;background-color:#fff;width:90%;height:100px;padding:5px;" name="txt_descricao" id="txt_descricao" placeholder="Comentários, Dicas ou Anotações relacionadas a este deck."></textarea>
+                            </li>
+                        </ul>
+                        
+                        <div id="request-commander" style="margin-top: 8px;">
+                            <div class="titulo">
+                                <h4 id="label-commander-main">Comandante</h4>
+                            </div>
+                            <ul>
+                                <li>
+                                    <div id="dks-commander-card-error" class="dks-lst-error" style="display:none;margin-top:5px;"><div><img src="data:," title="Linha inválida."></div></div>
+                                    <input type="text" name="txt_deck_commander" data-sigla="" id="txt_deck_commander" onblur="$('#dks-commander-card-error').css('display', 'none');" value="Xyris, the Writhing Storm" autocomplete="off">
+                                    <select style="width: 40%;" size="1" id="txt_deck_commander_edicao" name="txt_deck_commander_edicao"><option value="">Qualquer edicão</option><option value="c20">C20 - Commander 2020</option></select>
+                                </li>
+                            </ul>
+                            <div class="oathbreaker-parceiros" style="display:none">
+                                <div class="titulo">
+                                    <h4>Oathbreaker Parceiro</h4>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div id="dks-oathbreaker-parc-card-error" class="dks-lst-error" style="display:none;margin-top:5px;"><div><img src="data:," title="Linha inválida."></div></div>
+                                        <input type="text" name="txt_deck_oathbreaker_parc" data-sigla="" id="txt_deck_oathbreaker_parc" onblur="$('#dks-oathbreaker-parc-card-error').css('display', 'none');" value="" autocomplete="off">
+                                        <select style="width:40%; display:none;" size="1" id="txt_deck_oathbreaker_parc_edicao" name="txt_deck_oathbreaker_parc_edicao"></select>
+                                        <div class="dks-info-extra">
+                                            * Preencha somente quando possuir dois Oathbreakers.
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="titulo">
+                                <h4 id="label-commander-aux">Comandante Parceiro</h4>
+                            </div>
+                            <ul>
+                                <li>
+                                    <div id="dks-commanderparceiro-card-error" class="dks-lst-error" style="display:none;margin-top:5px;"><div><img src="data:," title="Linha inválida."></div></div>
+                                    <input type="text" name="txt_deck_commanderparceiro" data-sigla="" id="txt_deck_commanderparceiro" onblur="$('#dks-commanderparceiro-card-error').css('display', 'none');" value="" autocomplete="off">
+                                    <select style="width:40%; display:none;" size="1" id="txt_deck_commanderparceiro_edicao" name="txt_deck_commanderparceiro_edicao"></select>
+                                    <div id="info-commander-aux" class="dks-info-extra">
+                                        * Preencha somente quando possuir dois comandantes.
+                                    </div>
+                                </li>
+                            </ul>
+                            <div class="oathbreaker-parceiros" style="display:none">
+                                <div class="titulo">
+                                    <h4>Signature Spell Parceiro</h4>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div id="dks-signspell-parc-card-error" class="dks-lst-error" style="display:none;margin-top:5px;"><div><img src="data:," title="Linha inválida."></div></div>
+                                        <input type="text" name="txt_deck_signspell_parc" data-sigla="" id="txt_deck_signspell_parc" onblur="$('#dks-signspell-parc-card-error').css('display', 'none');" value="" autocomplete="off">
+                                        <select style="width:40%; display:none;" size="1" id="txt_deck_signspell_parc_edicao" name="txt_deck_signspell_parc_edicao"></select>
+                                        <div class="dks-info-extra">
+                                            * Preencha somente quando possuir suas Signature Spells.
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="titulo" style="margin-top:8px;">
+                            <h4>Main Deck</h4>
+                        </div>
+                        <ul>
+                            <li>
+                                <div id="lst-error-dk" class="dks-lst-error" style="display:none;">
+                                </div>
+                                <div class="dks-lst">
+                                    <div class="mentions-input-box"><div class="mentions"><div></div></div><div class="mentions"><div></div></div><textarea onblur="mydecks.validateThis(1);" onkeyup="mydecks.listTyping(1, event);" name="txt_deck" id="txt_deck" class="mention" placeholder="Utilize @carta para buscar cartas. Ex:4 @Brainstorm
+
+Formatos aceitos:
+1 Optar
+2 Optar (DOM) 60
+3 Optar [DOM]
+4 [DOM] Optar" data-mentions-input="true" style="height: 200px; overflow: hidden;">1 Sol Ring
+1 Llanowar Elves
+1 Birds of Paradise
+1 Cultivate
+1 Counterspell
+10 Forest
+8 Island</textarea><div style="position: absolute; display: none; overflow-wrap: break-word; box-sizing: border-box; border-color: rgb(151, 143, 143); border-style: solid; border-width: 1px; font-weight: 400; width: 951px; font-family: &quot;pt sans&quot;, arial, helvetica, sans-serif; line-height: 18px; font-size: 14px; margin: 0px; padding: 9px;">1 Sol Ring<br>1 Llanowar Elves<br>1 Birds of Paradise<br>1 Cultivate<br>1 Counterspell<br>10 Forest<br>8 Island&nbsp;</div><div class="mentions-autocomplete-list"></div><div class="mentions-autocomplete-list"></div></div>
+                                    <span style="margin-left:2px;">Total: <font id="total-deck" class="b">23</font> cards</span>
+                                </div>
+                            </li>
+                        </ul>
+                        <div class="titulo" style="margin-top:8px;">
+                            <h4>Sideboard</h4>
+                        </div>
+                        <ul>
+                            <li>
+                                <div id="lst-error-side" class="dks-lst-error" style="display:none;">
+                                </div>
+                                <div class="dks-lst">
+                                    <div class="mentions-input-box"><div class="mentions"><div></div></div><div class="mentions"><div></div></div><textarea onblur="mydecks.validateThis(2);" onkeyup="mydecks.listTyping(2, event);dksb.typing();" name="txt_side" id="txt_side" class="mention" placeholder="Utilize @carta para buscar cartas. Ex:4 @Brainstorm
+
+Formatos aceitos:
+1 Optar
+2 Optar (DOM) 60
+3 Optar [DOM]
+4 [DOM] Optar" data-mentions-input="true" style="height: 100px; overflow: hidden;"></textarea><div style="position: absolute; display: none; overflow-wrap: break-word; box-sizing: border-box; border-color: rgb(151, 143, 143); border-style: solid; border-width: 1px; font-weight: 400; width: 951px; font-family: &quot;pt sans&quot;, arial, helvetica, sans-serif; line-height: 18px; font-size: 14px; margin: 0px; padding: 9px;">&nbsp;</div><div class="mentions-autocomplete-list"></div><div class="mentions-autocomplete-list"></div></div>
+                                    <span style="margin-left:2px;">Total: <font id="total-side" class="b">0</font> cards</span>
+                                </div>
+                            </li>
+                        </ul>
+                        <div class="titulo">
+                            <h4>Companheiro <i>(Companion)</i></h4>
+                        </div>
+                        <ul>
+                            <li>
+                                <div style="display:none;">
+                                    <div id="dks-companion-card-error" class="dks-lst-error" style="display:none;margin-top:5px;"><div><img src="data:," title="Linha inválida."></div></div>
+                                    <input type="text" name="txt_deck_companion" id="txt_deck_companion" onblur="$('#dks-companion-card-error').css('display', 'none');" value="" autocomplete="off">
+                                </div>
+                                <div id="sb_comp_opc"><label style="font-weight:initial"><input onclick="dksb.set(0);" type="radio" name="txt_comp_checked" value="0" checked=""> Meu deck não possui companheiro</label></div>
+                            </li>
+                        </ul>
+                        <div class="titulo" style="margin-top:8px;">
+                            <h4>Maybeboard</h4>
+                        </div>
+                        <ul>
+                            <li>
+                                <div id="lst-error-maybe" class="dks-lst-error" style="display:none;">
+                                </div>
+                                <div class="dks-lst">
+                                    <div class="mentions-input-box"><div class="mentions"><div></div></div><div class="mentions"><div></div></div><textarea onblur="mydecks.validateThis(3);" onkeyup="mydecks.listTyping(3, event);" name="txt_maybe" id="txt_maybe" class="mention" placeholder="Utilize @carta para buscar cartas. Ex:4 @Brainstorm
+
+Formatos aceitos:
+1 Optar
+2 Optar (DOM) 60
+3 Optar [DOM]
+4 [DOM] Optar" data-mentions-input="true" style="height: 1028px; overflow: hidden;">1 Rhystic Study
+1 Ponder</textarea><div style="position: absolute; display: none; overflow-wrap: break-word; box-sizing: border-box; border-color: rgb(151, 143, 143); border-style: solid; border-width: 1px; font-weight: 400; width: 951px; font-family: &quot;pt sans&quot;, arial, helvetica, sans-serif; line-height: 18px; font-size: 14px; margin: 0px; padding: 9px;">1 Rhystic Study<br>1 Ponder&nbsp;</div><div class="mentions-autocomplete-list"></div><div class="mentions-autocomplete-list"></div></div>
+                                    <span style="margin-left:2px;">Total: <font id="total-maybe" class="b">2</font> cards</span>
+                                </div>
+                            </li>
+                        </ul>
+			
+			<div class="titulo" style="margin-top:8px;">
+                            <h4>Capa do Deck</h4>
+                        </div>
+                        <ul>
+                            <li>
+                                <div>
+                                    <label style="font-weight:initial"><input type="radio" onclick="dkcapa.set(1);" id="txt_capa_deck" name="txt_capa_deck" value="1"> Exibir card com maior preço</label>
+                                </div>
+                            </li>
+                            <li>
+                                <div>
+                                    <label style="font-weight:initial"><input type="radio" onclick="dkcapa.set(2);" id="txt_capa_deck" name="txt_capa_deck" value="2" checked=""> Selecionar card específico</label>
+                                </div>
+				<div style="padding-top:15px;padding-left:20px;padding-top:4px;" id="showCapaCard">
+                                Card: <input type="text" id="txt_card_capa" name="txt_card_capa" style="margin-left:5px;width:195px;max-width:100%;" placeholder="Digite o nome do card" value="Xyris, the Writhing Storm" autocomplete="off">
+                            </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            
+                <div class="box p10 box-pad10-mob" align="center" id="bt-cad-deck">
+                    <input type="submit" class="botao botao-mob-100" name="btCadDeck" value="Editar Deck">
+                </div>
+            
+
+            </form>
+        <div id="layerblocker" style="display:none;"><img id="layer-loading" src="data:," width="30" height="30"></div>
+            <div id="popupAlert" style="display:none;line-height:16px;">
+                <div style="margin:0 0 5px;" align="left" id="popupAlertMsg">
+                </div>
+            </div>
+        
+</main>
+</body>
+</html>

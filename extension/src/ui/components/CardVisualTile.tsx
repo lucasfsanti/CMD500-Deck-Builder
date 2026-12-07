@@ -1,11 +1,14 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { isBasicLand, type DeckCard } from "../../lib/deck/types";
+import { useIsFlaggedCard, useSingletonFormat } from "../format-context";
+
+const FLAG_TITLE = "O LigaMagic não reconheceu esta linha";
 import { displayName, type NameLanguage } from "../../lib/deck/display-name";
 import { resolveCardArt } from "./card-art";
-import { manaRailForColorIdentity } from "../../lib/organizer/mana-colors";
 import { PriceCell } from "./PriceCell";
 import { QuantityStepper } from "./QuantityStepper";
+import { CardMenuButton, contextMenuPoint, type CardContextMenuHandler } from "./CardContextMenu";
 
 interface CardVisualTileContentProps {
   card: DeckCard;
@@ -15,8 +18,8 @@ interface CardVisualTileContentProps {
   onQuantityChange?: (cardId: string, quantity: number) => void;
   onRemove?: (cardId: string) => void;
   onPriceChange?: (cardId: string, price: number | undefined) => void;
-  /** Only the hero tile shows a name caption — grid tiles rely on artwork alone (card-visual-view spec). */
-  showCaption?: boolean;
+  /** Opens the card's menu (the same as a right-click) at a viewport point. */
+  onOpenMenu?: (x: number, y: number) => void;
 }
 
 function CardVisualTileContent({
@@ -27,20 +30,20 @@ function CardVisualTileContent({
   onQuantityChange,
   onRemove,
   onPriceChange,
-  showCaption,
+  onOpenMenu,
 }: CardVisualTileContentProps) {
   const { imageUrl, unresolved: artUnresolved } = resolveCardArt(card);
-  const rail = manaRailForColorIdentity(card.enrichment?.colorIdentity);
-  const railStyle = {
-    borderLeftColor: rail.colorVar,
-    boxShadow: rail.keyline ? "inset 2px 0 0 var(--c500-text)" : undefined,
-  };
   const name = displayName(card, nameLanguage);
   const basicLand = isBasicLand(card.name);
+  // Outside singleton formats every card has a quantity (all-ligamagic-formats);
+  // a basic land shows only its quantity, since it never counts toward budget.
+  const singleton = useSingletonFormat();
+  const showQuantity = basicLand || !singleton;
+  const flagged = useIsFlaggedCard(card.id);
 
   return (
     <>
-      <div className="c500-tile__art" style={railStyle}>
+      <div className="c500-tile__art">
         {imageUrl ? (
           <img src={imageUrl} alt={name} className="c500-tile__img" />
         ) : (
@@ -53,29 +56,17 @@ function CardVisualTileContent({
         {illegal && (
           <span className="c500-card__badge c500-card__badge--illegal" title="Ilegal neste formato" />
         )}
-        {onRemove && (
-          <button
-            type="button"
-            className="c500-tile__remove"
-            onClick={(e) => {
-              e.stopPropagation();
-              onRemove(card.id);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            aria-label={`remover ${name} do deck`}
-          >
-            ×
-          </button>
+        {flagged && (
+          <span className="c500-card__flag" role="img" title={FLAG_TITLE} aria-label={FLAG_TITLE}>
+            !
+          </span>
         )}
+        {onOpenMenu && <CardMenuButton name={name} className="c500-tile__menu" onOpen={onOpenMenu} />}
       </div>
-      {showCaption && (
-        <div className="c500-tile__caption" title={name}>
-          {name}
-        </div>
-      )}
-      {basicLand ? (
+      {showQuantity && (
         <QuantityStepper card={card} name={name} onQuantityChange={onQuantityChange} onRemove={onRemove} />
-      ) : (
+      )}
+      {!basicLand && (
         <PriceCell
           card={card}
           name={name}
@@ -98,6 +89,8 @@ export interface CardVisualTileProps {
   onQuantityChange?: (cardId: string, quantity: number) => void;
   onRemove?: (cardId: string) => void;
   onPriceChange?: (cardId: string, price: number | undefined) => void;
+  /** Right-click (or the keyboard's Menu key): opens the card's move/remove menu. */
+  onContextMenu?: CardContextMenuHandler;
   /** Extra class name(s), e.g. for the DragOverlay clone's "lifted" styling. */
   className?: string;
   /**
@@ -106,8 +99,8 @@ export interface CardVisualTileProps {
    * second draggable under the same card id as the original tile.
    */
   dragOverlay?: boolean;
-  /** "hero" renders a much larger tile, used for the Commander hero block. */
-  size?: "default" | "hero";
+  /** The pointer entered the tile: the side column's preview shows the card. */
+  onHover?: (card: DeckCard) => void;
 }
 
 /** Visual-view counterpart to CardRow: an artwork tile instead of a name-only row. */
@@ -120,22 +113,18 @@ export function CardVisualTile({
   onRemove,
   onPriceChange,
   className,
+  onContextMenu,
   dragOverlay,
-  size = "default",
+  onHover,
 }: CardVisualTileProps) {
-  const sizeClassName = size === "hero" ? " c500-tile--hero" : "";
-
-  const showCaption = size === "hero";
-
   if (dragOverlay) {
     return (
-      <div className={`c500-tile${sizeClassName}${className ? ` ${className}` : ""}`}>
+      <div className={`c500-tile${className ? ` ${className}` : ""}`}>
         <CardVisualTileContent
           card={card}
           illegal={illegal}
           overBudget={overBudget}
           nameLanguage={nameLanguage}
-          showCaption={showCaption}
         />
       </div>
     );
@@ -156,10 +145,20 @@ export function CardVisualTile({
   return (
     <div
       ref={setNodeRef}
-      className={`c500-tile${sizeClassName}${isDragging ? " c500-tile--dragging" : ""}${className ? ` ${className}` : ""}`}
+      className={`c500-tile${isDragging ? " c500-tile--dragging" : ""}${className ? ` ${className}` : ""}`}
       style={sortableStyle}
+      onPointerEnter={onHover ? () => onHover(card) : undefined}
       {...listeners}
       {...attributes}
+      onContextMenu={
+        onContextMenu
+          ? (e) => {
+              e.preventDefault();
+              const { x, y } = contextMenuPoint(e);
+              onContextMenu(card, x, y);
+            }
+          : undefined
+      }
     >
       <CardVisualTileContent
         card={card}
@@ -169,7 +168,7 @@ export function CardVisualTile({
         onQuantityChange={onQuantityChange}
         onRemove={onRemove}
         onPriceChange={onPriceChange}
-        showCaption={showCaption}
+        onOpenMenu={onContextMenu ? (x, y) => onContextMenu(card, x, y) : undefined}
       />
     </div>
   );

@@ -1,0 +1,53 @@
+{
+    "query": "anel solar",
+    "suggestions": [
+        "Sol Ring",
+        "Sol Ring (Art Card)",
+        "Sol Ring (Art Card with Signature)",
+        "Playmat Ultra Pro - Fallout - Sol Ring",
+        "Deck Box Ultra Pro - StarCity Games - Sol Ring (Command Fest)"
+    ],
+    "data": [
+        {
+            "id": 1,
+            "__key": "marketplace:cards:tcg1:16117_1",
+            "optionFormat": 1,
+            "sNomeIdiomaPrincipal": "Anel Solar",
+            "sNomeIdiomaSecundario": "Sol Ring",
+            "sPathImage": "\/\/repositorio.sbrauble.com\/arquivos\/in\/magic\/237\/5f42438749f49-03co7j-lh57bs.jpg"
+        },
+        {
+            "id": 2,
+            "__key": "marketplace:cards:tcg1:69387_1",
+            "optionFormat": 1,
+            "sNomeIdiomaPrincipal": "Anel Solar (Art Card)",
+            "sNomeIdiomaSecundario": "Sol Ring (Art Card)",
+            "sPathImage": "\/\/repositorio.sbrauble.com\/arquivos\/in\/magic\/480235\/667c977de0866-1vu47-6zlf9.jpg"
+        },
+        {
+            "id": 3,
+            "__key": "marketplace:cards:tcg1:69460_1",
+            "optionFormat": 1,
+            "sNomeIdiomaPrincipal": "Anel Solar (Art Card com Assinatura)",
+            "sNomeIdiomaSecundario": "Sol Ring (Art Card with Signature)",
+            "sPathImage": "\/\/repositorio.sbrauble.com\/arquivos\/in\/magic\/480235\/667c977f8224e-3406r-jxaqp.jpg"
+        },
+        {
+            "id": 4,
+            "__key": "marketplace:products:tcg1:130367",
+            "optionFormat": 90,
+            "sNomeIdiomaPrincipal": "Playmat Ultra Pro - Fallout - Anel Solar",
+            "sNomeIdiomaSecundario": "Playmat Ultra Pro - Fallout - Sol Ring",
+            "sPathImage": "\/\/repositorio.sbrauble.com\/arquivos\/up\/prod\/20240513\/1715610474_791.jpg"
+        },
+        {
+            "id": 5,
+            "__key": "marketplace:products:tcg1:124558",
+            "optionFormat": 90,
+            "sNomeIdiomaPrincipal": "Deck Box Ultra Pro - StarCity Games - Anel Solar (Command Fest)",
+            "sNomeIdiomaSecundario": "Deck Box Ultra Pro - StarCity Games - Sol Ring (Command Fest)",
+            "sPathImage": "\/\/repositorio.sbrauble.com\/arquivos\/up\/prod\/20220729\/1659115550_4359.jpg"
+        }
+    ],
+    "showAll": false
+}

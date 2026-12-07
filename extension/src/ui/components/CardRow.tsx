@@ -2,12 +2,15 @@ import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { isBasicLand, type DeckCard } from "../../lib/deck/types";
+import { useIsFlaggedCard, useSingletonFormat } from "../format-context";
+
+const FLAG_TITLE = "O LigaMagic não reconheceu esta linha";
 import { displayName, type NameLanguage } from "../../lib/deck/display-name";
 import { resolveCardArt } from "./card-art";
-import { manaRailForColorIdentity } from "../../lib/organizer/mana-colors";
 import { ManaCostIcons } from "./ManaCostIcons";
 import { PriceCell } from "./PriceCell";
 import { QuantityStepper } from "./QuantityStepper";
+import { CardMenuButton, contextMenuPoint, type CardContextMenuHandler } from "./CardContextMenu";
 
 interface CardRowContentProps {
   card: DeckCard;
@@ -17,6 +20,8 @@ interface CardRowContentProps {
   onQuantityChange?: (cardId: string, quantity: number) => void;
   onRemove?: (cardId: string) => void;
   onPriceChange?: (cardId: string, price: number | undefined) => void;
+  /** Opens the card's menu (the same as a right-click) at a viewport point. */
+  onOpenMenu?: (x: number, y: number) => void;
 }
 
 function CardRowContent({
@@ -27,46 +32,45 @@ function CardRowContent({
   onQuantityChange,
   onRemove,
   onPriceChange,
+  onOpenMenu,
 }: CardRowContentProps) {
   const name = displayName(card, nameLanguage);
   const basicLand = isBasicLand(card.name);
+  // Outside singleton formats every card has a quantity (all-ligamagic-formats);
+  // a basic land shows only its quantity, since it never counts toward budget.
+  const singleton = useSingletonFormat();
+  const showQuantity = basicLand || !singleton;
+  const flagged = useIsFlaggedCard(card.id);
   return (
     <>
       {illegal && <span className="c500-card__badge c500-card__badge--illegal" title="Ilegal neste formato" />}
+      {flagged && (
+        <span className="c500-card__flag" role="img" title={FLAG_TITLE} aria-label={FLAG_TITLE}>
+          !
+        </span>
+      )}
       <span className="c500-card__name" title={name}>
         {name}
       </span>
       {card.enrichment?.faceManaCosts ? (
         <ManaCostIcons symbolGroups={card.enrichment.faceManaCosts} />
       ) : (
-        <ManaCostIcons symbols={card.pageManaCostSymbols} />
+        <ManaCostIcons symbols={card.pageManaCostSymbols ?? card.enrichment?.manaCost} />
       )}
-      {basicLand ? (
+      {showQuantity && (
         <QuantityStepper card={card} name={name} onQuantityChange={onQuantityChange} onRemove={onRemove} />
-      ) : (
+      )}
+      {!basicLand && (
         <PriceCell
           card={card}
           name={name}
           overBudget={overBudget}
           className="c500-card__price"
-          title={overBudget ? "Conta para o deck estar acima do limite de R$500" : undefined}
+          title={overBudget ? "Conta para o deck estar acima do limite de orçamento" : undefined}
           onPriceChange={onPriceChange}
         />
       )}
-      {onRemove && (
-        <button
-          type="button"
-          className="c500-card__remove"
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove(card.id);
-          }}
-          onPointerDown={(e) => e.stopPropagation()}
-          aria-label={`remover ${name} do deck`}
-        >
-          ×
-        </button>
-      )}
+      {onOpenMenu && <CardMenuButton name={name} className="c500-card__menu" onOpen={onOpenMenu} />}
     </>
   );
 }
@@ -105,6 +109,14 @@ export interface CardRowProps {
   onQuantityChange?: (cardId: string, quantity: number) => void;
   onRemove?: (cardId: string) => void;
   onPriceChange?: (cardId: string, price: number | undefined) => void;
+  /** Right-click (or the keyboard's Menu key): opens the card's move/remove menu. */
+  onContextMenu?: CardContextMenuHandler;
+  /**
+   * The pointer entered the row. When given, the card shows in the side
+   * column's preview (Moxfield-style) instead of a floating preview at the
+   * pointer.
+   */
+  onHover?: (card: DeckCard) => void;
   /** Extra class name(s), e.g. for the DragOverlay clone's "lifted" styling. */
   className?: string;
   /**
@@ -124,18 +136,15 @@ export function CardRow({
   onRemove,
   onPriceChange,
   className,
+  onContextMenu,
+  onHover,
   dragOverlay,
 }: CardRowProps) {
   const [hoverPos, setHoverPos] = useState<{ x: number; y: number } | null>(null);
-  const rail = manaRailForColorIdentity(card.enrichment?.colorIdentity);
-  const railStyle = {
-    borderLeftColor: rail.colorVar,
-    boxShadow: rail.keyline ? "inset 2px 0 0 var(--c500-text)" : undefined,
-  };
 
   if (dragOverlay) {
     return (
-      <div className={`c500-card${className ? ` ${className}` : ""}`} style={railStyle}>
+      <div className={`c500-card${className ? ` ${className}` : ""}`}>
         <CardRowContent card={card} illegal={illegal} overBudget={overBudget} nameLanguage={nameLanguage} />
       </div>
     );
@@ -159,12 +168,21 @@ export function CardRow({
     <div
       ref={setNodeRef}
       className={`c500-card${isDragging ? " c500-card--dragging" : ""}${className ? ` ${className}` : ""}`}
-      style={{ ...railStyle, ...sortableStyle }}
+      style={sortableStyle}
       {...listeners}
       {...attributes}
-      onPointerEnter={(e) => setHoverPos({ x: e.clientX, y: e.clientY })}
-      onPointerMove={(e) => setHoverPos({ x: e.clientX, y: e.clientY })}
-      onPointerLeave={() => setHoverPos(null)}
+      onContextMenu={
+        onContextMenu
+          ? (e) => {
+              e.preventDefault();
+              const { x, y } = contextMenuPoint(e);
+              onContextMenu(card, x, y);
+            }
+          : undefined
+      }
+      onPointerEnter={(e) => (onHover ? onHover(card) : setHoverPos({ x: e.clientX, y: e.clientY }))}
+      onPointerMove={onHover ? undefined : (e) => setHoverPos({ x: e.clientX, y: e.clientY })}
+      onPointerLeave={onHover ? undefined : () => setHoverPos(null)}
     >
       <CardRowContent
         card={card}
@@ -174,6 +192,7 @@ export function CardRow({
         onQuantityChange={onQuantityChange}
         onRemove={onRemove}
         onPriceChange={onPriceChange}
+        onOpenMenu={onContextMenu ? (x, y) => onContextMenu(card, x, y) : undefined}
       />
       {hoverPos && !isDragging && (
         <CardHoverPreview card={card} x={hoverPos.x} y={hoverPos.y} nameLanguage={nameLanguage} />

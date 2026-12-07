@@ -10,7 +10,6 @@
   "readmeHeader": ".design-sync/conventions.md",
   "overrides": {
     "ZoneSection": { "cardMode": "column" },
-    "ExportMenu": { "cardMode": "column" },
     "CardRow": { "cardMode": "column" }
   }
 }

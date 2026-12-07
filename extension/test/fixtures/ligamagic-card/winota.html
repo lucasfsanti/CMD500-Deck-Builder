@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+  Reduced from https://www.ligamagic.com.br/?view=cards%2Fcard&card=Winota%2C+Joiner+of+Forces&tipo=1,
+  fetched logged out (credentials omitted) on 2026-12-03. Kept: the <title>, `cards_editions` with
+  only the `img` fields removed, and `cards_stock` (85 listings) reduced to one per
+  (`idEdicao`, `num`) pair, keeping `id`, `idEdicao`, `num`, `extras` and a readable `precoFinal`
+  when present; sprite-only prices are replaced by the marker `"precoCss":"x"`.
+
+  Facts this fixture pins (see design.md, Decision 7):
+  - The page groups the renamed reprint Bartz Klauser (idcard 78017, FCA #19) with Winota
+    (56555: IKO #216, CIKO #349) and 83186 (SLD #2768).
+  - `price` comes as an object keyed by extras id or as an array; `p` values are strings.
+  - Lowest valid price: 29.78 (FCA, normal). Its cheapest listings are sprite-only; the first
+    readable FCA listing on the live page was 31.50.
+-->
+<html class="no-js" lang="pt-br">
+<head>
+<meta charset="utf-8">
+<title>Winota, Agregadora de For&ccedil;as / Winota, Joiner of Forces  | Busca de Cartas | LigaMagic</title>
+</head>
+<body>
+<main role="main" class="main container">
+<div id="container-show-price"></div>
+</main>
+<script type="text/javascript">
+var cards_editions = [{"id":481039,"idkey":"481039_2768","idcard":83186,"name":"Secret Lair Drop Series: Masters of the Universe: By the Power of Grayskull!","code":"sld396","rarid":{"code":3,"label":"Rara","acron":"R","symbol":"//repositorio.sbrauble.com/arquivos/up/ed_mtg/SLD396_R.gif"},"num":"2768","artist":"Alex Horley-Orlandelli","ntl":0,"date":"2026-09-14 00:00:00","price":{"0":{"p":"119.00","m":"119.00","g":"119.00"},"2":{"p":"139.00","m":"162.02","g":"241.87"}}},{"id":480719,"idkey":"480719_19","idcard":78017,"name":"FINAL FANTASY Commander (Through the Ages)","code":"fca","rarid":{"code":3,"label":"Rara","acron":"R","symbol":"//repositorio.sbrauble.com/arquivos/up/ed_mtg/FCA_R.gif"},"num":"19","artist":"Yoshitaka Amano","ntl":0,"date":"2025-06-13 00:00:00","price":{"0":{"p":"29.78","m":"37.81","g":"64.50"},"2":{"p":"78.20","m":"107.29","g":"191.95"}}},{"id":479799,"idkey":"479799_349","idcard":56555,"name":"Ikoria: Terra de Colossos (Variantes)","code":"ciko","rarid":{"code":4,"label":"M&iacute;tica","acron":"M","symbol":"//repositorio.sbrauble.com/arquivos/up/ed_mtg/CIKO_M.gif"},"num":"349","artist":"Magali Villeneuve","ntl":0,"date":"2020-04-24 00:00:00","teap":479799,"price":[{"p":"101.75","m":"110.46","g":"127.87"}]},{"id":479795,"idkey":"479795_216","idcard":56555,"name":"Ikoria: Terra de Colossos","code":"iko","rarid":{"code":4,"label":"M&iacute;tica","acron":"M","symbol":"//repositorio.sbrauble.com/arquivos/up/ed_mtg/IKO_M.gif"},"num":"216","artist":"Magali Villeneuve","ntl":0,"date":"2020-04-24 00:00:00","teap":479795,"price":{"0":{"p":"34.00","m":"40.30","g":"46.75"},"2":{"p":"95.98","m":"106.71","g":"129.90"},"3":{"p":"36.90","m":"71.78","g":"106.65"}}}];
+var cards_stock = [{"id":34311248,"idEdicao":"480719","num":"19","extras":0,"precoCss":"x"},{"id":27202046,"idEdicao":"479795","num":"216","extras":0,"precoCss":"x"},{"id":34111733,"idEdicao":"479799","num":"349","extras":0,"precoFinal":"101.75"},{"id":34418620,"idEdicao":"481039","num":"2768","extras":0,"precoCss":"x"},{"id":5310239,"idEdicao":"479799","num":"","extras":"0","precoCss":"x"}];
+</script>
+</body>
+</html>

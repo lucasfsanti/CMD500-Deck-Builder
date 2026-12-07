@@ -107,15 +107,15 @@ describe("ZoneSection view-mode switching (task 4.4)", () => {
     expect(container.querySelector(".c500-zone__dropzone")).not.toBeNull();
   });
 
-  it("passes onRemoveCard through to the rendered card", () => {
-    const onRemoveCard = vi.fn();
+  it("passes onCardContextMenu through to the rendered card's menu button", () => {
+    const onCardContextMenu = vi.fn();
     render(
       <DndContext>
-        <ZoneSection zone="mainDeck" cards={[card()]} onRemoveCard={onRemoveCard} />
+        <ZoneSection zone="mainDeck" cards={[card()]} onCardContextMenu={onCardContextMenu} />
       </DndContext>,
     );
-    fireEvent.click(screen.getByLabelText("remover Sol Ring do deck"));
-    expect(onRemoveCard).toHaveBeenCalledWith("a");
+    fireEvent.click(screen.getByLabelText("Ações para Sol Ring"));
+    expect(onCardContextMenu).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), expect.any(Number), expect.any(Number));
   });
 
   it("passes onPriceChange through to the rendered card", () => {
@@ -189,80 +189,111 @@ describe("ZoneSection view-mode switching (task 4.4)", () => {
   });
 });
 
-describe("ZoneSection hero mode (task 5.2)", () => {
-  it("forces Visual-mode hero tiles regardless of the passed viewMode", () => {
+describe("ZoneSection lead groups (Comandante/Companheiro inside Main Deck)", () => {
+  const commander = { ...card(), id: "c", name: "Voja", zone: "comandante" as const };
+
+  it("shows a lead zone as the first group, titled with its zone's name", () => {
     const { container } = render(
       <DndContext>
-        <ZoneSection zone="comandante" cards={[card()]} viewMode="list" hero />
+        <ZoneSection
+          zone="mainDeck"
+          cards={[card()]}
+          leadGroups={[{ zone: "comandante", cards: [commander] }]}
+        />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-tile--hero")).not.toBeNull();
-    expect(container.querySelector(".c500-card")).toBeNull();
+    const labels = Array.from(container.querySelectorAll(".c500-group__label")).map((el) => el.textContent);
+    expect(labels).toEqual(["Comandante(1)", "Artefatos(1)"]);
+    // Its own drop target, distinct from Main Deck's.
+    expect(container.querySelector(".c500-group--lead[data-zone='comandante']")).not.toBeNull();
+    // Main Deck's header counts only its own cards.
+    expect(container.querySelector(".c500-zone__title")?.textContent).toBe("Main Deck(1)");
   });
 
-  it("omits the group label in hero mode", () => {
+  it("hides a lead zone that holds no card", () => {
     const { container } = render(
       <DndContext>
-        <ZoneSection zone="comandante" cards={[card()]} hero />
+        <ZoneSection
+          zone="mainDeck"
+          cards={[card()]}
+          leadGroups={[
+            { zone: "comandante", cards: [commander] },
+            { zone: "comandanteParceiro", cards: [] },
+          ]}
+        />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-group__label")).toBeNull();
+    expect(screen.queryByText("Companheiro")).toBeNull();
+    expect(container.querySelector(".c500-group--lead[data-zone='comandanteParceiro']")).toBeNull();
   });
 
-  it("still marks the drop target in hero mode", () => {
+  it("follows the view toggle", () => {
     const { container } = render(
       <DndContext>
-        <ZoneSection zone="comandante" cards={[]} hero />
+        <ZoneSection zone="mainDeck" cards={[]} viewMode="visual" leadGroups={[{ zone: "comandante", cards: [commander] }]} />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-zone__dropzone")).not.toBeNull();
+    expect(container.querySelector(".c500-group--lead .c500-tile")).not.toBeNull();
   });
 
-  it("shrinks (task 8.6) when a hero zone holds no card", () => {
-    const { container } = render(
+  it("gives the Comandante's card a menu button too (its menu offers moves only)", () => {
+    const onCardContextMenu = vi.fn();
+    render(
       <DndContext>
-        <ZoneSection zone="comandanteParceiro" cards={[]} hero />
+        <ZoneSection
+          zone="mainDeck"
+          cards={[]}
+          onRemoveCard={vi.fn()}
+          onCardContextMenu={onCardContextMenu}
+          leadGroups={[{ zone: "comandante", cards: [commander], removable: false }]}
+        />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-zone--hero-empty")).not.toBeNull();
+    fireEvent.click(screen.getByLabelText("Ações para Voja"));
+    expect(onCardContextMenu).toHaveBeenCalledTimes(1);
   });
 
-  it("does not shrink (task 8.6) once a hero zone holds a card", () => {
-    const { container } = render(
+  it("is hidden with the rest of the zone while it is collapsed", () => {
+    render(
       <DndContext>
-        <ZoneSection zone="comandanteParceiro" cards={[card()]} hero />
+        <ZoneSection zone="mainDeck" cards={[]} collapsed leadGroups={[{ zone: "comandante", cards: [commander] }]} />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-zone--hero-empty")).toBeNull();
+    expect(screen.queryByText("Voja")).toBeNull();
+  });
+
+  it("reports the hovered card for the side preview", () => {
+    const onCardHover = vi.fn();
+    const { container } = render(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[]} onCardHover={onCardHover} leadGroups={[{ zone: "comandante", cards: [commander] }]} />
+      </DndContext>,
+    );
+    fireEvent.pointerEnter(container.querySelector(".c500-card")!);
+    expect(onCardHover).toHaveBeenCalledWith(expect.objectContaining({ name: "Voja" }));
+    // The side preview replaces the floating one at the pointer.
+    expect(container.querySelector(".c500-hover-preview")).toBeNull();
   });
 });
 
-describe("ZoneSection multi-column list layout (task 8.7)", () => {
-  it("adds the multi-column class in List view when multiColumn is set", () => {
-    const { container } = render(
-      <DndContext>
-        <ZoneSection zone="mainDeck" cards={[card()]} viewMode="list" multiColumn />
-      </DndContext>,
-    );
-    expect(container.querySelector(".c500-zone__dropzone--columns")).not.toBeNull();
-  });
-
-  it("does not add the multi-column class when multiColumn is not set", () => {
+describe("ZoneSection column layout", () => {
+  it("flows List view through columns", () => {
     const { container } = render(
       <DndContext>
         <ZoneSection zone="maybeboard" cards={[card()]} viewMode="list" />
       </DndContext>,
     );
-    expect(container.querySelector(".c500-zone__dropzone--columns")).toBeNull();
+    expect(container.querySelector(".c500-zone__dropzone--columns")).not.toBeNull();
   });
 
-  it("does not add the multi-column class in Visual view even when multiColumn is set", () => {
+  it("uses the tile grid, not columns, in Visual view", () => {
     const { container } = render(
       <DndContext>
-        <ZoneSection zone="mainDeck" cards={[card()]} viewMode="visual" multiColumn />
+        <ZoneSection zone="mainDeck" cards={[card()]} viewMode="visual" />
       </DndContext>,
     );
     expect(container.querySelector(".c500-zone__dropzone--columns")).toBeNull();
+    expect(container.querySelector(".c500-tile-grid")).not.toBeNull();
   });
 });
 
@@ -275,7 +306,8 @@ describe("ZoneSection grouping-axis switching (task 4.2)", () => {
         <ZoneSection zone="mainDeck" cards={cards} />
       </DndContext>,
     );
-    expect(screen.getByText("Artefato")).toBeTruthy();
+    // Type group titles are plural, as on Moxfield.
+    expect(screen.getByText("Artefatos")).toBeTruthy();
   });
 
   it("re-renders grouped by Color when the axis switches", () => {
@@ -286,7 +318,7 @@ describe("ZoneSection grouping-axis switching (task 4.2)", () => {
     );
     expect(screen.getByText("Vermelho")).toBeTruthy();
     expect(screen.getByText("Azul")).toBeTruthy();
-    expect(screen.queryByText("Artefato")).toBeNull();
+    expect(screen.queryByText("Artefatos")).toBeNull();
   });
 
   it("re-renders grouped by Mana Cost when the axis switches", () => {
@@ -296,7 +328,7 @@ describe("ZoneSection grouping-axis switching (task 4.2)", () => {
       </DndContext>,
     );
     expect(screen.getByText("1")).toBeTruthy();
-    expect(screen.queryByText("Artefato")).toBeNull();
+    expect(screen.queryByText("Artefatos")).toBeNull();
   });
 });
 
@@ -309,128 +341,8 @@ describe("ZoneSection group label shows a card count (task 12.5)", () => {
       </DndContext>,
     );
     const label = container.querySelector(".c500-group__label");
-    expect(label?.textContent).toBe("Artefato(2)");
+    expect(label?.textContent).toBe("Artefatos(2)");
     expect(label?.querySelector(".c500-group__count")?.textContent).toBe("(2)");
-  });
-});
-
-describe("ZoneSection per-zone name filter", () => {
-  const cards = [coloredCard("Red Card", ["R"]), coloredCard("Blue Card", ["U"])];
-
-  it("renders no filter input when filterable is not set", () => {
-    render(
-      <DndContext>
-        <ZoneSection zone="mainDeck" cards={cards} />
-      </DndContext>,
-    );
-    expect(screen.queryByLabelText("filtrar Main Deck por nome")).toBeNull();
-  });
-
-  it("renders a filter input when filterable is set", () => {
-    render(
-      <DndContext>
-        <ZoneSection zone="mainDeck" cards={cards} filterable />
-      </DndContext>,
-    );
-    expect(screen.getByLabelText("filtrar Main Deck por nome")).toBeTruthy();
-  });
-
-  it("narrows visible cards to substring matches, case-insensitively, and updates the header count", () => {
-    const { container } = render(
-      <DndContext>
-        <ZoneSection zone="mainDeck" cards={cards} filterable />
-      </DndContext>,
-    );
-    expect(screen.getByText("Red Card")).toBeTruthy();
-    expect(screen.getByText("Blue Card")).toBeTruthy();
-
-    fireEvent.change(screen.getByLabelText("filtrar Main Deck por nome"), {
-      target: { value: "red" },
-    });
-
-    expect(screen.getByText("Red Card")).toBeTruthy();
-    expect(screen.queryByText("Blue Card")).toBeNull();
-    expect(container.querySelector(".c500-zone__count")?.textContent).toBe("(1)");
-  });
-
-  it("hides a group left with no matches after filtering", () => {
-    render(
-      <DndContext>
-        <ZoneSection zone="mainDeck" cards={cards} groupingAxis="color" filterable />
-      </DndContext>,
-    );
-    expect(screen.getByText("Vermelho")).toBeTruthy();
-    expect(screen.getByText("Azul")).toBeTruthy();
-
-    fireEvent.change(screen.getByLabelText("filtrar Main Deck por nome"), {
-      target: { value: "red" },
-    });
-
-    expect(screen.getByText("Vermelho")).toBeTruthy();
-    expect(screen.queryByText("Azul")).toBeNull();
-  });
-
-  it("restores every card when the filter is cleared", () => {
-    render(
-      <DndContext>
-        <ZoneSection zone="mainDeck" cards={cards} filterable />
-      </DndContext>,
-    );
-    const input = screen.getByLabelText("filtrar Main Deck por nome");
-
-    fireEvent.change(input, { target: { value: "red" } });
-    expect(screen.queryByText("Blue Card")).toBeNull();
-
-    fireEvent.change(input, { target: { value: "" } });
-    expect(screen.getByText("Red Card")).toBeTruthy();
-    expect(screen.getByText("Blue Card")).toBeTruthy();
-  });
-
-  it("matches a card's Portuguese name even while English names are displayed (nameLanguage defaults to en)", () => {
-    const ptCards = [
-      { ...coloredCard("Sol Ring", ["R"]), pageNamePt: "Anel Solar" },
-      { ...coloredCard("Rhystic Study", ["U"]), pageNamePt: "Estudo Rístico" },
-    ];
-    render(
-      <DndContext>
-        <ZoneSection zone="mainDeck" cards={ptCards} filterable />
-      </DndContext>,
-    );
-
-    fireEvent.change(screen.getByLabelText("filtrar Main Deck por nome"), {
-      target: { value: "anel" },
-    });
-
-    expect(screen.getByText("Sol Ring")).toBeTruthy();
-    expect(screen.queryByText("Rhystic Study")).toBeNull();
-  });
-
-  it("matches a card's English name even while Portuguese names are displayed", () => {
-    const ptCards = [
-      { ...coloredCard("Sol Ring", ["R"]), pageNamePt: "Anel Solar" },
-      { ...coloredCard("Rhystic Study", ["U"]), pageNamePt: "Estudo Rístico" },
-    ];
-    render(
-      <DndContext>
-        <ZoneSection zone="mainDeck" cards={ptCards} filterable nameLanguage="pt" />
-      </DndContext>,
-    );
-
-    fireEvent.change(screen.getByLabelText("filtrar Main Deck por nome"), {
-      target: { value: "sol ring" },
-    });
-
-    expect(screen.getByText("Anel Solar")).toBeTruthy();
-    expect(screen.queryByText("Estudo Rístico")).toBeNull();
-  });
-
-  it("does not offer a filter in the hero (Comandante) zone", () => {
-    render(
-      <DndContext>
-        <ZoneSection zone="comandante" cards={[card()]} hero filterable={false} />
-      </DndContext>,
-    );
-    expect(screen.queryByLabelText("filtrar Comandante por nome")).toBeNull();
   });
 });
 
@@ -491,37 +403,46 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
     expect(onToggleCollapse).toHaveBeenCalled();
   });
 
-  it("hides card rows and the filter input while collapsed", () => {
+  it("hides card rows while collapsed", () => {
     render(
       <DndContext>
-        <ZoneSection zone="mainDeck" cards={[card()]} filterable collapsed onToggleCollapse={vi.fn()} />
+        <ZoneSection zone="mainDeck" cards={[card()]} collapsed onToggleCollapse={vi.fn()} />
       </DndContext>,
     );
     expect(screen.queryByText("Sol Ring")).toBeNull();
-    expect(screen.queryByLabelText("filtrar Main Deck por nome")).toBeNull();
     // The count stays visible even while collapsed.
     expect(screen.getByText("(1)")).toBeTruthy();
   });
 
-  it("shows card rows and the filter input while expanded", () => {
+  it("shows card rows while expanded", () => {
     render(
       <DndContext>
-        <ZoneSection zone="mainDeck" cards={[card()]} filterable collapsed={false} onToggleCollapse={vi.fn()} />
+        <ZoneSection zone="mainDeck" cards={[card()]} collapsed={false} onToggleCollapse={vi.fn()} />
       </DndContext>,
     );
     expect(screen.getByText("Sol Ring")).toBeTruthy();
-    expect(screen.getByLabelText("filtrar Main Deck por nome")).toBeTruthy();
   });
 
-  it("keeps the droppable dropzone element mounted while collapsed", () => {
+  it("shows no empty drop box while collapsed: the zone is just its header", () => {
     const { container } = render(
       <DndContext>
         <ZoneSection zone="mainDeck" cards={[card()]} collapsed onToggleCollapse={vi.fn()} />
       </DndContext>,
     );
-    const dropzone = container.querySelector(".c500-zone__dropzone");
-    expect(dropzone).not.toBeNull();
-    expect(dropzone?.classList.contains("c500-zone__dropzone--collapsed")).toBe(true);
+    expect(container.querySelector(".c500-zone__dropzone")).toBeNull();
+    expect(container.querySelector(".c500-zone")?.classList.contains("c500-zone--collapsed")).toBe(true);
+  });
+
+  it("toggles from anywhere on the header, the title included", () => {
+    const onToggleCollapse = vi.fn();
+    render(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[card()]} onToggleCollapse={onToggleCollapse} />
+      </DndContext>,
+    );
+    fireEvent.click(screen.getByText("Main Deck"));
+    fireEvent.click(document.querySelector(".c500-zone__count")!);
+    expect(onToggleCollapse).toHaveBeenCalledTimes(2);
   });
 
   it("re-expands and shows cards again when collapsed flips back to false (round-trip via re-render)", () => {
@@ -531,7 +452,7 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
       </DndContext>,
     );
     expect(screen.queryByText("Sol Ring")).toBeNull();
-    expect(container.querySelector(".c500-zone__dropzone--collapsed")).not.toBeNull();
+    expect(container.querySelector(".c500-zone--collapsed")).not.toBeNull();
 
     rerender(
       <DndContext>
@@ -540,70 +461,27 @@ describe("ZoneSection collapse/expand toggle (zone-collapse-toggle)", () => {
     );
 
     expect(screen.getByText("Sol Ring")).toBeTruthy();
-    expect(container.querySelector(".c500-zone__dropzone--collapsed")).toBeNull();
+    expect(container.querySelector(".c500-zone--collapsed")).toBeNull();
+    expect(container.querySelector(".c500-zone__dropzone")).not.toBeNull();
     expect(screen.getByRole("button", { name: "recolher Main Deck" }).getAttribute("aria-expanded")).toBe(
       "true",
     );
   });
-
-  it("collapses a hero zone that holds a card down to header-only, distinct from the empty-hero slim hint", () => {
-    const { container } = render(
-      <DndContext>
-        <ZoneSection zone="comandanteParceiro" cards={[card()]} hero collapsed onToggleCollapse={vi.fn()} />
-      </DndContext>,
-    );
-    expect(container.querySelector(".c500-zone--hero")).not.toBeNull();
-    expect(container.querySelector(".c500-zone--hero-empty")).toBeNull();
-    expect(container.querySelector(".c500-zone__dropzone--collapsed")).not.toBeNull();
-    expect(screen.queryByText("Sol Ring")).toBeNull();
-  });
-
-  it("keeps the empty-hero slim-hint class on an empty hero zone regardless of collapsed state", () => {
-    const { container, rerender } = render(
-      <DndContext>
-        <ZoneSection zone="comandanteParceiro" cards={[]} hero collapsed={false} onToggleCollapse={vi.fn()} />
-      </DndContext>,
-    );
-    expect(container.querySelector(".c500-zone--hero-empty")).not.toBeNull();
-
-    rerender(
-      <DndContext>
-        <ZoneSection zone="comandanteParceiro" cards={[]} hero collapsed onToggleCollapse={vi.fn()} />
-      </DndContext>,
-    );
-    expect(container.querySelector(".c500-zone--hero-empty")).not.toBeNull();
-  });
 });
 
 describe("ZoneSection header layout (zone-header-and-reorder-preview)", () => {
-  it("wraps the title and count in their own element, distinct from the toggle and filter", () => {
+  it("has the title and count in their own element, and the toggle apart, with no per-zone filter", () => {
     const { container } = render(
       <DndContext>
-        <ZoneSection zone="mainDeck" cards={[card()]} filterable onToggleCollapse={vi.fn()} />
+        <ZoneSection zone="mainDeck" cards={[card()]} onToggleCollapse={vi.fn()} />
       </DndContext>,
     );
     const header = container.querySelector(".c500-zone__header")!;
     const title = header.querySelector(".c500-zone__title")!;
-    expect(title).not.toBeNull();
     expect(title.textContent).toBe("Main Deck(1)");
-    // Title, filter, and toggle are three separate, sibling header regions —
-    // not the title's own descendants — so each can be assigned its own
-    // grid column independently of the others' presence.
-    expect(title.querySelector(".c500-zone__filter")).toBeNull();
     expect(title.querySelector(".c500-zone__toggle")).toBeNull();
-    expect(header.querySelector(".c500-zone__filter")).not.toBeNull();
     expect(header.querySelector(".c500-zone__toggle")).not.toBeNull();
-  });
-
-  it("still places the toggle as its own header region when no filter is present (hero zone)", () => {
-    const { container } = render(
-      <DndContext>
-        <ZoneSection zone="comandante" cards={[card()]} hero onToggleCollapse={vi.fn()} />
-      </DndContext>,
-    );
-    const header = container.querySelector(".c500-zone__header")!;
-    expect(header.querySelector(".c500-zone__title")).not.toBeNull();
-    expect(header.querySelector(".c500-zone__toggle")).not.toBeNull();
-    expect(header.querySelector(".c500-zone__filter")).toBeNull();
+    // The name filter is universal now (DeckToolbar), not per zone.
+    expect(container.querySelector("input")).toBeNull();
   });
 });

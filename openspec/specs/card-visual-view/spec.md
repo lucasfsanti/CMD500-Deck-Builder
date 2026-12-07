@@ -7,7 +7,7 @@ Lets the user switch the deckbuilder between the existing name-only List view an
 ## Requirements
 
 ### Requirement: View-mode toggle between List and Visual
-The full-tab view SHALL offer a single control that switches the deck view between List (the existing name/quantity/price rows) and Visual (artwork thumbnails), applying to Deck Principal and Maybeboard at once. List SHALL remain the default view mode for those zones. The Comandante and Comandante Parceiro zones SHALL always render in Visual form (the Commander hero block), independent of this control, since the commander's artwork is the format-defining identity of a Commander deck.
+The deckbuilder view SHALL offer a single control that switches the deck view between List (the existing name/quantity/price rows) and Visual (artwork thumbnails), applying to Deck Principal and Maybeboard at once. List SHALL remain the default view mode for those zones. The Comandante and Comandante Parceiro zones SHALL always render in Visual form (the Commander hero block), independent of this control, since the commander's artwork is the format-defining identity of a Commander deck.
 
 #### Scenario: User switches to Visual view
 - **WHEN** the user switches the view mode to Visual

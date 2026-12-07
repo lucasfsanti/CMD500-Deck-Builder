@@ -7,19 +7,19 @@ Reads the currently open LigaMagic deck or collection page and turns its HTML in
 ## Requirements
 
 ### Requirement: Extension activates only on LigaMagic deck/collection pages
-The extension SHALL detect whether the active tab is a LigaMagic deck editor page or a LigaMagic collection page, and SHALL remain inactive (no capture performed) on any other page. On a matching page, the extension SHALL capture data silently, without injecting any UI into the page — the deckbuilder UI lives only in the full-tab view (see `deck-tab-view`), opened separately via the extension's toolbar icon.
+The extension SHALL detect whether the active tab is a LigaMagic deck editor page or a LigaMagic collection page, and SHALL remain inactive (no capture performed) on any other page. On a matching page, the extension SHALL capture data and SHALL host the deckbuilder view on that page (see `in-page-deckbuilder`).
 
 #### Scenario: User opens a LigaMagic deck page
 - **WHEN** the user navigates to a LigaMagic URL that renders a deck editor
-- **THEN** the extension activates and begins capturing the page's data, without injecting any UI into the page
+- **THEN** the extension activates, begins capturing the page's data, and hosts the deckbuilder view on the page
 
 #### Scenario: User opens a LigaMagic collection page
 - **WHEN** the user navigates to a LigaMagic URL that renders a collection view
-- **THEN** the extension activates and begins capturing the page's data, without injecting any UI into the page
+- **THEN** the extension activates, begins capturing the page's data, and hosts the deckbuilder view on the page
 
 #### Scenario: User is on an unrelated page
 - **WHEN** the active tab is not a LigaMagic deck or collection page
-- **THEN** the extension performs no scraping
+- **THEN** the extension performs no scraping and shows no UI
 
 ### Requirement: Initial decklist capture from page HTML
 On activation, the extension SHALL parse the page DOM to extract, for every card currently listed: the card's canonical English name, the card's Portuguese display name as shown by LigaMagic's own page text, quantity, assigned zone (Comandante, Comandante Parceiro, Main Deck, or Maybeboard), the card's lowest LigaMagic price as shown on the page, the card's artwork image when the page itself embeds one for that card, and the card's mana cost when the page itself shows one for that card, resolved from the page's own mana-symbol icon markup, including two-color hybrid mana symbols. A card the page places under a Sideboard header SHALL be captured into the Maybeboard zone, since the extension does not maintain a separate Sideboard zone.
@@ -69,3 +69,10 @@ If the extension cannot parse a recognizable decklist structure from the page (e
 #### Scenario: Page markup does not match any known LigaMagic layout
 - **WHEN** the extension's parser finds no recognizable deck/collection structure on an activated page
 - **THEN** the user sees a visible "could not read this page" notice instead of a blank or misleading deck view
+
+### Requirement: Sideboard origin is recorded
+A card captured into the Maybeboard zone from under a LigaMagic Sideboard header SHALL be marked as coming from LigaMagic's Sideboard, so a later save can return it there (see `ligamagic-deck-save`). A card captured from LigaMagic's own maybeboard SHALL NOT carry that mark.
+
+#### Scenario: Deck has cards under a Sideboard header and a Maybe header
+- **WHEN** the open LigaMagic deck page lists one card under a Sideboard header and another under a Maybeboard header
+- **THEN** both are captured into the Maybeboard zone, and only the first is marked as coming from LigaMagic's Sideboard

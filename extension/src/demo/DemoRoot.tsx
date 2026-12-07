@@ -1,145 +1,42 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { DndContext, DragOverlay, pointerWithin, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
-import type { DeckCard, Format, Zone } from "../lib/deck/types";
+import { RemeasureOnScroll } from "../ui/components/RemeasureOnScroll";
+import type { DeckCard, Zone } from "../lib/deck/types";
 import type { NameLanguage } from "../lib/deck/display-name";
-import { groupCardsByZone, type GroupingAxis, type SortAxis } from "../lib/organizer/group-sort";
-import { resolveDragOutcome } from "../lib/organizer/resolve-drop";
-import { calculateBudget } from "../lib/budget/calculate-budget";
-import { calculateCardCount } from "../lib/organizer/calculate-card-count";
-import { checkLegality } from "../lib/legality/check-legality";
+import type { GroupingAxis, SortAxis } from "../lib/organizer/group-sort";
+import { isInsertAfter, resolveDragOutcome } from "../lib/organizer/resolve-drop";
+import { validateDeck } from "../lib/format/deck-validation";
 import { MemoryStore } from "../lib/scryfall/cache";
-import { ZoneSection, type ViewMode } from "../ui/components/ZoneSection";
-import { BudgetGauge } from "../ui/components/BudgetGauge";
-import { CardCountGauge } from "../ui/components/CardCountGauge";
-import { LegalitySummary } from "../ui/components/LegalitySummary";
-import { ExportMenu } from "../ui/components/ExportMenu";
-import { BarChart } from "../ui/components/charts/BarChart";
+import type { ViewMode } from "../ui/components/ZoneSection";
+import { DeckColumns } from "../ui/components/DeckColumns";
+import { DeckToolbar } from "../ui/components/DeckToolbar";
+import { DeckFooter } from "../ui/components/DeckFooter";
 import { CardRow } from "../ui/components/CardRow";
 import { CardVisualTile } from "../ui/components/CardVisualTile";
-import { manaCurveBuckets, colorBuckets, typeBuckets } from "../lib/analytics/bucket-counts";
+import { CardContextMenu } from "../ui/components/CardContextMenu";
 import { useDemoDeck } from "./use-demo-deck";
-import { useThemePreference } from "../tab/use-theme-preference";
-import { useNameLanguagePreference } from "../tab/use-name-language-preference";
+import { useNameLanguagePreference } from "../deckbuilder/use-name-language-preference";
 
 /**
- * Standalone, offline copy of TabRoot (extension/src/tab/TabRoot.tsx) for the
+ * Standalone, offline copy of DeckbuilderRoot (extension/src/deckbuilder/DeckbuilderRoot.tsx) for the
  * public GitHub Pages demo: same layout, same components, same
  * drag-and-drop/edit behavior, but reading from `useDemoDeck`'s static mock
  * decklist instead of a relayed LigaMagic capture + live Scryfall enrichment
  * — there is no real extension context here (no chrome.* APIs, no source
  * tab). Kept as its own file rather than adding a "demo mode" branch to
- * TabRoot itself, so the real production component stays untouched.
+ * DeckbuilderRoot itself, so the real production component stays untouched.
  */
-
-const FORMAT_LABELS: Record<Format, string> = {
-  commander500: "Commander 500",
-  commander500Duel: "Commander 500 Duel",
-};
-
-const GROUPING_AXIS_LABELS: Record<GroupingAxis, string> = {
-  type: "Tipo",
-  color: "Cor",
-  cmc: "Custo de Mana",
-};
-
-const SORT_AXIS_LABELS: Record<SortAxis, string> = {
-  cmc: "Custo de Mana",
-  name: "Nome",
-  color: "Cor",
-  price: "Valor (R$)",
-};
-
-function ListIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <rect x="1" y="2" width="12" height="2" rx="1" fill="currentColor" />
-      <rect x="1" y="6" width="12" height="2" rx="1" fill="currentColor" />
-      <rect x="1" y="10" width="12" height="2" rx="1" fill="currentColor" />
-    </svg>
-  );
-}
-
-function GridIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor" />
-    </svg>
-  );
-}
-
-function SunIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <circle cx="7" cy="7" r="3" fill="currentColor" />
-      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <line x1="7" y1="0.5" x2="7" y2="2" />
-        <line x1="7" y1="12" x2="7" y2="13.5" />
-        <line x1="0.5" y1="7" x2="2" y2="7" />
-        <line x1="12" y1="7" x2="13.5" y2="7" />
-        <line x1="2.4" y1="2.4" x2="3.4" y2="3.4" />
-        <line x1="10.6" y1="10.6" x2="11.6" y2="11.6" />
-        <line x1="2.4" y1="11.6" x2="3.4" y2="10.6" />
-        <line x1="10.6" y1="3.4" x2="11.6" y2="2.4" />
-      </g>
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <path d="M9.5 1.5a6 6 0 1 0 3 8.9A5 5 0 0 1 9.5 1.5Z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function LogoMark() {
-  return (
-    <svg width="38" height="38" viewBox="0 0 100 100" className="c500-tab__mark" aria-hidden="true">
-      <rect x="5" y="5" width="90" height="90" rx="16" fill="#b1802a" stroke="#2e1f0f" strokeWidth="6" />
-      <text
-        x="50"
-        y="63"
-        textAnchor="middle"
-        fontFamily="Georgia, 'Times New Roman', serif"
-        fontWeight="900"
-        fontSize="56"
-        fill="#4a86c4"
-        stroke="#2e1f0f"
-        strokeWidth="5"
-        strokeLinejoin="round"
-        paintOrder="stroke"
-      >
-        5
-      </text>
-      {[
-        { cx: 20, fill: "#f2efe6" },
-        { cx: 35, fill: "#2f6fc0" },
-        { cx: 50, fill: "#1c1c1c" },
-        { cx: 65, fill: "#c23a2e" },
-        { cx: 80, fill: "#3f8f4a" },
-      ].map(({ cx, fill }) => (
-        <circle key={cx} cx={cx} cy="83" r="7" fill={fill} stroke="#2e1f0f" strokeWidth="2.5" />
-      ))}
-    </svg>
-  );
-}
 
 // Demo-only stores: real preference persistence needs chrome.storage, which
 // doesn't exist on a plain static page — an in-memory store keeps the
-// theme/language toggles interactive for the length of a visit without
+// language toggle interactive for the length of a visit without
 // throwing.
-const demoThemeStore = new MemoryStore();
 const demoNameLanguageStore = new MemoryStore();
 
 export function DemoRoot() {
   const {
     cards,
     format,
-    setFormat,
     zoneError,
     moveCard,
     setQuantity,
@@ -148,14 +45,20 @@ export function DemoRoot() {
     reorderWithinGroup,
     clearCustomOrder,
   } = useDemoDeck();
-  const { theme, setTheme } = useThemePreference(demoThemeStore);
   const { language: nameLanguage, setLanguage: setNameLanguage } = useNameLanguagePreference(demoNameLanguageStore);
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [groupingAxis, setGroupingAxis] = useState<GroupingAxis>("type");
   const [sortAxis, setSortAxis] = useState<SortAxis>("cmc");
   const [sortNameLanguage, setSortNameLanguage] = useState<NameLanguage>(nameLanguage);
+  const [filterText, setFilterText] = useState("");
   const [draggedCard, setDraggedCard] = useState<DeckCard | undefined>();
   const [collapsedZones, setCollapsedZones] = useState<ReadonlySet<Zone>>(new Set());
+  const [contextMenu, setContextMenu] = useState<{ card: DeckCard; x: number; y: number } | undefined>();
+  const closeContextMenu = useCallback(() => setContextMenu(undefined), []);
+  const openContextMenu = useCallback(
+    (card: DeckCard, x: number, y: number) => setContextMenu({ card, x, y }),
+    [],
+  );
 
   function toggleZoneCollapsed(zone: Zone) {
     setCollapsedZones((prev) => {
@@ -166,27 +69,41 @@ export function DemoRoot() {
     });
   }
 
-  const byZone = groupCardsByZone(cards);
-  const budget = calculateBudget(cards);
-  const cardCount = calculateCardCount(cards);
-  const legality = checkLegality(cards, format);
+  const validation = validateDeck(cards, format);
+  const { budget, legality } = validation;
   const hasCustomOrder = cards.some((c) => c.customOrder !== undefined);
 
   function handleDragStart(event: DragStartEvent) {
     setDraggedCard(event.active.data.current?.card as DeckCard | undefined);
   }
 
+  function moveCardToZone(cardId: string, toZone: Zone) {
+    moveCard(cardId, toZone);
+    // Comandante and Companheiro are shown inside Main Deck.
+    const shownIn: Zone = toZone === "comandante" || toZone === "comandanteParceiro" ? "mainDeck" : toZone;
+    setCollapsedZones((prev) => {
+      if (!prev.has(shownIn)) return prev;
+      const next = new Set(prev);
+      next.delete(shownIn);
+      return next;
+    });
+  }
+
   function handleDragEnd(event: DragEndEvent) {
     setDraggedCard(undefined);
-    const outcome = resolveDragOutcome(event, cards, groupingAxis, sortAxis, sortNameLanguage);
+    const outcome = resolveDragOutcome(
+      event,
+      cards,
+      groupingAxis,
+      sortAxis,
+      sortNameLanguage,
+      isInsertAfter(event.active.rect?.current?.translated, event.over?.rect, viewMode === "visual"),
+    );
     if (outcome.kind === "move") {
-      moveCard(outcome.cardId, outcome.toZone);
-      setCollapsedZones((prev) => {
-        if (!prev.has(outcome.toZone)) return prev;
-        const next = new Set(prev);
-        next.delete(outcome.toZone);
-        return next;
-      });
+      moveCardToZone(outcome.cardId, outcome.toZone);
+      // Onto a card of its own group in another zone: it lands where the gap
+      // opened, as a reorder within the group would.
+      if (outcome.place) reorderWithinGroup(outcome.place.groupingAxis, outcome.place.groupKey, outcome.place.orderedCardIds);
     } else if (outcome.kind === "reorder") {
       reorderWithinGroup(outcome.groupingAxis, outcome.groupKey, outcome.orderedCardIds);
     }
@@ -194,202 +111,71 @@ export function DemoRoot() {
 
   return (
     <div className="c500-tab">
+      {/* The demo has no LigaMagic page around it: the orange header stands
+          in for LigaMagic's own site header. */}
       <header className="c500-tab__header">
-        <LogoMark />
-        <h1 className="c500-tab__title c500-visually-hidden">Montador de Decks Commander 500</h1>
-        <select
-          className="c500-tab__format-select"
-          value={format}
-          onChange={(e) => setFormat(e.target.value as Format)}
-        >
-          {Object.entries(FORMAT_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className="c500-tab__theme-toggle"
-          aria-label={theme === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro"}
-          title={theme === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro"}
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        >
-          {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-        </button>
-        <button
-          type="button"
-          className="c500-tab__name-language-toggle"
-          aria-label={
-            nameLanguage === "en" ? "Mudar nomes das cartas para português" : "Mudar nomes das cartas para inglês"
-          }
-          title={
-            nameLanguage === "en" ? "Mudar nomes das cartas para português" : "Mudar nomes das cartas para inglês"
-          }
-          onClick={() => setNameLanguage(nameLanguage === "en" ? "pt" : "en")}
-        >
-          {nameLanguage === "en" ? "PT" : "EN"}
-        </button>
-        <span className="c500-tab__unsynced">Live Demo</span>
+        <h1 className="c500-tab__wordmark">Deckbuilder Enhancer</h1>
+        <span className="c500-demo__badge">Live Demo</span>
       </header>
 
-      <div className="c500-tab__body">
-        <div className="c500-tab__ledger-tape">
-          <BudgetGauge budget={budget} />
-          <CardCountGauge cardCount={cardCount} />
-          <LegalitySummary legality={legality} format={format} />
-          <div className="c500-tab__view-toggle" role="group" aria-label="Modo de visualização">
-            <span className="c500-tab__view-toggle-label">Visualização</span>
-            <button
-              type="button"
-              aria-pressed={viewMode === "list"}
-              aria-label="Ver em lista"
-              title="Ver em lista"
-              onClick={() => setViewMode("list")}
-            >
-              <ListIcon />
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === "visual"}
-              aria-label="Ver em modo visual"
-              title="Ver em modo visual"
-              onClick={() => setViewMode("visual")}
-            >
-              <GridIcon />
-            </button>
-          </div>
-          <label className="c500-tab__grouping">
-            Agrupar por
-            <select value={groupingAxis} onChange={(e) => setGroupingAxis(e.target.value as GroupingAxis)}>
-              {Object.entries(GROUPING_AXIS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="c500-tab__grouping">
-            Ordenar por
-            <select
-              value={sortAxis}
-              onChange={(e) => {
-                const next = e.target.value as SortAxis;
-                if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
-                setSortAxis(next);
-                setSortNameLanguage(nameLanguage);
-              }}
-            >
-              {Object.entries(SORT_AXIS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {((sortAxis === "name" && sortNameLanguage !== nameLanguage) || hasCustomOrder) && (
-            <button
-              type="button"
-              className="c500-tab__resync-sort"
-              title="Redefine a ordenação para o eixo ativo — descarta qualquer ordem manual e, se a ordenação for por Nome, resincroniza com o idioma atual"
-              aria-label="Redefinir ordenação para o eixo ativo"
-              onClick={() => {
-                setSortNameLanguage(nameLanguage);
-                if (hasCustomOrder) clearCustomOrder();
-              }}
-            >
-              ↻
-            </button>
-          )}
-          <ExportMenu cards={cards} />
+      {/* The same deck bar as the extension's. */}
+      <div className="c500-deckbar">
+        <div className="c500-deckbar__title">
+          <span className="c500-deckbar__name">Deck de demonstração</span>
+          {/* The extension follows the format the deck is saved with on
+              LigaMagic; the demo deck is a Commander 500 deck. */}
+          <span className="c500-deckbar__format">{format.label}</span>
         </div>
+      </div>
 
+      <div className="c500-tab__body">
+        <DeckToolbar
+          filterText={filterText}
+          onFilterTextChange={setFilterText}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          groupingAxis={groupingAxis}
+          onGroupingAxisChange={setGroupingAxis}
+          sortAxis={sortAxis}
+          onSortAxisChange={(next) => {
+            if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
+            setSortAxis(next);
+            setSortNameLanguage(nameLanguage);
+          }}
+          showResync={(sortAxis === "name" && sortNameLanguage !== nameLanguage) || hasCustomOrder}
+          onResync={() => {
+            setSortNameLanguage(nameLanguage);
+            if (hasCustomOrder) clearCustomOrder();
+          }}
+          nameLanguage={nameLanguage}
+          onNameLanguageChange={setNameLanguage}
+        />
         <DndContext
           collisionDetection={pointerWithin}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
           onDragCancel={() => setDraggedCard(undefined)}
         >
-          <div className="c500-tab__main-row">
-            <div className="c500-tab__hero-column">
-              <div className="c500-tab__hero">
-                <ZoneSection
-                  zone="comandante"
-                  cards={byZone.comandante}
-                  error={zoneError?.zone === "comandante" ? zoneError.message : undefined}
-                  illegalCardIds={legality.illegalCardIds}
-                  isDeckOverBudget={budget.isOverCap}
-                  hero
-                  sortAxis={sortAxis}
-                  sortNameLanguage={sortNameLanguage}
-                  nameLanguage={nameLanguage}
-                  onQuantityChange={setQuantity}
-                  onPriceChange={setPrice}
-                  collapsed={collapsedZones.has("comandante")}
-                  onToggleCollapse={() => toggleZoneCollapsed("comandante")}
-                />
-                <ZoneSection
-                  zone="comandanteParceiro"
-                  cards={byZone.comandanteParceiro}
-                  error={zoneError?.zone === "comandanteParceiro" ? zoneError.message : undefined}
-                  illegalCardIds={legality.illegalCardIds}
-                  isDeckOverBudget={budget.isOverCap}
-                  hero
-                  sortAxis={sortAxis}
-                  sortNameLanguage={sortNameLanguage}
-                  nameLanguage={nameLanguage}
-                  onQuantityChange={setQuantity}
-                  onRemoveCard={removeCard}
-                  onPriceChange={setPrice}
-                  collapsed={collapsedZones.has("comandanteParceiro")}
-                  onToggleCollapse={() => toggleZoneCollapsed("comandanteParceiro")}
-                />
-              </div>
-              <ZoneSection
-                zone="maybeboard"
-                cards={byZone.maybeboard}
-                error={zoneError?.zone === "maybeboard" ? zoneError.message : undefined}
-                illegalCardIds={legality.illegalCardIds}
-                isDeckOverBudget={budget.isOverCap}
-                viewMode={viewMode}
-                groupingAxis={groupingAxis}
-                sortAxis={sortAxis}
-                sortNameLanguage={sortNameLanguage}
-                nameLanguage={nameLanguage}
-                filterable
-                onQuantityChange={setQuantity}
-                onRemoveCard={removeCard}
-                onPriceChange={setPrice}
-                collapsed={collapsedZones.has("maybeboard")}
-                onToggleCollapse={() => toggleZoneCollapsed("maybeboard")}
-              />
-            </div>
-            <ZoneSection
-              zone="mainDeck"
-              cards={byZone.mainDeck}
-              error={zoneError?.zone === "mainDeck" ? zoneError.message : undefined}
-              illegalCardIds={legality.illegalCardIds}
-              isDeckOverBudget={budget.isOverCap}
-              viewMode={viewMode}
-              groupingAxis={groupingAxis}
-              sortAxis={sortAxis}
-              sortNameLanguage={sortNameLanguage}
-              nameLanguage={nameLanguage}
-              multiColumn
-              filterable
-              onQuantityChange={setQuantity}
-              onRemoveCard={removeCard}
-              onPriceChange={setPrice}
-              collapsed={collapsedZones.has("mainDeck")}
-              onToggleCollapse={() => toggleZoneCollapsed("mainDeck")}
-            />
-            <div className="c500-tab__analytics">
-              <BarChart title="Curva de Mana" buckets={manaCurveBuckets(cards)} />
-              <BarChart title="Cor" buckets={colorBuckets(cards)} />
-              <BarChart title="Tipo" buckets={typeBuckets(cards)} />
-            </div>
-          </div>
-          <DragOverlay dropAnimation={null}>
+          <DeckColumns
+            cards={cards}
+            zoneError={zoneError}
+            illegalCardIds={legality.illegalCardIds}
+            isDeckOverBudget={budget?.isOverCap ?? false}
+            viewMode={viewMode}
+            groupingAxis={groupingAxis}
+            sortAxis={sortAxis}
+            sortNameLanguage={sortNameLanguage}
+            nameLanguage={nameLanguage}
+            filterText={filterText}
+            collapsedZones={collapsedZones}
+            onToggleCollapse={toggleZoneCollapsed}
+            onQuantityChange={setQuantity}
+            onRemoveCard={removeCard}
+            onPriceChange={setPrice}
+            onCardContextMenu={openContextMenu}
+          />
+          <RemeasureOnScroll />
+            <DragOverlay dropAnimation={null}>
             {draggedCard &&
               (viewMode === "visual" ? (
                 <CardVisualTile card={draggedCard} nameLanguage={nameLanguage} dragOverlay className="c500-drag-overlay" />
@@ -400,12 +186,20 @@ export function DemoRoot() {
         </DndContext>
       </div>
 
-      <footer className="c500-tab__footer">
-        <a href="https://github.com/lucasfsanti/CMD500-Deck-Builder" target="_blank" rel="noreferrer">
-          CMD500 Deck Builder no GitHub
-        </a>
-        <span className="c500-tab__footer-version">demonstração — deck real, capturado uma vez</span>
-      </footer>
+      {contextMenu && (
+        <CardContextMenu
+          card={contextMenu.card}
+          x={contextMenu.x}
+          y={contextMenu.y}
+          nameLanguage={nameLanguage}
+          onMove={moveCardToZone}
+          onRemove={contextMenu.card.zone === "comandante" ? undefined : removeCard}
+          onClose={closeContextMenu}
+        />
+      )}
+
+      <DeckFooter status={{ ...validation, format }} />
+
     </div>
   );
 }

@@ -1,14 +1,14 @@
 import type { LegalityResult } from "../../lib/legality/check-legality";
 import { commander500DuelBanlistAsOf } from "../../lib/banlist/commander-500-duel";
-import type { Format } from "../../lib/deck/types";
+import type { FormatRules } from "../../lib/format/formats";
 
 export interface LegalitySummaryProps {
   legality: LegalityResult;
-  format: Format;
+  format: FormatRules;
 }
 
 /**
- * Commander 500 Duel legality comes from the bundled dataset, whose
+ * Duel Commander 500 legality comes from the bundled dataset, whose
  * currency the user can't otherwise see — card-data-service requires
  * showing its "as of" date alongside the legality results.
  */
@@ -21,7 +21,16 @@ function DuelBanlistAsOf() {
 }
 
 export function LegalitySummary({ legality, format }: LegalitySummaryProps) {
-  const showAsOf = format === "commander500Duel";
+  const showAsOf = format.legality.kind === "duel500-banlist";
+
+  if (legality.status === "unchecked") {
+    return (
+      <div className="c500-legality c500-legality--unchecked">
+        <span className="c500-legality__dot" aria-hidden="true" />
+        Legalidade não verificada neste formato
+      </div>
+    );
+  }
 
   if (legality.status === "unknown") {
     return (

@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  Reduced from https://www.ligamagic.com.br/?view=cards%2Fcard&card=Lightning+Bolt&tipo=1, fetched
+  logged out (credentials omitted) on 2026-12-03. The page has 69 printings and 1,289 listings.
+  Kept: the <title>; 16 `cards_editions` entries (the three cheapest valid printings, every
+  printing of a non-tournament edition, and the old printings that test the listing check), with
+  `idkey`, `img`, `rarid`, `artist`, `ntl`, `date` and `teap` removed; and the `cards_stock`
+  entries for those printings, one per (`idEdicao`, `num`) pair, keeping `id`, `idEdicao`, `num`,
+  `extras` and a readable `precoFinal` when present. Sprite-only prices are replaced by the
+  marker `"precoCss":"x"`. Store fields are dropped.
+
+  Facts this fixture pins (see design.md, Decision 7):
+  - LigaMagic codes for non-tournament editions: `ced` (Collector's Edition), `cedi`
+    (International Collectors' Edition), `ptd` (Pro Tour Decks, the 1996 Pro Tour Collector Set),
+    `30a` and `rf30a` (30th Anniversary Edition and its Retro Frame), `med` (MTGO Masters Edition).
+  - Pro Tour Decks, like WCD, sits both inside the base id 12534 (#19960) and under ids of its
+    own (65677, 65713, 65780), all sharing edition id 440840.
+  - Alpha (`al`, 82.80) and Summer Magic (`summer`, 15.75) show a `p` with average 0.00 and no
+    listing, so they don't count; they are valid editions.
+  - Lowest valid price: 8.00, shared by Magic 2011 (m11 #149) and Fourth Edition (4e #189).
+-->
+<html class="no-js" lang="pt-br">
+<head>
+<meta charset="utf-8">
+<title>Raio / Lightning Bolt  | Busca de Cartas | LigaMagic</title>
+</head>
+<body>
+<main role="main" class="main container">
+<div id="container-show-price"></div>
+</main>
+<script type="text/javascript">
+var cards_editions = [{"id":480612,"idcard":12534,"name":"Foundations Commander","code":"fdc","num":"163","price":[{"p":"8.07","m":"14.54","g":"19.99"}]},{"id":480115,"idcard":12534,"name":"30th Anniversary Edition (Retro Frame)","code":"rf30a","num":"454","price":{"0":{"p":"84.79","m":"0.00","g":"84.79"},"2":[]}},{"id":480114,"idcard":12534,"name":"30th Anniversary Edition","code":"30a","num":"157","price":{"0":{"p":"143.88","m":"0.00","g":"143.88"},"2":[]}},{"id":230,"idcard":12534,"name":"Magic 2011","code":"m11","num":"149","price":{"0":{"p":"8.00","m":"15.18","g":"26.50"},"2":{"p":"34.20","m":"42.44","g":"59.99"}}},{"id":236,"idcard":12534,"name":"Quarta Edi&ccedil;&atilde;o","code":"4e","num":"189","price":{"0":{"p":"8.00","m":"16.12","g":"35.99"},"37":{"p":"24.90","m":"24.90","g":"24.90"}}},{"id":239,"idcard":12534,"name":"Limited Edition Alpha","code":"al","num":"145","price":{"0":{"p":"82.80","m":"0.00","g":"82.80"},"2":[]}},{"id":243,"idcard":12534,"name":"MTGO Masters Edition","code":"med","num":"102","price":{"0":[],"2":[]}},{"id":440840,"idcard":65677,"name":"Pro Tour Decks","code":"ptd","num":"19960901","price":{"0":{"p":"36.00","m":"36.00","g":"36.00"},"2":[]}},{"id":440840,"idcard":65713,"name":"Pro Tour Decks","code":"ptd","num":"19960937","price":[{"p":"59.51","m":"83.25","g":"85.95"}]},{"id":440840,"idcard":65780,"name":"Pro Tour Decks","code":"ptd","num":"19961003","price":[{"p":"38.00","m":"57.78","g":"85.95"}]},{"id":440840,"idcard":12534,"name":"Pro Tour Decks","code":"ptd","num":"19960","price":{"0":[],"2":[]}},{"id":319,"idcard":12534,"name":"International Collectors' Edition","code":"cedi","num":"163","price":{"0":{"p":"399.99","m":"0.00","g":"399.99"},"2":[]}},{"id":318,"idcard":12534,"name":"Collector's Edition","code":"ced","num":"163","price":[{"p":"456.99","m":"456.99","g":"456.99"}]},{"id":377652,"idcard":12534,"name":"Revised Edition (Summer Magic \"Edgar\")","code":"summer","num":"161","price":{"0":{"p":"15.75","m":"0.00","g":"15.75"},"2":[]}},{"id":231,"idcard":12534,"name":"Magic 2010","code":"m10","num":"146","price":{"0":{"p":"8.10","m":"13.33","g":"20.27"},"2":{"p":"32.99","m":"37.78","g":"45.00"}}},{"id":237,"idcard":12534,"name":"Revised Edition","code":"rv","num":"149","price":[{"p":"12.71","m":"20.88","g":"67.50"}]}];
+var cards_stock = [{"id":34565535,"idEdicao":"230","num":"149","extras":0,"precoCss":"x"},{"id":31985278,"idEdicao":"236","num":"189","extras":0,"precoCss":"x"},{"id":33381260,"idEdicao":"480612","num":"163","extras":0,"precoFinal":"8.07"},{"id":34359931,"idEdicao":"231","num":"146","extras":0,"precoFinal":"8.10"},{"id":30737074,"idEdicao":"237","num":"149","extras":0,"precoFinal":"12.71"},{"id":27595862,"idEdicao":"440840","num":"19961003","extras":0,"precoFinal":"38.00"},{"id":21663196,"idEdicao":"440840","num":"19960937","extras":0,"precoCss":"x"},{"id":14092431,"idEdicao":"318","num":"163","extras":0,"precoCss":"x"},{"id":5656739,"idEdicao":"237","num":"","extras":"0","precoCss":"x"},{"id":5444292,"idEdicao":"230","num":"","extras":"0","precoCss":"x"},{"id":5680473,"idEdicao":"236","num":"","extras":"0","precoCss":"x"},{"id":5687056,"idEdicao":"231","num":"","extras":"0","precoCss":"x"}];
+</script>
+</body>
+</html>

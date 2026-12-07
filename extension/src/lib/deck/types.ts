@@ -1,9 +1,8 @@
-export const ZONES = ["comandante", "comandanteParceiro", "mainDeck", "maybeboard"] as const;
+export const ZONES = ["comandante", "comandanteParceiro", "mainDeck", "sideboard", "maybeboard"] as const;
 
 export type Zone = (typeof ZONES)[number];
 
-export const FORMATS = ["commander500", "commander500Duel"] as const;
-export type Format = (typeof FORMATS)[number];
+import type { FormatRules } from "../format/formats";
 
 /**
  * The axis the deck organizer groups a zone's cards by; "type" is the
@@ -48,6 +47,13 @@ export interface CardEnrichment {
   cmc: number;
   layout: CardLayout;
   legalInCommander: boolean;
+  /**
+   * Scryfall's legality for every format it reports (e.g. { modern: "legal",
+   * vintage: "restricted" }), read by the deck's own format
+   * (all-ligamagic-formats). Optional so a hand-built enrichment without it
+   * still type-checks; the client always sets it.
+   */
+  legalities?: Record<string, string>;
   /** Scryfall id of this specific printing; used only for the printings lookup. */
   scryfallId: string;
   /** Card artwork for card-visual-view. Undefined when Scryfall has no image for this card. */
@@ -59,6 +65,12 @@ export interface CardEnrichment {
    * including a transform card's blank-cost back face, or a meld card.
    */
   faceManaCosts: string[][] | undefined;
+  /**
+   * The card's own mana-symbol codes from Scryfall, for a card added through
+   * search, which has no LigaMagic page symbols. Optional so enrichments
+   * cached before it existed stay valid.
+   */
+  manaCost?: string[];
 }
 
 export type EnrichmentResult =
@@ -79,10 +91,16 @@ export interface DeckCard extends CapturedCard {
    * falls back to being sorted by the active sort axis instead.
    */
   customOrder?: { axis: GroupingAxis; groupKey: string; rank: number };
+  /**
+   * Set when the user typed this card's price (deck-organizer's manual price
+   * edit). LigaMagic has no field for it, so a save carries it over by card
+   * name (ligamagic-deck-save, "Manual prices survive a save").
+   */
+  manualPrice?: true;
 }
 
 export interface Deck {
-  format: Format;
+  format: FormatRules;
   cards: DeckCard[];
 }
 

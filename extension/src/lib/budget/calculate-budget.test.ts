@@ -131,3 +131,15 @@ describe("calculateBudget unresolved prices (task 5.5)", () => {
     expect(calculateBudget(cards).isComplete).toBe(true);
   });
 });
+
+describe("calculateBudget — Sideboard counts (all-ligamagic-formats)", () => {
+  it("adds Sideboard cards to the total, but not Maybeboard or basic lands", () => {
+    const result = calculateBudget([
+      card("Sol Ring", "mainDeck", 4),
+      card("Pyroblast", "sideboard", 3),
+      card("Rhystic Study", "maybeboard", 50),
+      card("Island", "sideboard", 1),
+    ]);
+    expect(result.total).toBeCloseTo(7);
+  });
+});
