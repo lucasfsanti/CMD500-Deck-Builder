@@ -35,8 +35,8 @@ const FONT = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?fam
  * footer it rests on.
  */
 const SCREENSHOTS = [
-  { raw: "1-lista.jpg", caption: "Edite seus decks na LigaMagic com validação em tempo real", cover: [792, 704, 24, 27] },
-  { raw: "2-visual.jpg", caption: "Alterne entre lista e visual, com a arte das cartas", cover: [792, 704, 24, 27] },
+  { raw: "1-lista.jpg", caption: "Interface mais prática, com validação em tempo real", cover: [792, 704, 24, 27] },
+  { raw: "2-visual.jpg", caption: "Veja o deck em lista ou com a arte das cartas", cover: [792, 704, 24, 27] },
   { raw: "3-menu.jpg", caption: "Mova, ajuste e consulte cartas com um clique" },
   { raw: "4-cor.jpg", caption: "Agrupe e ordene as cartas do jeito que preferir", cover: [792, 704, 24, 27] },
 ];
@@ -78,9 +78,9 @@ try {
   const icon = readFileSync(path.join(root, "assets/icon.svg"), "utf8");
   for (const { name, width, height, iconSize, title, tagline, text } of [
     { name: "promo-440x280.png", width: 440, height: 280, iconSize: 150, title: 30, tagline: 19,
-      text: "Edite decks na LigaMagic com validação em tempo&nbsp;real" },
+      text: "Interface mais prática e validação em tempo&nbsp;real" },
     { name: "marquee-1400x560.png", width: 1400, height: 560, iconSize: 340, title: 68, tagline: 36,
-      text: "Uma experiência melhor ao editar decks na LigaMagic, com validação em tempo&nbsp;real" },
+      text: "Uma interface mais prática para editar decks na LigaMagic, com validação em tempo&nbsp;real" },
   ]) {
     const tile = await browser.newPage({ viewport: { width, height } });
     await tile.setContent(`<!doctype html><html><head>${FONT}

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LigaMagic Deckbuilder Enhancer",
   "version": "0.1.0",
-  "description": "Legalidade, orçamento e organização para decks de qualquer formato no LigaMagic. Não oficial.",
+  "description": "Interface mais prática para editar decks na LigaMagic, com validação em tempo real. Não oficial.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
