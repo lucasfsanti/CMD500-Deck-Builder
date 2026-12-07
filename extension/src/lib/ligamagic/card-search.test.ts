@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { buildCardSearchUrl, parseCardSearchBody, searchCards, type FetchLike } from "./card-search";
+import { buildCardSearchUrl, decodeHtmlEntities, parseCardSearchBody, searchCards, type FetchLike } from "./card-search";
 
 const anelSolar = readFileSync(path.join(process.cwd(), "test/fixtures/ligamagic-search/cardsearch-anel-solar.json"), "utf8");
 
@@ -102,5 +102,30 @@ describe("parseCardSearchBody", () => {
       ],
     });
     expect(parseCardSearchBody(body)).toEqual({ kind: "ok", results: [{ cardId: 16117, namePrimary: "Anel Solar", nameSecondary: "Sol Ring" }] });
+  });
+});
+
+describe("HTML entities in LigaMagic's names", () => {
+  it("decodes accented names, as LigaMagic's search sends them", () => {
+    // Recorded from the live service (2026-12-06): query "contramágica".
+    const body = JSON.stringify({
+      data: [
+        { __key: "marketplace:cards:tcg1:1234_1", optionFormat: 1, sNomeIdiomaPrincipal: "Contram&aacute;gica", sNomeIdiomaSecundario: "Counterspell" },
+        { __key: "marketplace:cards:tcg1:5678_1", optionFormat: 1, sNomeIdiomaPrincipal: "Ca&ccedil;ador &amp; Presa", sNomeIdiomaSecundario: "Hunter &#38; Prey" },
+      ],
+    });
+    const response = parseCardSearchBody(body);
+    expect(response).toEqual({
+      kind: "ok",
+      results: [
+        { cardId: 1234, namePrimary: "Contramágica", nameSecondary: "Counterspell" },
+        { cardId: 5678, namePrimary: "Caçador & Presa", nameSecondary: "Hunter & Prey" },
+      ],
+    });
+  });
+
+  it("keeps markup-looking text as text", () => {
+    expect(decodeHtmlEntities("&lt;b&gt;x &aacute;")).toBe("<b>x á");
+    expect(decodeHtmlEntities("<img src=x onerror=alert(1)>&eacute;")).toBe("<img src=x onerror=alert(1)>é");
   });
 });

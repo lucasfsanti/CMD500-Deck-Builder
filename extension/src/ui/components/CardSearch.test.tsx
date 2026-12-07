@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parseCardSearchBody, type CardSearchResponse } from "../../lib/ligamagic/card-search";
 import { SEARCH_PAUSE_MS, type SearchFn } from "../../deckbuilder/use-card-search";
-import { CardSearch, deckPresence } from "./CardSearch";
-import type { DeckCard, Zone } from "../../lib/deck/types";
+import { CardSearch, deckPresence, scryfallLookupName } from "./CardSearch";
+import type { CardEnrichment, DeckCard, EnrichmentResult, Zone } from "../../lib/deck/types";
 import { createRequestGate } from "../../lib/ligamagic/request-gate";
 
 const anelSolar = parseCardSearchBody(
@@ -110,6 +110,69 @@ describe("CardSearch (card-search spec)", () => {
     fireEvent.change(screen.getByLabelText("Zona para Sol Ring"), { target: { value: "maybeboard" } });
     fireEvent.click(screen.getByRole("button", { name: "Adicionar Sol Ring" }));
     expect(onAdd).toHaveBeenLastCalledWith(expect.objectContaining({ cardId: 16117 }), "maybeboard");
+  });
+
+  it("closes the results on a click outside the search, and reopens them on the field", async () => {
+    const onAdd = vi.fn(() => "added" as const);
+    render(
+      <div>
+        <button type="button">fora</button>
+        <CardSearch onShowOriginal={vi.fn()} onAdd={onAdd} search={answering(anelSolar)} />
+      </div>,
+    );
+    await type("anel solar");
+    const results = () => screen.queryByRole("list", { name: "Resultados da busca" });
+    const input = screen.getByLabelText("Procure e adicione cartas ao deck");
+    expect(results()).toBeTruthy();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+
+    // Inside the panel (the zone select, the add button) it stays open.
+    fireEvent.pointerDown(screen.getByLabelText("Zona para Sol Ring"));
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Adicionar Sol Ring" }));
+    expect(results()).toBeTruthy();
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "fora" }));
+    expect(results()).toBeNull();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect((input as HTMLInputElement).value).toBe("anel solar");
+
+    fireEvent.pointerDown(input);
+    expect(results()).toBeTruthy();
+  });
+
+  it("shows each result's mana cost from one batched Scryfall lookup, by English name", async () => {
+    const enrichment = (name: string, extra: Partial<CardEnrichment>): EnrichmentResult => ({
+      status: "ok",
+      card: { name, typeLine: "Artifact", colorIdentity: [], cmc: 1, layout: "normal", legalInCommander: true, scryfallId: name, imageUrl: undefined, faceManaCosts: undefined, ...extra },
+    });
+    const lookupCards = vi.fn(async (names: string[]) => {
+      const known: Record<string, EnrichmentResult> = { "Sol Ring": enrichment("Sol Ring", { manaCost: ["1"] }) };
+      return Object.fromEntries(names.filter((n) => n in known).map((n) => [n, known[n]!]));
+    });
+    const { container } = render(<CardSearch onShowOriginal={vi.fn()} search={answering(anelSolar)} lookupCards={lookupCards} />);
+    await type("anel solar");
+    await act(async () => {});
+
+    expect(lookupCards).toHaveBeenCalledTimes(1);
+    expect(lookupCards.mock.calls[0]![0]).toContain("Sol Ring");
+    const icons = container.querySelectorAll(".c500-search__result .c500-mana-cost__icon");
+    expect(Array.from(icons).map((img) => img.getAttribute("alt"))).toEqual(["1"]);
+    // The name itself is unchanged.
+    expect(screen.getByText("Anel Solar").textContent).toBe("Anel Solar");
+  });
+
+  it("shows no cost while Scryfall hasn't answered or when it fails", async () => {
+    const lookupCards = vi.fn(() => Promise.reject(new Error("offline")));
+    const { container } = render(<CardSearch onShowOriginal={vi.fn()} search={answering(anelSolar)} lookupCards={lookupCards} />);
+    await type("anel solar");
+    await act(async () => {});
+    expect(screen.getByText("Anel Solar")).toBeTruthy();
+    expect(container.querySelectorAll(".c500-mana-cost__icon")).toHaveLength(0);
+  });
+
+  it("looks results up by English name without LigaMagic's variant suffix", () => {
+    expect(scryfallLookupName({ cardId: 1, namePrimary: "Contramágica (#7010)", nameSecondary: "Counterspell (#7010)" })).toBe("Counterspell");
+    expect(scryfallLookupName({ cardId: 2, namePrimary: "Ponderar", nameSecondary: "Ponder" })).toBe("Ponder");
   });
 
   it("offers all five zones", async () => {

@@ -1235,6 +1235,14 @@ input[type="number"] {
   min-width: 0;
 }
 
+/* The result's name with its mana cost beside it, as in the deck's rows. */
+.c500-search__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .c500-search__add {
   display: flex;
   gap: 4px;

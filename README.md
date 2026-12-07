@@ -107,8 +107,8 @@ flowchart LR
   busca de cartas e "Salvar"; logo abaixo, o filtro e os controles de
   visualização. Orçamento e contagem (quando o formato tem) e legalidade
   ficam num rodapé fixo, junto com "Ver página original".
-- ➕ **Busca que mostra o que o deck já tem**: cada resultado diz quantas
-  cópias já estão no Main Deck ou no Maybeboard.
+- ➕ **Busca que mostra o que o deck já tem**: cada resultado traz o custo
+  de mana da carta e diz quantas cópias já estão em cada zona do deck.
 - ✏️ **Edição inline** de quantidade e preço, direto na lista.
 - 🌐 **Toggle de idioma da carta** (EN ⇄ PT-BR): alterna o nome exibido
   entre o nome canônico em inglês e o nome em português do próprio

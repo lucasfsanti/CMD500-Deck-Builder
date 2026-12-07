@@ -30,3 +30,9 @@
 ## 7. Totals for every format
 
 - [x] 7.1 Footer shows the deck's value and card total for every format, unvalidated where the format has no cap (`calculateDeckValue`, `countDeckCards`, `FooterStat`; Decision 3). Verify: `formats.test.ts`, `DeckbuilderRoot.test.tsx`, `verify-legality.mjs` (Modern shows both totals, no gauge).
+
+## 8. Card search
+
+- [x] 8.1 Results close on a click outside the search and reopen from the field, keeping the query. Verify: `CardSearch.test.tsx`, `verify-card-search.mjs`.
+- [x] 8.2 Decode LigaMagic's HTML entities in search names (`decodeHtmlEntities`). Verify: `card-search.test.ts`, `verify-card-search.mjs`.
+- [x] 8.3 Mana cost beside each result, from one batched Scryfall lookup (`lookupCards` prop, `scryfallLookupName`). Verify: `CardSearch.test.tsx`, `verify-card-search.mjs`.

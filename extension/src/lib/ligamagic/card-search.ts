@@ -88,12 +88,38 @@ export function parseCardSearchBody(body: string): CardSearchResponse {
   return { kind: "ok", results };
 }
 
+const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+/**
+ * LigaMagic's search sends names with HTML entities ("Contram&aacute;gica").
+ * Decoded as text, never parsed as markup: a DOMParser document is inert (no
+ * scripts, no loads) and only its text is read. Where no DOM exists, numeric
+ * and basic named entities are still decoded.
+ */
+export function decodeHtmlEntities(text: string): string {
+  if (!text.includes("&")) return text;
+  if (typeof DOMParser !== "undefined") {
+    return new DOMParser().parseFromString(`<!doctype html><body>${text.replace(/</g, "&lt;")}`, "text/html").body.textContent ?? text;
+  }
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
+    if (code[0] === "#") {
+      const point = code[1] === "x" || code[1] === "X" ? Number.parseInt(code.slice(2), 16) : Number(code.slice(1));
+      return Number.isFinite(point) ? String.fromCodePoint(point) : entity;
+    }
+    return NAMED_ENTITIES[code.toLowerCase()] ?? entity;
+  });
+}
+
+function nameField(value: unknown): string {
+  return typeof value === "string" ? decodeHtmlEntities(value).trim() : "";
+}
+
 function toCardResult(entry: unknown): CardSearchResult | undefined {
   if (!isRecord(entry) || entry.optionFormat !== 1 || typeof entry.__key !== "string") return undefined;
   const key = CARD_KEY.exec(entry.__key);
-  const namePrimary = typeof entry.sNomeIdiomaPrincipal === "string" ? entry.sNomeIdiomaPrincipal.trim() : "";
+  const namePrimary = nameField(entry.sNomeIdiomaPrincipal);
   if (!key || !namePrimary) return undefined;
-  const nameSecondary = typeof entry.sNomeIdiomaSecundario === "string" ? entry.sNomeIdiomaSecundario.trim() : "";
+  const nameSecondary = nameField(entry.sNomeIdiomaSecundario);
   // Art Cards aren't playable and don't resolve on Scryfall.
   if (/\(Art Card/i.test(nameSecondary) || /\(Art Card/i.test(namePrimary)) return undefined;
   return {

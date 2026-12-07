@@ -23,6 +23,7 @@ import { CardContextMenu } from "../ui/components/CardContextMenu";
 import { extractDeckId } from "../lib/deck/deck-id";
 import type { CaptureSource } from "../lib/capture/capture-emitter";
 import { useDeck } from "./use-deck";
+import { backgroundClient } from "../lib/messaging/client";
 import { useNameLanguagePreference } from "./use-name-language-preference";
 
 /** A deck page that shows no format: nothing is checked. */
@@ -182,11 +183,17 @@ export function DeckbuilderRoot({
             {deckFormat && <span className="c500-deckbar__format">{deckFormat.label}</span>}
           </div>
           {canEdit && (
-            <CardSearch onShowOriginal={onShowOriginal} onAdd={addCard} gate={ligamagic.gate} deckCards={cards} />
+            <CardSearch
+              onShowOriginal={onShowOriginal}
+              onAdd={addCard}
+              gate={ligamagic.gate}
+              deckCards={cards}
+              lookupCards={backgroundClient.lookupCards}
+            />
           )}
           {isDirty && (
             <span className="c500-tab__unsaved" role="status">
-              Alterações não salvas
+              {saving ? "Salvando no LigaMagic…" : "Alterações não salvas"}
             </span>
           )}
           {!isDirty && saveNotice && (

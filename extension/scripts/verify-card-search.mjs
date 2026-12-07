@@ -16,6 +16,11 @@ const BRAINSTORM_SEARCH = JSON.stringify({
   ],
   showAll: false,
 });
+// As LigaMagic's live service sends accented names: HTML entities.
+const COUNTERSPELL_SEARCH = JSON.stringify({
+  query: "contramágica",
+  data: [{ id: 1, __key: "marketplace:cards:tcg1:4321_1", optionFormat: 1, sNomeIdiomaPrincipal: "Contram&aacute;gica", sNomeIdiomaSecundario: "Counterspell" }],
+});
 const PONDER_SEARCH = JSON.stringify({
   query: "ponder",
   suggestions: ["Ponder"],
@@ -37,7 +42,8 @@ await context.route(/clubedaliga\.com\.br\/api\/cardsearch/, (route) => {
   const url = new URL(route.request().url());
   searchRequests.push(url.searchParams.get("query"));
   if (challenge) return route.fulfill({ status: 429, body: "Too Many Requests", headers: { "access-control-allow-origin": "*" } });
-  const body = url.searchParams.get("query")?.startsWith("pond") ? PONDER_SEARCH : BRAINSTORM_SEARCH;
+  const query = url.searchParams.get("query") ?? "";
+  const body = query.startsWith("pond") ? PONDER_SEARCH : query.startsWith("contra") ? COUNTERSPELL_SEARCH : BRAINSTORM_SEARCH;
   return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body });
 });
 const cardPageRequests = [];
@@ -64,6 +70,10 @@ await page.locator(".c500-search__result").first().waitFor({ timeout: 5000 });
 const results = await page.locator(".c500-search__result .c500-search__names").allInnerTexts();
 report.check("one card result, product dropped", results.length === 1 && results[0].includes("Brainstorm"), results.join(" | "));
 report.check("typing sent a single search request", searchRequests.length === 1, searchRequests.join(", "));
+const costIcon = page.locator(".c500-search__result .c500-mana-cost__icon").first();
+await costIcon.waitFor({ timeout: 15000 }).catch(() => {});
+const costAlts = await page.locator(".c500-search__result .c500-mana-cost__icon").evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt")));
+report.check("the result shows its mana cost from Scryfall (Brainstorm: U)", JSON.stringify(costAlts) === JSON.stringify(["U"]), JSON.stringify(costAlts));
 
 // --- Add to Main Deck ---
 await page.getByRole("button", { name: "Adicionar Brainstorm" }).click();
@@ -110,6 +120,24 @@ await page.getByRole("button", { name: "Adicionar Brainstorm" }).click();
 report.check("adding it again says it's already in the deck", (await page.locator(".c500-search__feedback").textContent())?.includes("já está no deck"));
 report.check("no second card-page request", cardPageRequests.length === 1);
 await page.screenshot({ path: "verify-card-search-added.png" });
+
+// --- Accented names show decoded ---
+await input.fill("");
+await input.pressSequentially("contramágica", { delay: 40 });
+await page.locator(".c500-search__result", { hasText: "Counterspell" }).waitFor({ timeout: 5000 });
+const accented = await page.locator(".c500-search__result .c500-search__name").first().textContent();
+report.check("accented names show decoded, not as HTML entities", accented === "Contramágica", accented);
+await input.fill("");
+await input.pressSequentially("Tempestade", { delay: 40 });
+await page.locator(".c500-search__result", { hasText: "Brainstorm" }).waitFor({ timeout: 5000 });
+
+// --- A click outside the search closes the results; the field reopens them ---
+const panel = page.locator(".c500-search__panel");
+await page.locator(".c500-zone__title", { hasText: "Maybeboard" }).click();
+report.check("a click outside the search closes the results", (await panel.count()) === 0);
+report.check("the query is kept", (await input.inputValue()) === "Tempestade");
+await input.click();
+report.check("a click on the field reopens them", (await panel.count()) === 1 && (await page.locator(".c500-search__result").count()) === 1);
 
 // --- A challenge stops every further request ---
 challenge = true;
