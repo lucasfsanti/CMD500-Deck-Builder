@@ -15,7 +15,13 @@ export type CaptureResult =
        */
       nameLanguage?: NameLanguage;
     }
-  | { status: "unrecognized-page" };
+  | { status: "unrecognized-page" }
+  /**
+   * LigaMagic's own "Ops! Este Deck não existe, foi excluído ou você não
+   * possui acesso para visualizá-lo." page, served at the deck's URL for a
+   * deleted or private deck: no deck to read, but no layout change either.
+   */
+  | { status: "deck-unavailable" };
 
 /**
  * LigaMagic renders the same 100-card deck multiple times on one page — once
@@ -74,7 +80,9 @@ function foldAccents(text: string): string {
  */
 export function parseDeckPage(root: ParentNode): CaptureResult {
   const container = findPrimaryTabContainer(root);
-  if (!container) return { status: "unrecognized-page" };
+  if (!container) {
+    return root.querySelector(".alertaErro") ? { status: "deck-unavailable" } : { status: "unrecognized-page" };
+  }
 
   // Each section of the list is a child of the tab: Main Deck's a
   // `.pdeck-block`, but in a Commander deck the Sideboard (and the

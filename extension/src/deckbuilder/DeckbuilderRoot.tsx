@@ -215,6 +215,11 @@ export function DeckbuilderRoot({
             Não foi possível ler esta página. O LigaMagic pode ter mudado o layout.
           </p>
         )}
+        {pageStatus === "deck-unavailable" && (
+          <p className="lmde-tab__status">
+            Este deck não existe, foi excluído ou você não tem acesso a ele.
+          </p>
+        )}
 
         {pageStatus === "ok" && (
           <div className="lmde-tab__body">

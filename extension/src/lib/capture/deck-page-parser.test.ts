@@ -250,6 +250,13 @@ describe("parseDeckPage on unrecognized markup (task 3.5)", () => {
   });
 });
 
+describe("parseDeckPage on LigaMagic's deleted or private deck page (live, 2026-12-07)", () => {
+  it("reports deck-unavailable, not a layout change", () => {
+    const result = parseDeckPage(loadFixture("ligamagic-deck-unavailable.html"));
+    expect(result).toEqual({ status: "deck-unavailable" });
+  });
+});
+
 describe("parseDeckPage on a live Commander deck with a partner and a Companion (2026-12-07)", () => {
   const result = parseDeckPage(loadFixture("ligamagic-deck-companion.html"));
   const cards = result.status === "ok" ? result.cards : [];

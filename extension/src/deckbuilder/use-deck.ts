@@ -33,7 +33,7 @@ import type { NameLanguage } from "../lib/deck/display-name";
 import type { CaptureSource } from "../lib/capture/capture-emitter";
 import { isBasicLand, type CapturedCard, type DeckCard, type GroupingAxis, type Zone } from "../lib/deck/types";
 
-export type PageReadStatus = "reading" | "ok" | "unrecognized-page";
+export type PageReadStatus = "reading" | "ok" | "unrecognized-page" | "deck-unavailable";
 
 export interface UseDeckOptions {
   /** Looks up an added card's price (design Decision 7). Without it, added cards keep an unknown price. */
@@ -171,11 +171,7 @@ export function useDeck(
   const addedCount = useRef(0);
 
   const captured = useCapture(captures);
-  const pageStatus: PageReadStatus = !captured
-    ? "reading"
-    : captured.status === "unrecognized-page"
-      ? "unrecognized-page"
-      : "ok";
+  const pageStatus: PageReadStatus = !captured ? "reading" : captured.status;
   // The page's own name language, followed even after local edits.
   const nameLanguage: NameLanguage = (captured?.status === "ok" && captured.nameLanguage) || "pt";
 
