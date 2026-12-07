@@ -24,8 +24,8 @@ import { CardContextMenu } from "../ui/components/CardContextMenu";
 import { extractDeckId } from "../lib/deck/deck-id";
 import type { CaptureSource } from "../lib/capture/capture-emitter";
 import { useDeck } from "./use-deck";
+import { useZoneCollapse } from "./use-zone-collapse";
 import { backgroundClient } from "../lib/messaging/client";
-import { useNameLanguagePreference } from "./use-name-language-preference";
 
 /** A deck page that shows no format: nothing is checked. */
 const NO_FORMAT = unknownFormat("");
@@ -74,6 +74,7 @@ export function DeckbuilderRoot({
 
   const {
     cards,
+    nameLanguage,
     pageStatus,
     zoneError,
     moveCard,
@@ -92,24 +93,16 @@ export function DeckbuilderRoot({
     startSave,
     openEditorSave,
   } = useDeck(captures, deckId, { priceLookup: ligamagic.priceLookup, singleton: format.singleton });
-  const { language: nameLanguage, setLanguage: setNameLanguage } = useNameLanguagePreference();
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [groupingAxis, setGroupingAxis] = useState<GroupingAxis>("type");
   const [sortAxis, setSortAxis] = useState<SortAxis>("cmc");
-  // Snapshot of nameLanguage taken when the user (re)selects the Name sort
-  // axis — deliberately not the live nameLanguage itself, so flipping the
-  // display-language toggle afterward doesn't silently re-sort an
-  // already-Name-sorted zone (deck-organizer spec).
-  const [sortNameLanguage, setSortNameLanguage] = useState<NameLanguage>(nameLanguage);
   // The universal name filter (deck-organizer): session-only, every zone.
   const [filterText, setFilterText] = useState("");
   const [draggedCard, setDraggedCard] = useState<DeckCard | undefined>();
-  // Per-zone collapse/expand (zone-collapse-toggle): session-only, like
-  // viewMode/groupingAxis/sortAxis above — never persisted, always starts
-  // with every zone expanded. Lifted here (rather than local to
-  // ZoneSection, unlike its per-zone filter text) so handleDragEnd can
-  // force a specific zone open when a card is dropped into it.
-  const [collapsedZones, setCollapsedZones] = useState<ReadonlySet<Zone>>(new Set());
+  // Per-zone collapse/expand (zone-collapse-toggle): session-only; Main Deck
+  // starts open, Sideboard and Maybeboard closed. Lifted here so a drop or
+  // an added card can open the zone it lands in.
+  const { collapsedZones, toggleZoneCollapsed, expandZoneOf } = useZoneCollapse();
   // The card whose right-click menu is open, and where it opened.
   const [contextMenu, setContextMenu] = useState<{ card: DeckCard; x: number; y: number } | undefined>();
   const closeContextMenu = useCallback(() => setContextMenu(undefined), []);
@@ -118,32 +111,24 @@ export function DeckbuilderRoot({
     [],
   );
 
-  function toggleZoneCollapsed(zone: Zone) {
-    setCollapsedZones((prev) => {
-      const next = new Set(prev);
-      if (next.has(zone)) next.delete(zone);
-      else next.add(zone);
-      return next;
-    });
-  }
-
   const validation = validateDeck(cards, format);
   const { budget, legality } = validation;
   const hasCustomOrder = cards.some((c) => c.customOrder !== undefined);
 
   /**
    * Moves a card and expands the zone it lands in so the result is visible
-   * (Comandante and Companheiro are shown inside Main Deck).
+   * (Comandante and Comandante Parceiro are shown inside Main Deck).
    */
   function moveCardToZone(cardId: string, toZone: Zone) {
     moveCard(cardId, toZone);
-    const shownIn: Zone = toZone === "comandante" || toZone === "comandanteParceiro" ? "mainDeck" : toZone;
-    setCollapsedZones((prev) => {
-      if (!prev.has(shownIn)) return prev;
-      const next = new Set(prev);
-      next.delete(shownIn);
-      return next;
-    });
+    expandZoneOf(toZone);
+  }
+
+  /** Adds a searched card and opens the zone it went into. */
+  function addCardToZone(...args: Parameters<typeof addCard>) {
+    const outcome = addCard(...args);
+    if (outcome === "added") expandZoneOf(args[1]);
+    return outcome;
   }
 
   function handleDragStart(event: DragStartEvent) {
@@ -157,7 +142,7 @@ export function DeckbuilderRoot({
       cards,
       groupingAxis,
       sortAxis,
-      sortNameLanguage,
+      nameLanguage,
       isInsertAfter(event.active.rect?.current?.translated, event.over?.rect, viewMode === "visual"),
     );
     if (outcome.kind === "move") {
@@ -191,7 +176,7 @@ export function DeckbuilderRoot({
           {canEdit && (
             <CardSearch
               onShowOriginal={onShowOriginal}
-              onAdd={addCard}
+              onAdd={addCardToZone}
               gate={ligamagic.gate}
               deckCards={cards}
               lookupCards={backgroundClient.lookupCards}
@@ -250,17 +235,13 @@ export function DeckbuilderRoot({
                 // deckbuilder from future re-syncs with the page.
                 if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
                 setSortAxis(next);
-                setSortNameLanguage(nameLanguage);
               }}
-              showResync={(sortAxis === "name" && sortNameLanguage !== nameLanguage) || hasCustomOrder}
+              showResync={hasCustomOrder}
               onResync={() => {
-                setSortNameLanguage(nameLanguage);
                 // Only when there's a custom order to clear: a pure Name
                 // resync would otherwise needlessly mark hasLocalEdits.
                 if (hasCustomOrder) clearCustomOrder();
               }}
-              nameLanguage={nameLanguage}
-              onNameLanguageChange={setNameLanguage}
             />
             <DndContext
               // pointerWithin prefers the innermost match when the pointer is
@@ -283,10 +264,11 @@ export function DeckbuilderRoot({
                 viewMode={viewMode}
                 groupingAxis={groupingAxis}
                 sortAxis={sortAxis}
-                sortNameLanguage={sortNameLanguage}
+                sortNameLanguage={nameLanguage}
                 nameLanguage={nameLanguage}
                 filterText={filterText}
                 collapsedZones={collapsedZones}
+                hasCommander={format.cardCountCap !== undefined}
                 onToggleCollapse={toggleZoneCollapsed}
                 onQuantityChange={setQuantity}
                 onRemoveCard={removeCard}
@@ -323,9 +305,8 @@ export function DeckbuilderRoot({
             y={contextMenu.y}
             nameLanguage={nameLanguage}
             onMove={moveCardToZone}
-            // The primary Comandante has no removal (deck-organizer "Explicit
-            // card removal"); it is replaced by moving it out.
-            onRemove={contextMenu.card.zone === "comandante" ? undefined : removeCard}
+            onRemove={removeCard}
+            onQuantityChange={setQuantity}
             onClose={closeContextMenu}
           />
         )}

@@ -8,11 +8,17 @@ const { context, errors } = await launchWithFixtures({ pages: { [DECK_URL]: SAMP
 const page = await openPage(context, DECK_URL);
 await waitForDeckbuilder(page);
 
-// 1. Every zone starts expanded.
+// 1. Main Deck starts expanded, Sideboard and Maybeboard collapsed. Three
+// zone cards: Main Deck (with Comandante and Comandante Parceiro as its first
+// groups), Sideboard (empty in the sample deck) and Maybeboard.
 const toggles = await page.locator(".c500-zone__header--toggle").evaluateAll((els) => els.map((el) => el.getAttribute("aria-expanded")));
-// Three zone cards: Main Deck (with Comandante and Companheiro as its first
-// groups), Sideboard and Maybeboard.
-report.check("three zone toggles, all expanded", toggles.length === 3 && toggles.every((v) => v === "true"), toggles.join(","));
+report.check("three zone toggles: only Main Deck expanded", toggles.join(",") === "true,false,false", toggles.join(","));
+
+// 1b. Opening the empty Sideboard says it holds no cards.
+const sideboard = page.locator(".c500-zone[data-zone='sideboard']");
+await sideboard.locator(".c500-zone__header--toggle").click();
+await page.waitForTimeout(300);
+report.check("opened empty Sideboard shows the empty message", (await sideboard.locator(".c500-zone__empty").count()) === 1);
 
 // 2. Collapsing Main Deck hides its cards (the Comandante's too), keeps header and count.
 const mainDeck = page.locator(".c500-zone[data-zone='mainDeck']");
@@ -35,11 +41,9 @@ await mainDeck.locator(".c500-zone__toggle").click();
 await page.waitForTimeout(300);
 report.check("re-expanded Main Deck shows its cards", (await mainDeck.locator(".c500-card, .c500-tile").count()) > 0);
 
-// 4. Collapse Maybeboard, drag a Main Deck card onto it: the card moves and
-// the zone expands.
+// 4. Drag a Main Deck card onto the still-collapsed Maybeboard: the card
+// moves and the zone expands.
 const parceiro = page.locator(".c500-zone[data-zone='maybeboard']");
-await parceiro.locator(".c500-zone__toggle").click();
-await page.waitForTimeout(300);
 const targetBox = await parceiro.boundingBox();
 const cardBox = await page.locator(".c500-card .c500-card__name", { hasText: "Llanowar Elves" }).first().boundingBox();
 report.check("collapsed Maybeboard dropzone and source card found", targetBox && cardBox);

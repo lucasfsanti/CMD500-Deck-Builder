@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ZONES, type DeckCard, type Zone } from "../../lib/deck/types";
+import { ZONES, isCommanderZone, type DeckCard, type Zone } from "../../lib/deck/types";
 import { displayName, type NameLanguage } from "../../lib/deck/display-name";
 import { ZONE_LABELS } from "./ZoneSection";
+import { MAX_QUANTITY, MIN_QUANTITY } from "./QuantityField";
 
 export interface CardContextMenuProps {
   card: DeckCard;
@@ -10,12 +11,32 @@ export interface CardContextMenuProps {
   y: number;
   nameLanguage?: NameLanguage;
   onMove: (cardId: string, toZone: Zone) => void;
-  /**
-   * Omitted for the primary Comandante, which has no removal (deck-organizer
-   * "Explicit card removal"): it is replaced by moving it out instead.
-   */
-  onRemove?: (cardId: string) => void;
+  onRemove: (cardId: string) => void;
+  /** Omitted: no "Aumentar/Diminuir quantidade" items. */
+  onQuantityChange?: (cardId: string, quantity: number) => void;
+  /** Copies text to the clipboard; defaults to the browser's clipboard. */
+  copyText?: (text: string) => void;
+  /** Opens a page in a new tab; defaults to window.open. */
+  openPage?: (url: string) => void;
   onClose: () => void;
+}
+
+/** The card's own page on LigaMagic, as the deck page links it. */
+export function ligaMagicCardUrl(card: Pick<DeckCard, "name">): string {
+  return `https://www.ligamagic.com.br/?view=cards/card&card=${encodeURIComponent(card.name).replace(/%20/g, "+")}`;
+}
+
+/** Scryfall's exact-name search, which lands on the card's page. */
+export function scryfallCardUrl(card: Pick<DeckCard, "name">): string {
+  return `https://scryfall.com/search?q=${encodeURIComponent(`!"${card.name}"`)}`;
+}
+
+function defaultCopyText(text: string) {
+  void navigator.clipboard?.writeText(text);
+}
+
+function defaultOpenPage(url: string) {
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 const VIEWPORT_MARGIN = 8;
@@ -35,7 +56,7 @@ export function CardMenuButton({ name, className, onOpen }: { name: string; clas
       className={className}
       aria-label={`Ações para ${name}`}
       aria-haspopup="menu"
-      title="Mover ou excluir"
+      title="Ações da carta"
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
@@ -60,12 +81,24 @@ export function contextMenuPoint(event: React.MouseEvent<HTMLElement>): { x: num
 }
 
 /**
- * Right-click menu on a card: "Mover para <zona>" for every other zone, plus
- * "Excluir" where removal is allowed. Keyboard: arrows move between
- * items, Enter/Space activates, Escape or Tab closes; a click outside, a
- * scroll or losing window focus also closes it.
+ * Right-click menu on a card: quantity up and down (not for the commander
+ * slots, which hold one card), "Mover para <zona>" for every other zone,
+ * copy the name, open the card on LigaMagic or Scryfall, and "Excluir".
+ * Keyboard: arrows move between items, Enter/Space activates, Escape or Tab
+ * closes; a click outside, a scroll or losing window focus also closes it.
  */
-export function CardContextMenu({ card, x, y, nameLanguage = "en", onMove, onRemove, onClose }: CardContextMenuProps) {
+export function CardContextMenu({
+  card,
+  x,
+  y,
+  nameLanguage = "en",
+  onMove,
+  onRemove,
+  onQuantityChange,
+  copyText = defaultCopyText,
+  openPage = defaultOpenPage,
+  onClose,
+}: CardContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ left: x, top: y });
   const targets = ZONES.filter((zone) => zone !== card.zone);
@@ -84,7 +117,7 @@ export function CardContextMenu({ card, x, y, nameLanguage = "en", onMove, onRem
   }, [x, y]);
 
   useEffect(() => {
-    menuRef.current?.querySelector<HTMLButtonElement>("[role='menuitem']")?.focus();
+    menuRef.current?.querySelector<HTMLButtonElement>("[role='menuitem']:not(:disabled)")?.focus();
   }, []);
 
   useEffect(() => {
@@ -107,7 +140,7 @@ export function CardContextMenu({ card, x, y, nameLanguage = "en", onMove, onRem
   }, [onClose]);
 
   function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>("[role='menuitem']") ?? []);
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>("[role='menuitem']:not(:disabled)") ?? []);
     const current = items.indexOf(event.target as HTMLButtonElement);
     if (event.key === "Escape" || event.key === "Tab") {
       event.preventDefault();
@@ -133,6 +166,7 @@ export function CardContextMenu({ card, x, y, nameLanguage = "en", onMove, onRem
   }
 
   const name = displayName(card, nameLanguage);
+  const quantityItems = onQuantityChange !== undefined && !isCommanderZone(card.zone);
 
   return (
     <div
@@ -147,30 +181,48 @@ export function CardContextMenu({ card, x, y, nameLanguage = "en", onMove, onRem
       <div className="c500-context-menu__title" aria-hidden="true">
         {name}
       </div>
-      {targets.map((zone) => (
-        <button
-          key={zone}
-          type="button"
-          role="menuitem"
-          className="c500-context-menu__item"
-          onClick={() => choose(() => onMove(card.id, zone))}
-        >
-          Mover para {ZONE_LABELS[zone]}
-        </button>
-      ))}
-      {onRemove && (
+      {quantityItems && (
         <>
-          <div className="c500-context-menu__separator" role="separator" />
-          <button
-            type="button"
-            role="menuitem"
-            className="c500-context-menu__item c500-context-menu__item--danger"
-            onClick={() => choose(() => onRemove(card.id))}
-          >
-            Excluir
-          </button>
+          <MenuItem onClick={() => choose(() => onQuantityChange!(card.id, card.quantity + 1))} disabled={card.quantity >= MAX_QUANTITY}>
+            Aumentar quantidade
+          </MenuItem>
+          <MenuItem onClick={() => choose(() => onQuantityChange!(card.id, card.quantity - 1))} disabled={card.quantity <= MIN_QUANTITY}>
+            Diminuir quantidade
+          </MenuItem>
+          <Separator />
         </>
       )}
+      {targets.map((zone) => (
+        <MenuItem key={zone} onClick={() => choose(() => onMove(card.id, zone))}>
+          Mover para {ZONE_LABELS[zone]}
+        </MenuItem>
+      ))}
+      <Separator />
+      <MenuItem onClick={() => choose(() => copyText(name))}>Copiar nome</MenuItem>
+      <MenuItem onClick={() => choose(() => openPage(ligaMagicCardUrl(card)))}>Ver na LigaMagic</MenuItem>
+      <MenuItem onClick={() => choose(() => openPage(scryfallCardUrl(card)))}>Ver no Scryfall</MenuItem>
+      <Separator />
+      <MenuItem danger onClick={() => choose(() => onRemove(card.id))}>
+        Excluir
+      </MenuItem>
     </div>
   );
+}
+
+function MenuItem({ children, onClick, disabled, danger }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean }) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      className={`c500-context-menu__item${danger ? " c500-context-menu__item--danger" : ""}`}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Separator() {
+  return <div className="c500-context-menu__separator" role="separator" />;
 }

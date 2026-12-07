@@ -25,6 +25,8 @@ export interface DeckColumnsProps {
   filterText?: string;
   collapsedZones: ReadonlySet<Zone>;
   onToggleCollapse: (zone: Zone) => void;
+  /** A commander format: the Comandante group shows even while empty, as its drop target. */
+  hasCommander?: boolean;
   onQuantityChange?: (cardId: string, quantity: number) => void;
   onRemoveCard?: (cardId: string) => void;
   onPriceChange?: (cardId: string, price: number | undefined) => void;
@@ -44,9 +46,9 @@ export function matchesNameFilter(card: DeckCard, filterText: string): boolean {
  * - a side column with the card under the pointer (at Moxfield's preview
  *   size) and the Curva/Cor/Tipo charts beneath it, in one card;
  * - the deck list: the Main Deck card, whose first groups are Comandante
- *   and Companheiro (when they hold a card), then Sideboard, then Maybeboard.
+ *   and Comandante Parceiro (when they hold a card), then Sideboard, then Maybeboard.
  *
- * Comandante and Companheiro are only shown inside Main Deck: each stays
+ * Comandante and Comandante Parceiro are only shown inside Main Deck: each stays
  * its own zone (its own drop target, its own data), as LigaMagic keeps them
  * as separate fields.
  */
@@ -63,6 +65,7 @@ export function DeckColumns({
   filterText = "",
   collapsedZones,
   onToggleCollapse,
+  hasCommander = false,
   onQuantityChange,
   onRemoveCard,
   onPriceChange,
@@ -112,9 +115,7 @@ export function DeckColumns({
       <div className="c500-tab__deck-list">
         {zone("mainDeck", {
           leadGroups: [
-            // The commander isn't removable: it is replaced by moving it out
-            // (deck-organizer's "Explicit card removal").
-            { zone: "comandante", cards: shown.comandante, error: errorFor("comandante"), removable: false },
+            { zone: "comandante", cards: shown.comandante, error: errorFor("comandante"), showWhenEmpty: hasCommander && !filterText.trim() },
             { zone: "comandanteParceiro", cards: shown.comandanteParceiro, error: errorFor("comandanteParceiro") },
           ],
         })}

@@ -131,7 +131,7 @@ export function dropFeedback(
   return { kind: "none" };
 }
 
-/** Comandante and Companheiro hold one card: nothing to place a card among. */
+/** Comandante and Comandante Parceiro hold one card: nothing to place a card among. */
 function isSingleCardZone(zone: Zone): boolean {
   return zone === "comandante" || zone === "comandanteParceiro";
 }

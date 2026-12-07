@@ -24,9 +24,10 @@ report.check("extension loaded", context.extensionId, context.extensionId);
 const deck = await openPage(context, DECK_URL);
 await waitForDeckbuilder(deck, { enrichment: false });
 report.check("deckbuilder shown on a deck page", await deckbuilderShown(deck));
+// This fixture shows the deck in Portuguese, so the deckbuilder does too.
 report.check(
-  "deck page's cards rendered inside the shadow root",
-  await deck.evaluate((id) => document.getElementById(id).shadowRoot.textContent.includes("Llanowar Elves"), HOST_ID),
+  "deck page's cards rendered inside the shadow root, in the page's language",
+  await deck.evaluate((id) => document.getElementById(id).shadowRoot.textContent.includes("Elfos de Llanowar"), HOST_ID),
 );
 report.check(
   "ui.js was loaded from the extension",
@@ -121,7 +122,7 @@ report.check(
 // Moxfield-style layout: the deck bar (sticky); the toolbar (filter, view
 // controls) below it; a side column with the card preview at Moxfield's
 // size and the charts beneath it, in one card; the Main Deck card, whose
-// first groups are Comandante and Companheiro (each only while filled), then
+// first groups are Comandante and Comandante Parceiro (each only while filled), then
 // Maybeboard; and a fixed footer with the deck's validity.
 const layout = await deck.evaluate((id) => {
   const root = document.getElementById(id).shadowRoot;
@@ -148,7 +149,7 @@ const layout = await deck.evaluate((id) => {
     chartCards: root.querySelectorAll(".c500-charts").length,
     zones: Array.from(root.querySelectorAll(".c500-tab__deck-list > .c500-zone")).map((z) => z.dataset.zone),
     firstGroup: main.querySelector(".c500-group")?.dataset.zone,
-    // This deck has a partner: Companheiro shows as Main Deck's second group.
+    // This deck has a partner: Comandante Parceiro shows as Main Deck's second group.
     groups: Array.from(main.querySelectorAll(".c500-group--lead")).map((g) => g.dataset.zone),
     columns: columnLefts.size,
     emptyRight: Math.round(rect(columns).right - rightmost),
@@ -166,7 +167,7 @@ report.check("a fixed footer at the bottom with budget, card count and legality"
 report.check("card preview at Moxfield's 251×350", layout.preview?.w === 251 && layout.preview?.h === 350, JSON.stringify(layout.preview));
 report.check("charts in one card, beneath the preview", layout.chartsBelowPreview && layout.chartCards === 1);
 report.check(
-  "Main Deck, Sideboard, then Maybeboard; Comandante and Companheiro are Main Deck's first groups",
+  "Main Deck, Sideboard, then Maybeboard; Comandante and Comandante Parceiro are Main Deck's first groups",
   layout.zones.join() === "mainDeck,sideboard,maybeboard" && layout.firstGroup === "comandante" && layout.groups.join() === "comandante,comandanteParceiro",
 );
 report.check("List view fills the card's width with columns", layout.columns >= 3 && layout.emptyRight < 360, `${layout.columns} columns, ${layout.emptyRight}px empty`);
@@ -199,9 +200,20 @@ await deck.waitForTimeout(300);
 await mainDeckRow.click({ button: "right" });
 const menuItems = await deck.getByRole("menuitem").allTextContents();
 report.check(
-  "right-click opens the card menu with moves and removal",
+  "right-click opens the card menu: quantity, moves, name, links and removal",
   JSON.stringify(menuItems) ===
-    JSON.stringify(["Mover para Comandante", "Mover para Companheiro", "Mover para Sideboard", "Mover para Maybeboard", "Excluir"]),
+    JSON.stringify([
+      "Aumentar quantidade",
+      "Diminuir quantidade",
+      "Mover para Comandante",
+      "Mover para Comandante Parceiro",
+      "Mover para Sideboard",
+      "Mover para Maybeboard",
+      "Copiar nome",
+      "Ver na LigaMagic",
+      "Ver no Scryfall",
+      "Excluir",
+    ]),
   JSON.stringify(menuItems),
 );
 await deck.keyboard.press("Escape");
@@ -262,11 +274,11 @@ report.check(
 // Every deck bar and toolbar control has the same height.
 const heights = await own.evaluate((id) => {
   const root = document.getElementById(id).shadowRoot;
-  const sel = [".c500-search__input", ".c500-tab__save", ".c500-toolbar__filter", ".c500-toolbar select", ".c500-toolbar .c500-tab__view-toggle button", ".c500-toolbar .c500-tab__name-language-toggle"];
+  const sel = [".c500-search__input", ".c500-tab__save", ".c500-toolbar__filter", ".c500-toolbar select", ".c500-toolbar .c500-tab__view-toggle button"];
   return Object.fromEntries(sel.map((s) => [s, root.querySelector(s) && Math.round(root.querySelector(s).getBoundingClientRect().height)]));
 }, HOST_ID);
 const present = Object.values(heights).filter((h) => h != null);
-report.check("search, filter, selects, toggles and Salvar share one height", present.length === 6 && new Set(present).size === 1, JSON.stringify(heights));
+report.check("search, filter, selects, toggles and Salvar share one height", present.length === 5 && new Set(present).size === 1, JSON.stringify(heights));
 
 await own.getByRole("button", { name: "Menu do deck" }).click();
 const deckMenu = await own.getByRole("menuitem").allTextContents();

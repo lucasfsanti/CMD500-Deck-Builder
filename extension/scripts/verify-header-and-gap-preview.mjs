@@ -31,11 +31,12 @@ report.check(
 
 const mainDeck = page.locator(".c500-zone", { hasText: "Main Deck" }).first();
 
+// Grabbed past the quantity field at the row's left, which never starts a drag.
 async function drag(fromBox, toBox, { hold } = {}) {
-  await page.mouse.move(fromBox.x + 20, fromBox.y + fromBox.height / 2);
+  await page.mouse.move(fromBox.x + 80, fromBox.y + fromBox.height / 2);
   await page.mouse.down();
-  await page.mouse.move(fromBox.x + 20, fromBox.y + 10, { steps: 5 });
-  await page.mouse.move(toBox.x + 20, toBox.y + toBox.height / 2, { steps: 15 });
+  await page.mouse.move(fromBox.x + 80, fromBox.y + 10, { steps: 5 });
+  await page.mouse.move(toBox.x + 80, toBox.y + toBox.height / 2, { steps: 15 });
   await page.waitForTimeout(300);
   const result = hold ? await hold() : undefined;
   return result;
@@ -66,7 +67,7 @@ const commanderCard = page.locator(".c500-zone", { hasText: "Comandante" }).firs
 const commanderBefore = await commanderCard.boundingBox();
 const dragBox = await mainDeck.locator(".c500-card").nth(0).boundingBox();
 const commanderDuring = await drag(dragBox, commanderBefore, { hold: () => commanderCard.boundingBox() });
-await page.mouse.move(dragBox.x + 20, dragBox.y + dragBox.height / 2, { steps: 15 });
+await page.mouse.move(dragBox.x + 80, dragBox.y + dragBox.height / 2, { steps: 15 });
 await page.waitForTimeout(300);
 await page.mouse.up();
 await page.waitForTimeout(500);

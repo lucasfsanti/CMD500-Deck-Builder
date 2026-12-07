@@ -1,4 +1,3 @@
-import type { NameLanguage } from "../../lib/deck/display-name";
 import type { GroupingAxis, SortAxis } from "../../lib/organizer/group-sort";
 import type { ViewMode } from "./ZoneSection";
 
@@ -50,20 +49,18 @@ export interface DeckToolbarProps {
   onGroupingAxisChange(axis: GroupingAxis): void;
   sortAxis: SortAxis;
   onSortAxisChange(axis: SortAxis): void;
-  /** Shows "↻" when the order no longer follows the sort axis (custom order, or a stale Name sort). */
+  /** Shows "↻" when the order no longer follows the sort axis (a custom order). */
   showResync: boolean;
   onResync(): void;
-  nameLanguage: NameLanguage;
-  onNameLanguageChange(language: NameLanguage): void;
 }
 
 /**
  * The row between the deck bar and the deck: the universal name filter, then
- * the view, grouping, sort and card-name language controls. It scrolls away
+ * the view, grouping and sort controls. Card names follow the language
+ * LigaMagic's own deck menu sets. It scrolls away
  * with the page; only the deck bar above it stays.
  */
 export function DeckToolbar(p: DeckToolbarProps) {
-  const toPt = p.nameLanguage === "en";
   return (
     <div className="c500-toolbar">
       <input
@@ -119,22 +116,13 @@ export function DeckToolbar(p: DeckToolbarProps) {
         <button
           type="button"
           className="c500-tab__resync-sort"
-          title="Redefine a ordenação para o eixo ativo — descarta qualquer ordem manual e, se a ordenação for por Nome, resincroniza com o idioma atual"
+          title="Redefine a ordenação para o eixo ativo, descartando a ordem manual"
           aria-label="Redefinir ordenação para o eixo ativo"
           onClick={p.onResync}
         >
           ↻
         </button>
       )}
-      <button
-        type="button"
-        className="c500-tab__name-language-toggle"
-        aria-label={toPt ? "Mudar nomes das cartas para português" : "Mudar nomes das cartas para inglês"}
-        title={toPt ? "Mudar nomes das cartas para português" : "Mudar nomes das cartas para inglês"}
-        onClick={() => p.onNameLanguageChange(toPt ? "pt" : "en")}
-      >
-        {toPt ? "PT" : "EN"}
-      </button>
     </div>
   );
 }

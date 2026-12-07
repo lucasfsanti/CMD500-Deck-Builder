@@ -59,7 +59,7 @@ describe("content script on a deck page (tasks 1.3, 1.4, 3.1)", () => {
     const result = start({ loadUi })!;
     await result.ready;
 
-    expect(result.captures.latest()).toEqual({ status: "ok", cards: [] });
+    expect(result.captures.latest()).toEqual({ status: "ok", cards: [], nameLanguage: "pt" });
     expect(loadUi).toHaveBeenCalledTimes(1);
     expect(ui.mount).toHaveBeenCalledTimes(1);
     expect(contexts[0]?.captures).toBe(result.captures);

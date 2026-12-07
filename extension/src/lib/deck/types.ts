@@ -2,6 +2,11 @@ export const ZONES = ["comandante", "comandanteParceiro", "mainDeck", "sideboard
 
 export type Zone = (typeof ZONES)[number];
 
+/** Comandante and Comandante Parceiro: one card each, saved without a quantity. */
+export function isCommanderZone(zone: Zone): boolean {
+  return zone === "comandante" || zone === "comandanteParceiro";
+}
+
 import type { FormatRules } from "../format/formats";
 
 /**

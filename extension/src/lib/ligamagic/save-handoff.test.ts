@@ -50,7 +50,7 @@ describe("buildSaveLists (ligamagic-deck-save: saved lists match LigaMagic's zon
   ];
 
   it("puts each zone in its LigaMagic field, as <quantity> <name> lines", () => {
-    expect(buildSaveLists(deck)).toEqual({
+    expect(buildSaveLists(deck)).toMatchObject({
       commander: "Xyris, the Writhing Storm",
       partner: "Tymna the Weaver",
       main: "1 Sol Ring\n10 Forest",
@@ -64,6 +64,15 @@ describe("buildSaveLists (ligamagic-deck-save: saved lists match LigaMagic's zon
     const lists = buildSaveLists(moved);
     expect(lists.main).toContain("1 Ponder");
     expect(lists.side).toBe("");
+  });
+
+  it("names the commander and partner in every language, to find them in LigaMagic's editor", () => {
+    const lists = buildSaveLists([
+      card("Tymna the Weaver", "comandante", { pageNamePt: "Timna, a Tecelã" }),
+      card("Thrasios, Triton Hero", "comandanteParceiro", { pageNamePt: "Trásio, Herói Talassido" }),
+    ]);
+    expect(lists.commanderAliases).toEqual(["Tymna the Weaver", "Timna, a Tecelã"]);
+    expect(lists.partnerAliases).toEqual(["Thrasios, Triton Hero", "Trásio, Herói Talassido"]);
   });
 
   it("leaves the commander fields empty when those zones are", () => {

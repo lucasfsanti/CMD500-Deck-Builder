@@ -485,7 +485,7 @@ describe("useDeck save (ligamagic-deck-save)", () => {
     expect(navigate).not.toHaveBeenCalled();
     expect(hiddenSave).toHaveBeenCalledWith({
       editorUrl: "https://www.ligamagic.com.br/?view=dks/editar&id=42",
-      lists: { commander: "Xyris, the Writhing Storm", partner: "", main: "1 Sol Ring\n1 Rhystic Study\n10 Forest", side: "1 Ponder", maybe: "" },
+      lists: { commander: "Xyris, the Writhing Storm", partner: "", main: "1 Sol Ring\n1 Rhystic Study\n10 Forest", side: "1 Ponder", maybe: "", commanderAliases: ["Xyris, the Writhing Storm"], partnerAliases: [] },
       lineCardIds: { commander: ["c1"], partner: [], main: ["c2", "c4", "c5"], side: ["c3"], maybe: [] },
     });
     expect(result.current.saving).toBe(true);

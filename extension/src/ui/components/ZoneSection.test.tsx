@@ -99,6 +99,7 @@ describe("ZoneSection view-mode switching (task 4.4)", () => {
     );
     const input = screen.getByLabelText("quantidade de Island");
     fireEvent.change(input, { target: { value: "3" } });
+    fireEvent.blur(input);
     expect(onQuantityChange).toHaveBeenCalledWith("a", 3);
   });
 
@@ -189,7 +190,7 @@ describe("ZoneSection view-mode switching (task 4.4)", () => {
   });
 });
 
-describe("ZoneSection lead groups (Comandante/Companheiro inside Main Deck)", () => {
+describe("ZoneSection lead groups (Comandante/Comandante Parceiro inside Main Deck)", () => {
   const commander = { ...card(), id: "c", name: "Voja", zone: "comandante" as const };
 
   it("shows a lead zone as the first group, titled with its zone's name", () => {
@@ -223,7 +224,7 @@ describe("ZoneSection lead groups (Comandante/Companheiro inside Main Deck)", ()
         />
       </DndContext>,
     );
-    expect(screen.queryByText("Companheiro")).toBeNull();
+    expect(screen.queryByText("Comandante Parceiro")).toBeNull();
     expect(container.querySelector(".c500-group--lead[data-zone='comandanteParceiro']")).toBeNull();
   });
 
@@ -236,7 +237,7 @@ describe("ZoneSection lead groups (Comandante/Companheiro inside Main Deck)", ()
     expect(container.querySelector(".c500-group--lead .c500-tile")).not.toBeNull();
   });
 
-  it("gives the Comandante's card a menu button too (its menu offers moves only)", () => {
+  it("gives the Comandante's card a menu button too", () => {
     const onCardContextMenu = vi.fn();
     render(
       <DndContext>
@@ -245,12 +246,22 @@ describe("ZoneSection lead groups (Comandante/Companheiro inside Main Deck)", ()
           cards={[]}
           onRemoveCard={vi.fn()}
           onCardContextMenu={onCardContextMenu}
-          leadGroups={[{ zone: "comandante", cards: [commander], removable: false }]}
+          leadGroups={[{ zone: "comandante", cards: [commander] }]}
         />
       </DndContext>,
     );
     fireEvent.click(screen.getByLabelText("Ações para Voja"));
     expect(onCardContextMenu).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps an empty Comandante slot as a drop target in commander formats", () => {
+    const { container } = render(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[]} leadGroups={[{ zone: "comandante", cards: [], showWhenEmpty: true }]} />
+      </DndContext>,
+    );
+    expect(container.querySelector(".c500-group--lead[data-zone='comandante']")).not.toBeNull();
+    expect(screen.getByText(/Arraste uma carta para cá/)).toBeTruthy();
   });
 
   it("is hidden with the rest of the zone while it is collapsed", () => {
@@ -327,7 +338,7 @@ describe("ZoneSection grouping-axis switching (task 4.2)", () => {
         <ZoneSection zone="mainDeck" cards={cards} groupingAxis="cmc" />
       </DndContext>,
     );
-    expect(screen.getByText("1")).toBeTruthy();
+    expect(screen.getByText("1", { selector: ".c500-group__label" })).toBeTruthy();
     expect(screen.queryByText("Artefatos")).toBeNull();
   });
 });
@@ -483,5 +494,44 @@ describe("ZoneSection header layout (zone-header-and-reorder-preview)", () => {
     expect(header.querySelector(".c500-zone__toggle")).not.toBeNull();
     // The name filter is universal now (DeckToolbar), not per zone.
     expect(container.querySelector("input")).toBeNull();
+  });
+});
+
+describe("ZoneSection empty state", () => {
+  it("says the zone has no cards when it is open and empty", () => {
+    render(
+      <DndContext>
+        <ZoneSection zone="sideboard" cards={[]} onToggleCollapse={vi.fn()} />
+      </DndContext>,
+    );
+    expect(screen.getByText("Nenhuma carta nesta zona.")).toBeTruthy();
+  });
+
+  it("shows no empty message while collapsed or when cards are present", () => {
+    const { rerender } = render(
+      <DndContext>
+        <ZoneSection zone="sideboard" cards={[]} collapsed onToggleCollapse={vi.fn()} />
+      </DndContext>,
+    );
+    expect(screen.queryByText("Nenhuma carta nesta zona.")).toBeNull();
+    rerender(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[card()]} />
+      </DndContext>,
+    );
+    expect(screen.queryByText("Nenhuma carta nesta zona.")).toBeNull();
+  });
+
+  it("does not show the empty message when only a lead group has cards", () => {
+    render(
+      <DndContext>
+        <ZoneSection
+          zone="mainDeck"
+          cards={[]}
+          leadGroups={[{ zone: "comandante", cards: [{ ...card(), zone: "comandante" }] }]}
+        />
+      </DndContext>,
+    );
+    expect(screen.queryByText("Nenhuma carta nesta zona.")).toBeNull();
   });
 });

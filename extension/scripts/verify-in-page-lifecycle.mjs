@@ -29,12 +29,15 @@ await waitForDeckbuilder(two, { enrichment: false });
 
 const oneText = await shadowText(one);
 const twoText = await shadowText(two);
-report.check("tab 1 shows its own deck", oneText.includes("Llanowar Elves") && !oneText.includes("Birds of Paradise"));
-report.check("tab 2 shows its own deck", twoText.includes("Birds of Paradise") && !twoText.includes("Llanowar Elves"));
+// The fixture shows names in Portuguese, and so does the deckbuilder.
+report.check("tab 1 shows its own deck", oneText.includes("Elfos de Llanowar") && !oneText.includes("Aves do Paraíso"));
+report.check("tab 2 shows its own deck", twoText.includes("Aves do Paraíso") && !twoText.includes("Elfos de Llanowar"));
 
 // An unsaved edit in tab 1 doesn't reach tab 2.
-const forestQty = (page) => page.getByLabel("quantidade de Forest", { exact: true }).inputValue();
-await one.getByLabel("aumentar quantidade de Forest").click();
+const forestQty = (page) => page.getByLabel("quantidade de Floresta", { exact: true }).inputValue();
+// Typed into the quantity field, applied on Enter.
+await one.getByLabel("quantidade de Floresta", { exact: true }).fill("10");
+await one.getByLabel("quantidade de Floresta", { exact: true }).press("Enter");
 report.check("edit applied in tab 1", (await forestQty(one)) === "10", await forestQty(one));
 report.check("tab 2 unaffected by tab 1's edit", (await forestQty(two)) === "9", await forestQty(two));
 

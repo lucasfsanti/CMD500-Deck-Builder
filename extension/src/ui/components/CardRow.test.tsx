@@ -78,27 +78,24 @@ describe("CardRow illegal vs over-budget markers (task 6.4)", () => {
   });
 });
 
-describe("CardRow quantity field scoped to basic lands", () => {
-  it("shows no quantity field for a non-basic card", () => {
-    const { queryByLabelText } = renderCard({});
-    expect(queryByLabelText("quantidade de Test Card")).toBeNull();
+describe("CardRow quantity field", () => {
+  it("puts an editable quantity before the name, for every card", () => {
+    const { container, getByLabelText } = renderCard({ card: { ...baseCard, quantity: 2 }, onQuantityChange: vi.fn() });
+    expect((getByLabelText("quantidade de Test Card") as HTMLInputElement).value).toBe("2");
+    const row = container.querySelector(".c500-card")!;
+    expect(row.querySelector(".c500-qty")!.compareDocumentPosition(row.querySelector(".c500-card__name")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector(".c500-card__price")).toBeTruthy();
   });
 
-  it("shows an editable quantity field for a basic land", () => {
-    const { getByLabelText } = renderCard({ card: { ...baseCard, name: "Island", quantity: 20 } });
+  it("shows a basic land's quantity without a price", () => {
+    const { getByLabelText, queryByText } = renderCard({ card: { ...baseCard, name: "Island", quantity: 20 }, onQuantityChange: vi.fn() });
     expect(getByLabelText("quantidade de Island")).toHaveProperty("value", "20");
-  });
-
-  it("shows the quantity stepper and no price for a basic land", () => {
-    const { container, queryByText } = renderCard({ card: { ...baseCard, name: "Island" } });
-    expect(container.querySelector(".c500-qty-stepper")).not.toBeNull();
     expect(queryByText("R$10,00")).toBeNull();
   });
 
-  it("shows the price and no quantity stepper for a non-basic card", () => {
-    const { container, getByText } = renderCard({});
-    expect(container.querySelector(".c500-qty-stepper")).toBeNull();
-    expect(getByText("R$10,00")).toBeTruthy();
+  it("shows the commander's quantity but doesn't let it be edited", () => {
+    const { getByLabelText } = renderCard({ card: { ...baseCard, zone: "comandante" }, onQuantityChange: vi.fn() });
+    expect(getByLabelText("quantidade de Test Card").tagName).toBe("SPAN");
   });
 });
 
@@ -351,20 +348,14 @@ describe("CardRow reorder-preview transform (zone-header-and-reorder-preview)", 
 });
 
 describe("CardRow quantity by format (all-ligamagic-formats)", () => {
-  it("has no quantity control for a non-basic card in a singleton format", () => {
-    const { queryByLabelText } = renderCard({});
-    expect(queryByLabelText("quantidade de Test Card")).toBeNull();
-  });
-
-  it("has a quantity control and keeps the price outside singleton formats", () => {
-    const { getByLabelText, container } = render(
-      <SingletonFormatContext.Provider value={false}>
+  it("has a quantity field in singleton formats too (some cards break the one-copy rule)", () => {
+    const { getByLabelText } = render(
+      <SingletonFormatContext.Provider value={true}>
         <DndContext>
-          <CardRow card={{ ...baseCard, quantity: 4 }} />
+          <CardRow card={{ ...baseCard, quantity: 7 }} onQuantityChange={vi.fn()} />
         </DndContext>
       </SingletonFormatContext.Provider>,
     );
-    expect((getByLabelText("quantidade de Test Card") as HTMLInputElement).value).toBe("4");
-    expect(container.querySelector(".c500-card__price")).toBeTruthy();
+    expect((getByLabelText("quantidade de Test Card") as HTMLInputElement).value).toBe("7");
   });
 });

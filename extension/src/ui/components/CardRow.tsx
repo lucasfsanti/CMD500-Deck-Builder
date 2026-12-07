@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { isBasicLand, type DeckCard } from "../../lib/deck/types";
-import { useIsFlaggedCard, useSingletonFormat } from "../format-context";
+import { isBasicLand, isCommanderZone, type DeckCard } from "../../lib/deck/types";
+import { useIsFlaggedCard } from "../format-context";
 
 const FLAG_TITLE = "O LigaMagic não reconheceu esta linha";
 import { displayName, type NameLanguage } from "../../lib/deck/display-name";
 import { resolveCardArt } from "./card-art";
 import { ManaCostIcons } from "./ManaCostIcons";
 import { PriceCell } from "./PriceCell";
-import { QuantityStepper } from "./QuantityStepper";
+import { QuantityField } from "./QuantityField";
 import { CardMenuButton, contextMenuPoint, type CardContextMenuHandler } from "./CardContextMenu";
 
 interface CardRowContentProps {
@@ -36,13 +36,10 @@ function CardRowContent({
 }: CardRowContentProps) {
   const name = displayName(card, nameLanguage);
   const basicLand = isBasicLand(card.name);
-  // Outside singleton formats every card has a quantity (all-ligamagic-formats);
-  // a basic land shows only its quantity, since it never counts toward budget.
-  const singleton = useSingletonFormat();
-  const showQuantity = basicLand || !singleton;
   const flagged = useIsFlaggedCard(card.id);
   return (
     <>
+      <QuantityField card={card} name={name} onQuantityChange={isCommanderZone(card.zone) ? undefined : onQuantityChange} />
       {illegal && <span className="c500-card__badge c500-card__badge--illegal" title="Ilegal neste formato" />}
       {flagged && (
         <span className="c500-card__flag" role="img" title={FLAG_TITLE} aria-label={FLAG_TITLE}>
@@ -56,9 +53,6 @@ function CardRowContent({
         <ManaCostIcons symbolGroups={card.enrichment.faceManaCosts} />
       ) : (
         <ManaCostIcons symbols={card.pageManaCostSymbols ?? card.enrichment?.manaCost} />
-      )}
-      {showQuantity && (
-        <QuantityStepper card={card} name={name} onQuantityChange={onQuantityChange} onRemove={onRemove} />
       )}
       {!basicLand && (
         <PriceCell

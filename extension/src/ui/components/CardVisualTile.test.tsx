@@ -107,38 +107,26 @@ describe("CardVisualTile name-language toggle (card-name-language spec)", () => 
   });
 });
 
-describe("CardVisualTile quantity field scoped to basic lands", () => {
-  it("shows no quantity field for a non-basic card", () => {
-    renderTile();
-    expect(screen.queryByLabelText("quantidade de Sol Ring")).toBeNull();
+describe("CardVisualTile quantity field", () => {
+  it("shows an editable quantity for every card, beside the price", () => {
+    const { container } = renderTile({ card: card({ quantity: 3 }), onQuantityChange: vi.fn() });
+    expect(screen.getByLabelText("quantidade de Sol Ring")).toHaveProperty("value", "3");
+    expect(container.querySelector(".c500-tile__footer .c500-tile__price")).toBeTruthy();
   });
 
-  it("shows an editable quantity field for a basic land", () => {
-    renderTile({ card: card({ name: "Island", quantity: 20 }) });
-    expect(screen.getByLabelText("quantidade de Island")).toHaveProperty("value", "20");
-  });
-
-  it("calls onQuantityChange when a basic land's quantity input changes", () => {
+  it("applies a typed quantity when the field loses focus", () => {
     let changedTo: number | undefined;
-    renderTile({
-      card: card({ name: "Island" }),
-      onQuantityChange: (_id, qty) => (changedTo = qty),
-    });
+    renderTile({ card: card({ name: "Island" }), onQuantityChange: (_id, qty) => (changedTo = qty) });
     const input = screen.getByLabelText("quantidade de Island");
     fireEvent.change(input, { target: { value: "4" } });
+    expect(changedTo).toBeUndefined();
+    fireEvent.blur(input);
     expect(changedTo).toBe(4);
   });
 
-  it("shows the quantity stepper and no price for a basic land", () => {
-    const { container } = renderTile({ card: card({ name: "Island" }) });
-    expect(container.querySelector(".c500-qty-stepper")).not.toBeNull();
+  it("shows a basic land's quantity without a price", () => {
+    renderTile({ card: card({ name: "Island" }), onQuantityChange: vi.fn() });
     expect(screen.queryByText("R$4,00")).toBeNull();
-  });
-
-  it("shows the price and no quantity stepper for a non-basic card", () => {
-    const { container } = renderTile();
-    expect(container.querySelector(".c500-qty-stepper")).toBeNull();
-    expect(screen.getByText("R$4,00")).toBeTruthy();
   });
 });
 

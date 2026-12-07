@@ -4,7 +4,7 @@
 // request run as on its editor page. The tab never leaves the deck page.
 // Nothing is retried: every outcome other than "saved" goes back to the user.
 
-import { fillForm, readEditorErrors, showsRejection, submitForm, type EditorErrors } from "./editor-form";
+import { fillForm, keepEditorCommanderOrder, readEditorErrors, showsRejection, submitForm, type EditorErrors } from "./editor-form";
 import type { SaveLineCardIds, SaveLists } from "./save-handoff";
 
 /** How long the hidden editor may take to show LigaMagic's form. */
@@ -126,6 +126,7 @@ export function saveInHiddenEditor({
       clearInterval(poll);
       // Step 2: LigaMagic's fields and button.
       try {
+        ({ lists, lineCardIds } = keepEditorCommanderOrder(form, lists, lineCardIds));
         fillForm(form, { lists });
         submitForm(form);
       } catch {

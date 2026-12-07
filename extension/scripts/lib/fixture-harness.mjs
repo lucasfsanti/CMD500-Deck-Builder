@@ -158,6 +158,16 @@ export async function waitForDeckbuilder(page, { enrichment = true } = {}) {
 }
 
 /** Collects named boolean checks and exits non-zero if any failed. */
+/**
+ * Opens a zone that starts collapsed (Sideboard and Maybeboard do), for
+ * checks that need its cards or its drop area.
+ */
+export async function expandZone(page, zone) {
+  const toggle = page.locator(`.c500-zone[data-zone='${zone}'] .c500-zone__header--toggle`);
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+  await page.locator(`.c500-zone[data-zone='${zone}'] .c500-zone__dropzone`).waitFor();
+}
+
 export function createReport(name) {
   const results = [];
   return {
@@ -237,7 +247,7 @@ export function buildDeckPage({ commander, partner, main, maybe = [], sideboard 
 /**
  * A Xyris deck with several real cards per type, so Scryfall groups Main
  * Deck into multiple columns with three or more cards each. No partner, so
- * Companheiro is free as a drop target.
+ * Comandante Parceiro is free as a drop target.
  */
 export const SAMPLE_DECK_SPEC = {
   commander: ["Xyris, the Writhing Storm", 2.34],

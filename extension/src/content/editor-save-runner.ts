@@ -14,7 +14,7 @@ import {
   type PendingSave,
   type SaveStorage,
 } from "../lib/ligamagic/save-handoff";
-import { fillForm, showsRejection, submitForm } from "../lib/ligamagic/editor-form";
+import { fillForm, keepEditorCommanderOrder, showsRejection, submitForm } from "../lib/ligamagic/editor-form";
 
 export { fillForm, showsRejection };
 
@@ -82,7 +82,7 @@ export function runEditorSave(deps: EditorSaveDeps): EditorSaveRun | undefined {
       giveUp(entry);
       return "no-form" as const;
     }
-    fillForm(form, entry);
+    fillForm(form, keepEditorCommanderOrder(form, entry.lists));
     const submitted: PendingSave = { ...entry, status: "submitted" };
     writePendingSave(storage, deckId, submitted);
 

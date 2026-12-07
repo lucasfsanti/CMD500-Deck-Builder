@@ -105,6 +105,33 @@ describe("parseDeckPage (tasks 3.1, 3.3)", () => {
   });
 });
 
+describe("parseDeckPage partner under the Comandante header", () => {
+  // As LigaMagic shows it today (seen on a live Duel Commander deck,
+  // 2026-12-07): commander and partner together under "Comandante (2)".
+  const line = (name: string) =>
+    `<div class="deck-line"><div class="deck-box-left"><div class="deck-qty">1</div>` +
+    `<div class="deck-card"><a href="/?view=cards/card&card=${encodeURIComponent(name)}">${name}</a></div></div></div>`;
+  const doc = new DOMParser().parseFromString(
+    `<div id="dk-val-1-1"><div class="pdeck-block">
+      <div class="deck-line"><div class="deck-type deck-type-first">Comandante <i>(2)</i></div></div>
+      ${line("Ellie, Brick Master")}${line("Ellie, Vengeful Hunter")}
+      <div class="deck-line"><div class="deck-type">Criaturas <i>(1)</i></div></div>
+      ${line("Llanowar Elves")}
+    </div></div>`,
+    "text/html",
+  );
+
+  it("reads the first card as the commander and the second as the partner", () => {
+    const result = parseDeckPage(doc);
+    if (result.status !== "ok") throw new Error("expected ok");
+    expect(result.cards.map((c) => [c.name, c.zone])).toEqual([
+      ["Ellie, Brick Master", "comandante"],
+      ["Ellie, Vengeful Hunter", "comandanteParceiro"],
+      ["Llanowar Elves", "mainDeck"],
+    ]);
+  });
+});
+
 describe("parseDeckPage artwork capture (task 3.1)", () => {
   it("captures a card's pageImageUrl from its embedded sticky-tooltip image", () => {
     const doc = new DOMParser().parseFromString(
@@ -159,6 +186,36 @@ describe("parseDeckPage Portuguese name capture", () => {
     expect(byName(result.cards, "Yisan, the Wanderer Bard")?.pageNamePt).toBe("Yisan, o Bardo Andarilho");
   });
 
+  it("tells which language the page shows names in (LigaMagic's deck-menu option)", () => {
+    const english = parseDeckPage(loadFixture("ligamagic-deck-own/deck.html"));
+    expect(english.status === "ok" && english.nameLanguage).toBe("en");
+    const portuguese = parseDeckPage(loadFixture("ligamagic-deck-full.html"));
+    expect(portuguese.status === "ok" && portuguese.nameLanguage).toBe("pt");
+  });
+
+  it("keeps a Portuguese page's accents though data-lc-name drops them (live markup, 2026-12-07)", () => {
+    const doc = new DOMParser().parseFromString(
+      `
+      <div id="dk-val-1-1">
+        <div class="pdeck-block">
+          <div class="deck-line"><div class="deck-type deck-type-first">Terrenos <i>(1)</i></div></div>
+          <div class="deck-line">
+            <div class="deck-box-left">
+              <div class="deck-qty">97</div>
+              <div class="deck-card"><a href="./?view=cards/card&amp;card=Plains" data-lc-name="Planicie">Planície</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+      "text/html",
+    );
+    const result = parseDeckPage(doc);
+    if (result.status !== "ok") throw new Error("expected ok");
+    expect(result.nameLanguage).toBe("pt");
+    expect(result.cards[0]?.pageNamePt).toBe("Planície");
+  });
+
   it("falls back to the page's own display text for both name and pageNamePt when the href can't be parsed", () => {
     const doc = new DOMParser().parseFromString(
       `
@@ -190,5 +247,35 @@ describe("parseDeckPage on unrecognized markup (task 3.5)", () => {
     const doc = loadFixture("ligamagic-unrecognized.html");
     const result = parseDeckPage(doc);
     expect(result).toEqual({ status: "unrecognized-page" });
+  });
+});
+
+describe("parseDeckPage on a live Commander deck with a partner and a Companion (2026-12-07)", () => {
+  const result = parseDeckPage(loadFixture("ligamagic-deck-companion.html"));
+  const cards = result.status === "ok" ? result.cards : [];
+  const summary = cards.map((c) => `${c.quantity} ${c.name} [${c.zone}]`);
+
+  it("reads the Sideboard, which LigaMagic puts in a plain div, not a .pdeck-block", () => {
+    expect(summary).toContain("1 Lurrus of the Dream-Den [sideboard]");
+  });
+
+  it("captures the Companion once, from the Sideboard, not again from its own section", () => {
+    expect(cards.filter((c) => c.name === "Lurrus of the Dream-Den")).toHaveLength(1);
+  });
+
+  it("reads the pair under 'Comandante (2)' as commander and partner", () => {
+    expect(summary.slice(0, 2)).toEqual(["1 Tymna the Weaver [comandante]", "1 Thrasios, Triton Hero [comandanteParceiro]"]);
+  });
+
+  it("keeps the whole deck", () => {
+    expect(summary).toEqual([
+      "1 Tymna the Weaver [comandante]",
+      "1 Thrasios, Triton Hero [comandanteParceiro]",
+      "1 Sol Ring [mainDeck]",
+      "97 Plains [mainDeck]",
+      "1 Lurrus of the Dream-Den [sideboard]",
+    ]);
+    expect(result.status === "ok" && result.nameLanguage).toBe("pt");
+    expect(byName(cards, "Plains")?.pageNamePt).toBe("Planície");
   });
 });
