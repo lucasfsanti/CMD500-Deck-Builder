@@ -175,6 +175,31 @@
     .btn-ghost { color: #fff; border-color: rgba(255,255,255,.85); }
     .btn-ghost:hover { background: rgba(255,255,255,.12); }
     .hero a:focus-visible { outline-color: #fff; }
+
+    /* Store buttons */
+    .stores { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-bottom: 1.1rem; }
+    .store { position: relative; display: inline-flex; align-items: center; gap: .7rem; padding: .7rem 1.2rem .7rem .9rem;
+      border-radius: 14px; text-decoration: none; color: #fff; border: 2px solid rgba(255,255,255,.85);
+      transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+    .store-text { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+    .store-text strong { font-size: 1.02rem; font-weight: 800; }
+    .store-text small { font-size: .8rem; font-weight: 600; }
+    .store-ico { flex: none; }
+    a.store[href]:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); }
+    .store-main { background: #fff; color: var(--text); border-color: #fff; padding: .95rem 1.6rem .95rem 1.1rem;
+      box-shadow: 0 10px 28px rgba(0,0,0,.28), 0 0 0 6px rgba(255,255,255,.18); }
+    .store-main .store-text strong { font-size: 1.25rem; color: var(--primary-strong); }
+    .store-main .store-text small { color: var(--text-soft); }
+    a.store-main[href]:hover { background: #fff; transform: translateY(-3px);
+      box-shadow: 0 14px 34px rgba(0,0,0,.32), 0 0 0 8px rgba(255,255,255,.25); }
+    .store-soon { cursor: not-allowed; border-style: dashed; border-color: rgba(255,255,255,.6); }
+    .store-soon .store-ico, .store-soon .store-text { opacity: .7; }
+    .store-soon .store-ico { filter: grayscale(.6); }
+    .badge { position: absolute; top: -.7rem; right: -.6rem; background: #fff; color: var(--primary-strong);
+      font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+      padding: .15rem .55rem; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    @media (prefers-reduced-motion: reduce) { .store { transition: none; } a.store[href]:hover { transform: none; } }
+    @media (max-width: 520px) { .stores { flex-direction: column; align-items: stretch; } .store { justify-content: flex-start; } }
     .hero .note { font-size: .9rem; opacity: .95; margin-bottom: 2.2rem; }
     .hero-shot { border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -6px 40px rgba(0,0,0,.18); }
 
@@ -229,7 +254,8 @@
     /* Final CTA */
     .final { background: var(--primary-strong); color: #fff; text-align: center; }
     .final h2 { margin-bottom: 1rem; }
-    .final .cta { justify-content: center; }
+    .final .cta, .final .stores { justify-content: center; }
+    .final .stores { margin-bottom: 1.4rem; }
     .final a:focus-visible { outline-color: #fff; }
 
     footer { padding: 2.2rem 0; font-size: .9rem; color: var(--text-soft); }
@@ -239,6 +265,34 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="g-edge" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#35c1f1"/><stop offset=".55" stop-color="#1b84d8"/><stop offset="1" stop-color="#36c47f"/>
+      </linearGradient>
+      <radialGradient id="g-ff" cx=".35" cy=".25" r=".9">
+        <stop offset="0" stop-color="#ffe14d"/><stop offset=".4" stop-color="#ff9640"/><stop offset=".75" stop-color="#ff3750"/><stop offset="1" stop-color="#b833e1"/>
+      </radialGradient>
+    </defs>
+    <symbol id="ico-chrome" viewBox="0 0 48 48">
+      <path d="M24 24 4.95 13A22 22 0 0 1 43.05 13Z" fill="#ea4335"/>
+      <path d="M24 24 43.05 13A22 22 0 0 1 24 46Z" fill="#fbbc04"/>
+      <path d="M24 24 24 46A22 22 0 0 1 4.95 13Z" fill="#34a853"/>
+      <circle cx="24" cy="24" r="10.5" fill="#fff"/>
+      <circle cx="24" cy="24" r="8.2" fill="#4285f4"/>
+    </symbol>
+    <symbol id="ico-edge" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22" fill="url(#g-edge)"/>
+      <path d="M8 30c1.5-9 8.5-14.5 16.5-14.5 7.5 0 12.5 4.5 12.5 9.5 0 3.3-2.6 5.5-6 5.5h-9c-.6 6.5 5.6 11.4 13.5 10.7A22 22 0 0 1 4 32.5c1.2-.8 2.6-1.6 4-2.5Z" fill="#fff" opacity=".92"/>
+      <path d="M22 30.5h9c3.4 0 6-2.2 6-5.5 0-1.2-.3-2.3-.9-3.3 3 1.1 5.4 3.7 5.4 7 0 6.6-7.3 11.5-15.5 9.8-3.2-1.6-4.8-4.6-4-8Z" fill="#1565c0" opacity=".85"/>
+    </symbol>
+    <symbol id="ico-firefox" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22" fill="url(#g-ff)"/>
+      <circle cx="26" cy="25" r="12" fill="#5b2bd6"/>
+      <path d="M6 18c2 9 9 16 19 16 7 0 12-4 13-10 1 9-6 18-16 18C12 42 5 32 6 18Z" fill="#ff7a2f"/>
+      <path d="M14 10c4 0 7 2 8 5-4-1-8 0-10 3 0-3 .5-6 2-8Z" fill="#ffbd4f"/>
+    </symbol>
+  </svg>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="site-header">
@@ -263,12 +317,27 @@
       <div class="wrap">
         <h1 id="titulo">Monte e valide seus decks direto na LigaMagic</h1>
         <p class="lead">O <strong>LigaMagic Deckbuilder Enhancer</strong> é uma extensão gratuita para Chrome e Edge que transforma a página do seu deck na LigaMagic em um deckbuilder completo: legalidade no formato do deck, orçamento ao vivo no Commander 500, gráficos de curva de mana, arrastar e soltar entre zonas e "Salvar" sem sair da página.</p>
+        <div class="stores">
+          <a class="store store-main" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="40" height="40" aria-hidden="true"><use href="#ico-chrome"/></svg>
+            <span class="store-text"><strong>Instalar no Chrome</strong><small>Grátis na Chrome Web Store</small></span>
+          </a>
+          <a class="store" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="32" height="32" aria-hidden="true"><use href="#ico-edge"/></svg>
+            <span class="store-text"><strong>Instalar no Edge</strong><small>Pela Chrome Web Store</small></span>
+          </a>
+          <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
+          <a class="store store-soon" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
+            <svg class="store-ico" width="32" height="32" aria-hidden="true"><use href="#ico-firefox"/></svg>
+            <span class="store-text"><strong>Instalar no Firefox</strong><small>Firefox Add-ons</small></span>
+            <span class="badge">Em breve</span>
+          </a>
+        </div>
         <div class="cta">
-          <a class="btn btn-light" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">Instalar no Chrome</a>
           <a class="btn btn-ghost" href="demo/">Ver a demonstração</a>
           <a class="btn btn-ghost" href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer">Código no GitHub</a>
         </div>
-        <p class="note">Grátis, de código aberto e sem cadastro. Funciona também no Microsoft Edge pela Chrome Web Store. Extensão não oficial.</p>
+        <p class="note">Grátis, de código aberto e sem cadastro. Extensão não oficial.</p>
         <img class="hero-shot" src="assets/shot-lista.jpg" width="1554" height="731" fetchpriority="high"
           alt="Deckbuilder da extensão sobre um deck de Commander na LigaMagic: carta em destaque, curva de mana, cartas agrupadas por tipo com custo e preço, e rodapé com valor total, 99 de 99 cartas e nenhuma carta ilegal">
       </div>
@@ -447,8 +516,23 @@
     <section class="final" aria-labelledby="h-final">
       <div class="wrap">
         <h2 id="h-final">Seu próximo deck, mais fácil de montar</h2>
+        <div class="stores">
+          <a class="store store-main" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="40" height="40" aria-hidden="true"><use href="#ico-chrome"/></svg>
+            <span class="store-text"><strong>Instalar no Chrome</strong><small>Grátis na Chrome Web Store</small></span>
+          </a>
+          <a class="store" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="32" height="32" aria-hidden="true"><use href="#ico-edge"/></svg>
+            <span class="store-text"><strong>Instalar no Edge</strong><small>Pela Chrome Web Store</small></span>
+          </a>
+          <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
+          <a class="store store-soon" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
+            <svg class="store-ico" width="32" height="32" aria-hidden="true"><use href="#ico-firefox"/></svg>
+            <span class="store-text"><strong>Instalar no Firefox</strong><small>Firefox Add-ons</small></span>
+            <span class="badge">Em breve</span>
+          </a>
+        </div>
         <div class="cta">
-          <a class="btn btn-light" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">Instalar no Chrome</a>
           <a class="btn btn-ghost" href="demo/">Experimentar a demonstração</a>
         </div>
       </div>
