@@ -175,6 +175,32 @@
     .btn-ghost { color: #fff; border-color: rgba(255,255,255,.85); }
     .btn-ghost:hover { background: rgba(255,255,255,.12); }
     .hero a:focus-visible { outline-color: #fff; }
+
+    /* Store buttons */
+    .stores { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-bottom: 1.1rem; }
+    .store { position: relative; display: inline-flex; align-items: center; gap: .7rem; padding: .7rem 1.2rem .7rem .9rem;
+      border-radius: 14px; text-decoration: none; color: #fff; border: 2px solid rgba(255,255,255,.85);
+      transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+    .store-text { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+    .store-text strong { font-size: 1.02rem; font-weight: 800; }
+    .store-ico { flex: none; color: #fff; width: 28px; height: 28px; }
+    .store-main .store-ico { width: 36px; height: 36px; }
+    a.store[href]:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); }
+    .store-main { background: #fff; color: var(--text); border-color: #fff; padding: .95rem 1.6rem .95rem 1.1rem;
+      box-shadow: 0 10px 28px rgba(0,0,0,.28), 0 0 0 6px rgba(255,255,255,.18); }
+    .store-main .store-text strong { font-size: 1.25rem; color: var(--primary-strong); }
+    .store-main .store-ico { color: var(--primary-strong); }
+    a.store-main[href]:hover { background: #fff; transform: translateY(-3px);
+      box-shadow: 0 14px 34px rgba(0,0,0,.32), 0 0 0 8px rgba(255,255,255,.25); }
+    .store-soon { cursor: not-allowed; border-style: dashed; border-color: rgba(255,255,255,.6); }
+    .store-soon .store-ico, .store-soon .store-text { opacity: .7; }
+    .store-main.store-soon { border-style: solid; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+    .store-main.store-soon .badge { background: var(--primary-strong); color: #fff; }
+    .badge { position: absolute; top: -.7rem; right: -.6rem; background: #fff; color: var(--primary-strong);
+      font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+      padding: .15rem .55rem; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    @media (prefers-reduced-motion: reduce) { .store { transition: none; } a.store[href]:hover { transform: none; } }
+    @media (max-width: 520px) { .stores { flex-direction: column; align-items: stretch; } .store { justify-content: flex-start; } }
     .hero .note { font-size: .9rem; opacity: .95; margin-bottom: 2.2rem; }
     .hero-shot { border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -6px 40px rgba(0,0,0,.18); }
 
@@ -229,7 +255,8 @@
     /* Final CTA */
     .final { background: var(--primary-strong); color: #fff; text-align: center; }
     .final h2 { margin-bottom: 1rem; }
-    .final .cta { justify-content: center; }
+    .final .cta, .final .stores { justify-content: center; }
+    .final .stores { margin-bottom: 1.4rem; }
     .final a:focus-visible { outline-color: #fff; }
 
     footer { padding: 2.2rem 0; font-size: .9rem; color: var(--text-soft); }
@@ -239,6 +266,12 @@
   </style>
 </head>
 <body>
+  <!-- Ícones dos navegadores: Simple Icons (simpleicons.org, CC0), monocromáticos, na cor do texto do botão. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="ico-chrome" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></symbol>
+    <symbol id="ico-edge" viewBox="0 0 24 24"><path fill="currentColor" d="M21.86 17.86q.14 0 .25.12.1.13.1.25t-.11.33l-.32.46-.43.53-.44.5q-.21.25-.38.42l-.22.23q-.58.53-1.34 1.04-.76.51-1.6.91-.86.4-1.74.64t-1.67.24q-.9 0-1.69-.28-.8-.28-1.48-.78-.68-.5-1.22-1.17-.53-.66-.92-1.44-.38-.77-.58-1.6-.2-.83-.2-1.67 0-1 .32-1.96.33-.97.87-1.8.14.95.55 1.77.41.82 1.02 1.5.6.68 1.38 1.21.78.54 1.64.9.86.36 1.77.56.92.2 1.8.2 1.12 0 2.18-.24 1.06-.23 2.06-.72l.2-.1.2-.05zm-15.5-1.27q0 1.1.27 2.15.27 1.06.78 2.03.51.96 1.24 1.77.74.82 1.66 1.4-1.47-.2-2.8-.74-1.33-.55-2.48-1.37-1.15-.83-2.08-1.9-.92-1.07-1.58-2.33T.36 14.94Q0 13.54 0 12.06q0-.81.32-1.49.31-.68.83-1.23.53-.55 1.2-.96.66-.4 1.35-.66.74-.27 1.5-.39.78-.12 1.55-.12.7 0 1.42.1.72.12 1.4.35.68.23 1.32.57.63.35 1.16.83-.35 0-.7.07-.33.07-.65.23v-.02q-.63.28-1.2.74-.57.46-1.05 1.04-.48.58-.87 1.26-.38.67-.65 1.39-.27.71-.42 1.44-.15.72-.15 1.38zM11.96.06q1.7 0 3.33.39 1.63.38 3.07 1.15 1.43.77 2.62 1.93 1.18 1.16 1.98 2.7.49.94.76 1.96.28 1 .28 2.08 0 .89-.23 1.7-.24.8-.69 1.48-.45.68-1.1 1.22-.64.53-1.45.88-.54.24-1.11.36-.58.13-1.16.13-.42 0-.97-.03-.54-.03-1.1-.12-.55-.1-1.05-.28-.5-.19-.84-.5-.12-.09-.23-.24-.1-.16-.1-.33 0-.15.16-.35.16-.2.35-.5.2-.28.36-.68.16-.4.16-.95 0-1.06-.4-1.96-.4-.91-1.06-1.64-.66-.74-1.52-1.28-.86-.55-1.79-.89-.84-.3-1.72-.44-.87-.14-1.76-.14-1.55 0-3.06.45T.94 7.55q.71-1.74 1.81-3.13 1.1-1.38 2.52-2.35Q6.68 1.1 8.37.58q1.7-.52 3.58-.52Z"/></symbol>
+    <symbol id="ico-firefox" viewBox="0 0 24 24"><path fill="currentColor" d="M8.824 7.287c.008 0 .004 0 0 0zm-2.8-1.4c.006 0 .003 0 0 0zm16.754 2.161c-.505-1.215-1.53-2.528-2.333-2.943.654 1.283 1.033 2.57 1.177 3.53l.002.02c-1.314-3.278-3.544-4.6-5.366-7.477-.091-.147-.184-.292-.273-.446a3.545 3.545 0 01-.13-.24 2.118 2.118 0 01-.172-.46.03.03 0 00-.027-.03.038.038 0 00-.021 0l-.006.001a.037.037 0 00-.01.005L15.624 0c-2.585 1.515-3.657 4.168-3.932 5.856a6.197 6.197 0 00-2.305.587.297.297 0 00-.147.37c.057.162.24.24.396.17a5.622 5.622 0 012.008-.523l.067-.005a5.847 5.847 0 011.957.222l.095.03a5.816 5.816 0 01.616.228c.08.036.16.073.238.112l.107.055a5.835 5.835 0 01.368.211 5.953 5.953 0 012.034 2.104c-.62-.437-1.733-.868-2.803-.681 4.183 2.09 3.06 9.292-2.737 9.02a5.164 5.164 0 01-1.513-.292 4.42 4.42 0 01-.538-.232c-1.42-.735-2.593-2.121-2.74-3.806 0 0 .537-2 3.845-2 .357 0 1.38-.998 1.398-1.287-.005-.095-2.029-.9-2.817-1.677-.422-.416-.622-.616-.8-.767a3.47 3.47 0 00-.301-.227 5.388 5.388 0 01-.032-2.842c-1.195.544-2.124 1.403-2.8 2.163h-.006c-.46-.584-.428-2.51-.402-2.913-.006-.025-.343.176-.389.206-.406.29-.787.616-1.136.974-.397.403-.76.839-1.085 1.303a9.816 9.816 0 00-1.562 3.52c-.003.013-.11.487-.19 1.073-.013.09-.026.181-.037.272a7.8 7.8 0 00-.069.667l-.002.034-.023.387-.001.06C.386 18.795 5.593 24 12.016 24c5.752 0 10.527-4.176 11.463-9.661.02-.149.035-.298.052-.448.232-1.994-.025-4.09-.753-5.844z"/></symbol>
+  </svg>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="site-header">
@@ -263,12 +296,27 @@
       <div class="wrap">
         <h1 id="titulo">Monte e valide seus decks direto na LigaMagic</h1>
         <p class="lead">O <strong>LigaMagic Deckbuilder Enhancer</strong> é uma extensão gratuita para Chrome e Edge que transforma a página do seu deck na LigaMagic em um deckbuilder completo: legalidade no formato do deck, orçamento ao vivo no Commander 500, gráficos de curva de mana, arrastar e soltar entre zonas e "Salvar" sem sair da página.</p>
+        <div class="stores">
+          <a class="store store-main" data-browser="chrome" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-chrome"/></svg>
+            <span class="store-text"><strong>Instalar no Chrome</strong></span>
+          </a>
+          <a class="store" data-browser="edge" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-edge"/></svg>
+            <span class="store-text"><strong>Instalar no Edge</strong></span>
+          </a>
+          <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
+          <a class="store store-soon" data-browser="firefox" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
+            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-firefox"/></svg>
+            <span class="store-text"><strong>Instalar no Firefox</strong></span>
+            <span class="badge">Em breve</span>
+          </a>
+        </div>
         <div class="cta">
-          <a class="btn btn-light" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">Instalar no Chrome</a>
           <a class="btn btn-ghost" href="demo/">Ver a demonstração</a>
           <a class="btn btn-ghost" href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer">Código no GitHub</a>
         </div>
-        <p class="note">Grátis, de código aberto e sem cadastro. Funciona também no Microsoft Edge pela Chrome Web Store. Extensão não oficial.</p>
+        <p class="note">Grátis, de código aberto e sem cadastro. Extensão não oficial.</p>
         <img class="hero-shot" src="assets/shot-lista.jpg" width="1554" height="731" fetchpriority="high"
           alt="Deckbuilder da extensão sobre um deck de Commander na LigaMagic: carta em destaque, curva de mana, cartas agrupadas por tipo com custo e preço, e rodapé com valor total, 99 de 99 cartas e nenhuma carta ilegal">
       </div>
@@ -447,8 +495,23 @@
     <section class="final" aria-labelledby="h-final">
       <div class="wrap">
         <h2 id="h-final">Seu próximo deck, mais fácil de montar</h2>
+        <div class="stores">
+          <a class="store store-main" data-browser="chrome" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-chrome"/></svg>
+            <span class="store-text"><strong>Instalar no Chrome</strong></span>
+          </a>
+          <a class="store" data-browser="edge" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-edge"/></svg>
+            <span class="store-text"><strong>Instalar no Edge</strong></span>
+          </a>
+          <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
+          <a class="store store-soon" data-browser="firefox" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
+            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-firefox"/></svg>
+            <span class="store-text"><strong>Instalar no Firefox</strong></span>
+            <span class="badge">Em breve</span>
+          </a>
+        </div>
         <div class="cta">
-          <a class="btn btn-light" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">Instalar no Chrome</a>
           <a class="btn btn-ghost" href="demo/">Experimentar a demonstração</a>
         </div>
       </div>
@@ -465,5 +528,29 @@
       </ul>
     </div>
   </footer>
+
+  <script>
+    // Destaca o botão da loja do navegador de quem visita (Edge ou Firefox) e
+    // o põe primeiro. Sem JavaScript, ou em outros navegadores, o destaque
+    // fica no Chrome, como no HTML.
+    (function () {
+      var ua = navigator.userAgent;
+      var browser = /Edg\//.test(ua) ? "edge" : /Firefox\/|FxiOS\//.test(ua) ? "firefox" : "chrome";
+      if (browser === "chrome") return;
+      document.querySelectorAll(".stores").forEach(function (row) {
+        var current = row.querySelector(".store-main");
+        var target = row.querySelector('[data-browser="' + browser + '"]');
+        if (!target || target === current) return;
+        // Sem a transição, a troca não aparece animada ao carregar a página.
+        current.style.transition = target.style.transition = "none";
+        current.classList.remove("store-main");
+        target.classList.add("store-main");
+        row.insertBefore(target, row.firstElementChild);
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { current.style.transition = target.style.transition = ""; });
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
