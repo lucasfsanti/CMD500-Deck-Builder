@@ -183,18 +183,19 @@
       transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
     .store-text { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
     .store-text strong { font-size: 1.02rem; font-weight: 800; }
-    .store-text small { font-size: .8rem; font-weight: 600; }
-    .store-ico { flex: none; color: #fff; }
+    .store-ico { flex: none; color: #fff; width: 28px; height: 28px; }
+    .store-main .store-ico { width: 36px; height: 36px; }
     a.store[href]:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); }
     .store-main { background: #fff; color: var(--text); border-color: #fff; padding: .95rem 1.6rem .95rem 1.1rem;
       box-shadow: 0 10px 28px rgba(0,0,0,.28), 0 0 0 6px rgba(255,255,255,.18); }
     .store-main .store-text strong { font-size: 1.25rem; color: var(--primary-strong); }
-    .store-main .store-text small { color: var(--text-soft); }
     .store-main .store-ico { color: var(--primary-strong); }
     a.store-main[href]:hover { background: #fff; transform: translateY(-3px);
       box-shadow: 0 14px 34px rgba(0,0,0,.32), 0 0 0 8px rgba(255,255,255,.25); }
     .store-soon { cursor: not-allowed; border-style: dashed; border-color: rgba(255,255,255,.6); }
     .store-soon .store-ico, .store-soon .store-text { opacity: .7; }
+    .store-main.store-soon { border-style: solid; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+    .store-main.store-soon .badge { background: var(--primary-strong); color: #fff; }
     .badge { position: absolute; top: -.7rem; right: -.6rem; background: #fff; color: var(--primary-strong);
       font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
       padding: .15rem .55rem; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
@@ -296,18 +297,18 @@
         <h1 id="titulo">Monte e valide seus decks direto na LigaMagic</h1>
         <p class="lead">O <strong>LigaMagic Deckbuilder Enhancer</strong> é uma extensão gratuita para Chrome e Edge que transforma a página do seu deck na LigaMagic em um deckbuilder completo: legalidade no formato do deck, orçamento ao vivo no Commander 500, gráficos de curva de mana, arrastar e soltar entre zonas e "Salvar" sem sair da página.</p>
         <div class="stores">
-          <a class="store store-main" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="36" height="36" aria-hidden="true"><use href="#ico-chrome"/></svg>
-            <span class="store-text"><strong>Instalar no Chrome</strong><small>Grátis na Chrome Web Store</small></span>
+          <a class="store store-main" data-browser="chrome" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-chrome"/></svg>
+            <span class="store-text"><strong>Instalar no Chrome</strong></span>
           </a>
-          <a class="store" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+          <a class="store" data-browser="edge" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
             <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-edge"/></svg>
-            <span class="store-text"><strong>Instalar no Edge</strong><small>Pela Chrome Web Store</small></span>
+            <span class="store-text"><strong>Instalar no Edge</strong></span>
           </a>
           <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
-          <a class="store store-soon" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
+          <a class="store store-soon" data-browser="firefox" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
             <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-firefox"/></svg>
-            <span class="store-text"><strong>Instalar no Firefox</strong><small>Firefox Add-ons</small></span>
+            <span class="store-text"><strong>Instalar no Firefox</strong></span>
             <span class="badge">Em breve</span>
           </a>
         </div>
@@ -495,18 +496,18 @@
       <div class="wrap">
         <h2 id="h-final">Seu próximo deck, mais fácil de montar</h2>
         <div class="stores">
-          <a class="store store-main" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="36" height="36" aria-hidden="true"><use href="#ico-chrome"/></svg>
-            <span class="store-text"><strong>Instalar no Chrome</strong><small>Grátis na Chrome Web Store</small></span>
+          <a class="store store-main" data-browser="chrome" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-chrome"/></svg>
+            <span class="store-text"><strong>Instalar no Chrome</strong></span>
           </a>
-          <a class="store" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+          <a class="store" data-browser="edge" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
             <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-edge"/></svg>
-            <span class="store-text"><strong>Instalar no Edge</strong><small>Pela Chrome Web Store</small></span>
+            <span class="store-text"><strong>Instalar no Edge</strong></span>
           </a>
           <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
-          <a class="store store-soon" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
+          <a class="store store-soon" data-browser="firefox" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
             <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-firefox"/></svg>
-            <span class="store-text"><strong>Instalar no Firefox</strong><small>Firefox Add-ons</small></span>
+            <span class="store-text"><strong>Instalar no Firefox</strong></span>
             <span class="badge">Em breve</span>
           </a>
         </div>
@@ -527,5 +528,29 @@
       </ul>
     </div>
   </footer>
+
+  <script>
+    // Destaca o botão da loja do navegador de quem visita (Edge ou Firefox) e
+    // o põe primeiro. Sem JavaScript, ou em outros navegadores, o destaque
+    // fica no Chrome, como no HTML.
+    (function () {
+      var ua = navigator.userAgent;
+      var browser = /Edg\//.test(ua) ? "edge" : /Firefox\/|FxiOS\//.test(ua) ? "firefox" : "chrome";
+      if (browser === "chrome") return;
+      document.querySelectorAll(".stores").forEach(function (row) {
+        var current = row.querySelector(".store-main");
+        var target = row.querySelector('[data-browser="' + browser + '"]');
+        if (!target || target === current) return;
+        // Sem a transição, a troca não aparece animada ao carregar a página.
+        current.style.transition = target.style.transition = "none";
+        current.classList.remove("store-main");
+        target.classList.add("store-main");
+        row.insertBefore(target, row.firstElementChild);
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { current.style.transition = target.style.transition = ""; });
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
