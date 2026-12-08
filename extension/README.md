@@ -118,14 +118,10 @@ Antes de cada envio, suba a versão em `package.json` e em `public/manifest.json
 
 ## 🏷️ Publicando no GitHub Releases
 
-Depois do merge da versão na `main`, crie e envie a tag:
+1. Suba a versão em `package.json` (e no `package-lock.json`, com `npm version <x.y.z> --no-git-tag-version`) e em `public/manifest.json`, num PR, e faça o merge na `main`. A `main` só aceita mudanças por PR, então o workflow não sobe a versão sozinho.
+2. Em **Actions → Release → Run workflow**, rode na branch `main`. Marque "rascunho" para revisar a release antes de publicar.
 
-```bash
-git tag v0.2.0
-git push origin v0.2.0
-```
-
-O workflow [`release.yml`](../.github/workflows/release.yml) confere que a tag bate com a versão de `package.json`, roda o typecheck e os testes, executa `npm run package` e cria a release com os três zips. O texto da release vem de [`.github/release-notes.md`](../.github/release-notes.md), com `{{VERSION}}` trocado pela versão.
+O workflow [`release.yml`](../.github/workflows/release.yml) confere que as duas versões batem e que ela ainda não foi publicada, roda o typecheck e os testes, executa `npm run package`, cria a tag `vX.Y.Z` e a release com os três zips. O texto da release vem de [`.github/release-notes.md`](../.github/release-notes.md), com `{{VERSION}}` trocado pela versão, seguido da lista de PRs desde a release anterior. Os mesmos zips servem para enviar às lojas.
 
 ## 🧪 Rodando os testes
 
