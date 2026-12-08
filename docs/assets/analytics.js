@@ -9,9 +9,9 @@
 (function () {
   "use strict";
 
-  var GA_ID = "G-XXXXXXXXXX";
+  var GA_ID = "G-H6RZTXW5FE";
   var KEY = "lmde-consent";
-  if (!/^G-[A-Z0-9]+$/.test(GA_ID) || GA_ID === "G-XXXXXXXXXX") return;
+  if (!/^G-[A-Z0-9]+$/.test(GA_ID)) return;
 
   var stored = null;
   try { stored = localStorage.getItem(KEY); } catch (e) { /* armazenamento bloqueado */ }
