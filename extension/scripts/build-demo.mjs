@@ -6,14 +6,14 @@ import path from "node:path";
 /**
  * Builds the standalone, offline demo (extension/src/demo/) — a static page
  * with a mock decklist, meant for GitHub Pages, not the packaged Chrome
- * extension. Output goes to <repo root>/docs/ (GitHub Pages' "deploy from
+ * extension. Output goes to <repo root>/docs/demo/ (GitHub Pages' "deploy from
  * branch, /docs folder" source), kept completely separate from
  * extension/dist/, which is the real extension build (see build.mjs).
  */
 
 const extensionRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const repoRoot = path.dirname(extensionRoot);
-const outdir = path.join(repoRoot, "docs");
+const outdir = path.join(repoRoot, "docs", "demo");
 
 rmSync(outdir, { recursive: true, force: true });
 mkdirSync(outdir, { recursive: true });
