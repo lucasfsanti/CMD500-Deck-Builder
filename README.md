@@ -2,6 +2,7 @@
 
 # LigaMagic Deckbuilder Enhancer
 
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/apoofalmhceohobmgfmkiiliopfdfdkh?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh)
 [![Licença: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blueviolet.svg)](LICENSE)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-orange.svg)
 ![Idioma: PT-BR](https://img.shields.io/badge/idioma-PT--BR-brightgreen.svg)
@@ -171,6 +172,12 @@ alterações continuam lá. Para exportar, use
 "Exportar" no menu ☰ do deck, que é o do próprio LigaMagic.
 
 ## 📦 Instalação
+
+**Chrome:** instale pela [Chrome Web Store](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh). O Edge também instala extensões da Chrome Web Store. As versões das lojas do Firefox e do Edge estão em revisão.
+
+Depois de instalar, abra a página de um deck no LigaMagic: o deckbuilder aparece no lugar do conteúdo da página.
+
+### Desenvolvimento
 
 Este repositório tem um único pacote, `extension/`. O passo a passo completo de instalação e desenvolvimento — build, carregar como extensão descompactada no Chrome, no Edge ou no Firefox, empacotar para as lojas, rodar os testes, e os scripts de verificação manual contra o site real — está em **[`extension/README.md`](extension/README.md)**.
 
