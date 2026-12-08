@@ -4,7 +4,7 @@
 
 # LigaMagic Deckbuilder Enhancer
 
-[![Site](https://img.shields.io/badge/site-lucasfsanti.github.io-ff5a00.svg)](https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/)
+[![Site](https://img.shields.io/badge/site-lm--deckenhancer.lucasfsanti.dev-ff5a00.svg)](https://lm-deckenhancer.lucasfsanti.dev/)
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/apoofalmhceohobmgfmkiiliopfdfdkh?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh)
 [![Licença: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blueviolet.svg)](LICENSE)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-orange.svg)
@@ -178,7 +178,7 @@ alterações continuam lá. Para exportar, use
 
 **Chrome:** instale pela [Chrome Web Store](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh). Edge, Opera, Opera GX e Brave também instalam extensões da Chrome Web Store (no Opera, se a loja pedir, instale antes o complemento "Install Chrome Extensions", da própria Opera). As versões das lojas do Firefox e do Edge estão em revisão.
 
-Quer ver antes de instalar? A [página da extensão](https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/) mostra os recursos e traz uma [demonstração interativa](https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/demo/) com um deck fictício.
+Quer ver antes de instalar? A [página da extensão](https://lm-deckenhancer.lucasfsanti.dev/) mostra os recursos e traz uma [demonstração interativa](https://lm-deckenhancer.lucasfsanti.dev/demo/) com um deck fictício.
 
 Depois de instalar, abra a página de um deck no LigaMagic: o deckbuilder aparece no lugar do conteúdo da página.
 
