@@ -1,0 +1,33 @@
+## Como instalar
+
+A forma recomendada é pela loja do seu navegador, que atualiza a extensão sozinha: veja os botões em **[lm-deckenhancer.lucasfsanti.dev](https://lm-deckenhancer.lucasfsanti.dev/)**.
+
+Para instalar sem a loja, baixe o pacote do seu navegador em **Assets**, logo abaixo:
+
+| Arquivo | Navegador |
+| --- | --- |
+| `ligamagic-deckbuilder-enhancer-{{VERSION}}-chromium.zip` | Chrome, Edge, Opera, Opera GX e Brave |
+| `ligamagic-deckbuilder-enhancer-{{VERSION}}-firefox.zip` | Firefox 142 ou mais novo |
+| `ligamagic-deckbuilder-enhancer-{{VERSION}}-source.zip` | Código-fonte (não é para instalar) |
+
+**Chrome, Edge, Opera, Opera GX e Brave**
+
+1. Extraia o `.zip` para uma pasta que vai ficar no computador (não apague a pasta depois).
+2. Abra `chrome://extensions` (no Edge, `edge://extensions`; no Opera, `opera://extensions`; no Brave, `brave://extensions`).
+3. Ative o **Modo do desenvolvedor**.
+4. Clique em **Carregar sem compactação** e escolha a pasta extraída.
+
+Instalada assim, a extensão não se atualiza sozinha: para atualizar, baixe a nova versão, substitua o conteúdo da pasta e clique em recarregar (↻) no cartão da extensão.
+
+**Firefox**
+
+Até a versão do Firefox Add-ons ser aprovada, o Firefox só aceita o pacote como extensão temporária, que some ao fechar o navegador:
+
+1. Abra `about:debugging#/runtime/this-firefox`.
+2. Clique em **Carregar extensão temporária…** e escolha o `.zip` do Firefox, sem extrair.
+
+O passo a passo completo, com o uso, está em **[lm-deckenhancer.lucasfsanti.dev/instalar.html](https://lm-deckenhancer.lucasfsanti.dev/instalar.html)**.
+
+## Como usar
+
+Com a extensão instalada, abra um deck na LigaMagic: o deckbuilder aparece no lugar do conteúdo da página.

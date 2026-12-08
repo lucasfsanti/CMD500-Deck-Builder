@@ -119,6 +119,11 @@
           },
           {
             "@type": "Question",
+            "name": "Dá para instalar sem a loja?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sim. Cada versão também é publicada no GitHub Releases: baixe o pacote do seu navegador e carregue a extensão pela página de extensões, com o modo do desenvolvedor ativado. Instalada assim, ela não se atualiza sozinha. O passo a passo está na página Como instalar e usar." }
+          },
+          {
+            "@type": "Question",
             "name": "Em quais navegadores funciona?",
             "acceptedAnswer": { "@type": "Answer", "text": "No Google Chrome, no Microsoft Edge, no Opera, no Opera GX e no Brave, todos instalando pela Chrome Web Store. A versão para Firefox está a caminho. No Opera, se a loja pedir, instale antes o complemento \"Install Chrome Extensions\", da própria Opera." }
           }
@@ -187,6 +192,9 @@
       border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; }
     .stores-more[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
     .stores-more summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 4px; }
+    .stores-alt { margin: .9rem 0 0; font-size: .95rem; }
+    .stores-alt a { color: #fff; font-weight: 700; }
+    .stores-alt a:focus-visible { outline-color: #fff; }
     .stores-others { display: flex; flex-wrap: wrap; gap: .9rem .7rem; margin-top: 1rem; }
     .store { position: relative; display: inline-flex; align-items: center; gap: .55rem; padding: .55rem .95rem .55rem .75rem;
       border-radius: 14px; text-decoration: none; color: #fff; border: 2px solid rgba(255,255,255,.85);
@@ -300,6 +308,7 @@
           <li><a href="#formatos">Formatos</a></li>
           <li><a href="#como-funciona">Como funciona</a></li>
           <li><a href="#perguntas">Perguntas</a></li>
+          <li><a href="instalar.html">Instalar</a></li>
         </ul>
       </nav>
     </div>
@@ -343,6 +352,7 @@
               <span class="store-text"><strong>Instalar no Brave</strong><span class="vh"> (abre em nova aba)</span></span>
             </a>
             </div>
+            <p class="stores-alt">Prefere instalar sem a loja? <a href="instalar.html#github">Baixe pelo GitHub</a>.</p>
           </details>
         </div>
         <div class="cta">
@@ -360,7 +370,7 @@
         <h2 id="h-como">Como funciona</h2>
         <p class="section-intro">Nada de exportar e importar listas. A extensão melhora a página de um deck que você já tem na LigaMagic, e a barra superior do site continua lá e funcionando.</p>
         <ol class="steps">
-          <li><h3>Instale a extensão</h3><p>Pela Chrome Web Store, no Chrome ou no Edge. Não precisa de conta nem de configuração.</p></li>
+          <li><h3>Instale a extensão</h3><p>Pela loja do seu navegador ou pelo GitHub. Não precisa de conta nem de configuração. <a href="instalar.html">Veja o passo a passo</a>.</p></li>
           <li><h3>Abra um deck na LigaMagic</h3><p>O deckbuilder aparece no lugar do conteúdo da página, já com comandante, deck principal, sideboard, maybeboard, preços e o formato do deck.</p></li>
           <li><h3>Edite com validação ao vivo</h3><p>Adicione cartas pela busca, arraste entre zonas e veja orçamento, contagem e legalidade mudarem a cada edição.</p></li>
           <li><h3>Salve na LigaMagic</h3><p>"Salvar" grava o deck pelo próprio editor da LigaMagic, em segundo plano, sem sair da página. "Ver página original" volta ao site a qualquer momento.</p></li>
@@ -519,6 +529,10 @@
           <p>Não. Ela não tem servidor próprio nem rastreamento. Só os nomes das cartas do deck vão para a API pública do Scryfall, para obter tipo, cor, custo de mana e legalidade.</p>
         </details>
         <details>
+          <summary>Dá para instalar sem a loja?</summary>
+          <p>Sim. Cada versão também é publicada no <a href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest">GitHub Releases</a>: baixe o pacote do seu navegador e carregue a extensão pela página de extensões, com o modo do desenvolvedor ativado. Instalada assim, ela não se atualiza sozinha. Veja o passo a passo em <a href="instalar.html#github">Como instalar e usar</a>.</p>
+        </details>
+        <details>
           <summary>Em quais navegadores funciona?</summary>
           <p>No Google Chrome, no Microsoft Edge, no Opera, no Opera GX e no Brave, todos instalando pela Chrome Web Store. A versão para Firefox está a caminho. No Opera, se a loja pedir, instale antes o complemento "Install Chrome Extensions", da própria Opera.</p>
         </details>
@@ -561,6 +575,7 @@
               <span class="store-text"><strong>Instalar no Brave</strong><span class="vh"> (abre em nova aba)</span></span>
             </a>
             </div>
+            <p class="stores-alt">Prefere instalar sem a loja? <a href="instalar.html#github">Baixe pelo GitHub</a>.</p>
           </details>
         </div>
         <div class="cta">
@@ -574,6 +589,7 @@
     <div class="wrap">
       <p>LigaMagic Deckbuilder Enhancer é uma extensão não oficial, sem afiliação com a LigaMagic, a Wizards of the Coast ou o Commander Rules Committee. Magic: The Gathering é marca da Wizards of the Coast.</p>
       <ul>
+        <li><a href="instalar.html">Como instalar e usar</a></li>
         <li><a href="privacidade.html">Privacidade</a></li>
         <li><a href="privacidade.html#site" data-consent-open hidden>Preferências de cookies</a></li>
         <li><a href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer">GitHub</a></li>

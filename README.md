@@ -176,11 +176,18 @@ alterações continuam lá. Para exportar, use
 
 ## 📦 Instalação
 
-**Chrome:** instale pela [Chrome Web Store](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh). Edge, Opera, Opera GX e Brave também instalam extensões da Chrome Web Store (no Opera, se a loja pedir, instale antes o complemento "Install Chrome Extensions", da própria Opera). As versões das lojas do Firefox e do Edge estão em revisão.
+**Pela loja (recomendado, atualiza sozinha):** instale pela [Chrome Web Store](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh), que serve o Chrome, o Edge, o Opera, o Opera GX e o Brave. No Edge, se a loja pedir, clique em "Permitir extensões de outras lojas"; no Opera, instale antes o complemento "Install Chrome Extensions", da própria Opera. A versão do Firefox está em revisão no Firefox Add-ons.
+
+**Pelo GitHub, sem a loja:** cada versão é publicada em [Releases](https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest). Instalada assim, a extensão não se atualiza sozinha. Se já tiver a versão da loja, desinstale-a antes.
+
+- **Chrome, Edge, Opera, Opera GX e Brave:** baixe o `…-chromium.zip` e extraia para uma pasta que vai ficar no computador. Abra `chrome://extensions` (`edge://extensions`, `opera://extensions`, `brave://extensions`), ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta.
+- **Firefox (142+):** até a aprovação no Firefox Add-ons, só como extensão temporária, que some ao fechar o navegador. Abra `about:debugging#/runtime/this-firefox`, clique em **Carregar extensão temporária…** e escolha o `…-firefox.zip`.
+
+O passo a passo completo está em **[Como instalar e usar](https://lm-deckenhancer.lucasfsanti.dev/instalar.html)**.
+
+**Como usar:** com a extensão instalada, basta abrir um deck na LigaMagic. O deckbuilder aparece no lugar do conteúdo da página; "Salvar" grava o deck pela própria LigaMagic.
 
 Quer ver antes de instalar? A [página da extensão](https://lm-deckenhancer.lucasfsanti.dev/) mostra os recursos e traz uma [demonstração interativa](https://lm-deckenhancer.lucasfsanti.dev/demo/) com um deck fictício.
-
-Depois de instalar, abra a página de um deck no LigaMagic: o deckbuilder aparece no lugar do conteúdo da página.
 
 ### Desenvolvimento
 
