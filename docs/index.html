@@ -177,8 +177,17 @@
     .hero a:focus-visible { outline-color: #fff; }
 
     /* Store buttons */
-    .stores { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem .7rem; margin-bottom: 1.1rem; }
-    .stores-break { flex-basis: 100%; height: 0; }
+    .stores { margin-bottom: 1.1rem; }
+    .stores-main { display: flex; }
+    .stores-more { margin-top: .9rem; }
+    .stores-more summary { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none;
+      font-weight: 700; font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; }
+    .stores-more summary::-webkit-details-marker { display: none; }
+    .stores-more summary::after { content: ""; width: .45em; height: .45em; border: solid currentColor;
+      border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; }
+    .stores-more[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+    .stores-more summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 4px; }
+    .stores-others { display: flex; flex-wrap: wrap; gap: .9rem .7rem; margin-top: 1rem; }
     .store { position: relative; display: inline-flex; align-items: center; gap: .55rem; padding: .55rem .95rem .55rem .75rem;
       border-radius: 14px; text-decoration: none; color: #fff; border: 2px solid rgba(255,255,255,.85);
       transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
@@ -201,7 +210,7 @@
       font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
       padding: .15rem .55rem; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
     @media (prefers-reduced-motion: reduce) { .store { transition: none; } a.store[href]:hover { transform: none; } }
-    @media (max-width: 520px) { .stores { flex-direction: column; align-items: stretch; } .store { justify-content: flex-start; } }
+    @media (max-width: 520px) { .stores-main, .stores-others { flex-direction: column; align-items: stretch; } .store { justify-content: flex-start; } }
     .hero .note { font-size: .9rem; opacity: .95; margin-bottom: 2.2rem; }
     .hero-shot { border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -6px 40px rgba(0,0,0,.18); }
 
@@ -256,7 +265,7 @@
     /* Final CTA */
     .final { background: var(--primary-strong); color: #fff; text-align: center; }
     .final h2 { margin-bottom: 1rem; }
-    .final .cta, .final .stores { justify-content: center; }
+    .final .cta, .final .stores-main, .final .stores-others { justify-content: center; }
     .final .stores { margin-bottom: 1.4rem; }
     .final a:focus-visible { outline-color: #fff; }
 
@@ -302,39 +311,45 @@
         <h1 id="titulo">Monte e valide seus decks direto na LigaMagic</h1>
         <p class="lead">O <strong>LigaMagic Deckbuilder Enhancer</strong> é uma extensão gratuita para Chrome, Edge, Brave e Opera que transforma a página do seu deck na LigaMagic em um deckbuilder completo: legalidade no formato do deck, orçamento ao vivo no Commander 500, gráficos de curva de mana, arrastar e soltar entre zonas e "Salvar" sem sair da página.</p>
         <div class="stores">
-          <a class="store store-main" data-browser="chrome" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-chrome"/></svg>
-            <span class="store-text"><strong>Instalar no Chrome</strong></span>
-          </a>
-          <span class="stores-break" aria-hidden="true"></span>
-          <a class="store" data-browser="edge" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-edge"/></svg>
-            <span class="store-text"><strong>Instalar no Edge</strong></span>
-          </a>
-          <a class="store" data-browser="brave" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-brave"/></svg>
-            <span class="store-text"><strong>Instalar no Brave</strong></span>
-          </a>
-          <a class="store" data-browser="opera" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-opera"/></svg>
-            <span class="store-text"><strong>Instalar no Opera</strong></span>
-          </a>
-          <a class="store" data-browser="operagx" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-operagx"/></svg>
-            <span class="store-text"><strong>Instalar no Opera GX</strong></span>
-          </a>
-          <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
-          <a class="store store-soon" data-browser="firefox" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-firefox"/></svg>
-            <span class="store-text"><strong>Instalar no Firefox</strong></span>
-            <span class="badge">Em breve</span>
-          </a>
-          <!-- Safari: a extensão precisa ser convertida com o Xcode e publicada na App Store. Quando estiver lá, troque o span por um <a> com href e tire aria-disabled, role e a classe store-soon. -->
-          <span class="store store-soon" data-browser="safari" role="link" aria-disabled="true">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-safari"/></svg>
-            <span class="store-text"><strong>Instalar no Safari</strong></span>
-            <span class="badge">Em breve</span>
-          </span>
+          <div class="stores-main">
+            <a class="store store-main" data-browser="chrome" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-chrome"/></svg>
+              <span class="store-text"><strong>Instalar no Chrome</strong></span>
+            </a>
+          </div>
+          <details class="stores-more">
+            <summary>Usa outro navegador? Ver todas as opções</summary>
+            <div class="stores-others">
+            <a class="store" data-browser="edge" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-edge"/></svg>
+              <span class="store-text"><strong>Instalar no Edge</strong></span>
+            </a>
+            <a class="store" data-browser="brave" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-brave"/></svg>
+              <span class="store-text"><strong>Instalar no Brave</strong></span>
+            </a>
+            <a class="store" data-browser="opera" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-opera"/></svg>
+              <span class="store-text"><strong>Instalar no Opera</strong></span>
+            </a>
+            <a class="store" data-browser="operagx" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-operagx"/></svg>
+              <span class="store-text"><strong>Instalar no Opera GX</strong></span>
+            </a>
+            <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
+            <a class="store store-soon" data-browser="firefox" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-firefox"/></svg>
+              <span class="store-text"><strong>Instalar no Firefox</strong></span>
+              <span class="badge">Em breve</span>
+            </a>
+            <!-- Safari: a extensão precisa ser convertida com o Xcode e publicada na App Store. Quando estiver lá, troque o span por um <a> com href e tire aria-disabled, role e a classe store-soon. -->
+            <span class="store store-soon" data-browser="safari" role="link" aria-disabled="true">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-safari"/></svg>
+              <span class="store-text"><strong>Instalar no Safari</strong></span>
+              <span class="badge">Em breve</span>
+            </span>
+            </div>
+          </details>
         </div>
         <div class="cta">
           <a class="btn btn-ghost" href="demo/">Ver a demonstração</a>
@@ -520,39 +535,45 @@
       <div class="wrap">
         <h2 id="h-final">Seu próximo deck, mais fácil de montar</h2>
         <div class="stores">
-          <a class="store store-main" data-browser="chrome" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-chrome"/></svg>
-            <span class="store-text"><strong>Instalar no Chrome</strong></span>
-          </a>
-          <span class="stores-break" aria-hidden="true"></span>
-          <a class="store" data-browser="edge" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-edge"/></svg>
-            <span class="store-text"><strong>Instalar no Edge</strong></span>
-          </a>
-          <a class="store" data-browser="brave" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-brave"/></svg>
-            <span class="store-text"><strong>Instalar no Brave</strong></span>
-          </a>
-          <a class="store" data-browser="opera" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-opera"/></svg>
-            <span class="store-text"><strong>Instalar no Opera</strong></span>
-          </a>
-          <a class="store" data-browser="operagx" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-operagx"/></svg>
-            <span class="store-text"><strong>Instalar no Opera GX</strong></span>
-          </a>
-          <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
-          <a class="store store-soon" data-browser="firefox" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-firefox"/></svg>
-            <span class="store-text"><strong>Instalar no Firefox</strong></span>
-            <span class="badge">Em breve</span>
-          </a>
-          <!-- Safari: a extensão precisa ser convertida com o Xcode e publicada na App Store. Quando estiver lá, troque o span por um <a> com href e tire aria-disabled, role e a classe store-soon. -->
-          <span class="store store-soon" data-browser="safari" role="link" aria-disabled="true">
-            <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-safari"/></svg>
-            <span class="store-text"><strong>Instalar no Safari</strong></span>
-            <span class="badge">Em breve</span>
-          </span>
+          <div class="stores-main">
+            <a class="store store-main" data-browser="chrome" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-chrome"/></svg>
+              <span class="store-text"><strong>Instalar no Chrome</strong></span>
+            </a>
+          </div>
+          <details class="stores-more">
+            <summary>Usa outro navegador? Ver todas as opções</summary>
+            <div class="stores-others">
+            <a class="store" data-browser="edge" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-edge"/></svg>
+              <span class="store-text"><strong>Instalar no Edge</strong></span>
+            </a>
+            <a class="store" data-browser="brave" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-brave"/></svg>
+              <span class="store-text"><strong>Instalar no Brave</strong></span>
+            </a>
+            <a class="store" data-browser="opera" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-opera"/></svg>
+              <span class="store-text"><strong>Instalar no Opera</strong></span>
+            </a>
+            <a class="store" data-browser="operagx" href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-operagx"/></svg>
+              <span class="store-text"><strong>Instalar no Opera GX</strong></span>
+            </a>
+            <!-- Firefox: quando a extensão for publicada no AMO, troque data-href por href e tire aria-disabled e a classe store-soon. -->
+            <a class="store store-soon" data-browser="firefox" role="link" data-href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/" aria-disabled="true">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-firefox"/></svg>
+              <span class="store-text"><strong>Instalar no Firefox</strong></span>
+              <span class="badge">Em breve</span>
+            </a>
+            <!-- Safari: a extensão precisa ser convertida com o Xcode e publicada na App Store. Quando estiver lá, troque o span por um <a> com href e tire aria-disabled, role e a classe store-soon. -->
+            <span class="store store-soon" data-browser="safari" role="link" aria-disabled="true">
+              <svg class="store-ico" width="28" height="28" aria-hidden="true"><use href="#ico-safari"/></svg>
+              <span class="store-text"><strong>Instalar no Safari</strong></span>
+              <span class="badge">Em breve</span>
+            </span>
+            </div>
+          </details>
         </div>
         <div class="cta">
           <a class="btn btn-ghost" href="demo/">Experimentar a demonstração</a>
@@ -573,7 +594,8 @@
   </footer>
 
   <script>
-    // Destaca o botão do navegador de quem visita e o põe primeiro. Brave e
+    // Mostra o botão do navegador de quem visita; os outros ficam em "Ver todas
+    // as opções". Brave e
     // Chrome têm o mesmo user agent; o Brave se identifica por navigator.brave.
     // O Opera GX se distingue do Opera pela marca nos client hints. Sem
     // JavaScript, ou em outros navegadores, o destaque fica no Chrome.
@@ -590,18 +612,19 @@
         "chrome";
       if (browser === "chrome") return;
       document.querySelectorAll(".stores").forEach(function (row) {
-        var current = row.querySelector(".store-main");
-        var target = row.querySelector('[data-browser="' + browser + '"]');
+        var slot = row.querySelector(".stores-main");
+        var others = row.querySelector(".stores-others");
+        var current = slot.querySelector(".store-main");
+        var target = others.querySelector('[data-browser="' + browser + '"]');
         if (!target || target === current) return;
         // Sem a transição, a troca não aparece animada ao carregar a página.
         current.style.transition = target.style.transition = "none";
         current.classList.remove("store-main");
         target.classList.add("store-main");
-        // O destacado fica antes da quebra de linha, e o antigo vai para o
-        // começo da fileira de baixo.
-        var lineBreak = row.querySelector(".stores-break");
-        row.insertBefore(target, lineBreak);
-        row.insertBefore(current, lineBreak.nextSibling);
+        // O do visitante vai para o destaque, e o Chrome vai para o começo das
+        // outras opções.
+        slot.appendChild(target);
+        others.insertBefore(current, others.firstChild);
         requestAnimationFrame(function () {
           requestAnimationFrame(function () { current.style.transition = target.style.transition = ""; });
         });
