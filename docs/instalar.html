@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Como instalar e usar o LigaMagic Deckbuilder Enhancer</title>
+  <meta name="description" content="Passo a passo para instalar o LigaMagic Deckbuilder Enhancer no Chrome, Edge, Opera, Opera GX, Brave e Firefox, pela loja ou pelo GitHub, e para usar a extensão nos seus decks da LigaMagic.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://lm-deckenhancer.lucasfsanti.dev/instalar.html">
+  <meta name="theme-color" content="#c74600">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="LigaMagic Deckbuilder Enhancer">
+  <meta property="og:title" content="Como instalar e usar o LigaMagic Deckbuilder Enhancer">
+  <meta property="og:description" content="Instale pela loja do seu navegador ou pelo GitHub e abra um deck na LigaMagic.">
+  <meta property="og:url" content="https://lm-deckenhancer.lucasfsanti.dev/instalar.html">
+  <meta property="og:image" content="https://lm-deckenhancer.lucasfsanti.dev/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "LigaMagic Deckbuilder Enhancer", "item": "https://lm-deckenhancer.lucasfsanti.dev/" },
+      { "@type": "ListItem", "position": 2, "name": "Como instalar e usar", "item": "https://lm-deckenhancer.lucasfsanti.dev/instalar.html" }
+    ]
+  }
+  </script>
+  <style>
+    :root { --text: #212529; --soft: #5f666d; --line: #dee2e6; --primary: #ff5a00; --strong: #c74600; --raised: #f7f7f7; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font: 17px/1.65 "Open Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text); }
+    a { color: var(--strong); }
+    a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .bar { background: var(--strong); border-bottom: 4px solid var(--primary); }
+    .bar a { display: inline-flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font-weight: 800; padding: .9rem 0; }
+    .bar a:focus-visible { outline-color: #fff; }
+    .wrap { width: min(760px, 100% - 2.5rem); margin-inline: auto; }
+    main { padding: 2rem 0 3rem; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.2rem); line-height: 1.2; margin: 0 0 .8rem; }
+    h2 { font-size: 1.4rem; line-height: 1.25; margin: 2.6rem 0 .6rem; padding-top: .4rem; border-top: 1px solid var(--line); }
+    h3 { font-size: 1.1rem; margin: 1.6rem 0 .4rem; }
+    .lead { font-size: 1.08rem; color: var(--soft); }
+    .toc { background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1.2rem; }
+    .toc ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+    ol li, ul li { margin-bottom: .35rem; }
+    code { background: var(--raised); border: 1px solid var(--line); border-radius: 4px; padding: 0 .3em; font-size: .9em; }
+    .note { border-left: 4px solid var(--primary); background: #fff6f0; padding: .8rem 1rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+    .note p { margin: 0; }
+    .note p + p { margin-top: .5rem; }
+    .btn { display: inline-block; background: var(--strong); color: #fff; font-weight: 700; text-decoration: none; padding: .6rem 1.1rem; border-radius: 8px; }
+    .btn:hover { background: #b84100; }
+    footer { border-top: 1px solid var(--line); padding: 1.6rem 0; font-size: .9rem; color: var(--soft); }
+    footer ul { display: flex; flex-wrap: wrap; gap: 1.2rem; list-style: none; margin: 0; padding: 0; }
+  </style>
+  <script src="assets/analytics.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <a href="./"><img src="assets/icon.svg" alt="" width="30" height="30">Deckbuilder Enhancer</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Como instalar e usar</h1>
+    <p class="lead">O LigaMagic Deckbuilder Enhancer funciona no Chrome, no Edge, no Opera, no Opera GX e no Brave. A versão para Firefox está a caminho. Você pode instalar pela loja do navegador ou baixar a extensão do GitHub.</p>
+
+    <nav class="toc" aria-label="Nesta página">
+      <strong>Nesta página</strong>
+      <ul>
+        <li><a href="#lojas">Instalar pela loja (recomendado)</a></li>
+        <li><a href="#github">Instalar pelo GitHub, sem a loja</a></li>
+        <li><a href="#usar">Como usar</a></li>
+        <li><a href="#problemas">Se algo não funcionar</a></li>
+      </ul>
+    </nav>
+
+    <h2 id="lojas">Instalar pela loja (recomendado)</h2>
+    <p>Pela loja, a extensão se atualiza sozinha sempre que sai uma versão nova.</p>
+    <h3>Chrome, Edge, Opera, Opera GX e Brave</h3>
+    <ol>
+      <li>Abra a extensão na <a href="https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh" target="_blank" rel="noopener">Chrome Web Store</a>.</li>
+      <li>Clique em <strong>Usar no Chrome</strong> (ou <strong>Obter</strong>, conforme o navegador) e confirme em <strong>Adicionar extensão</strong>.</li>
+    </ol>
+    <p>No <strong>Edge</strong>, se aparecer o aviso no topo da loja, clique antes em <strong>Permitir extensões de outras lojas</strong>. No <strong>Opera</strong> e no <strong>Opera GX</strong>, se a loja pedir, instale antes o complemento <strong>Install Chrome Extensions</strong>, da própria Opera.</p>
+    <h3>Firefox</h3>
+    <p>A extensão está em revisão no Firefox Add-ons e vai aparecer em <a href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/">addons.mozilla.org</a> quando for aprovada. Até lá, dá para testar pelo GitHub, como extensão temporária (veja abaixo).</p>
+
+    <h2 id="github">Instalar pelo GitHub, sem a loja</h2>
+    <p>Cada versão também é publicada no <a href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest">GitHub Releases</a>, para quem prefere não usar a loja. Instalada assim, a extensão <strong>não se atualiza sozinha</strong>.</p>
+    <p><a class="btn" href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest">Baixar a versão mais recente</a></p>
+    <div class="note">
+      <p>Se você já tem a versão da loja, desinstale-a antes. Com as duas instaladas, as duas tentam abrir o deckbuilder na mesma página.</p>
+    </div>
+
+    <h3>Chrome, Edge, Opera, Opera GX e Brave</h3>
+    <ol>
+      <li>Na página da versão, em <strong>Assets</strong>, baixe o arquivo que termina em <code>-chromium.zip</code>.</li>
+      <li>Extraia o <code>.zip</code> para uma pasta que vai ficar no computador, como <code>Documentos\LigaMagic Deckbuilder Enhancer</code>. Não apague a pasta depois: o navegador carrega a extensão dela.</li>
+      <li>Abra a página de extensões do navegador, digitando o endereço na barra:
+        <ul>
+          <li>Chrome: <code>chrome://extensions</code></li>
+          <li>Edge: <code>edge://extensions</code></li>
+          <li>Opera e Opera GX: <code>opera://extensions</code></li>
+          <li>Brave: <code>brave://extensions</code></li>
+        </ul>
+      </li>
+      <li>Ative o <strong>Modo do desenvolvedor</strong> (no Chrome, no canto superior direito; no Edge, na barra lateral).</li>
+      <li>Clique em <strong>Carregar sem compactação</strong> e escolha a pasta extraída, a que tem o arquivo <code>manifest.json</code>.</li>
+    </ol>
+    <p><strong>Para atualizar:</strong> baixe a versão nova, substitua o conteúdo da pasta pelos arquivos novos e clique no botão de recarregar (↻) no cartão da extensão, na mesma página de extensões.</p>
+    <p>O Chrome pode avisar, ao abrir, que há extensões no modo do desenvolvedor. É o aviso padrão para qualquer extensão instalada fora da loja.</p>
+
+    <h3>Firefox</h3>
+    <p>Enquanto a versão do Firefox Add-ons não é aprovada, o Firefox só aceita o pacote do GitHub como <strong>extensão temporária</strong>, que é removida quando o navegador fecha. Serve para testar.</p>
+    <ol>
+      <li>Baixe o arquivo que termina em <code>-firefox.zip</code>. Não precisa extrair.</li>
+      <li>Abra <code>about:debugging#/runtime/this-firefox</code>.</li>
+      <li>Clique em <strong>Carregar extensão temporária…</strong> e escolha o <code>.zip</code>.</li>
+    </ol>
+    <p>É preciso o Firefox 142 ou mais novo.</p>
+
+    <h2 id="usar">Como usar</h2>
+    <p><strong>Com a extensão instalada, basta abrir um deck na LigaMagic.</strong> Não há botão para clicar nem configuração.</p>
+    <ol>
+      <li>Na LigaMagic, abra a sua <a href="https://www.ligamagic.com.br/?view=dks/decks">lista de decks</a> e clique em um deck (ou abra o link de qualquer deck).</li>
+      <li>O deckbuilder aparece no lugar do conteúdo da página, abaixo da barra da LigaMagic, com comandante, deck principal, sideboard, maybeboard, preços e o formato do deck.</li>
+      <li>Edite: busque e adicione cartas, arraste entre zonas, mude quantidades e preços. Orçamento, contagem e legalidade mudam a cada edição.</li>
+      <li>Clique em <strong>Salvar</strong> para gravar o deck na LigaMagic, pelo editor do próprio site, sem sair da página. Salvar funciona nos decks que você pode editar na LigaMagic, com a sua conta logada.</li>
+    </ol>
+    <p>Para ver a página original do deck, clique em <strong>Ver página original</strong>. Para voltar ao deckbuilder, use o botão flutuante <strong>Deckbuilder Enhancer</strong>. A lista de decks, as coleções e as outras páginas da LigaMagic não mudam.</p>
+    <p>Quer ver antes de instalar? Experimente a <a href="demo/">demonstração</a> com um deck fictício.</p>
+
+    <h2 id="problemas">Se algo não funcionar</h2>
+    <ul>
+      <li>Recarregue a página do deck depois de instalar ou atualizar a extensão.</li>
+      <li>Confira se a extensão está ativada na página de extensões do navegador.</li>
+      <li>O deckbuilder só aparece na página de um deck (o endereço tem <code>view=dks/deck</code>), não na lista de decks.</li>
+      <li>Se o problema continuar, <a href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/issues">abra uma issue no GitHub</a>.</li>
+    </ul>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <ul>
+        <li><a href="./">Início</a></li>
+        <li><a href="privacidade.html">Privacidade</a></li>
+        <li><a href="privacidade.html#site" data-consent-open hidden>Preferências de cookies</a></li>
+        <li><a href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

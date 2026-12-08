@@ -1,0 +1,86 @@
+# Publica uma nova versão no GitHub Releases.
+#
+# Rode pela aba Actions → Release → Run workflow, na branch main. A versão
+# publicada é a de extension/package.json na main (suba-a antes, num PR,
+# junto com public/manifest.json). O workflow cria a tag vX.Y.Z, roda o
+# typecheck e os testes, gera os pacotes e cria a release com eles.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: "Criar como rascunho (para revisar antes de publicar)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extension
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Conferir a branch
+        working-directory: .
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Rode o workflow na branch main (foi em $GITHUB_REF_NAME)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Ler a versão
+        run: |
+          version=$(node -p "require('./package.json').version")
+          manifest=$(node -p "require('./public/manifest.json').version")
+          if [ "$version" != "$manifest" ]; then
+            echo "::error::package.json ($version) e public/manifest.json ($manifest) têm versões diferentes."
+            exit 1
+          fi
+          if gh release view "v$version" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "::error::A versão $version já foi publicada. Suba a versão em package.json e public/manifest.json num PR e rode de novo."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Publicando a versão $version"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run package
+
+      - name: Criar a release
+        run: |
+          sed "s/{{VERSION}}/$VERSION/g" ../.github/release-notes.md > "$RUNNER_TEMP/notes.md"
+          draft=""
+          if [ "${{ inputs.draft }}" = "true" ]; then draft="--draft"; fi
+          gh release create "v$VERSION" release/*.zip \
+            --target "$GITHUB_SHA" --title "v$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes $draft
+
+      - name: Resumo
+        run: |
+          {
+            echo "### v$VERSION publicada"
+            echo
+            echo "https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSION"
+            echo
+            echo "Os mesmos zips servem para enviar às lojas: o \`-chromium.zip\` para a Chrome Web Store e o Edge Add-ons, o \`-firefox.zip\` e o \`-source.zip\` para o Firefox Add-ons."
+          } >> "$GITHUB_STEP_SUMMARY"

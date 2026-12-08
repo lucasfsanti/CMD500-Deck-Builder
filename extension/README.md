@@ -116,6 +116,13 @@ O zip de código-fonte é um `git archive` da pasta `extension/` no último comm
 
 Antes de cada envio, suba a versão em `package.json` e em `public/manifest.json`. As duas precisam ser iguais, e `npm run package` falha se não forem.
 
+## 🏷️ Publicando no GitHub Releases
+
+1. Suba a versão em `package.json` (e no `package-lock.json`, com `npm version <x.y.z> --no-git-tag-version`) e em `public/manifest.json`, num PR, e faça o merge na `main`. A `main` só aceita mudanças por PR, então o workflow não sobe a versão sozinho.
+2. Em **Actions → Release → Run workflow**, rode na branch `main`. Marque "rascunho" para revisar a release antes de publicar.
+
+O workflow [`release.yml`](../.github/workflows/release.yml) confere que as duas versões batem e que ela ainda não foi publicada, roda o typecheck e os testes, executa `npm run package`, cria a tag `vX.Y.Z` e a release com os três zips. O texto da release vem de [`.github/release-notes.md`](../.github/release-notes.md), com `{{VERSION}}` trocado pela versão, seguido da lista de PRs desde a release anterior. Os mesmos zips servem para enviar às lojas.
+
 ## 🧪 Rodando os testes
 
 ```bash

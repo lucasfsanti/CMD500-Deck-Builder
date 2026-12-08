@@ -12,6 +12,8 @@
   var GA_ID = "G-H6RZTXW5FE";
   var KEY = "lmde-consent";
   if (!/^G-[A-Z0-9]+$/.test(GA_ID)) return;
+  // Só mede no site publicado: visitas locais (localhost) não entram nos relatórios.
+  if (location.hostname !== "lm-deckenhancer.lucasfsanti.dev") return;
 
   var stored = null;
   try { stored = localStorage.getItem(KEY); } catch (e) { /* armazenamento bloqueado */ }
