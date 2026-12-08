@@ -1,5 +1,5 @@
 /**
- * Design Decision 10: a deck view page is editable when it carries
+ * A deck view page is editable when it carries
  * LigaMagic's own "Editar Deck" link for that deck. The selector must name
  * `view=dks/editar`, because the same menu also links the copy page
  * (`dks/novo&copy=<deckId>`), which any visitor sees.

@@ -23,7 +23,7 @@ function editionsOf(html: string): Array<Record<string, unknown>> {
   return JSON.parse(/var cards_editions = (\[[\s\S]*?\]);\s*(?:var|<\/script>|\n)/.exec(html)?.[1] ?? "[]");
 }
 
-describe("parseCardPage: the lowest valid printing with a listing (design Decision 7)", () => {
+describe("parseCardPage: the lowest valid printing with a listing", () => {
   it("Brainstorm: 7,54 (trc #434), skipping me2 and plist without listings and both WCD printings", () => {
     expect(parseCardPage(brainstorm, "Brainstorm")).toEqual({ kind: "ok", price: 7.54 });
   });

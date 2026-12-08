@@ -1,4 +1,4 @@
-// The editor-page side of a save (design Decision 9, steps 2 and 4). It
+// The editor-page side of a save. It
 // acts only when this tab holds a save the user started from the
 // deckbuilder for this same deck in the last 2 minutes; otherwise the
 // editor page is left exactly as LigaMagic renders it. It fills LigaMagic's

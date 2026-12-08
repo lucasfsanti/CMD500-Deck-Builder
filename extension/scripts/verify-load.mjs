@@ -1,4 +1,4 @@
-// Task 1.4: the extension loads, and the deckbuilder appears inside its
+// The extension loads, and the deckbuilder appears inside its
 // shadow root on deck pages (?view=dks/deck) only, from the lazily loaded
 // ui.js: never on the deck list (?view=dks/decks) or a collection page.
 import {
@@ -66,7 +66,7 @@ const accountOnTop = await deck.evaluate(() => {
 report.check("LigaMagic's account dropdown opens over the deckbuilder", accountOnTop);
 await deck.mouse.move(5, 500);
 
-// Task 2.2 / ligamagic-visual-identity: the single light token set applies
+// The single light token set applies
 // inside the shadow root, in a real browser, with no theme toggle left.
 const look = await deck.evaluate((id) => {
   const host = document.getElementById(id);

@@ -5,7 +5,7 @@ import { formatById, formatByLabel, unknownFormat, type FormatRules } from "../f
  * (`#deck-header`): the deck's name, the format it is saved with, and its
  * "☰" menu. The deckbuilder never re-implements the menu's actions: it lists
  * the page's own entries and activates the original element, so every action
- * keeps LigaMagic's behavior (ligamagic-native-chrome design Decision 4).
+ * keeps LigaMagic's behavior.
  */
 
 export interface DeckFormatInfo {

@@ -18,7 +18,7 @@ export interface CaptureEmitter extends CaptureSource {
 
 /**
  * In-memory hand-off from `watchPage` to the deckbuilder UI in the same
- * content-script world (design Decision 3). It replaces the cross-tab relay:
+ * content-script world. It replaces the cross-tab relay:
  * the UI chunk loads lazily, after the first capture, so the latest result is
  * replayed to late subscribers.
  */

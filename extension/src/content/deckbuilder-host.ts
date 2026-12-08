@@ -3,7 +3,7 @@ import { createPageChrome, insertionPoint } from "./page-chrome";
 export const DECKBUILDER_HOST_ID = "commander-500-deckbuilder-root";
 
 /**
- * Rewrites panel.css for use inside a shadow root (design Decision 1):
+ * Rewrites panel.css for use inside a shadow root:
  * `:root` becomes `:host`, and the attribute or `:not()` conditions that were
  * written against `<html>` move inside `:host(...)`, the only form a shadow
  * host can be matched by. Existing `:host`-prefixed variants are normalized the
@@ -29,9 +29,8 @@ export interface DeckbuilderHost {
 }
 
 /**
- * Creates the element that hosts the deckbuilder on a LigaMagic page
- * (ligamagic-native-chrome design Decision 1). It sits in the page's own
- * flow, right after LigaMagic's content and before its footer, below
+ * Creates the element that hosts the deckbuilder on a LigaMagic page. It
+ * sits in the page's own flow, right after LigaMagic's content and before its footer, below
  * LigaMagic's header. While it is shown, LigaMagic's content is hidden in
  * place (see page-chrome.ts) and the page scrolls normally; LigaMagic's
  * header and any dialog it opens stay above the deckbuilder.

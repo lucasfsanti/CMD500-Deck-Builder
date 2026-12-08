@@ -1760,7 +1760,7 @@ input[type="number"] {
 }
 
 /*
-  Save error panel (save-without-leaving-deck Decision 4): under the deck
+  Save error panel: under the deck
   bar, LigaMagic's own message and the lines it flagged, with the fallback to
   LigaMagic's editor page. The flagged cards get the "!" mark below.
 */
@@ -1924,4 +1924,3 @@ react/cjs/react-jsx-runtime.production.min.js:
    * LICENSE file in the root directory of this source tree.
    *)
 */
-//# sourceMappingURL=demo.js.map

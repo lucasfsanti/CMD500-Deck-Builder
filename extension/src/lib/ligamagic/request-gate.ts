@@ -1,6 +1,5 @@
 // One per page: the blocked state that card search and price lookup share
-// (card-search spec, "Blocks and verification challenges are surfaced,
-// never bypassed"; design Decisions 6 and 7). After a challenge or error,
+// (blocks and verification challenges are surfaced, never bypassed). After a challenge or error,
 // nothing is sent until the user has chosen "Ver página original"
 // (`release`) and then acts again (`resume`).
 

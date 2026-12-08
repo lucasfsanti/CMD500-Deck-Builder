@@ -36,9 +36,9 @@ import { isBasicLand, type CapturedCard, type DeckCard, type GroupingAxis, type 
 export type PageReadStatus = "reading" | "ok" | "unrecognized-page" | "deck-unavailable";
 
 export interface UseDeckOptions {
-  /** Looks up an added card's price (design Decision 7). Without it, added cards keep an unknown price. */
+  /** Looks up an added card's price. Without it, added cards keep an unknown price. */
   priceLookup?: CardPriceLookup;
-  /** The tab's sessionStorage, for the save hand-off (design Decision 9). */
+  /** The tab's sessionStorage, for the save hand-off. */
   saveStorage?: SaveStorage;
   /** Opens a URL in this tab; `location.assign` by default. */
   navigate?: (url: string) => void;
@@ -59,7 +59,7 @@ export interface UseDeckOptions {
   singleton?: boolean;
 }
 
-/** A save that didn't go through (save-without-leaving-deck Decision 4). */
+/** A save that didn't go through. */
 export type SaveError = Exclude<HiddenSaveOutcome, { kind: "saved" }>;
 
 function defaultHiddenSave(input: { editorUrl: string; lists: SaveLists; lineCardIds: SaveLineCardIds }): Promise<HiddenSaveOutcome> {
@@ -159,7 +159,7 @@ export function useDeck(
   const [saving, setSaving] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | undefined>();
   const [saveError, setSaveError] = useState<SaveError | undefined>();
-  // A save coming back to this page (design Decision 9, steps 3 and 4), read once.
+  // A save coming back to this page, read once.
   const returningSave = useRef<PendingSave | undefined | null>(null);
   if (returningSave.current === null) {
     const entry = deckId && saveStorage ? readPendingSave(saveStorage, deckId) : undefined;
@@ -257,7 +257,7 @@ export function useDeck(
 
   /**
    * "Abrir no editor do LigaMagic": today's save through LigaMagic's editor
-   * page in this tab (archived design Decision 9), the fallback when the hidden
+   * page in this tab, the fallback when the hidden
    * editor can't be used. Returns false when it can't.
    */
   function openEditorSave(): boolean {
@@ -355,7 +355,7 @@ export function useDeck(
   }
 
   /**
-   * Adds a search result to a zone (card-search spec, design Decision 8),
+   * Adds a search result to a zone,
    * through the organizer's zone rules, then looks up its price once. The
    * outcome's kind tells the caller whether it was added.
    */

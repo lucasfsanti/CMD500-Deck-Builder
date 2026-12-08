@@ -1,5 +1,4 @@
-// Task 2.4 / ligamagic-native-chrome / all-ligamagic-formats: what the
-// deckbuilder checks follows the format the deck is saved with on LigaMagic
+// What the deckbuilder checks follows the format the deck is saved with on LigaMagic
 // (its deck header), inside the shadow root.
 import {
   launchWithFixtures, openPage, waitForDeckbuilder, createReport, buildDeckPage, SAMPLE_DECK_SPEC, DECK_URL, SECOND_DECK_URL,

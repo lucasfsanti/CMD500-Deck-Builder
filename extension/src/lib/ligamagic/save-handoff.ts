@@ -1,4 +1,4 @@
-// Save hand-off (design Decision 9): the deck page writes what to save to
+// Save hand-off: the deck page writes what to save to
 // the tab's own sessionStorage and opens LigaMagic's editor in the same tab;
 // the content script on the editor fills LigaMagic's form and submits it with
 // LigaMagic's own button. sessionStorage is per tab and survives same-origin
@@ -64,8 +64,7 @@ export type SaveListField = "commander" | "partner" | "main" | "side" | "maybe";
 
 /**
  * Builds LigaMagic's five list fields from the deckbuilder's cards, with the
- * card behind each line, so a line LigaMagic flags points back at a card
- * (save-without-leaving-deck Decision 3).
+ * card behind each line, so a line LigaMagic flags points back at a card.
  */
 export function buildSaveListsWithCards(cards: DeckCard[]): { lists: SaveLists; lineCardIds: SaveLineCardIds } {
   const byZone = groupCardsByZone(cards.filter((c) => c.quantity > 0));

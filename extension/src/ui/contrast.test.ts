@@ -3,8 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 /**
- * Contrast floor (ui-visual-identity spec; ligamagic-visual-identity design
- * Decision 8): reads the real token block from panel.css and checks every
+ * Contrast floor: reads the real token block from panel.css and checks every
  * declared color pairing, so a future token tweak that breaks the floor
  * fails here instead of shipping.
  */

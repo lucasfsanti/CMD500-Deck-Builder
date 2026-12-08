@@ -213,10 +213,9 @@ export interface ZoneSectionProps {
    */
   leadGroups?: LeadGroup[];
   /**
-   * Whether this zone's card list is hidden per deck-organizer's
-   * zone-collapse-toggle requirement. Owned by DeckbuilderRoot, not this
+   * Whether this zone's card list is hidden. Owned by DeckbuilderRoot, not this
    * component, since auto-expand-on-drop needs to flip a specific zone's
-   * state from outside (see design.md). Defaults to expanded.
+   * state from outside. Defaults to expanded.
    */
   collapsed?: boolean;
   onToggleCollapse?: () => void;

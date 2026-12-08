@@ -48,7 +48,7 @@ const LAND_DISPLAY_LABEL = "Terrenos";
  * the exact same classification as the deck organizer's own grouping, plus
  * a dedicated "Terrenos" bucket for every land card regardless of its own
  * color identity (a dual land's color identity isn't the same kind of fact
- * a spell's is — see design.md's Terrenos decision, task 12.6).
+ * a spell's is).
  */
 export function colorBuckets(cards: DeckCard[]): Bucket[] {
   const counts = new Map<string, number>();

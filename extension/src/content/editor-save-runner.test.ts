@@ -62,7 +62,7 @@ function start(storage = memoryStorage(), navigate = vi.fn()) {
   return { run, storage, navigate };
 }
 
-describe("runEditorSave (ligamagic-deck-save, design Decision 9)", () => {
+describe("runEditorSave (ligamagic-deck-save)", () => {
   it("fills the five list fields and submits with LigaMagic's own button", async () => {
     const storage = memoryStorage();
     storage.setItem(pendingSaveKey("1"), JSON.stringify(entry()));

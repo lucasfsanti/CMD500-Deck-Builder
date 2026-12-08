@@ -1,4 +1,4 @@
-// Task 2.4: a real pointer drag between zones works inside the shadow root.
+// A real pointer drag between zones works inside the shadow root.
 import { launchWithFixtures, openPage, waitForDeckbuilder, expandZone, createReport, SAMPLE_DECK, DECK_URL, HOST_ID } from "./lib/fixture-harness.mjs";
 
 const report = createReport("verify-drag");

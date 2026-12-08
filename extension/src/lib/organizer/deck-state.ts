@@ -95,7 +95,7 @@ export function setCardPrice(cards: DeckCard[], cardId: string, price: number | 
 }
 
 /**
- * Whether the working copy differs from the last capture (design Decision 8):
+ * Whether the working copy differs from the last capture:
  * both compared as multisets of (name, zone) with summed
  * quantities. Order, enrichment and prices don't count.
  */

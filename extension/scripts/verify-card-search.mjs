@@ -1,4 +1,4 @@
-// Task 7.3: search and add a card on the user's own deck page, with stubbed
+// Search and add a card on the user's own deck page, with stubbed
 // LigaMagic search and card-page responses. Type a query, add a result to
 // Main Deck, check the card shows its looked-up price and the budget
 // updates, then check that a stubbed challenge stops every further request.

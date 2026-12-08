@@ -210,11 +210,10 @@ extension/           a extensão em si — código-fonte, testes, scripts de bui
   src/background/     service worker
   src/content/        content script, host em shadow root e alternância de visão
   test/fixtures/      HTML real capturado do LigaMagic, usado nos testes
-  scripts/            build e scripts de verificação manual via Playwright
-openspec/            especificações e histórico de decisões
-  specs/               o comportamento atual do sistema, por capacidade
-  changes/             mudanças em andamento (proposta, specs delta, design, tarefas)
-  changes/archive/     mudanças já concluídas e mescladas às specs principais
+  scripts/            build, imagens das lojas e do site, e scripts de verificação manual via Playwright
+  store/              imagens e textos das listagens nas lojas
+  demo/               página da demonstração offline
+docs/                o site publicado pelo GitHub Pages: página da extensão, demonstração e política de privacidade
 ```
 
 ### 🧪 Testes e verificação
@@ -223,7 +222,7 @@ openspec/            especificações e histórico de decisões
 
 ### 🤝 Contribuindo
 
-Issues e pull requests são bem-vindos. Este projeto usa [OpenSpec](openspec/) para mudanças não-triviais — decisões de arquitetura relevantes ficam registradas em `openspec/changes/` (mudanças em andamento) ou `openspec/changes/archive/` (já concluídas), cada uma com seu próprio `design.md` explicando o racional e as alternativas consideradas. Para uma contribuição pequena (correção de bug, ajuste de UI), um PR direto com testes já basta; para algo que muda comportamento ou arquitetura, um bom começo é abrir uma issue descrevendo o problema antes do código.
+Issues e pull requests são bem-vindos. Para uma contribuição pequena (correção de bug, ajuste de UI), um PR direto com testes já basta; para algo que muda comportamento ou arquitetura, um bom começo é abrir uma issue descrevendo o problema antes do código.
 
 ### 📄 Licença
 

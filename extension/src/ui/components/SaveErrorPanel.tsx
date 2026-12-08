@@ -26,7 +26,7 @@ export interface SaveErrorPanelProps {
 }
 
 /**
- * A save that didn't go through (save-without-leaving-deck Decision 4):
+ * A save that didn't go through:
  * LigaMagic's own message and the lines it flagged, or why the save couldn't
  * run in the background. The edits stay unsaved.
  */
