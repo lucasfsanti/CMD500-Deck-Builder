@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <image:image><image:loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/assets/shot-lista.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/assets/shot-visual.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/assets/shot-menu.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/assets/shot-cor.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/demo/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/privacidade.html</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+</urlset>

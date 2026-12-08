@@ -82,6 +82,15 @@ node scripts/render-icons.mjs
 
 `store/` guarda o que as listagens pedem: as capturas de 1280×800 (`screenshot-1.png` a `screenshot-4.png`), os tiles promocionais (`promo-440x280.png` e `marquee-1400x560.png`), o logo de 300 px e, em `store/listing.md`, os textos para copiar em cada painel (resumo, descrição, justificativas de permissão, notas para o revisor). A política de privacidade é `docs/privacidade.html`, publicada pelo GitHub Pages.
 
+### Site público
+
+O GitHub Pages publica a pasta `docs/` da `main` em https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/:
+
+- `docs/index.html` — a página da extensão, escrita à mão, com as meta tags de SEO, Open Graph e os dados estruturados (`SoftwareApplication` e `FAQPage`). Ao mudar uma funcionalidade, atualize o texto, o JSON-LD e a `lastmod` de `docs/sitemap.xml`.
+- `docs/assets/` — capturas, imagem de compartilhamento e ícones, gerados de `store/raw/` por `node scripts/site-assets.mjs` (Playwright, como `store-assets.mjs`).
+- `docs/demo/` — a demonstração offline, gerada por `npm run build:demo`, que só reescreve essa pasta.
+- `docs/privacidade.html` — a política de privacidade.
+
 As capturas são montadas por `scripts/store-assets.mjs` a partir de `store/raw/`: telas tiradas à mão num navegador de verdade, num deck público do LigaMagic ao vivo (o Cloudflare do LigaMagic bloqueia navegadores automatizados), com o nome da conta escondido do cabeçalho. Cada uma ganha uma moldura laranja com legenda; as legendas ficam no script. Depois de trocar uma captura ou uma legenda:
 
 ```bash

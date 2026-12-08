@@ -49,7 +49,8 @@ LigaMagic, Magic, MTG, Commander, deck, deckbuilder, Commander 500
 
 ## Links
 
-- Site e suporte: https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer
+- Site: https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/
+- Suporte e código: https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer
 - Problemas: https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/issues
 - Política de privacidade: https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/privacidade.html (ativa depois do merge na `main`)
 
