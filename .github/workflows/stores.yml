@@ -1,0 +1,143 @@
+# Envia uma versão publicada no GitHub Releases às lojas, para revisão:
+# Chrome Web Store, Microsoft Edge Add-ons e Firefox Add-ons (AMO).
+#
+# Roda sozinho depois do workflow Release. Também roda quando uma release é
+# publicada pela interface do GitHub (um rascunho, por exemplo) e pode ser
+# rodado à mão em Actions → Lojas → Run workflow, para reenviar uma versão.
+#
+# Cada loja é um job separado: se uma falhar, as outras seguem. A loja que
+# ainda não tem as credenciais cadastradas é pulada. As credenciais ficam em
+# Settings → Secrets and variables → Actions; o passo a passo está em
+# extension/README.md, seção "Envio automático às lojas".
+#
+# Os jobs usam o ambiente "lojas": para aprovar cada envio antes de ele sair,
+# adicione você mesmo como revisor obrigatório em Settings → Environments →
+# lojas.
+name: Lojas
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release (por exemplo, v0.2.0)"
+        type: string
+        required: true
+      stores:
+        description: "Lojas"
+        type: choice
+        default: todas
+        options: [todas, chrome, edge, firefox]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stores-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  chrome:
+    if: ${{ !inputs.stores || inputs.stores == 'todas' || inputs.stores == 'chrome' }}
+    runs-on: ubuntu-latest
+    environment: lojas
+    env:
+      CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+      CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+    steps:
+      - name: Conferir as credenciais
+        id: creds
+        run: |
+          if [ -z "$CWS_SERVICE_ACCOUNT_JSON" ] || [ -z "$CWS_PUBLISHER_ID" ]; then
+            echo "::notice::Chrome Web Store pulada: faltam os secrets CWS_SERVICE_ACCOUNT_JSON e CWS_PUBLISHER_ID."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.skip != 'true'
+      - name: Enviar
+        if: steps.creds.outputs.skip != 'true'
+        working-directory: extension
+        run: |
+          gh release download "$TAG" --pattern "*-chromium.zip" --dir "$RUNNER_TEMP"
+          node scripts/publish-store.mjs chrome "$RUNNER_TEMP"/*-chromium.zip
+
+  edge:
+    if: ${{ !inputs.stores || inputs.stores == 'todas' || inputs.stores == 'edge' }}
+    runs-on: ubuntu-latest
+    environment: lojas
+    env:
+      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+    steps:
+      - name: Conferir as credenciais
+        id: creds
+        run: |
+          if [ -z "$EDGE_CLIENT_ID" ] || [ -z "$EDGE_API_KEY" ] || [ -z "$EDGE_PRODUCT_ID" ]; then
+            echo "::notice::Edge Add-ons pulada: faltam os secrets EDGE_CLIENT_ID, EDGE_API_KEY e EDGE_PRODUCT_ID."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.skip != 'true'
+      - name: Enviar
+        if: steps.creds.outputs.skip != 'true'
+        working-directory: extension
+        run: |
+          gh release download "$TAG" --pattern "*-chromium.zip" --dir "$RUNNER_TEMP"
+          node scripts/publish-store.mjs edge "$RUNNER_TEMP"/*-chromium.zip
+
+  firefox:
+    if: ${{ !inputs.stores || inputs.stores == 'todas' || inputs.stores == 'firefox' }}
+    runs-on: ubuntu-latest
+    environment: lojas
+    env:
+      AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+      AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+    steps:
+      - name: Conferir as credenciais
+        id: creds
+        run: |
+          if [ -z "$AMO_API_KEY" ] || [ -z "$AMO_API_SECRET" ]; then
+            echo "::notice::Firefox Add-ons pulada: faltam os secrets AMO_API_KEY e AMO_API_SECRET."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.skip != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.creds.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - name: Enviar
+        if: steps.creds.outputs.skip != 'true'
+        working-directory: extension
+        run: |
+          npm ci
+          gh release download "$TAG" --pattern "*-firefox.zip" --pattern "*-source.zip" --dir "$RUNNER_TEMP/pkg"
+          mkdir "$RUNNER_TEMP/firefox"
+          unzip -q "$RUNNER_TEMP"/pkg/*-firefox.zip -d "$RUNNER_TEMP/firefox"
+          cat > "$RUNNER_TEMP/amo-metadata.json" <<'JSON'
+          {
+            "version": {
+              "approval_notes": "The scripts are bundled and minified with esbuild. To rebuild from the attached source: Node.js 18+ and npm, then `npm ci` and `npm run build:firefox`; the output is dist-firefox/."
+            }
+          }
+          JSON
+          npx web-ext sign --channel listed \
+            --source-dir "$RUNNER_TEMP/firefox" \
+            --artifacts-dir "$RUNNER_TEMP/signed" \
+            --upload-source-code "$(ls "$RUNNER_TEMP"/pkg/*-source.zip)" \
+            --amo-metadata "$RUNNER_TEMP/amo-metadata.json" \
+            --approval-timeout 0 \
+            --api-key "$AMO_API_KEY" --api-secret "$AMO_API_SECRET"

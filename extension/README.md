@@ -121,7 +121,48 @@ Antes de cada envio, suba a versão em `package.json` e em `public/manifest.json
 1. Suba a versão em `package.json` (e no `package-lock.json`, com `npm version <x.y.z> --no-git-tag-version`) e em `public/manifest.json`, num PR, e faça o merge na `main`. A `main` só aceita mudanças por PR, então o workflow não sobe a versão sozinho.
 2. Em **Actions → Release → Run workflow**, rode na branch `main`. Marque "rascunho" para revisar a release antes de publicar.
 
-O workflow [`release.yml`](../.github/workflows/release.yml) confere que as duas versões batem e que ela ainda não foi publicada, roda o typecheck e os testes, executa `npm run package`, cria a tag `vX.Y.Z` e a release com os três zips. O texto da release vem de [`.github/release-notes.md`](../.github/release-notes.md), com `{{VERSION}}` trocado pela versão, seguido da lista de PRs desde a release anterior. Os mesmos zips servem para enviar às lojas.
+O workflow [`release.yml`](../.github/workflows/release.yml) confere que as duas versões batem e que ela ainda não foi publicada, roda o typecheck e os testes, executa `npm run package`, cria a tag `vX.Y.Z` e a release com os três zips. O texto da release vem de [`.github/release-notes.md`](../.github/release-notes.md), com `{{VERSION}}` trocado pela versão, seguido da lista de PRs desde a release anterior. Em seguida, o workflow [`stores.yml`](../.github/workflows/stores.yml) envia a versão às lojas (veja abaixo). Se a release foi criada como rascunho, o envio acontece quando você a publica.
+
+## 🚀 Envio automático às lojas
+
+O workflow **Lojas** ([`stores.yml`](../.github/workflows/stores.yml)) pega os zips da release e manda a versão para revisão na Chrome Web Store, no Edge Add-ons e no Firefox Add-ons. Cada loja publica a versão quando a revisão dela passa. Ele roda sozinho depois do workflow Release e pode ser rodado à mão em **Actions → Lojas → Run workflow** (com a tag e a loja), para reenviar uma versão que falhou.
+
+Cada loja é um job separado: uma falha não impede as outras, e a loja sem credenciais é pulada com um aviso. As credenciais ficam em **Settings → Secrets and variables → Actions → New repository secret**. Os jobs usam o ambiente `lojas`: para aprovar cada envio antes de ele sair, adicione-se como revisor obrigatório em **Settings → Environments → lojas**.
+
+A primeira versão de cada loja tem de ser enviada à mão, pelo painel; a API só envia versões novas de um item que já existe. E cada envio precisa de uma versão maior que a anterior.
+
+### Chrome Web Store
+
+Usa uma conta de serviço do Google Cloud, sem login interativo.
+
+1. A conta Google do painel da Chrome Web Store precisa ter a verificação em duas etapas ativada.
+2. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto (ou use um existente), procure **Chrome Web Store API** e ative a API.
+3. Em [IAM → Contas de serviço](https://console.cloud.google.com/iam-admin/serviceaccounts), crie uma conta de serviço. Ela não precisa de papéis. Abra a conta, vá em **Chaves → Adicionar chave → Criar nova chave → JSON** e baixe o arquivo.
+4. No [painel da Chrome Web Store](https://chrome.google.com/webstore/devconsole/), em **Conta**, adicione o e-mail da conta de serviço (o `client_email` do JSON). Só cabe uma conta de serviço por editor.
+5. No mesmo painel, copie o **ID do editor** (publisher ID), em **Publisher → Settings**.
+6. Cadastre os secrets:
+   - `CWS_SERVICE_ACCOUNT_JSON`: o conteúdo inteiro do arquivo JSON
+   - `CWS_PUBLISHER_ID`: o ID do editor
+
+Depois de cadastrar, apague o JSON do computador: ele dá acesso de envio à loja.
+
+### Microsoft Edge Add-ons
+
+1. No [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/overview), abra **Microsoft Edge → Publish API** e clique em **Create API credentials**.
+2. Copie o **Client ID** e a **API key**. A chave expira: a página mostra a validade, e é preciso gerar outra e atualizar o secret antes disso.
+3. Na página da extensão no Partner Center, copie o **Product ID** (não é o ID da loja).
+4. Cadastre os secrets `EDGE_CLIENT_ID`, `EDGE_API_KEY` e `EDGE_PRODUCT_ID`.
+
+O Edge recusa um envio enquanto outro ainda está em revisão.
+
+### Firefox Add-ons
+
+1. Em [addons.mozilla.org → Gerenciar chaves de API](https://addons.mozilla.org/pt-BR/developers/addon/api/key/), gere as credenciais.
+2. Cadastre os secrets:
+   - `AMO_API_KEY`: o **emissor JWT** (JWT issuer, começa com `user:`)
+   - `AMO_API_SECRET`: o **segredo JWT**
+
+O envio usa `web-ext sign --channel listed`, com o zip de código-fonte e as instruções de build para o revisor.
 
 ## 🧪 Rodando os testes
 
