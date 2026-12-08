@@ -84,7 +84,7 @@ node scripts/render-icons.mjs
 
 ### Site público
 
-O GitHub Pages publica a pasta `docs/` da `main` em https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/:
+O GitHub Pages publica a pasta `docs/` da `main` em https://lm-deckenhancer.lucasfsanti.dev/ (o domínio está em `docs/CNAME`; o endereço antigo, `lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/`, redireciona para ele):
 
 - `docs/index.html` — a página da extensão, escrita à mão, com as meta tags de SEO, Open Graph e os dados estruturados (`SoftwareApplication` e `FAQPage`). Ao mudar uma funcionalidade, atualize o texto, o JSON-LD e a `lastmod` de `docs/sitemap.xml`.
 - `docs/assets/` — capturas, imagem de compartilhamento e ícones, gerados de `store/raw/` por `node scripts/site-assets.mjs` (Playwright, como `store-assets.mjs`).

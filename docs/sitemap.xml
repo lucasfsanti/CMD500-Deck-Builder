@@ -2,19 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/</loc>
+    <loc>https://lm-deckenhancer.lucasfsanti.dev/</loc>
     <lastmod>2026-12-08</lastmod>
-    <image:image><image:loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/assets/shot-lista.jpg</image:loc></image:image>
-    <image:image><image:loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/assets/shot-visual.jpg</image:loc></image:image>
-    <image:image><image:loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/assets/shot-menu.jpg</image:loc></image:image>
-    <image:image><image:loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/assets/shot-cor.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lm-deckenhancer.lucasfsanti.dev/assets/shot-lista.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lm-deckenhancer.lucasfsanti.dev/assets/shot-visual.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lm-deckenhancer.lucasfsanti.dev/assets/shot-menu.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lm-deckenhancer.lucasfsanti.dev/assets/shot-cor.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/demo/</loc>
+    <loc>https://lm-deckenhancer.lucasfsanti.dev/demo/</loc>
     <lastmod>2026-12-08</lastmod>
   </url>
   <url>
-    <loc>https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/privacidade.html</loc>
+    <loc>https://lm-deckenhancer.lucasfsanti.dev/privacidade.html</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
 </urlset>
