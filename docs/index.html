@@ -267,8 +267,14 @@
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id="g-edge" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#35c1f1"/><stop offset=".55" stop-color="#1b84d8"/><stop offset="1" stop-color="#36c47f"/>
+      <linearGradient id="g-edge-a" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#1d8de0"/><stop offset=".5" stop-color="#2ab8e8"/><stop offset="1" stop-color="#5fd85f"/>
+      </linearGradient>
+      <linearGradient id="g-edge-b" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0c59a4"/><stop offset="1" stop-color="#114a8b"/>
+      </linearGradient>
+      <linearGradient id="g-edge-c" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#47c7f4"/><stop offset="1" stop-color="#2b9de8"/>
       </linearGradient>
       <radialGradient id="g-ff" cx=".35" cy=".25" r=".9">
         <stop offset="0" stop-color="#ffe14d"/><stop offset=".4" stop-color="#ff9640"/><stop offset=".75" stop-color="#ff3750"/><stop offset="1" stop-color="#b833e1"/>
@@ -282,9 +288,9 @@
       <circle cx="24" cy="24" r="8.2" fill="#4285f4"/>
     </symbol>
     <symbol id="ico-edge" viewBox="0 0 48 48">
-      <circle cx="24" cy="24" r="22" fill="url(#g-edge)"/>
-      <path d="M8 30c1.5-9 8.5-14.5 16.5-14.5 7.5 0 12.5 4.5 12.5 9.5 0 3.3-2.6 5.5-6 5.5h-9c-.6 6.5 5.6 11.4 13.5 10.7A22 22 0 0 1 4 32.5c1.2-.8 2.6-1.6 4-2.5Z" fill="#fff" opacity=".92"/>
-      <path d="M22 30.5h9c3.4 0 6-2.2 6-5.5 0-1.2-.3-2.3-.9-3.3 3 1.1 5.4 3.7 5.4 7 0 6.6-7.3 11.5-15.5 9.8-3.2-1.6-4.8-4.6-4-8Z" fill="#1565c0" opacity=".85"/>
+      <path d="M24 2A22 22 0 0 1 45.6 28C44 22 38 18 30 18C20 18 13 25 13 32C13 39 19 45 27 45.8A22 22 0 1 1 24 2Z" fill="url(#g-edge-a)"/>
+      <path d="M45.6 28C44 22 38 18 30 18C20 18 13 25 13 32C13 39 19 45 27 45.8A22 22 0 0 0 45.6 28Z" fill="url(#g-edge-b)"/>
+      <path d="M21 34C21 28.5 25.5 25 31 25C36 25 39.5 27.5 39.5 30.5C39.5 33 37.5 34.5 34.5 34.5H21Z" fill="url(#g-edge-c)"/>
     </symbol>
     <symbol id="ico-firefox" viewBox="0 0 48 48">
       <circle cx="24" cy="24" r="22" fill="url(#g-ff)"/>
