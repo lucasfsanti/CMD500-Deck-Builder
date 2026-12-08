@@ -9,7 +9,7 @@ import { clearLegacyThemePreference } from "./legacy-theme-preference";
 import { readDeckFormat, readDeckMenu, readDeckName } from "../lib/ligamagic/deck-header";
 
 /**
- * The ui.js chunk's entry (in-page-deckbuilder design Decision 2): the
+ * The ui.js chunk's entry: the
  * content script imports it lazily and calls `mount` once. The React tree
  * stays mounted while the deckbuilder is hidden, so switching to the
  * original page and back keeps the working copy and its unsaved edits.

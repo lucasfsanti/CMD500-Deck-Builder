@@ -1,4 +1,4 @@
-// LigaMagic card search (design Decision 5): the same service LigaMagic's
+// LigaMagic card search: the same service LigaMagic's
 // own header search bar calls in Marketplace mode, sent from the content
 // script with the page's origin, no credentials and no added headers.
 

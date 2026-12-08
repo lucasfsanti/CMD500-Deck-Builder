@@ -1,7 +1,6 @@
 /**
- * The rules the deckbuilder applies for each format LigaMagic offers
- * (all-ligamagic-formats design Decision 1). The deck's format is read from
- * LigaMagic's deck page; this table is the only place that says what each
+ * The rules the deckbuilder applies for each format LigaMagic offers. The
+ * deck's format is read from LigaMagic's deck page; this table is the only place that says what each
  * format checks.
  */
 

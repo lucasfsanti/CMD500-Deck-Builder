@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { normalizeSearchQuery, searchCards, type CardSearchResponse, type CardSearchResult } from "../lib/ligamagic/card-search";
 import { createRequestGate, type RequestGate } from "../lib/ligamagic/request-gate";
 
-// Design Decision 6: pacing mirrors LigaMagic's own search bar (3 characters,
+// Pacing mirrors LigaMagic's own search bar (3 characters,
 // a 250 ms pause), one request in flight per page, a per-page cache, and a
 // blocked state after a challenge or error. There is no retry anywhere.
 

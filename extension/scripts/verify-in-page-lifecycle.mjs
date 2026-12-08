@@ -1,4 +1,4 @@
-// Task 3.3 and in-page-deckbuilder's view requirements, in a real browser:
+// The in-page deckbuilder's view behavior, in a real browser:
 // - two deck pages in two tabs each show only their own cards;
 // - "Ver página original" reveals LigaMagic's page without reloading it, and
 //   "Deckbuilder Enhancer" returns with an unsaved edit intact;

@@ -1,6 +1,5 @@
 /**
- * LigaMagic's own page chrome while the deckbuilder is shown
- * (ligamagic-native-chrome design Decisions 1–3):
+ * LigaMagic's own page chrome while the deckbuilder is shown:
  *
  * - LigaMagic's header (`#main-header`: logo, search, account, notifications,
  *   messages, cart and the main menu) stays on screen and untouched, so every

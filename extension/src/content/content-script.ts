@@ -40,7 +40,7 @@ export interface RunningContentScript {
  * (`?view=dks/deck`) it does nothing. On those pages it captures the page into an
  * in-memory emitter, then shows either the deckbuilder over the page or
  * LigaMagic's own page with a floating "Deckbuilder Enhancer" button, per the
- * remembered view choice (in-page-deckbuilder design Decisions 1–4).
+ * remembered view choice.
  */
 export function startContentScript(deps: ContentScriptDeps): RunningContentScript | undefined {
   const pageKind = detectLigaMagicPage(deps.url);

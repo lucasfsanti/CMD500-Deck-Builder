@@ -1,5 +1,5 @@
 // Saves from the deck page through LigaMagic's own editor, loaded in a
-// hidden same-origin frame (save-without-leaving-deck, Decisions 1–2). The
+// hidden same-origin frame. The
 // deck page fills and submits the frame's form; LigaMagic's validation and
 // request run as on its editor page. The tab never leaves the deck page.
 // Nothing is retried: every outcome other than "saved" goes back to the user.

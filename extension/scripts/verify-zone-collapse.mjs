@@ -1,4 +1,4 @@
-// Task 2.4: zone collapse/expand from anywhere on the zone's header, and a
+// Zone collapse/expand from anywhere on the zone's header, and a
 // collapsed zone (just its header, no empty drop box) staying a valid drop
 // target that expands on drop, inside the shadow root.
 import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, SAMPLE_DECK, DECK_URL } from "./lib/fixture-harness.mjs";

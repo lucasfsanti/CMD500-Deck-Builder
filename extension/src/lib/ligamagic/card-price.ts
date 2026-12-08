@@ -1,4 +1,4 @@
-// An added card's price (design Decision 7): the lowest `p` across every
+// An added card's price: the lowest `p` across every
 // valid printing with a listing, read from the inline `cards_editions` and
 // `cards_stock` literals of the card's LigaMagic page. The page's scripts
 // never run and its rendered price blocks are never read. The response may
@@ -11,7 +11,7 @@ import type { RequestGate } from "./request-gate";
 
 /**
  * Edition codes that aren't valid for tournament play, each confirmed on a
- * LigaMagic card page (see design.md, Decision 7). Extend when a new
+ * LigaMagic card page. Extend when a new
  * non-tournament printing shows up.
  */
 export const INVALID_EDITION_CODES: ReadonlySet<string> = new Set([

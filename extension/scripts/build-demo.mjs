@@ -24,7 +24,7 @@ await esbuild.build({
   outdir,
   format: "iife",
   target: "chrome110",
-  sourcemap: true,
+  sourcemap: false,
   minify: true,
   logLevel: "info",
   loader: { ".json": "json", ".css": "text" },

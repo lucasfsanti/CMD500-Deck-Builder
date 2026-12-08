@@ -169,7 +169,7 @@ O Commander 500 Duel não tem API pública para sua lista de banidos, então ela
 2. Atualize os quatro arrays em `commander-500-duel-data.json` (`bannedAsCompanion`, `bannedAsCommander`, `bannedInDeck`, `bannedForOffensiveContent`) e sua data `asOf`.
 3. As entradas de `bannedForOffensiveContent` são dobradas em "banida no deck" no momento da consulta (`commander-500-duel.ts`), já que não podem ser usadas em nenhum lugar do deck; mantê-las em seu próprio array serve apenas para documentar *por que* uma carta é banida.
 4. Rode `npm test` — `commander-500-duel.test.ts` exercita a consulta contra algumas cartas conhecidas, então uma edição malformada (categoria errada, nome digitado errado) costuma falhar ruidosamente.
-5. Publique uma nova versão da extensão. Essa é uma troca real de ainda não ter um backend (veja `openspec/changes/commander-500-deckbuilder/design.md`): uma atualização da lista de banidos só chega aos usuários na próxima versão, não ao vivo.
+5. Publique uma nova versão da extensão. Essa é uma troca real de ainda não ter um backend: uma atualização da lista de banidos só chega aos usuários na próxima versão, não ao vivo.
 
 O Commander 500 (não-Duel) não precisa desse tipo de atualização — ele lê os dados de legalidade do próprio Commander do Scryfall ao vivo, que já acompanha a lista de banidos oficial do Commander Rules Committee.
 

@@ -1,4 +1,4 @@
-// Task 2.4: zone header layout, and dnd-kit's hover gap preview (same-group
+// Zone header layout, and dnd-kit's hover gap preview (same-group
 // reorder, no shift across zones or columns, Visual view), inside the
 // shadow root.
 import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, SAMPLE_DECK, DECK_URL } from "./lib/fixture-harness.mjs";

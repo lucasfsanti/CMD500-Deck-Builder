@@ -38,8 +38,7 @@ export interface DeckbuilderRootProps {
   /** "Ver página original": hides the deckbuilder and shows LigaMagic's page. */
   onShowOriginal: () => void;
   /**
-   * Whether LigaMagic lets the current user edit this deck (design
-   * Decision 10). Card search is offered only when it does.
+   * Whether LigaMagic lets the current user edit this deck. Card search is offered only when it does.
    */
   canEdit?: boolean;
   /** The deck's name, as LigaMagic's deck header shows it. */

@@ -76,7 +76,7 @@ const scriptOptions = {
   format: "iife",
 };
 
-// The deckbuilder UI chunk (design Decision 2): an ES module that the content
+// The deckbuilder UI chunk: an ES module that the content
 // script imports lazily with import(chrome.runtime.getURL("ui.js")), only on
 // deck and collection pages.
 const uiOptions = {

@@ -1,4 +1,4 @@
-// Task 2.4: LigaMagic's mana-cost icons in List view, and the universal name
+// LigaMagic's mana-cost icons in List view, and the universal name
 // filter, inside the shadow root. Mana symbols come from LigaMagic's own
 // page markup; the sample deck gives Llanowar Elves its {G}.
 import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, SAMPLE_DECK, DECK_URL } from "./lib/fixture-harness.mjs";
