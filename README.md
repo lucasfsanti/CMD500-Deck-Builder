@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="extension/store/marquee-1400x560.png" alt="LigaMagic Deckbuilder Enhancer: uma interface mais prática para editar decks na LigaMagic, com validação em tempo real" width="100%">
+
 # LigaMagic Deckbuilder Enhancer
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/apoofalmhceohobmgfmkiiliopfdfdkh?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh)
