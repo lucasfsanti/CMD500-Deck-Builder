@@ -176,7 +176,7 @@ alterações continuam lá. Para exportar, use
 
 ## 📦 Instalação
 
-**Chrome:** instale pela [Chrome Web Store](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh). O Edge também instala extensões da Chrome Web Store. As versões das lojas do Firefox e do Edge estão em revisão.
+**Chrome:** instale pela [Chrome Web Store](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh). Edge, Brave, Opera e Opera GX também instalam extensões da Chrome Web Store (no Opera, se a loja pedir, instale antes o complemento "Install Chrome Extensions", da própria Opera). As versões das lojas do Firefox e do Edge estão em revisão.
 
 Quer ver antes de instalar? A [página da extensão](https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/) mostra os recursos e traz uma [demonstração interativa](https://lucasfsanti.github.io/LigaMagic-Deckbuilder-Enhancer/demo/) com um deck fictício.
 
