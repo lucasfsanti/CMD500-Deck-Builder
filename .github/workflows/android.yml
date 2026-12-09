@@ -1,0 +1,100 @@
+# Gera o app Android (android/) com o script da extensão dentro.
+#
+# Em cada push ou PR que mexe em android/ ou extension/, gera o APK de debug
+# e o deixa como artefato da execução (aba Actions → a execução → Artifacts),
+# para instalar e testar no celular.
+#
+# Quando uma release é publicada, gera o APK de release assinado e o anexa à
+# release, se as credenciais de assinatura estiverem cadastradas em Settings →
+# Secrets and variables → Actions (passo a passo em android/README.md). Sem
+# elas, a release segue sem APK.
+name: Android
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - "extension/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - "extension/**"
+      - ".github/workflows/android.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Gerar o script da extensão (lmde.js)
+        working-directory: extension
+        run: |
+          npm ci
+          npm run build:android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: APK de debug
+        if: github.event_name != 'release'
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'release'
+        with:
+          name: deckbuilder-enhancer-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: APK de release assinado
+        if: github.event_name == 'release' && env.HAS_SIGNING_KEY == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
+          ./gradlew assembleRelease
+          rm -f "$ANDROID_KEYSTORE_FILE"
+
+      - name: Anexar o APK à release
+        if: github.event_name == 'release' && env.HAS_SIGNING_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          apk="$RUNNER_TEMP/ligamagic-deckbuilder-enhancer-$TAG.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$apk"
+          gh release upload "$TAG" "$apk" --clobber
+
+      - name: Release sem APK
+        if: github.event_name == 'release' && env.HAS_SIGNING_KEY != 'true'
+        run: echo "::notice::Sem ANDROID_KEYSTORE_BASE64 nos secrets do repositório; a release segue sem APK (veja android/README.md)."

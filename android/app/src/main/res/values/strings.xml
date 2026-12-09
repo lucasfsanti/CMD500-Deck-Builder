@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Deckbuilder Enhancer</string>
+    <string name="no_app_for_link">Nenhum app no aparelho abre este link.</string>
+    <string name="download_started">Baixando %1$s…</string>
+    <string name="download_unsupported">Este download não pode ser feito pelo app.</string>
+    <string name="load_error">Não foi possível abrir o LigaMagic. Confira a conexão e tente de novo.</string>
+</resources>

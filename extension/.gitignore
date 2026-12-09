@@ -4,3 +4,4 @@ dist/
 verify-*.png
 dist-firefox/
 release/
+dist-android/

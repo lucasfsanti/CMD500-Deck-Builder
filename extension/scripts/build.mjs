@@ -6,6 +6,7 @@ import path from "node:path";
 // One build per browser family, each with its own manifest:
 //   node scripts/build.mjs                    -> dist/          (Chrome, Edge)
 //   node scripts/build.mjs --target=firefox   -> dist-firefox/  (Firefox)
+//   node scripts/build.mjs --target=android   -> dist-android/  (the Android app's lmde.js)
 // The Chromium manifest is public/manifest.json as it is; the Firefox one is
 // derived from it by firefoxManifest() below.
 
@@ -17,6 +18,7 @@ const target = targetArg ? targetArg.slice("--target=".length) : "chromium";
 const TARGETS = {
   chromium: { outdir: path.join(root, "dist"), esbuildTarget: "chrome110" },
   firefox: { outdir: path.join(root, "dist-firefox"), esbuildTarget: "firefox142" },
+  android: { outdir: path.join(root, "dist-android"), esbuildTarget: "chrome110" },
 };
 if (!TARGETS[target]) {
   console.error(`Unknown --target=${target}; use one of: ${Object.keys(TARGETS).join(", ")}`);
@@ -89,17 +91,31 @@ const uiOptions = {
   format: "esm",
 };
 
+// The Android app's one script: the content script, the background
+// script's handler and the deckbuilder UI in a single classic script, which
+// the app injects into LigaMagic's pages (see ../android). The extension
+// APIs it uses come from src/android/chrome-shim.ts, injected in place of the
+// `chrome` and `fetch` globals; no manifest and no other file.
+const androidOptions = {
+  ...sharedOptions,
+  entryPoints: { lmde: path.join(root, "src/android/android-main.ts") },
+  format: "iife",
+  inject: [path.join(root, "src/android/chrome-shim.ts")],
+};
+
+const builds = target === "android" ? [androidOptions] : [scriptOptions, uiOptions];
+
 if (watch) {
-  for (const options of [scriptOptions, uiOptions]) {
+  for (const options of builds) {
     const ctx = await esbuild.context(options);
     await ctx.watch();
   }
   console.log("Watching for changes...");
 } else {
-  await Promise.all([esbuild.build(scriptOptions), esbuild.build(uiOptions)]);
+  await Promise.all(builds.map((options) => esbuild.build(options)));
 }
 
-cpSync(path.join(root, "public"), outdir, { recursive: true });
+if (target !== "android") cpSync(path.join(root, "public"), outdir, { recursive: true });
 if (target === "firefox") {
   const base = JSON.parse(readFileSync(path.join(root, "public/manifest.json"), "utf8"));
   writeFileSync(
