@@ -86,13 +86,18 @@ class ExtensionBridge(context: Context, versionName: String) {
         val id = request.optInt("id", -1)
         if (id < 0) return
 
-        val executor = if (request.optString("op") == "fetch") networkExecutor else storageExecutor
+        val op = request.optString("op")
+        val executor = if (op == "fetch") networkExecutor else storageExecutor
         try {
             executor.execute {
+                val started = System.currentTimeMillis()
                 val reply = try {
-                    JSONObject().put("id", id).put("ok", true).put("result", handle(request) ?: JSONObject.NULL)
+                    val result = handle(request)
+                    logRequest(request, result, started)
+                    JSONObject().put("id", id).put("ok", true).put("result", result ?: JSONObject.NULL)
                 } catch (error: Exception) {
-                    Log.w(TAG, "Request ${request.optString("op")} failed", error)
+                    Log.w(TAG, "Request $op failed", error)
+                    DiagnosticsLog.add("$op ${describe(request)} -> ERRO ${error.javaClass.simpleName}: ${error.message}")
                     JSONObject().put("id", id).put("ok", false).put("error", error.message ?: error.javaClass.simpleName)
                 }
                 mainHandler.post {
@@ -127,6 +132,23 @@ class ExtensionBridge(context: Context, versionName: String) {
             "fetch" -> scryfall.fetch(request)
             else -> throw IllegalArgumentException("Unknown request: $op")
         }
+    }
+
+    /** What a request was about, for the diagnostics log: the URL, or how many keys. */
+    private fun describe(request: JSONObject): String = when (request.optString("op")) {
+        "fetch" -> "${request.optString("method", "GET")} ${request.optString("url")}"
+        "storage.set" -> "${request.optString("area")} ${request.optJSONObject("items")?.length() ?: 0} chave(s)"
+        else -> "${request.optString("area")} ${request.optJSONArray("keys")?.length() ?: 0} chave(s)"
+    }
+
+    /** Logs Scryfall answers; storage requests are many (one per card) and only logged when they fail. */
+    private fun logRequest(request: JSONObject, result: Any?, started: Long) {
+        if (request.optString("op") != "fetch" || result !is JSONObject) return
+        val elapsed = System.currentTimeMillis() - started
+        DiagnosticsLog.add(
+            "fetch ${describe(request)} -> ${result.optInt("status")} " +
+                "(${result.optString("body").length} caracteres) em $elapsed ms",
+        )
     }
 
     private fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }

@@ -112,6 +112,25 @@ npm run build:android
 node scripts/verify-android.mjs
 ```
 
+### Diagnóstico no celular
+
+Os builds de debug têm um botão **Diagnóstico** na borda esquerda da tela.
+Ele gera um arquivo `lmde-diagnostico-….json` e abre o menu de
+compartilhar do Android. O arquivo traz:
+
+- as versões do app, do Android e do WebView, e se o WebView tem a ponte
+  e a injeção no início da página;
+- duas consultas ao Scryfall feitas pelo app naquele momento, com o status ou
+  o erro completo;
+- as últimas respostas do Scryfall vistas pela ponte e os erros do console da
+  página;
+- o texto que o deckbuilder mostra (grupos, contagens, rodapé);
+- o HTML da página aberta, sem o deckbuilder, que inclui o nome da conta do
+  LigaMagic.
+
+Com o HTML, uma página real do LigaMagic que o deckbuilder lê errado pode virar
+uma fixture em `extension/test/fixtures/` e ser reproduzida sem o celular.
+
 ## APK assinado nas releases
 
 O workflow **Android** (`.github/workflows/android.yml`) gera o APK de debug a

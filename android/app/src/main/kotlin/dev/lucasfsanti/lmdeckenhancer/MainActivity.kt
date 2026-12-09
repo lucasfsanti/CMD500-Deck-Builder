@@ -1,6 +1,7 @@
 package dev.lucasfsanti.lmdeckenhancer
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.app.DownloadManager
 import android.content.Intent
 import android.graphics.Bitmap
@@ -12,6 +13,7 @@ import android.os.Environment
 import android.os.Message
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.URLUtil
@@ -22,6 +24,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -84,6 +87,7 @@ class MainActivity : ComponentActivity() {
         bridge = ExtensionBridge(this, BuildConfig.VERSION_NAME)
         configure(webView)
         bridge.install(webView)
+        if (BuildConfig.DEBUG) setUpDiagnostics()
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(ligaMagicUrl(intent) ?: LigaMagic.HOME_URL)
@@ -116,6 +120,24 @@ class MainActivity : ComponentActivity() {
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.destroy()
         super.onDestroy()
+    }
+
+    /** Debug builds: the "Diagnóstico" button, which shares a report of this phone and page. */
+    private fun setUpDiagnostics() {
+        val button = findViewById<TextView>(R.id.diagnostics)
+        button.visibility = View.VISIBLE
+        button.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.diagnostics_title)
+                .setMessage(R.string.diagnostics_message)
+                .setNegativeButton(R.string.diagnostics_cancel, null)
+                .setPositiveButton(R.string.diagnostics_confirm) { _, _ ->
+                    button.isEnabled = false
+                    Toast.makeText(this, R.string.diagnostics_working, Toast.LENGTH_SHORT).show()
+                    Diagnostics(this, webView, bridge).collectAndShare { button.isEnabled = true }
+                }
+                .show()
+        }
     }
 
     /** The LigaMagic page a "Abrir com" link asks for, if that's what the intent carries. */
@@ -186,6 +208,14 @@ class MainActivity : ComponentActivity() {
     private inner class ChromeClient : WebChromeClient() {
         override fun onProgressChanged(view: WebView, newProgress: Int) {
             progress.progress = newProgress
+        }
+
+        override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+            val level = message.messageLevel()
+            if (level == ConsoleMessage.MessageLevel.ERROR || level == ConsoleMessage.MessageLevel.WARNING) {
+                DiagnosticsLog.add("console ${level.name.lowercase()}: ${message.message()} (${message.sourceId()}:${message.lineNumber()})")
+            }
+            return false
         }
 
         /** A new window (target=_blank, window.open): its URL goes to the phone's browser. */

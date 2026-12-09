@@ -70,6 +70,10 @@ dependencies {
     implementation("androidx.activity:activity:1.13.0")
     implementation("androidx.core:core:1.19.1")
     implementation("androidx.webkit:webkit:1.18.0")
+
+    testImplementation("junit:junit:4.13.2")
+    // The real org.json, in place of android.jar's stubs, for the JVM tests.
+    testImplementation("org.json:json:20250517")
 }
 
 /**

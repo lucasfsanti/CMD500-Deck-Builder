@@ -5,4 +5,11 @@
     <string name="download_started">Baixando %1$s…</string>
     <string name="download_unsupported">Este download não pode ser feito pelo app.</string>
     <string name="load_error">Não foi possível abrir o LigaMagic. Confira a conexão e tente de novo.</string>
+    <string name="diagnostics_button">Diagnóstico</string>
+    <string name="diagnostics_title">Gerar diagnóstico</string>
+    <string name="diagnostics_message">O app vai testar o Scryfall e juntar num arquivo: as versões do Android e do WebView, as últimas respostas do Scryfall, os erros da página, o que o deckbuilder mostra e o HTML da página aberta (que inclui o nome da sua conta no LigaMagic). Depois é só compartilhar o arquivo.</string>
+    <string name="diagnostics_confirm">Gerar e compartilhar</string>
+    <string name="diagnostics_cancel">Cancelar</string>
+    <string name="diagnostics_working">Gerando o diagnóstico…</string>
+    <string name="diagnostics_share_title">Compartilhar diagnóstico</string>
 </resources>

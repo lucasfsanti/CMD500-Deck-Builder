@@ -37,5 +37,16 @@
                 <data android:host="ligamagic.com.br" />
             </intent-filter>
         </activity>
+
+        <!-- Shares the diagnostics report (Diagnostics.kt) with the app the user picks. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.diagnostics"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/diagnostics_paths" />
+        </provider>
     </application>
 </manifest>
