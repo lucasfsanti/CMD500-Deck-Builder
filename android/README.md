@@ -41,10 +41,12 @@ flowchart LR
 - **`MainActivity.kt`** cuida do resto do navegador: voltar, carregamento,
   cookies (o login fica salvo), downloads (pelo `DownloadManager`, com a
   sessão do LigaMagic), envio de arquivos e links. Páginas web abertas na mesma
-  aba continuam no app, para logins e pagamentos guardarem os cookies; links que
-  abrem uma nova janela (como "Abrir no Scryfall", no menu de cada carta) vão
-  para o navegador do celular; links de outros apps (e-mail, WhatsApp) vão
-  para esses apps. Girar a tela ou abrir o teclado não recarrega a página, e
+  aba continuam no app, para logins e pagamentos guardarem os cookies. Links
+  que abrem uma nova janela abrem as páginas do LigaMagic numa tela própria do
+  app, por cima do deck (`PageActivity.kt`: o "Ver na LigaMagic" do menu de
+  cada carta), que o "✕" ou o voltar fecham, deixando o deck como estava; os
+  de outros sites (como "Ver no Scryfall") vão para o navegador do celular.
+  Links de outros apps (e-mail, WhatsApp) vão para esses apps. Girar a tela ou abrir o teclado não recarrega a página, e
   as alterações não salvas do deck continuam lá.
 
 Em WebViews antigos, sem as duas APIs acima, o script é injetado ao fim do

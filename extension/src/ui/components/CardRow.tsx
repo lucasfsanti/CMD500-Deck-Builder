@@ -10,7 +10,7 @@ import { resolveCardArt } from "./card-art";
 import { ManaCostIcons } from "./ManaCostIcons";
 import { PriceCell } from "./PriceCell";
 import { QuantityField } from "./QuantityField";
-import { CardMenuButton, contextMenuPoint, type CardContextMenuHandler } from "./CardContextMenu";
+import { CardMenuButton, contextMenuPoint, isCardTap, type CardContextMenuHandler } from "./CardContextMenu";
 
 interface CardRowContentProps {
   card: DeckCard;
@@ -106,6 +106,11 @@ export interface CardRowProps {
   /** Right-click (or the keyboard's Menu key): opens the card's move/remove menu. */
   onContextMenu?: CardContextMenuHandler;
   /**
+   * A tap or click on the card itself, not on its quantity, price or "⋮"
+   * (small screens: opens the card's sheet).
+   */
+  onTap?: (card: DeckCard) => void;
+  /**
    * The pointer entered the row. When given, the card shows in the side
    * column's preview (Moxfield-style) instead of a floating preview at the
    * pointer.
@@ -131,6 +136,7 @@ export function CardRow({
   onPriceChange,
   className,
   onContextMenu,
+  onTap,
   onHover,
   dragOverlay,
 }: CardRowProps) {
@@ -165,6 +171,7 @@ export function CardRow({
       style={sortableStyle}
       {...listeners}
       {...attributes}
+      onClick={onTap ? (e) => isCardTap(e) && onTap(card) : undefined}
       onContextMenu={
         onContextMenu
           ? (e) => {

@@ -38,9 +38,11 @@ import androidx.core.view.WindowInsetsCompat
  * LigaMagic in a WebView, with the extension running in it: the deckbuilder
  * shows on deck pages as it does in the browser. LigaMagic's pages and any
  * other web page the user follows stay in the app (logins and checkouts keep
- * their cookies); links that open a new window (the deckbuilder's "abrir no
- * Scryfall") and other apps' links (e-mail, WhatsApp…) go out to the phone's
- * browser or app.
+ * their cookies). A link that opens a new window opens a LigaMagic page on a
+ * screen of its own over this one (PageActivity: the card menu's "Ver na
+ * LigaMagic"), so the deck and its unsaved edits stay as they are; any other
+ * site ("Ver no Scryfall") and other apps' links (e-mail, WhatsApp…) go out to
+ * the phone's browser or app.
  */
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
@@ -218,7 +220,11 @@ class MainActivity : ComponentActivity() {
             return false
         }
 
-        /** A new window (target=_blank, window.open): its URL goes to the phone's browser. */
+        /**
+         * A new window (target=_blank, window.open): a LigaMagic page opens on
+         * its own screen in the app (PageActivity), anything else in the
+         * phone's browser.
+         */
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
             if (!isUserGesture) return false
             val popup = WebView(this@MainActivity)
@@ -228,7 +234,12 @@ class MainActivity : ComponentActivity() {
                 private fun hand(url: String) {
                     if (handled || url == "about:blank") return
                     handled = true
-                    ExternalLinks.open(this@MainActivity, url)
+                    val uri = Uri.parse(url)
+                    if (LigaMagic.isLigaMagic(uri)) {
+                        PageActivity.open(this@MainActivity, uri)
+                    } else {
+                        ExternalLinks.open(this@MainActivity, url)
+                    }
                     popup.post { popup.destroy() }
                 }
 

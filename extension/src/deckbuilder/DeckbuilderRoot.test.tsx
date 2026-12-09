@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import type { DragEndEvent } from "@dnd-kit/core";
 import type { DeckCard } from "../lib/deck/types";
@@ -614,6 +614,90 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       fireEvent.contextMenu(cardElement("Sol Ring"), { clientX: 100, clientY: 120 });
       fireEvent.pointerDown(document.body);
       expect(screen.queryByRole("menu")).toBeNull();
+    });
+  });
+
+  describe("card sheet on small screens", () => {
+    function setup(cards: DeckCard[], compact: boolean) {
+      vi.stubGlobal(
+        "matchMedia",
+        (query: string) =>
+          ({
+            matches: compact,
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          }) as unknown as MediaQueryList,
+      );
+      const setQuantity = vi.fn();
+      const moveCard = vi.fn();
+      mockUseDeck.mockReturnValue({ cards, pageStatus: "ok", zoneError: undefined, moveCard, removeCard: vi.fn(), setQuantity });
+      return { setQuantity, moveCard };
+    }
+
+    function cardElement(name: string): HTMLElement {
+      return screen.getAllByText(name)[0]!.closest<HTMLElement>(".lmde-card, .lmde-tile")!;
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("opens the card's sheet on a tap, and keeps it on the card as it changes", async () => {
+      const { setQuantity } = setup([card("a", "Sol Ring", "mainDeck")], true);
+      const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+      const { rerender } = render(<DeckbuilderRoot {...rootProps} />);
+
+      fireEvent.click(cardElement("Sol Ring").querySelector(".lmde-card__name")!);
+      const dialog = screen.getByRole("dialog", { name: "Sol Ring" });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Aumentar quantidade" }));
+      expect(setQuantity).toHaveBeenCalledWith("a", 2);
+
+      mockUseDeck.mockReturnValue({
+        ...mockUseDeck(),
+        cards: [{ ...card("a", "Sol Ring", "mainDeck"), quantity: 2 }],
+      });
+      rerender(<DeckbuilderRoot {...rootProps} />);
+      expect(within(screen.getByRole("dialog")).getByText("2")).toBeTruthy();
+    });
+
+    it("leaves a tap on the card's own controls to them", async () => {
+      setup([card("a", "Sol Ring", "mainDeck")], true);
+      const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+      render(<DeckbuilderRoot {...rootProps} />);
+
+      fireEvent.click(within(cardElement("Sol Ring")).getByRole("button", { name: "Ações para Sol Ring" }));
+      // The "⋮" opens the sheet too, not the small menu.
+      expect(screen.getByRole("dialog", { name: "Sol Ring" })).toBeTruthy();
+      expect(screen.queryByRole("menu")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+
+      const input = cardElement("Sol Ring").querySelector("input");
+      if (input) fireEvent.click(input);
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("closes when its card leaves the deck", async () => {
+      setup([card("a", "Sol Ring", "mainDeck")], true);
+      const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+      const { rerender } = render(<DeckbuilderRoot {...rootProps} />);
+      fireEvent.click(cardElement("Sol Ring"));
+      expect(screen.getByRole("dialog")).toBeTruthy();
+
+      mockUseDeck.mockReturnValue({ ...mockUseDeck(), cards: [] });
+      rerender(<DeckbuilderRoot {...rootProps} />);
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("keeps the menu, and no sheet, on wide screens", async () => {
+      setup([card("a", "Sol Ring", "mainDeck")], false);
+      const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+      render(<DeckbuilderRoot {...rootProps} />);
+
+      fireEvent.click(cardElement("Sol Ring"));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      fireEvent.contextMenu(cardElement("Sol Ring"), { clientX: 100, clientY: 120 });
+      expect(screen.getByRole("menu")).toBeTruthy();
     });
   });
 
