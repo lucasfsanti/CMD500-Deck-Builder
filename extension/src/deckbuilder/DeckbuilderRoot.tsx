@@ -76,6 +76,7 @@ export function DeckbuilderRoot({
     cards,
     nameLanguage,
     pageStatus,
+    ready,
     zoneError,
     moveCard,
     setQuantity,
@@ -216,7 +217,14 @@ export function DeckbuilderRoot({
           <SaveErrorPanel error={saveError} onOpenEditor={() => openEditorSave()} onDismiss={dismissSaveError} />
         )}
 
-        {pageStatus === "reading" && <p className="lmde-tab__status">Lendo este deck…</p>}
+        {(pageStatus === "reading" || (pageStatus === "ok" && !ready)) && (
+          // Until the cards have their Scryfall data, the deck would show
+          // every card under "Outros" and regroup a moment later.
+          <div className="lmde-tab__loading" role="status" aria-live="polite">
+            <span className="lmde-spinner" aria-hidden="true" />
+            <span>{pageStatus === "reading" ? "Lendo este deck…" : "Carregando as cartas…"}</span>
+          </div>
+        )}
         {pageStatus === "unrecognized-page" && (
           <p className="lmde-tab__status">
             Não foi possível ler esta página. O LigaMagic pode ter mudado o layout.
@@ -228,7 +236,7 @@ export function DeckbuilderRoot({
           </p>
         )}
 
-        {pageStatus === "ok" && (
+        {pageStatus === "ok" && ready && (
           <div className="lmde-tab__body">
             <DeckToolbar
               filterText={filterText}
@@ -331,7 +339,7 @@ export function DeckbuilderRoot({
             original" at its right end, the same bottom-right spot as the
             page's "Deckbuilder Enhancer" button, so the two act as one toggle. */}
         <DeckFooter
-          status={pageStatus === "ok" ? { ...validation, format } : undefined}
+          status={pageStatus === "ok" && ready ? { ...validation, format } : undefined}
           action={
             <button type="button" className="lmde-floating-action" onClick={onShowOriginal}>
               Ver página original

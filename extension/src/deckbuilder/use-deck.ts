@@ -35,6 +35,12 @@ import { isBasicLand, type CapturedCard, type DeckCard, type GroupingAxis, type 
 
 export type PageReadStatus = "reading" | "ok" | "unrecognized-page" | "deck-unavailable";
 
+/**
+ * How long the deckbuilder waits for the first Scryfall lookup before showing
+ * the deck anyway, with whatever it has (a slow or unreachable Scryfall).
+ */
+export const FIRST_ENRICHMENT_TIMEOUT_MS = 20_000;
+
 export interface UseDeckOptions {
   /** Looks up an added card's price. Without it, added cards keep an unknown price. */
   priceLookup?: CardPriceLookup;
@@ -57,6 +63,8 @@ export interface UseDeckOptions {
    * true: a non-basic card is kept at one copy.
    */
   singleton?: boolean;
+  /** How long to wait for the first enrichment; FIRST_ENRICHMENT_TIMEOUT_MS by default. */
+  firstEnrichmentTimeoutMs?: number;
 }
 
 /** A save that didn't go through. */
@@ -117,6 +125,23 @@ function toDeckCard(captured: CapturedCard, singleton: boolean): DeckCard {
 }
 
 /**
+ * A new capture of the same page (LigaMagic's scripts change the page as it
+ * loads) keeps the Scryfall data its cards already have, by name, so the
+ * deck doesn't fall back to "Outros" while the same lookup runs again.
+ */
+function carryOverEnrichment(fresh: DeckCard[], previous: DeckCard[]): DeckCard[] {
+  const known = new Map<string, DeckCard>();
+  for (const card of previous) {
+    if (card.enrichmentStatus !== "pending") known.set(card.name.trim().toLowerCase(), card);
+  }
+  if (known.size === 0) return fresh;
+  return fresh.map((card) => {
+    const match = known.get(card.name.trim().toLowerCase());
+    return match ? { ...card, enrichment: match.enrichment, enrichmentStatus: match.enrichmentStatus } : card;
+  });
+}
+
+/**
  * The latest capture of this page, live: subscribes to the content script's
  * capture emitter, which replays the latest result to a late subscriber such
  * as the lazily loaded UI chunk.
@@ -151,6 +176,7 @@ export function useDeck(
     origin = globalThis.location?.origin ?? "https://www.ligamagic.com.br",
     now = Date.now,
     singleton = true,
+    firstEnrichmentTimeoutMs = FIRST_ENRICHMENT_TIMEOUT_MS,
   }: UseDeckOptions = {},
 ) {
   const [cards, setCards] = useState<DeckCard[]>([]);
@@ -198,8 +224,24 @@ export function useDeck(
       setCards(returning.workingCopy);
       return;
     }
-    setCards(fresh);
+    setCards((previous) => carryOverEnrichment(fresh, previous));
   }, [captured, deckId, saveStorage, singleton]);
+
+  // The deck shows once its cards have their Scryfall data (type, color, mana
+  // value), so it never first appears with every card under "Outros" and
+  // then regroups; or once the wait runs out. After that it stays shown: a
+  // card added later is enriched in place.
+  const [ready, setReady] = useState(false);
+  const enrichmentSettled = pageStatus === "ok" && cards.every((c) => c.enrichmentStatus !== "pending");
+  const deckCaptured = pageStatus === "ok" && (cards.length > 0 || (captured?.status === "ok" && captured.cards.length === 0));
+  useEffect(() => {
+    if (!ready && deckCaptured && enrichmentSettled) setReady(true);
+  }, [ready, deckCaptured, enrichmentSettled]);
+  useEffect(() => {
+    if (ready || pageStatus !== "ok") return;
+    const timer = setTimeout(() => setReady(true), firstEnrichmentTimeoutMs);
+    return () => clearTimeout(timer);
+  }, [ready, pageStatus, firstEnrichmentTimeoutMs]);
 
   const isDirty = useMemo(() => isDeckDirty(baseline, cards), [baseline, cards]);
 
@@ -391,6 +433,8 @@ export function useDeck(
     cards,
     nameLanguage,
     pageStatus,
+    /** Whether the deck's first Scryfall lookup is done (or timed out): until then, a loading state. */
+    ready,
     zoneError,
     moveCard,
     setQuantity,

@@ -25,7 +25,7 @@ vi.mock("@dnd-kit/core", async (importOriginal) => {
 const mockUseDeck = vi.fn();
 // The real hook always returns the flagged cards; most tests below leave them out.
 vi.mock("./use-deck", () => ({
-  useDeck: () => ({ flaggedCardIds: new Set<string>(), ...mockUseDeck() }),
+  useDeck: () => ({ flaggedCardIds: new Set<string>(), ready: true, ...mockUseDeck() }),
 }));
 
 const onShowOriginal = vi.fn();
@@ -65,6 +65,28 @@ function card(id: string, name: string, zone: DeckCard["zone"]): DeckCard {
 }
 
 describe("DeckbuilderRoot (task 3.1)", () => {
+  it("shows a loading state, not the deck, until the cards have their Scryfall data", async () => {
+    mockUseDeck.mockReturnValue({
+      cards: [{ ...card("b", "Sol Ring", "mainDeck"), enrichment: undefined, enrichmentStatus: "pending" }],
+      pageStatus: "ok",
+      ready: false,
+      zoneError: undefined,
+      moveCard: vi.fn(),
+      setQuantity: vi.fn(),
+    });
+
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    const { container } = render(<DeckbuilderRoot {...rootProps} />);
+
+    expect(screen.getByRole("status").textContent).toContain("Carregando as cartas…");
+    expect(screen.queryByText("Sol Ring")).toBeNull();
+    expect(screen.queryByText("Outros")).toBeNull();
+    expect(container.querySelector(".lmde-tab__body")).toBeNull();
+    // The footer's totals and legality wait too.
+    expect(screen.queryByText(/de 99/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Ver página original" })).toBeTruthy();
+  });
+
   it("renders the full-width layout with all four zones, budget and legality, against a captured-deck fixture", async () => {
     mockUseDeck.mockReturnValue({
       cards: [

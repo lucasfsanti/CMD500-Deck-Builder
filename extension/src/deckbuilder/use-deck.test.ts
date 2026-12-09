@@ -618,4 +618,83 @@ describe("useDeck save (ligamagic-deck-save)", () => {
     expect(result.current.isDirty).toBe(false);
     expect(storage.data.size).toBe(1);
   });
+
+  describe("first load (ready)", () => {
+    const solRing = { id: "a", name: "Sol Ring", quantity: 1, zone: "mainDeck" as const, pageLowestPrice: 4, pageImageUrl: undefined, pageManaCostSymbols: undefined, pageNamePt: undefined };
+    const enrichment = {
+      name: "Sol Ring",
+      typeLine: "Artifact",
+      colorIdentity: [],
+      cmc: 1,
+      layout: "normal" as const,
+      legalInCommander: true,
+      scryfallId: "sol-ring",
+      imageUrl: undefined,
+      faceManaCosts: undefined,
+    };
+
+    function lookupsResolvingWith(lookupCards: ReturnType<typeof vi.fn>) {
+      vi.spyOn(messagingClient, "backgroundClient", "get").mockReturnValue({
+        lookupCard: vi.fn(),
+        lookupCards,
+        lookupEligiblePrintings: vi.fn(),
+        lookupDuelCategory: vi.fn(),
+      } as never);
+    }
+
+    it("is not ready while the cards wait for Scryfall, and ready once they have their data", async () => {
+      let resolve!: (value: Record<string, unknown>) => void;
+      lookupsResolvingWith(vi.fn(() => new Promise((r) => (resolve = r))));
+      mockCapture = { status: "ok", cards: [solRing] };
+
+      const { result } = renderHook(() => useDeck(captures, undefined));
+      await waitFor(() => expect(result.current.cards).toHaveLength(1));
+      expect(result.current.ready).toBe(false);
+
+      await act(async () => resolve({ "Sol Ring": { status: "ok", card: enrichment } }));
+      await waitFor(() => expect(result.current.ready).toBe(true));
+      expect(result.current.cards[0]?.enrichment?.typeLine).toBe("Artifact");
+    });
+
+    it("is ready when Scryfall can't place a card, too", async () => {
+      lookupsResolvingWith(vi.fn(async () => ({ "Sol Ring": { status: "unavailable" } })));
+      mockCapture = { status: "ok", cards: [solRing] };
+
+      const { result } = renderHook(() => useDeck(captures, undefined));
+      await waitFor(() => expect(result.current.ready).toBe(true));
+    });
+
+    it("shows the deck anyway once the wait runs out", async () => {
+      lookupsResolvingWith(vi.fn(() => new Promise(() => {})));
+      mockCapture = { status: "ok", cards: [solRing] };
+
+      const { result } = renderHook(() => useDeck(captures, undefined, { firstEnrichmentTimeoutMs: 30 }));
+      await waitFor(() => expect(result.current.cards).toHaveLength(1));
+      expect(result.current.ready).toBe(false);
+      await waitFor(() => expect(result.current.ready).toBe(true));
+    });
+
+    it("is ready at once for an empty deck", async () => {
+      mockCapture = { status: "ok", cards: [] };
+
+      const { result } = renderHook(() => useDeck(captures, undefined));
+      await waitFor(() => expect(result.current.ready).toBe(true));
+    });
+
+    it("keeps a card's Scryfall data through a new capture of the page, so it doesn't regroup", async () => {
+      const lookupCards = vi.fn(async () => ({ "Sol Ring": { status: "ok", card: enrichment } }));
+      lookupsResolvingWith(lookupCards);
+      mockCapture = { status: "ok", cards: [solRing] };
+
+      const { result } = renderHook(() => useDeck(captures, undefined));
+      await waitFor(() => expect(result.current.ready).toBe(true));
+
+      mockCapture = { status: "ok", cards: [{ ...solRing, id: "a2" }] };
+      resync();
+
+      expect(result.current.cards[0]).toMatchObject({ id: "a2", enrichmentStatus: "ok" });
+      expect(result.current.cards[0]?.enrichment?.typeLine).toBe("Artifact");
+      expect(lookupCards).toHaveBeenCalledTimes(1);
+    });
+  });
 });
