@@ -1,6 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { DndContext, DragOverlay, pointerWithin, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import { RemeasureOnScroll } from "../ui/components/RemeasureOnScroll";
+import { useDeckSensors } from "../ui/dnd-sensors";
 import type { DeckCard, Zone } from "../lib/deck/types";
 import type { NameLanguage } from "../lib/deck/display-name";
 import type { GroupingAxis, SortAxis } from "../lib/organizer/group-sort";
@@ -105,10 +106,15 @@ export function DeckbuilderRoot({
   // The card whose right-click menu is open, and where it opened.
   const [contextMenu, setContextMenu] = useState<{ card: DeckCard; x: number; y: number } | undefined>();
   const closeContextMenu = useCallback(() => setContextMenu(undefined), []);
-  const openContextMenu = useCallback(
-    (card: DeckCard, x: number, y: number) => setContextMenu({ card, x, y }),
-    [],
-  );
+  // Drag sensors for mouse, touch and keyboard (a finger lifts a card on a
+  // long press, so a swipe scrolls the deck).
+  const sensors = useDeckSensors();
+  // A long press on a phone both lifts the card and, a moment later, fires
+  // the browser's contextmenu: mid-drag, the card's menu stays shut.
+  const draggingRef = useRef(false);
+  const openContextMenu = useCallback((card: DeckCard, x: number, y: number) => {
+    if (!draggingRef.current) setContextMenu({ card, x, y });
+  }, []);
 
   const validation = validateDeck(cards, format);
   const { budget, legality } = validation;
@@ -131,10 +137,12 @@ export function DeckbuilderRoot({
   }
 
   function handleDragStart(event: DragStartEvent) {
+    draggingRef.current = true;
     setDraggedCard(event.active.data.current?.card as DeckCard | undefined);
   }
 
   function handleDragEnd(event: DragEndEvent) {
+    draggingRef.current = false;
     setDraggedCard(undefined);
     const outcome = resolveDragOutcome(
       event,
@@ -255,10 +263,14 @@ export function DeckbuilderRoot({
               // A drop on a card resolves to that card (reorder); a drop on the
               // Comandante group inside Main Deck resolves to Comandante; a
               // drop in a zone's empty space falls back to the zone.
-              collisionDetection={pointerWithin}
+              sensors={sensors}
+          collisionDetection={pointerWithin}
               onDragStart={handleDragStart}
               onDragEnd={handleDragEnd}
-              onDragCancel={() => setDraggedCard(undefined)}
+              onDragCancel={() => {
+                draggingRef.current = false;
+                setDraggedCard(undefined);
+              }}
             >
               <DeckColumns
                 cards={cards}
