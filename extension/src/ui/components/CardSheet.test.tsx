@@ -43,6 +43,20 @@ describe("CardSheet", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fechar" }));
   });
 
+  it("opens as a modal dialog, above the rest of the page, where the browser has one", () => {
+    const showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    });
+    HTMLDialogElement.prototype.showModal = showModal;
+    try {
+      setup();
+      expect(showModal).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("dialog", { name: "Birds of Paradise" }).tagName).toBe("DIALOG");
+    } finally {
+      delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).showModal;
+    }
+  });
+
   it("changes the quantity without closing", () => {
     const { onQuantityChange, onClose } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Aumentar quantidade" }));
@@ -87,11 +101,11 @@ describe("CardSheet", () => {
 
   it("closes on Escape, on the ✕ and on a tap outside, but not on a tap inside", () => {
     const { onClose, container } = setup();
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("button", { name: "Fechar" }), { key: "Escape" });
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     fireEvent.click(container.querySelector(".lmde-sheet-backdrop")!);
     expect(onClose).toHaveBeenCalledTimes(3);
-    fireEvent.click(screen.getByRole("dialog"));
+    fireEvent.click(container.querySelector(".lmde-sheet")!);
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
@@ -116,19 +130,21 @@ describe("CardSheet", () => {
     }
 
     it("closes when pulled far enough", async () => {
-      const { onClose } = setup();
-      const dialog = screen.getByRole("dialog");
+      const { onClose, container } = setup();
+      const dialog = container.querySelector<HTMLElement>(".lmde-sheet")!;
       pull(screen.getByRole("heading"), 100, 300);
       expect(dialog.style.transform).toBe("translateY(100%)");
       await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     });
 
     it("goes back up after a short pull", async () => {
-      const { onClose } = setup();
-      const dialog = screen.getByRole("dialog");
+      const { onClose, container } = setup();
+      const dialog = container.querySelector<HTMLElement>(".lmde-sheet")!;
       fireEvent.touchStart(dialog, { touches: [{ clientX: 100, clientY: 100 }] });
       fireEvent.touchMove(dialog, { touches: [{ clientX: 100, clientY: 140 }] });
       expect(dialog.style.transform).toBe("translateY(40px)");
+      // The finger rests before lifting: not a flick, however fast the pull was.
+      await new Promise((r) => setTimeout(r, 120));
       fireEvent.touchEnd(dialog, { touches: [] });
       expect(dialog.style.transform).toBe("");
       await new Promise((r) => setTimeout(r, 250));
@@ -140,7 +156,7 @@ describe("CardSheet", () => {
       const body = container.querySelector<HTMLElement>(".lmde-sheet__body")!;
       body.scrollTop = 120;
       pull(screen.getByRole("button", { name: "Excluir" }), 100, 300);
-      expect(screen.getByRole("dialog").style.transform).toBe("");
+      expect(container.querySelector<HTMLElement>(".lmde-sheet")!.style.transform).toBe("");
       await new Promise((r) => setTimeout(r, 250));
       expect(onClose).not.toHaveBeenCalled();
 
@@ -151,8 +167,8 @@ describe("CardSheet", () => {
     });
 
     it("leaves a swipe up or sideways alone", () => {
-      setup();
-      const dialog = screen.getByRole("dialog");
+      const { container } = setup();
+      const dialog = container.querySelector<HTMLElement>(".lmde-sheet")!;
       pull(dialog, 300, 100);
       expect(dialog.style.transform).toBe("");
       fireEvent.touchStart(dialog, { touches: [{ clientX: 100, clientY: 100 }] });
