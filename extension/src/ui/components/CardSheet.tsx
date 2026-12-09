@@ -5,6 +5,7 @@ import { resolveCardArt } from "./card-art";
 import { cardActions, type CardAction } from "./card-actions";
 import { ManaCostIcons } from "./ManaCostIcons";
 import { MAX_QUANTITY, MIN_QUANTITY } from "./QuantityField";
+import { useSwipeToClose } from "../use-swipe-to-close";
 
 export interface CardSheetProps {
   card: DeckCard;
@@ -28,8 +29,8 @@ const FOCUSABLE = "button:not(:disabled), [href], input, select, textarea, [tabi
  * its quantity (− and + keep the sheet open) and the same actions as its
  * right-click menu (each closes the sheet).
  *
- * A dialog: Escape, the "✕" or a tap outside closes it; Tab stays inside it;
- * focus goes back where it was.
+ * A dialog: Escape, the "✕", a tap outside or pulling it down closes it;
+ * Tab stays inside it; focus goes back where it was.
  */
 export function CardSheet({
   card,
@@ -42,6 +43,8 @@ export function CardSheet({
   onClose,
 }: CardSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const name = displayName(card, nameLanguage);
@@ -49,6 +52,8 @@ export function CardSheet({
   const actions = cardActions(card, { nameLanguage, onMove, onRemove, onQuantityChange, copyText, openPage });
   const editableQuantity = onQuantityChange !== undefined && !isCommanderZone(card.zone);
   const otherName = nameLanguage === "pt" ? card.name : card.pageNamePt;
+
+  useSwipeToClose({ sheet: sheetRef, scroller: bodyRef, backdrop: backdropRef }, onClose);
 
   // Focus the sheet on open; give it back to whatever had it on close.
   useEffect(() => {
@@ -86,6 +91,7 @@ export function CardSheet({
 
   return (
     <div
+      ref={backdropRef}
       className="lmde-sheet-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -100,6 +106,7 @@ export function CardSheet({
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
       >
+        <div className="lmde-sheet__handle" aria-hidden="true" />
         <div className="lmde-sheet__header">
           <div className="lmde-sheet__heading">
             <h2 id={titleId} className="lmde-sheet__title">
@@ -114,7 +121,7 @@ export function CardSheet({
           </button>
         </div>
 
-        <div className="lmde-sheet__body">
+        <div ref={bodyRef} className="lmde-sheet__body">
           <figure className="lmde-sheet__art">
             {imageUrl ? (
               <img src={imageUrl} alt={name} className="lmde-sheet__img" />

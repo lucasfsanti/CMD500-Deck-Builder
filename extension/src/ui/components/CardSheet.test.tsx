@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { DeckCard } from "../../lib/deck/types";
 import { CardSheet } from "./CardSheet";
 import { ligaMagicCardUrl } from "./card-actions";
@@ -104,5 +104,61 @@ describe("CardSheet", () => {
     expect(document.activeElement).toBe(close);
     fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(remove);
+  });
+
+  describe("pulling it down", () => {
+    function pull(el: Element, from: number, to: number, steps = 4) {
+      fireEvent.touchStart(el, { touches: [{ clientX: 100, clientY: from }] });
+      for (let i = 1; i <= steps; i++) {
+        fireEvent.touchMove(el, { touches: [{ clientX: 100, clientY: from + ((to - from) * i) / steps }] });
+      }
+      fireEvent.touchEnd(el, { touches: [] });
+    }
+
+    it("closes when pulled far enough", async () => {
+      const { onClose } = setup();
+      const dialog = screen.getByRole("dialog");
+      pull(screen.getByRole("heading"), 100, 300);
+      expect(dialog.style.transform).toBe("translateY(100%)");
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    });
+
+    it("goes back up after a short pull", async () => {
+      const { onClose } = setup();
+      const dialog = screen.getByRole("dialog");
+      fireEvent.touchStart(dialog, { touches: [{ clientX: 100, clientY: 100 }] });
+      fireEvent.touchMove(dialog, { touches: [{ clientX: 100, clientY: 140 }] });
+      expect(dialog.style.transform).toBe("translateY(40px)");
+      fireEvent.touchEnd(dialog, { touches: [] });
+      expect(dialog.style.transform).toBe("");
+      await new Promise((r) => setTimeout(r, 250));
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("lets the actions scroll back up before it pulls", async () => {
+      const { onClose, container } = setup();
+      const body = container.querySelector<HTMLElement>(".lmde-sheet__body")!;
+      body.scrollTop = 120;
+      pull(screen.getByRole("button", { name: "Excluir" }), 100, 300);
+      expect(screen.getByRole("dialog").style.transform).toBe("");
+      await new Promise((r) => setTimeout(r, 250));
+      expect(onClose).not.toHaveBeenCalled();
+
+      // At the top, the same pull on the actions closes it.
+      body.scrollTop = 0;
+      pull(screen.getByRole("button", { name: "Excluir" }), 100, 300);
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    });
+
+    it("leaves a swipe up or sideways alone", () => {
+      setup();
+      const dialog = screen.getByRole("dialog");
+      pull(dialog, 300, 100);
+      expect(dialog.style.transform).toBe("");
+      fireEvent.touchStart(dialog, { touches: [{ clientX: 100, clientY: 100 }] });
+      fireEvent.touchMove(dialog, { touches: [{ clientX: 200, clientY: 120 }] });
+      fireEvent.touchMove(dialog, { touches: [{ clientX: 260, clientY: 200 }] });
+      expect(dialog.style.transform).toBe("");
+    });
   });
 });

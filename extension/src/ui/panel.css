@@ -1095,9 +1095,11 @@ input[type="number"] {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(33, 37, 41, 0.45);
+  /* --lmde-sheet-shade fades the shade as the sheet is pulled down (use-swipe-to-close.ts). */
+  background: rgba(33, 37, 41, calc(0.45 * var(--lmde-sheet-shade, 1)));
   overscroll-behavior: contain;
   animation: lmde-fade-in 0.15s ease-out;
+  transition: background-color 0.18s ease-out;
 }
 
 .lmde-sheet {
@@ -1112,13 +1114,31 @@ input[type="number"] {
   font-family: var(--lmde-font-body);
   color: var(--lmde-text);
   animation: lmde-sheet-in 0.2s ease-out;
+  /* Back up, or away, when a pull ends. */
+  transition: transform 0.18s ease-out;
+}
+
+/* While a finger pulls it down, the sheet follows it at once. */
+.lmde-sheet--pulling,
+.lmde-sheet-backdrop:has(.lmde-sheet--pulling) {
+  transition: none;
+}
+
+/* The grab handle: the sheet can be pulled down to close. */
+.lmde-sheet__handle {
+  flex: none;
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 2px;
+  background: var(--lmde-line-strong);
 }
 
 .lmde-sheet__header {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 14px 12px 10px 16px;
+  padding: 6px 12px 10px 16px;
   border-bottom: 1px solid var(--lmde-line);
 }
 
@@ -1326,6 +1346,7 @@ input[type="number"] {
   .lmde-sheet-backdrop,
   .lmde-sheet {
     animation: none;
+    transition: none;
   }
 }
 
