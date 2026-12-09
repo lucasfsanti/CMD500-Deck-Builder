@@ -23,6 +23,8 @@ import { createCardPriceLookup } from "../lib/ligamagic/card-price";
 import { CardRow } from "../ui/components/CardRow";
 import { CardVisualTile } from "../ui/components/CardVisualTile";
 import { CardContextMenu } from "../ui/components/CardContextMenu";
+import { CardSheet } from "../ui/components/CardSheet";
+import { useCompactLayout } from "../ui/use-compact-layout";
 import { extractDeckId } from "../lib/deck/deck-id";
 import type { CaptureSource } from "../lib/capture/capture-emitter";
 import { useDeck } from "./use-deck";
@@ -114,9 +116,28 @@ export function DeckbuilderRoot({
   // A long press on a phone both lifts the card and, a moment later, fires
   // the browser's contextmenu: mid-drag, the card's menu stays shut.
   const draggingRef = useRef(false);
-  const openContextMenu = useCallback((card: DeckCard, x: number, y: number) => {
-    if (!draggingRef.current) setContextMenu({ card, x, y });
+  // Small screens (one column, no side preview): a tap on a card, its "⋮"
+  // or a right-click opens the card's sheet, with its image and actions,
+  // instead of the menu.
+  const compact = useCompactLayout();
+  const [sheetCardId, setSheetCardId] = useState<string | undefined>();
+  const closeSheet = useCallback(() => setSheetCardId(undefined), []);
+  const openContextMenu = useCallback(
+    (card: DeckCard, x: number, y: number) => {
+      if (draggingRef.current) return;
+      if (compact) setSheetCardId(card.id);
+      else setContextMenu({ card, x, y });
+    },
+    [compact],
+  );
+  const openSheet = useCallback((card: DeckCard) => {
+    if (draggingRef.current) return;
+    setSheetCardId(card.id);
   }, []);
+
+  // The sheet follows its card as it changes (quantity, zone) and closes if
+  // the card leaves the deck.
+  const sheetCard = sheetCardId === undefined ? undefined : cards.find((c) => c.id === sheetCardId);
 
   const validation = validateDeck(cards, format);
   const { budget, legality } = validation;
@@ -143,9 +164,14 @@ export function DeckbuilderRoot({
     setDraggedCard(event.active.data.current?.card as DeckCard | undefined);
   }
 
-  function handleDragEnd(event: DragEndEvent) {
+  // dnd-kit swallows the click that follows a drop, so a drag never opens a card's sheet.
+  function endDrag() {
     draggingRef.current = false;
     setDraggedCard(undefined);
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    endDrag();
     const outcome = resolveDragOutcome(
       event,
       cards,
@@ -277,10 +303,7 @@ export function DeckbuilderRoot({
           collisionDetection={pointerWithin}
               onDragStart={handleDragStart}
               onDragEnd={handleDragEnd}
-              onDragCancel={() => {
-                draggingRef.current = false;
-                setDraggedCard(undefined);
-              }}
+              onDragCancel={endDrag}
             >
               <DeckColumns
                 cards={cards}
@@ -300,6 +323,7 @@ export function DeckbuilderRoot({
                 onRemoveCard={removeCard}
                 onPriceChange={setPrice}
                 onCardContextMenu={openContextMenu}
+                onCardTap={compact ? openSheet : undefined}
               />
               <RemeasureOnScroll />
               <DragOverlay dropAnimation={null}>
@@ -322,6 +346,17 @@ export function DeckbuilderRoot({
               </DragOverlay>
             </DndContext>
           </div>
+        )}
+
+        {sheetCard && (
+          <CardSheet
+            card={sheetCard}
+            nameLanguage={nameLanguage}
+            onMove={moveCardToZone}
+            onRemove={removeCard}
+            onQuantityChange={setQuantity}
+            onClose={closeSheet}
+          />
         )}
 
         {contextMenu && (

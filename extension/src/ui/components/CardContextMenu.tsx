@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ZONES, isCommanderZone, type DeckCard, type Zone } from "../../lib/deck/types";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { DeckCard, Zone } from "../../lib/deck/types";
 import { displayName, type NameLanguage } from "../../lib/deck/display-name";
-import { ZONE_LABELS } from "./ZoneSection";
-import { MAX_QUANTITY, MIN_QUANTITY } from "./QuantityField";
+import { cardActions, type CardAction } from "./card-actions";
+
+export { ligaMagicCardUrl, scryfallCardUrl } from "./card-actions";
 
 export interface CardContextMenuProps {
   card: DeckCard;
@@ -19,24 +20,6 @@ export interface CardContextMenuProps {
   /** Opens a page in a new tab; defaults to window.open. */
   openPage?: (url: string) => void;
   onClose: () => void;
-}
-
-/** The card's own page on LigaMagic, as the deck page links it. */
-export function ligaMagicCardUrl(card: Pick<DeckCard, "name">): string {
-  return `https://www.ligamagic.com.br/?view=cards/card&card=${encodeURIComponent(card.name).replace(/%20/g, "+")}`;
-}
-
-/** Scryfall's exact-name search, which lands on the card's page. */
-export function scryfallCardUrl(card: Pick<DeckCard, "name">): string {
-  return `https://scryfall.com/search?q=${encodeURIComponent(`!"${card.name}"`)}`;
-}
-
-function defaultCopyText(text: string) {
-  void navigator.clipboard?.writeText(text);
-}
-
-function defaultOpenPage(url: string) {
-  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 const VIEWPORT_MARGIN = 8;
@@ -69,6 +52,17 @@ export function CardMenuButton({ name, className, onOpen }: { name: string; clas
   );
 }
 
+/** Controls inside a card, which a tap on the card leaves to themselves. */
+const CARD_CONTROLS = "button, input, select, textarea, a, label";
+
+/** Whether a click on a card row or tile landed on the card itself, not on one of its controls. */
+export function isCardTap(event: React.MouseEvent<HTMLElement>): boolean {
+  const target = event.target;
+  if (!(target instanceof Element)) return false;
+  const control = target.closest(CARD_CONTROLS);
+  return control === null || !event.currentTarget.contains(control);
+}
+
 /**
  * Where to open the menu for a contextmenu event. The keyboard (Menu key,
  * Shift+F10) fires it with no pointer position, so it then opens at the
@@ -95,13 +89,12 @@ export function CardContextMenu({
   onMove,
   onRemove,
   onQuantityChange,
-  copyText = defaultCopyText,
-  openPage = defaultOpenPage,
+  copyText,
+  openPage,
   onClose,
 }: CardContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ left: x, top: y });
-  const targets = ZONES.filter((zone) => zone !== card.zone);
 
   // Keep the menu inside the viewport when opened near the right or bottom edge.
   useLayoutEffect(() => {
@@ -160,13 +153,14 @@ export function CardContextMenu({
     }
   }
 
-  function choose(action: () => void) {
-    action();
+  const name = displayName(card, nameLanguage);
+  const actions = cardActions(card, { nameLanguage, onMove, onRemove, onQuantityChange, copyText, openPage });
+  const groups = [actions.quantity, actions.move, actions.links, actions.remove].filter((group) => group.length > 0);
+
+  function choose(action: CardAction) {
+    action.run();
     onClose();
   }
-
-  const name = displayName(card, nameLanguage);
-  const quantityItems = onQuantityChange !== undefined && !isCommanderZone(card.zone);
 
   return (
     <div
@@ -181,30 +175,16 @@ export function CardContextMenu({
       <div className="lmde-context-menu__title" aria-hidden="true">
         {name}
       </div>
-      {quantityItems && (
-        <>
-          <MenuItem onClick={() => choose(() => onQuantityChange!(card.id, card.quantity + 1))} disabled={card.quantity >= MAX_QUANTITY}>
-            Aumentar quantidade
-          </MenuItem>
-          <MenuItem onClick={() => choose(() => onQuantityChange!(card.id, card.quantity - 1))} disabled={card.quantity <= MIN_QUANTITY}>
-            Diminuir quantidade
-          </MenuItem>
-          <Separator />
-        </>
-      )}
-      {targets.map((zone) => (
-        <MenuItem key={zone} onClick={() => choose(() => onMove(card.id, zone))}>
-          Mover para {ZONE_LABELS[zone]}
-        </MenuItem>
+      {groups.map((group, i) => (
+        <Fragment key={i}>
+          {i > 0 && <Separator />}
+          {group.map((action) => (
+            <MenuItem key={action.label} danger={action.danger} disabled={action.disabled} onClick={() => choose(action)}>
+              {action.label}
+            </MenuItem>
+          ))}
+        </Fragment>
       ))}
-      <Separator />
-      <MenuItem onClick={() => choose(() => copyText(name))}>Copiar nome</MenuItem>
-      <MenuItem onClick={() => choose(() => openPage(ligaMagicCardUrl(card)))}>Ver na LigaMagic</MenuItem>
-      <MenuItem onClick={() => choose(() => openPage(scryfallCardUrl(card)))}>Ver no Scryfall</MenuItem>
-      <Separator />
-      <MenuItem danger onClick={() => choose(() => onRemove(card.id))}>
-        Excluir
-      </MenuItem>
     </div>
   );
 }

@@ -109,6 +109,9 @@ flowchart LR
   menu para aumentar ou diminuir a quantidade, mover a carta de zona,
   copiar o nome, abrir a carta no LigaMagic ou no Scryfall, ou excluí-la
   (o Comandante também).
+- 📱 **Janela da carta no celular**: em telas pequenas, onde a
+  pré-visualização ao lado não aparece, um toque na carta abre uma janela
+  com a imagem dela, a quantidade e as mesmas opções do menu.
 - ⚠️ **Aviso ao vivo** quando o deck ultrapassa o tamanho do formato, nos
   formatos com comandante (99 + comandante no Commander, 59 + 1 no Brawl e
   no Oathbreaker, 49 + 1 no Tiny Leaders). Nos outros formatos o rodapé

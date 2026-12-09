@@ -38,6 +38,15 @@
             </intent-filter>
         </activity>
 
+        <!-- A LigaMagic page the deck opened in a new window ("Ver na
+             LigaMagic"), over the deck, which stays as it was. Same
+             configChanges as the deck's screen, so rotating keeps the page. -->
+        <activity
+            android:name=".PageActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Shares the diagnostics report (Diagnostics.kt) with the app the user picks. -->
         <provider
             android:name="androidx.core.content.FileProvider"

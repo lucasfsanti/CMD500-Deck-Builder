@@ -31,6 +31,8 @@ export interface DeckColumnsProps {
   onRemoveCard?: (cardId: string) => void;
   onPriceChange?: (cardId: string, price: number | undefined) => void;
   onCardContextMenu?: CardContextMenuHandler;
+  /** A tap on a card itself (small screens: opens its sheet). */
+  onCardTap?: (card: DeckCard) => void;
 }
 
 /** Whether a card's English or Portuguese name contains the filter text. */
@@ -70,6 +72,7 @@ export function DeckColumns({
   onRemoveCard,
   onPriceChange,
   onCardContextMenu,
+  onCardTap,
 }: DeckColumnsProps) {
   const [hoveredId, setHoveredId] = useState<string | undefined>();
   const byZone = groupCardsByZone(cards);
@@ -98,6 +101,7 @@ export function DeckColumns({
         onRemoveCard={onRemoveCard}
         onPriceChange={onPriceChange}
         onCardContextMenu={onCardContextMenu}
+        onCardTap={onCardTap}
         onCardHover={(card) => setHoveredId(card.id)}
         collapsed={collapsedZones.has(id)}
         onToggleCollapse={() => onToggleCollapse(id)}

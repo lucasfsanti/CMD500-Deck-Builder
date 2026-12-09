@@ -74,6 +74,7 @@ interface CardProps {
   onRemoveCard?: (cardId: string) => void;
   onPriceChange?: (cardId: string, price: number | undefined) => void;
   onCardContextMenu?: CardContextMenuHandler;
+  onCardTap?: (card: DeckCard) => void;
   onCardHover?: (card: DeckCard) => void;
 }
 
@@ -127,6 +128,7 @@ function CardGroup({
               onRemove: p.onRemoveCard,
               onPriceChange: p.onPriceChange,
               onContextMenu: p.onCardContextMenu,
+              onTap: p.onCardTap,
               onHover: p.onCardHover,
             };
             const mark = gap?.cardId === card.id ? `lmde-insert-mark lmde-insert-mark--${gap.after ? "after" : "before"}` : undefined;
@@ -204,6 +206,8 @@ export interface ZoneSectionProps {
   onPriceChange?: (cardId: string, price: number | undefined) => void;
   /** Opens a card's right-click move/remove menu (owned by DeckbuilderRoot). */
   onCardContextMenu?: CardContextMenuHandler;
+  /** A tap on a card itself (small screens: opens its sheet). */
+  onCardTap?: (card: DeckCard) => void;
   /** The pointer entered a card: the side column's preview shows it. */
   onCardHover?: (card: DeckCard) => void;
   /**
@@ -241,6 +245,7 @@ export function ZoneSection({
   onRemoveCard,
   onPriceChange,
   onCardContextMenu,
+  onCardTap,
   onCardHover,
   leadGroups = [],
   collapsed = false,
@@ -280,6 +285,7 @@ export function ZoneSection({
     onRemoveCard,
     onPriceChange,
     onCardContextMenu,
+    onCardTap,
     onCardHover,
   };
   const shownLeadGroups = leadGroups.filter((g) => g.cards.length > 0 || g.showWhenEmpty);

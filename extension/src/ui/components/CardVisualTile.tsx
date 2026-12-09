@@ -8,7 +8,7 @@ import { displayName, type NameLanguage } from "../../lib/deck/display-name";
 import { resolveCardArt } from "./card-art";
 import { PriceCell } from "./PriceCell";
 import { QuantityField } from "./QuantityField";
-import { CardMenuButton, contextMenuPoint, type CardContextMenuHandler } from "./CardContextMenu";
+import { CardMenuButton, contextMenuPoint, isCardTap, type CardContextMenuHandler } from "./CardContextMenu";
 
 interface CardVisualTileContentProps {
   card: DeckCard;
@@ -87,6 +87,11 @@ export interface CardVisualTileProps {
   onPriceChange?: (cardId: string, price: number | undefined) => void;
   /** Right-click (or the keyboard's Menu key): opens the card's move/remove menu. */
   onContextMenu?: CardContextMenuHandler;
+  /**
+   * A tap or click on the card itself, not on its quantity, price or "⋮"
+   * (small screens: opens the card's sheet).
+   */
+  onTap?: (card: DeckCard) => void;
   /** Extra class name(s), e.g. for the DragOverlay clone's "lifted" styling. */
   className?: string;
   /**
@@ -110,6 +115,7 @@ export function CardVisualTile({
   onPriceChange,
   className,
   onContextMenu,
+  onTap,
   dragOverlay,
   onHover,
 }: CardVisualTileProps) {
@@ -146,6 +152,7 @@ export function CardVisualTile({
       onPointerEnter={onHover ? () => onHover(card) : undefined}
       {...listeners}
       {...attributes}
+      onClick={onTap ? (e) => isCardTap(e) && onTap(card) : undefined}
       onContextMenu={
         onContextMenu
           ? (e) => {

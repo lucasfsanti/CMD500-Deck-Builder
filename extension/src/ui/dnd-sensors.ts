@@ -15,6 +15,13 @@ import {
  */
 export const TOUCH_DRAG_CONSTRAINT: PointerActivationConstraint = { delay: 250, tolerance: 8 };
 
+/**
+ * How far the mouse or pen moves before a card lifts. A drag that starts
+ * on press swallows the click that follows, and on small screens a click
+ * on a card opens its sheet.
+ */
+export const MOUSE_DRAG_CONSTRAINT: PointerActivationConstraint = { distance: 4 };
+
 /** Controls inside a card (quantity, price, "⋮") never start a touch drag. */
 const NO_DRAG_SELECTOR = "button, input, select, textarea, a";
 
@@ -54,13 +61,13 @@ export class DeckTouchSensor extends TouchSensor {
 }
 
 /**
- * The deck's drag sensors: the mouse and pen lift a card as soon as it
- * moves (as before); a finger lifts it after a long press, so a swipe on
+ * The deck's drag sensors: the mouse and pen lift a card once it moves a
+ * few pixels (a still click stays a click); a finger lifts it after a long press, so a swipe on
  * the deck scrolls the page; and the keyboard, as dnd-kit's defaults.
  */
 export function useDeckSensors() {
   return useSensors(
-    useSensor(MouseAndPenSensor),
+    useSensor(MouseAndPenSensor, { activationConstraint: MOUSE_DRAG_CONSTRAINT }),
     useSensor(DeckTouchSensor, { activationConstraint: TOUCH_DRAG_CONSTRAINT }),
     useSensor(KeyboardSensor),
   );
