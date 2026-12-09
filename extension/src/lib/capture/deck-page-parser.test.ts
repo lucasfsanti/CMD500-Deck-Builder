@@ -286,3 +286,39 @@ describe("parseDeckPage on a live Commander deck with a partner and a Companion 
     expect(byName(cards, "Plains")?.pageNamePt).toBe("Planície");
   });
 });
+
+describe("parseDeckPage on LigaMagic's phone page", () => {
+  // On a phone (the Android app's WebView), LigaMagic rewrites every card
+  // link to javascript:viewdeck.card(…) with the Portuguese name; the English
+  // name is only in the "Visual" tab, as its image's old-href.
+  const result = parseDeckPage(loadFixture("ligamagic-deck-mobile.html"));
+  if (result.status !== "ok") throw new Error("expected ok");
+  const { cards } = result;
+
+  it("reads each card's English name from the Visual tab, keeping the Portuguese one", () => {
+    expect(cards.map((c) => [c.name, c.pageNamePt])).toEqual([
+      ["Rocco, Cabaretti Caterer", "Rocco, Chef dos Cabaretti"],
+      ["Birds of Paradise", "Aves do Paraíso"],
+      ["Insidious Fungus", "Insidious Fungus"],
+      ["Sol Ring", "Anel Solar"],
+      ["Forest", "Floresta"],
+      ["Mountain", "Montanha"],
+    ]);
+    expect(result.nameLanguage).toBe("pt");
+  });
+
+  it("keeps quantities, zones, prices and art", () => {
+    expect(byName(cards, "Rocco, Cabaretti Caterer")).toMatchObject({ zone: "comandante", quantity: 1, pageLowestPrice: 0.14 });
+    expect(byName(cards, "Forest")).toMatchObject({ zone: "mainDeck", quantity: 12, pageLowestPrice: 0 });
+    expect(byName(cards, "Mountain")?.quantity).toBe(2);
+    expect(byName(cards, "Birds of Paradise")?.pageImageUrl).toMatch(/^https:\/\/repositorio\.sbrauble\.com\//);
+  });
+
+  it("falls back to the Portuguese name when the Visual tab is missing", () => {
+    const doc = loadFixture("ligamagic-deck-mobile.html");
+    doc.querySelector('[id^="dk-val-5-"]')?.remove();
+    const bare = parseDeckPage(doc);
+    if (bare.status !== "ok") throw new Error("expected ok");
+    expect(bare.cards.map((c) => c.name)).toContain("Aves do Paraíso");
+  });
+});

@@ -365,3 +365,48 @@ describe("ScryfallClient.lookupEligiblePrintings", () => {
     expect(printings).toEqual([{ set: "c21", collectorNumber: "263" }]);
   });
 });
+
+describe("ScryfallClient.lookupCards and Scryfall's rate limit", () => {
+  it("runs one lookup at a time, so a second lookup of the same cards finds them cached", async () => {
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === "POST") return collectionResponse([solRing, llanowarElves]);
+      throw new Error("no fuzzy lookup expected");
+    });
+    const client = new ScryfallClient({ fetchImpl, store: new MemoryStore() });
+
+    const [first, second] = await Promise.all([
+      client.lookupCards(["Sol Ring", "Llanowar Elves"]),
+      client.lookupCards(["Sol Ring", "Llanowar Elves"]),
+    ]);
+
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(first.get("Sol Ring")?.status).toBe("ok");
+    expect(second.get("Llanowar Elves")?.status).toBe("ok");
+  });
+
+  it("spaces out the per-card fallback requests", async () => {
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === "POST" ? collectionResponse([]) : new Response("{}", { status: 404 }),
+    );
+    const sleep = vi.fn(async () => {});
+    const client = new ScryfallClient({ fetchImpl, sleep, requestSpacingMs: 100 });
+
+    await client.lookupCards(["Card A", "Card B", "Card C"]);
+
+    expect(fetchImpl).toHaveBeenCalledTimes(4); // the batch, then three fuzzy lookups
+    expect(sleep).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledWith(100);
+  });
+
+  it("stops the per-card fallback at Scryfall's first 429, leaving the rest for later", async () => {
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === "POST" ? collectionResponse([]) : new Response("{}", { status: 429 }),
+    );
+    const client = new ScryfallClient({ fetchImpl, sleep: async () => {} });
+
+    const results = await client.lookupCards(["Card A", "Card B", "Card C"]);
+
+    expect(fetchImpl).toHaveBeenCalledTimes(2); // the batch and one fuzzy lookup
+    expect([...results.values()].map((r) => r.status)).toEqual(["unavailable", "unavailable", "unavailable"]);
+  });
+});

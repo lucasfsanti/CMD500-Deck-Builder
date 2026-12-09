@@ -126,7 +126,13 @@ export interface ScryfallClientOptions {
   fetchImpl?: typeof fetch;
   store?: KeyValueStore;
   enrichmentFreshnessMs?: number;
+  /** The pause between per-card (fuzzy) requests; Scryfall asks for 50–100 ms. */
+  requestSpacingMs?: number;
+  sleep?: (ms: number) => Promise<void>;
 }
+
+/** Scryfall's own guidance: 50–100 ms between requests. */
+const REQUEST_SPACING_MS = 100;
 
 /**
  * Calls Scryfall's public API directly (no project-owned backend, per the
@@ -137,12 +143,18 @@ export interface ScryfallClientOptions {
 export class ScryfallClient {
   private readonly fetchImpl: typeof fetch;
   private readonly cache: TimedCache<EnrichmentResult>;
+  private readonly requestSpacingMs: number;
+  private readonly sleep: (ms: number) => Promise<void>;
+  /** The lookupCards call in progress: the next one waits, then finds its results cached. */
+  private lookupQueue: Promise<unknown> = Promise.resolve();
 
   constructor(options: ScryfallClientOptions = {}) {
     // fetch is a native method that requires `this` to be the global scope;
     // storing the bare reference and calling it as `this.fetchImpl(...)`
     // rebinds `this` to the class instance and throws "Illegal invocation".
     this.fetchImpl = options.fetchImpl ?? fetch.bind(globalThis);
+    this.requestSpacingMs = options.requestSpacingMs ?? REQUEST_SPACING_MS;
+    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.cache = new TimedCache<EnrichmentResult>(
       options.store ?? new MemoryStore(),
       // v2: entries now carry every format's legality (all-ligamagic-formats).
@@ -172,7 +184,17 @@ export class ScryfallClient {
    * a batch didn't resolve. Cuts a full deck (~90 distinct cards) from ~90
    * individual requests to a handful, per card-data-service's spec.
    */
-  async lookupCards(rawNames: string[]): Promise<Map<string, EnrichmentResult>> {
+  lookupCards(rawNames: string[]): Promise<Map<string, EnrichmentResult>> {
+    // One call at a time: a deck page captured again while its cards are
+    // still being looked up (LigaMagic's scripts change the page as it
+    // loads) asks for the same cards, and should find them cached instead of
+    // sending the same requests to Scryfall a second time.
+    const run = this.lookupQueue.then(() => this.lookupCardsNow(rawNames));
+    this.lookupQueue = run.catch(() => undefined);
+    return run;
+  }
+
+  private async lookupCardsNow(rawNames: string[]): Promise<Map<string, EnrichmentResult>> {
     const results = new Map<string, EnrichmentResult>();
     const uncachedRawNames: string[] = [];
 
@@ -221,9 +243,19 @@ export class ScryfallClient {
       }
     }
 
-    // Fuzzy fallback, scoped to only what the batch couldn't resolve.
-    for (const normalized of unresolvedNormalized) {
-      resolvedByNormalized.set(normalized, await this.fetchByFuzzyName(normalized));
+    // Fuzzy fallback, scoped to only what the batch couldn't resolve, one
+    // request at a time and spaced out; once Scryfall says "too many
+    // requests" (429), the rest wait for a later lookup instead.
+    let rateLimited = false;
+    for (const [index, normalized] of unresolvedNormalized.entries()) {
+      if (rateLimited) {
+        resolvedByNormalized.set(normalized, { status: "unavailable" });
+        continue;
+      }
+      if (index > 0 && this.requestSpacingMs > 0) await this.sleep(this.requestSpacingMs);
+      const lookup = await this.fuzzyLookup(normalized);
+      rateLimited = lookup.rateLimited;
+      resolvedByNormalized.set(normalized, lookup.result);
     }
 
     for (const [normalized, result] of resolvedByNormalized) {
@@ -241,16 +273,20 @@ export class ScryfallClient {
   }
 
   private async fetchByFuzzyName(normalized: string): Promise<EnrichmentResult> {
+    return (await this.fuzzyLookup(normalized)).result;
+  }
+
+  private async fuzzyLookup(normalized: string): Promise<{ result: EnrichmentResult; rateLimited: boolean }> {
     try {
       const response = await this.fetchImpl(
         `${SCRYFALL_BASE}/cards/named?fuzzy=${encodeURIComponent(normalized)}`,
       );
-      if (response.status === 404) return { status: "not-found" };
-      if (!response.ok) return { status: "unavailable" };
+      if (response.status === 404) return { result: { status: "not-found" }, rateLimited: false };
+      if (!response.ok) return { result: { status: "unavailable" }, rateLimited: response.status === 429 };
       const card = (await response.json()) as ScryfallCardResponse;
-      return { status: "ok", card: toEnrichment(card) };
+      return { result: { status: "ok", card: toEnrichment(card) }, rateLimited: false };
     } catch {
-      return { status: "unavailable" };
+      return { result: { status: "unavailable" }, rateLimited: false };
     }
   }
 
