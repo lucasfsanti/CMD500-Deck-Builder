@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Installing the app's own updates from GitHub Releases (AppUpdater.kt). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -46,6 +48,11 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- The package installer's answer about an update (AppUpdater.kt). -->
+        <receiver
+            android:name=".UpdateResultReceiver"
+            android:exported="false" />
 
         <!-- Shares the diagnostics report (Diagnostics.kt) with the app the user picks. -->
         <provider

@@ -186,7 +186,7 @@ alterações continuam lá. Para exportar, use
 - **Chrome, Edge, Opera, Opera GX e Brave:** baixe o `…-chromium.zip` e extraia para uma pasta que vai ficar no computador. Abra `chrome://extensions` (`edge://extensions`, `opera://extensions`, `brave://extensions`), ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta.
 - **Firefox (142+):** até a aprovação no Firefox Add-ons, só como extensão temporária, que some ao fechar o navegador. Abra `about:debugging#/runtime/this-firefox`, clique em **Carregar extensão temporária…** e escolha o `…-firefox.zip`.
 
-**Android:** há duas opções. A extensão funciona no Firefox para Android (142+). Também há um app, o **Deckbuilder Enhancer**, que abre o LigaMagic com o deckbuilder já dentro, sem depender de um navegador com extensões; o APK é distribuído pelo GitHub, fora da Play Store. Como instalar, compilar e as limitações (o login com Google não funciona dentro do app) estão em **[`android/README.md`](android/README.md)**.
+**Android:** há duas opções. A extensão funciona no Firefox para Android (142+). Também há um app, o **Deckbuilder Enhancer**, que abre o LigaMagic com o deckbuilder já dentro, sem depender de um navegador com extensões; o APK é distribuído pelo GitHub, fora da Play Store, e o app se atualiza sozinho a cada nova versão. Como instalar, compilar e as limitações (o login com Google não funciona dentro do app) estão em **[`android/README.md`](android/README.md)**.
 
 O passo a passo completo está em **[Como instalar e usar](https://lm-deckenhancer.lucasfsanti.dev/instalar.html)**.
 

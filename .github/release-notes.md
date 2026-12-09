@@ -8,6 +8,7 @@ Para instalar sem a loja, baixe o pacote do seu navegador em **Assets**, logo ab
 | --- | --- |
 | `ligamagic-deckbuilder-enhancer-{{VERSION}}-chromium.zip` | Chrome, Edge, Opera, Opera GX e Brave |
 | `ligamagic-deckbuilder-enhancer-{{VERSION}}-firefox.zip` | Firefox 142 ou mais novo |
+| `ligamagic-deckbuilder-enhancer-v{{VERSION}}.apk` | App Android (anexado alguns minutos depois da release) |
 | `ligamagic-deckbuilder-enhancer-{{VERSION}}-source.zip` | Código-fonte (não é para instalar) |
 
 **Chrome, Edge, Opera, Opera GX e Brave**
@@ -25,6 +26,10 @@ Até a versão do Firefox Add-ons ser aprovada, o Firefox só aceita o pacote co
 
 1. Abra `about:debugging#/runtime/this-firefox`.
 2. Clique em **Carregar extensão temporária…** e escolha o `.zip` do Firefox, sem extrair.
+
+**App Android**
+
+Abra o `.apk` no celular e permita a instalação de apps dessa origem quando o Android pedir. Instalado por este APK, o app se atualiza sozinho: quando sai uma versão nova, ele a baixa e pergunta se pode instalar.
 
 O passo a passo completo, com o uso, está em **[lm-deckenhancer.lucasfsanti.dev/instalar.html](https://lm-deckenhancer.lucasfsanti.dev/instalar.html)**.
 
