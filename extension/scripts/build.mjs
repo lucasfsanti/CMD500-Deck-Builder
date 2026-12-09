@@ -32,8 +32,9 @@ const GECKO_ID = "ligamagic-deckbuilder-enhancer@lucasfsanti";
  * (background.scripts), not service workers; AMO needs a fixed add-on id and
  * the data-collection declaration: "websiteContent", required, since the
  * card names read from the deck page go to Scryfall's API for the extension
- * to work (no personal or browsing data leaves the browser); and
- * use_dynamic_url is a Chromium-only key.
+ * to work (no personal or browsing data leaves the browser); gecko_android,
+ * so AMO offers it on Firefox for Android too (the deckbuilder's phone
+ * layout), from the same version; and use_dynamic_url is a Chromium-only key.
  */
 function firefoxManifest(base) {
   const manifest = structuredClone(base);
@@ -47,6 +48,9 @@ function firefoxManifest(base) {
       id: GECKO_ID,
       strict_min_version: "142.0",
       data_collection_permissions: { required: ["websiteContent"] },
+    },
+    gecko_android: {
+      strict_min_version: "142.0",
     },
   };
   return manifest;

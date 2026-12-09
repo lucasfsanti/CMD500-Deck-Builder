@@ -48,7 +48,7 @@ Isso gera `dist/`, contendo a extensão descompactada para Chrome e Edge (`manif
 O código é o mesmo nos dois builds; muda o manifesto. O do Chromium é `public/manifest.json` como está. O do Firefox é derivado dele por `scripts/build.mjs`:
 
 - o background roda como event page (`background.scripts`), já que o Firefox não usa service workers em extensões;
-- `browser_specific_settings.gecko` traz o id fixo da extensão (`ligamagic-deckbuilder-enhancer@lucasfsanti`), a versão mínima (Firefox 142) e a declaração de coleta de dados (`websiteContent`, obrigatória: os nomes das cartas lidos da página do deck vão para a API do Scryfall; nenhum dado pessoal ou de navegação sai do navegador);
+- `browser_specific_settings.gecko` traz o id fixo da extensão (`ligamagic-deckbuilder-enhancer@lucasfsanti`), a versão mínima (Firefox 142) e a declaração de coleta de dados (`websiteContent`, obrigatória: os nomes das cartas lidos da página do deck vão para a API do Scryfall; nenhum dado pessoal ou de navegação sai do navegador), e `browser_specific_settings.gecko_android` a torna instalável também no Firefox para Android, a partir da mesma versão;
 - sai `use_dynamic_url`, que só existe no Chromium, e entra o ícone de 96 px.
 
 ## 🧩 Carregando a extensão no Chrome

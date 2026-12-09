@@ -117,10 +117,14 @@
   border-bottom: 1px solid var(--lmde-bg-hover);
   font-size: 14px;
   /* Without these, a pointer-down-and-move on the row starts the browser's
-     native text/drag selection instead of dnd-kit's drag gesture. */
+     native text/drag selection instead of dnd-kit's drag gesture. A finger
+     still scrolls the page from on top of a card (touch-action), and lifts
+     it only after a long press (ui/dnd-sensors.ts), without the browser's
+     own long-press callout. */
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 .lmde-card:hover {
@@ -351,9 +355,11 @@ input[type="number"] {
   width: 210px;
   border-radius: 8px;
   cursor: grab;
+  /* See .lmde-card: scrolls under a finger, lifts on a long press. */
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 /* See .lmde-card--dragging's comment — same reasoning, List/Visual parity. */
@@ -1672,9 +1678,21 @@ input[type="number"] {
   align-items: start;
 }
 
+/* Narrow (a phone, a tablet upright, a narrow window): one column, the
+   deck list first and the charts below it. The card preview goes: with no
+   side column beside the list, it would sit a whole deck away from the card
+   it shows. The Visual view shows each card's art instead. */
 @media (max-width: 900px) {
   .lmde-tab__main-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lmde-tab__side {
+    order: 1;
+  }
+
+  .lmde-tab__side .lmde-preview {
+    display: none;
   }
 }
 
@@ -1865,4 +1883,195 @@ input[type="number"] {
   left: 6px;
   bottom: 6px;
   box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* ==========================================================================
+   Touch screens and phones (issue #20).
+   ========================================================================== */
+
+/*
+  No hover on a touch screen: the quantity always shows as a box to tap
+  into, and the card's "⋮" grows to a fingertip's size. Text fields get
+  16px text so iOS doesn't zoom the page when one takes focus.
+*/
+@media (hover: none) {
+  .lmde-qty:not(.lmde-qty--static) {
+    border-color: var(--lmde-line-strong);
+    background: var(--lmde-bg);
+  }
+
+  .lmde-card__menu {
+    width: 32px;
+    height: 32px;
+    margin: -6px -4px -6px 0;
+  }
+
+  .lmde-tile__menu {
+    width: 28px;
+    height: 28px;
+  }
+
+  .lmde-tab input,
+  .lmde-tab select,
+  .lmde-deckbar .lmde-search__input,
+  .lmde-toolbar__filter {
+    font-size: 16px;
+  }
+}
+
+/* Phones. */
+@media (max-width: 640px) {
+  :host,
+  :root {
+    /* The footer wraps to two rows here (see .lmde-footer below). */
+    --lmde-footer-height: 96px;
+    --lmde-control-height: 36px;
+  }
+
+  /* Deck bar: the menu, the deck's name and "Salvar" on top, card search
+     on a row of its own below them, full width. */
+  .lmde-deckbar,
+  .lmde-tab__header {
+    padding: 8px 12px;
+    gap: 8px 10px;
+  }
+
+  .lmde-deckbar__title {
+    max-width: none;
+    flex: 1 1 0;
+  }
+
+  .lmde-deckbar__name {
+    font-size: 16px;
+  }
+
+  .lmde-search {
+    order: 10;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  /* Search results: the zone and "Adicionar" go under the card's name. */
+  .lmde-search__panel {
+    max-height: 55vh;
+  }
+
+  .lmde-search__result {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+  }
+
+  .lmde-search__add {
+    margin-left: auto;
+  }
+
+  .lmde-search__zone,
+  .lmde-search__add-button {
+    padding: 6px 10px;
+  }
+
+  .lmde-tab__body {
+    padding: 8px 8px 12px;
+    gap: 8px;
+  }
+
+  /* Toolbar: the filter takes the whole first row; the view, grouping and
+     sort controls share the next. */
+  .lmde-toolbar {
+    gap: 8px 12px;
+  }
+
+  .lmde-toolbar__filter {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .lmde-toolbar__filter + * {
+    margin-left: 0;
+  }
+
+  .lmde-tab__view-toggle-label {
+    display: none;
+  }
+
+  .lmde-zone__header {
+    padding: 8px 10px 6px;
+  }
+
+  .lmde-zone__dropzone {
+    padding: 0 4px 6px;
+  }
+
+  /* Rows a finger can hit. */
+  .lmde-card {
+    padding: 8px 6px;
+  }
+
+  /* Visual view: two or more tiles a row, each scaled to the width. */
+  .lmde-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+
+  .lmde-tile {
+    width: auto;
+    min-width: 0;
+  }
+
+  .lmde-tile__art {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 210 / 294;
+  }
+
+  .lmde-tile.lmde-insert-mark--before::before {
+    left: -5px;
+  }
+
+  .lmde-tile.lmde-insert-mark--after::before {
+    right: -5px;
+  }
+
+  /* Footer, on two rows: the deck's numbers on top; legality and "Ver
+     página original" (pushed to the right end) below them. */
+  .lmde-footer {
+    height: auto;
+    min-height: var(--lmde-footer-height);
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px 16px;
+    padding: 6px 12px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
+
+
+  .lmde-floating-action {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .lmde-gauge__amount {
+    font-size: 14px;
+  }
+
+  .lmde-gauge__dial {
+    width: 36px;
+    height: 21px;
+  }
+
+  .lmde-legality {
+    font-size: 12px;
+  }
+
+  /* Save error: the actions go under the message. */
+  .lmde-save-error {
+    flex-direction: column;
+    margin: 8px 8px 0;
+  }
+
+  .lmde-save-error__actions {
+    flex-wrap: wrap;
+  }
 }
