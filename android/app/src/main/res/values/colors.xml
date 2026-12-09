@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LigaMagic's orange, as in the extension's icon. -->
+    <color name="brand">#FF5A00</color>
+    <color name="brand_dark">#C74600</color>
+</resources>

@@ -44,6 +44,35 @@ function extractCardNameFromHref(href: string): string | undefined {
   }
 }
 
+/**
+ * On a phone, LigaMagic rewrites each card link to
+ * `javascript:viewdeck.card(…)`, with the Portuguese name and a `link-mobile`
+ * id (live page in the Android app, 2026-12-09); the canonical English link
+ * survives only as the `old-href` of the card's image in the "Visual" tab,
+ * `img#card_<link-mobile>`. Maps each `link-mobile` id to that English name.
+ */
+function phoneLinkEnglishNames(root: ParentNode): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const img of root.querySelectorAll('img[id^="card_"][old-href]')) {
+    const name = extractCardNameFromHref(img.getAttribute("old-href") ?? "");
+    if (name) names.set(img.id.slice("card_".length), name);
+  }
+  return names;
+}
+
+/** The card's canonical English name: its link, or on a phone page its "Visual" tab twin. */
+function extractEnglishName(cardEl: Element, phoneNames: () => Map<string, string>): string | undefined {
+  const fromHref = extractCardNameFromHref(cardEl.getAttribute("href") ?? "");
+  if (fromHref) return fromHref;
+  const ownOldHref = cardEl.getAttribute("old-href");
+  if (ownOldHref) {
+    const fromOldHref = extractCardNameFromHref(ownOldHref);
+    if (fromOldHref) return fromOldHref;
+  }
+  const linkId = cardEl.getAttribute("link-mobile");
+  return linkId ? phoneNames().get(linkId) : undefined;
+}
+
 function extractQuantity(qtyElement: Element | null): number {
   const text = qtyElement?.textContent ?? "";
   const match = text.match(/\d+/);
@@ -94,6 +123,9 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
   if (blocks.length === 0) return { status: "unrecognized-page" };
 
   const cards: CapturedCard[] = [];
+  // Read once, and only for a phone page (a card link without an English name).
+  let phoneNames: Map<string, string> | undefined;
+  const lazyPhoneNames = () => (phoneNames ??= phoneLinkEnglishNames(root));
   // A card whose link text isn't its Portuguese name: the page shows English.
   let showsEnglish = false;
 
@@ -132,8 +164,7 @@ export function parseDeckPage(root: ParentNode): CaptureResult {
       const cardEl = line.querySelector(":scope > .deck-box-left > .deck-card > a");
       if (!cardEl) continue;
 
-      const href = cardEl.getAttribute("href") ?? "";
-      const englishName = extractCardNameFromHref(href);
+      const englishName = extractEnglishName(cardEl, lazyPhoneNames);
       const pageText = cardEl.textContent?.trim();
       const name = englishName ?? pageText;
       if (!name) continue;

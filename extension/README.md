@@ -43,7 +43,7 @@ npm install
 npm run build
 ```
 
-Isso gera `dist/`, contendo a extensão descompactada para Chrome e Edge (`manifest.json`, `background.js`, `content.js`, `ui.js`, ícones). `npm run build:firefox` gera a versão do Firefox em `dist-firefox/`.
+Isso gera `dist/`, contendo a extensão descompactada para Chrome e Edge (`manifest.json`, `background.js`, `content.js`, `ui.js`, ícones). `npm run build:firefox` gera a versão do Firefox em `dist-firefox/`, e `npm run build:android` gera `dist-android/lmde.js`, o script que o app Android injeta nas páginas do LigaMagic (veja [`../android/README.md`](../android/README.md)).
 
 O código é o mesmo nos dois builds; muda o manifesto. O do Chromium é `public/manifest.json` como está. O do Firefox é derivado dele por `scripts/build.mjs`:
 
@@ -194,6 +194,13 @@ node scripts/verify-legality.mjs  # formato lido do deck + resumo de legalidade
 node scripts/verify-bugfixes.mjs  # escopo do orçamento, volume de enriquecimento em lote, legalidade, arte, eixos de agrupamento
 node scripts/verify-card-search.mjs  # busca e adição de carta com respostas simuladas do LigaMagic: preço, orçamento, desafio que bloqueia novas requisições
 node scripts/verify-save.mjs     # "Salvar": editor da fixture num frame escondido, POST interceptado, a aba fica no deck; um salvamento recusado com a mensagem e a linha marcada no deckbuilder; e o "Abrir no editor do LigaMagic" com "Voltar ao LigaMagic Deckbuilder Enhancer"
+```
+
+`scripts/verify-android.mjs` é a verificação do script do app Android (`dist-android/lmde.js`): roda no Chromium do Playwright, sem extensão, injetando o script no início de cada documento como o WebView do app faz, com uma ponte `lmdeNative` simulada que guarda o armazenamento e chama o Scryfall a partir do Node. Detalhes em [`../android/README.md`](../android/README.md#verificação-sem-celular).
+
+```bash
+npm run build:android
+node scripts/verify-android.mjs
 ```
 
 `scripts/verify-firefox.mjs` é a verificação equivalente para o Firefox. Ela usa o Puppeteer (WebDriver BiDi) para abrir o Firefox instalado num perfil temporário, instala `dist-firefox/` como extensão temporária e abre uma página de deck pública no LigaMagic ao vivo. Então confere que o deckbuilder monta, que as cartas são enriquecidas pelo Scryfall e que não há erros da extensão no console. Use `LMDE_FIREFOX` para outro executável do Firefox e `LMDE_HEADLESS=0` para ver a janela.

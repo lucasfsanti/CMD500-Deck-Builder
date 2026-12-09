@@ -183,6 +183,8 @@ alterações continuam lá. Para exportar, use
 - **Chrome, Edge, Opera, Opera GX e Brave:** baixe o `…-chromium.zip` e extraia para uma pasta que vai ficar no computador. Abra `chrome://extensions` (`edge://extensions`, `opera://extensions`, `brave://extensions`), ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta.
 - **Firefox (142+):** até a aprovação no Firefox Add-ons, só como extensão temporária, que some ao fechar o navegador. Abra `about:debugging#/runtime/this-firefox`, clique em **Carregar extensão temporária…** e escolha o `…-firefox.zip`.
 
+**Android:** há duas opções. A extensão funciona no Firefox para Android (142+). Também há um app, o **Deckbuilder Enhancer**, que abre o LigaMagic com o deckbuilder já dentro, sem depender de um navegador com extensões; o APK é distribuído pelo GitHub, fora da Play Store. Como instalar, compilar e as limitações (o login com Google não funciona dentro do app) estão em **[`android/README.md`](android/README.md)**.
+
 O passo a passo completo está em **[Como instalar e usar](https://lm-deckenhancer.lucasfsanti.dev/instalar.html)**.
 
 **Como usar:** com a extensão instalada, basta abrir um deck na LigaMagic. O deckbuilder aparece no lugar do conteúdo da página; "Salvar" grava o deck pela própria LigaMagic.
@@ -191,7 +193,7 @@ Quer ver antes de instalar? A [página da extensão](https://lm-deckenhancer.luc
 
 ### Desenvolvimento
 
-Este repositório tem um único pacote, `extension/`. O passo a passo completo de instalação e desenvolvimento — build, carregar como extensão descompactada no Chrome, no Edge ou no Firefox, empacotar para as lojas, rodar os testes, e os scripts de verificação manual contra o site real — está em **[`extension/README.md`](extension/README.md)**.
+O código do deckbuilder fica todo em `extension/`; `android/` é o app Android, que leva esse mesmo código num único script (veja [`android/README.md`](android/README.md)). O passo a passo completo de instalação e desenvolvimento — build, carregar como extensão descompactada no Chrome, no Edge ou no Firefox, empacotar para as lojas, rodar os testes, e os scripts de verificação manual contra o site real — está em **[`extension/README.md`](extension/README.md)**.
 
 ## 🛠️ Seção técnica
 
@@ -220,6 +222,8 @@ extension/           a extensão em si — código-fonte, testes, scripts de bui
   scripts/            build, imagens das lojas e do site, e scripts de verificação manual via Playwright
   store/              imagens e textos das listagens nas lojas
   demo/               página da demonstração offline
+  src/android/        o que o app Android põe no lugar das APIs de extensão (chrome.storage, mensagens, fetch do Scryfall)
+android/             o app Android: WebView com o LigaMagic e o script da extensão injetado em cada página
 docs/                o site publicado pelo GitHub Pages: página da extensão, demonstração e política de privacidade
 ```
 

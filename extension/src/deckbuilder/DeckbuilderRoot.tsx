@@ -14,6 +14,7 @@ import type { ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
 import { DeckFooter } from "../ui/components/DeckFooter";
+import { DeckSkeleton } from "../ui/components/DeckSkeleton";
 import { DeckMenu } from "../ui/components/DeckMenu";
 import type { DeckFormatInfo, DeckMenuEntry } from "../lib/ligamagic/deck-header";
 import { CardSearch } from "../ui/components/CardSearch";
@@ -76,6 +77,7 @@ export function DeckbuilderRoot({
     cards,
     nameLanguage,
     pageStatus,
+    ready,
     zoneError,
     moveCard,
     setQuantity,
@@ -216,7 +218,15 @@ export function DeckbuilderRoot({
           <SaveErrorPanel error={saveError} onOpenEditor={() => openEditorSave()} onDismiss={dismissSaveError} />
         )}
 
-        {pageStatus === "reading" && <p className="lmde-tab__status">Lendo este deck…</p>}
+        {(pageStatus === "reading" || (pageStatus === "ok" && !ready)) && (
+          // Placeholders in the deck's shape: until the cards have their
+          // Scryfall data, the deck would show every card under "Outros" and
+          // regroup a moment later.
+          <DeckSkeleton
+            cards={pageStatus === "ok" ? cards : []}
+            message={pageStatus === "reading" ? "Lendo este deck…" : "Carregando as cartas…"}
+          />
+        )}
         {pageStatus === "unrecognized-page" && (
           <p className="lmde-tab__status">
             Não foi possível ler esta página. O LigaMagic pode ter mudado o layout.
@@ -228,7 +238,7 @@ export function DeckbuilderRoot({
           </p>
         )}
 
-        {pageStatus === "ok" && (
+        {pageStatus === "ok" && ready && (
           <div className="lmde-tab__body">
             <DeckToolbar
               filterText={filterText}
@@ -331,7 +341,7 @@ export function DeckbuilderRoot({
             original" at its right end, the same bottom-right spot as the
             page's "Deckbuilder Enhancer" button, so the two act as one toggle. */}
         <DeckFooter
-          status={pageStatus === "ok" ? { ...validation, format } : undefined}
+          status={pageStatus === "ok" && ready ? { ...validation, format } : undefined}
           action={
             <button type="button" className="lmde-floating-action" onClick={onShowOriginal}>
               Ver página original

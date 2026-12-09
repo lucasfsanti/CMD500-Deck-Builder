@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:firefox": "node scripts/build.mjs --target=firefox",
+    "build:android": "node scripts/build.mjs --target=android",
     "build:demo": "node scripts/build-demo.mjs",
     "lint:firefox": "node scripts/build.mjs --target=firefox && web-ext lint --source-dir dist-firefox --ignore-files \"**/*.map\"",
     "package": "node scripts/package.mjs",
