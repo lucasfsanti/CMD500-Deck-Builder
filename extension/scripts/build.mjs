@@ -5,7 +5,9 @@ import path from "node:path";
 
 // One build per browser family, each with its own manifest:
 //   node scripts/build.mjs                    -> dist/          (Chrome, Edge)
-//   node scripts/build.mjs --target=firefox   -> dist-firefox/  (Firefox)
+//   node scripts/build.mjs --target=firefox   -> dist-firefox/  (Firefox, for AMO)
+//   node scripts/build.mjs --target=firefox-github -> dist-firefox-github/
+//                                               (Firefox, the signed XPI on GitHub Releases)
 //   node scripts/build.mjs --target=android   -> dist-android/  (the Android app's lmde.js)
 // The Chromium manifest is public/manifest.json as it is; the Firefox one is
 // derived from it by firefoxManifest() below.
@@ -18,6 +20,7 @@ const target = targetArg ? targetArg.slice("--target=".length) : "chromium";
 const TARGETS = {
   chromium: { outdir: path.join(root, "dist"), esbuildTarget: "chrome110" },
   firefox: { outdir: path.join(root, "dist-firefox"), esbuildTarget: "firefox142" },
+  "firefox-github": { outdir: path.join(root, "dist-firefox-github"), esbuildTarget: "firefox142" },
   android: { outdir: path.join(root, "dist-android"), esbuildTarget: "chrome110" },
 };
 if (!TARGETS[target]) {
@@ -30,6 +33,17 @@ const { outdir, esbuildTarget } = TARGETS[target];
 const GECKO_ID = "ligamagic-deckbuilder-enhancer@lucasfsanti";
 
 /**
+ * The XPI on GitHub Releases is another add-on on AMO, unlisted (signed by
+ * Mozilla without going to the store): AMO wants every version number unique
+ * across an add-on's listed and unlisted versions, so the same id couldn't
+ * ship 0.2.0 in both. It updates itself from the manifest's update_url: the
+ * firefox-updates.json the latest release carries (.github/workflows/firefox-xpi.yml).
+ */
+const GECKO_GITHUB_ID = "ligamagic-deckbuilder-enhancer-github@lucasfsanti";
+const GITHUB_UPDATE_URL =
+  "https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest/download/firefox-updates.json";
+
+/**
  * The Firefox manifest: Firefox runs MV3 backgrounds as event pages
  * (background.scripts), not service workers; AMO needs a fixed add-on id and
  * the data-collection declaration: "websiteContent", required, since the
@@ -38,7 +52,7 @@ const GECKO_ID = "ligamagic-deckbuilder-enhancer@lucasfsanti";
  * so AMO offers it on Firefox for Android too (the deckbuilder's phone
  * layout), from the same version; and use_dynamic_url is a Chromium-only key.
  */
-function firefoxManifest(base) {
+function firefoxManifest(base, { github = false } = {}) {
   const manifest = structuredClone(base);
   manifest.background = { scripts: ["background.js"] };
   manifest.icons = { ...manifest.icons, 96: "icons/icon-96.png" };
@@ -47,7 +61,8 @@ function firefoxManifest(base) {
   );
   manifest.browser_specific_settings = {
     gecko: {
-      id: GECKO_ID,
+      id: github ? GECKO_GITHUB_ID : GECKO_ID,
+      ...(github ? { update_url: GITHUB_UPDATE_URL } : {}),
       strict_min_version: "142.0",
       data_collection_permissions: { required: ["websiteContent"] },
     },
@@ -116,10 +131,10 @@ if (watch) {
 }
 
 if (target !== "android") cpSync(path.join(root, "public"), outdir, { recursive: true });
-if (target === "firefox") {
+if (target === "firefox" || target === "firefox-github") {
   const base = JSON.parse(readFileSync(path.join(root, "public/manifest.json"), "utf8"));
   writeFileSync(
     path.join(outdir, "manifest.json"),
-    `${JSON.stringify(firefoxManifest(base), null, 2)}\n`,
+    `${JSON.stringify(firefoxManifest(base, { github: target === "firefox-github" }), null, 2)}\n`,
   );
 }

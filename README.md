@@ -181,10 +181,10 @@ alterações continuam lá. Para exportar, use
 
 **Pela loja (recomendado, atualiza sozinha):** instale pela [Chrome Web Store](https://chromewebstore.google.com/detail/ligamagic-deckbuilder-enh/apoofalmhceohobmgfmkiiliopfdfdkh), que serve o Chrome, o Edge, o Opera, o Opera GX e o Brave. No Edge, se a loja pedir, clique em "Permitir extensões de outras lojas"; no Opera, instale antes o complemento "Install Chrome Extensions", da própria Opera. A versão do Firefox está em revisão no Firefox Add-ons.
 
-**Pelo GitHub, sem a loja:** cada versão é publicada em [Releases](https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest). Instalada assim, a extensão não se atualiza sozinha. Se já tiver a versão da loja, desinstale-a antes.
+**Pelo GitHub, sem a loja:** cada versão é publicada em [Releases](https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest). Se já tiver a versão da loja, desinstale-a antes.
 
-- **Chrome, Edge, Opera, Opera GX e Brave:** baixe o `…-chromium.zip` e extraia para uma pasta que vai ficar no computador. Abra `chrome://extensions` (`edge://extensions`, `opera://extensions`, `brave://extensions`), ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta.
-- **Firefox (142+):** até a aprovação no Firefox Add-ons, só como extensão temporária, que some ao fechar o navegador. Abra `about:debugging#/runtime/this-firefox`, clique em **Carregar extensão temporária…** e escolha o `…-firefox.zip`.
+- **Chrome, Edge, Opera, Opera GX e Brave:** baixe o `…-chromium.zip` e extraia para uma pasta que vai ficar no computador. Abra `chrome://extensions` (`edge://extensions`, `opera://extensions`, `brave://extensions`), ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta. Instalada assim, a extensão não se atualiza sozinha: quando sai uma versão nova, o rodapé do deckbuilder mostra **Nova versão**, com o link para ela.
+- **Firefox (142+):** baixe o `…-firefox.xpi`, assinado pela Mozilla, arraste-o para uma janela do Firefox (ou use **Instalar extensão de um arquivo…**, na engrenagem de `about:addons`) e clique em **Adicionar**. A extensão fica instalada e se atualiza sozinha a cada versão nova, pelas releases do GitHub.
 
 **Android:** há duas opções. A extensão funciona no Firefox para Android (142+). Também há um app, o **Deckbuilder Enhancer**, que abre o LigaMagic com o deckbuilder já dentro, sem depender de um navegador com extensões; o APK é distribuído pelo GitHub, fora da Play Store, e o app se atualiza sozinho a cada nova versão. Como instalar, compilar e as limitações (o login com Google não funciona dentro do app) estão em **[`android/README.md`](android/README.md)**.
 

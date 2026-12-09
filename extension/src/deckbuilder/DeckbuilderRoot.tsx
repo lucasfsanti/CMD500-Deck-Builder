@@ -25,6 +25,8 @@ import { CardVisualTile } from "../ui/components/CardVisualTile";
 import { CardContextMenu } from "../ui/components/CardContextMenu";
 import { CardSheet } from "../ui/components/CardSheet";
 import { useCompactLayout } from "../ui/use-compact-layout";
+import { useAvailableUpdate } from "../ui/use-available-update";
+import { UpdateNotice } from "../ui/components/UpdateNotice";
 import { extractDeckId } from "../lib/deck/deck-id";
 import type { CaptureSource } from "../lib/capture/capture-emitter";
 import { useDeck } from "./use-deck";
@@ -120,6 +122,7 @@ export function DeckbuilderRoot({
   // or a right-click opens the card's sheet, with its image and actions,
   // instead of the menu.
   const compact = useCompactLayout();
+  const { update, dismiss: dismissUpdate } = useAvailableUpdate();
   const [sheetCardId, setSheetCardId] = useState<string | undefined>();
   const closeSheet = useCallback(() => setSheetCardId(undefined), []);
   const openContextMenu = useCallback(
@@ -374,13 +377,17 @@ export function DeckbuilderRoot({
 
         {/* Whether the deck is valid, always in view, with "Ver página
             original" at its right end, the same bottom-right spot as the
-            page's "Deckbuilder Enhancer" button, so the two act as one toggle. */}
+            page's "Deckbuilder Enhancer" button, so the two act as one toggle.
+            Before it, "Nova versão" when an install from GitHub is behind. */}
         <DeckFooter
           status={pageStatus === "ok" && ready ? { ...validation, format } : undefined}
           action={
-            <button type="button" className="lmde-floating-action" onClick={onShowOriginal}>
-              Ver página original
-            </button>
+            <>
+              {update && <UpdateNotice update={update} onDismiss={dismissUpdate} />}
+              <button type="button" className="lmde-floating-action" onClick={onShowOriginal}>
+                Ver página original
+              </button>
+            </>
           }
         />
 

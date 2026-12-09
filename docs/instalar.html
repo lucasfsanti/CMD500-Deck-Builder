@@ -87,10 +87,10 @@
     </ol>
     <p>No <strong>Edge</strong>, se aparecer o aviso no topo da loja, clique antes em <strong>Permitir extensões de outras lojas</strong>. No <strong>Opera</strong> e no <strong>Opera GX</strong>, se a loja pedir, instale antes o complemento <strong>Install Chrome Extensions</strong>, da própria Opera.</p>
     <h3>Firefox</h3>
-    <p>A extensão está em revisão no Firefox Add-ons e vai aparecer em <a href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/">addons.mozilla.org</a> quando for aprovada. Até lá, dá para testar pelo GitHub, como extensão temporária (veja abaixo).</p>
+    <p>A extensão está em revisão no Firefox Add-ons e vai aparecer em <a href="https://addons.mozilla.org/pt-BR/firefox/addon/ligamagic-deckbuilder-enhancer/">addons.mozilla.org</a> quando for aprovada. Até lá, dá para instalar pelo GitHub (veja abaixo).</p>
 
     <h2 id="github">Instalar pelo GitHub, sem a loja</h2>
-    <p>Cada versão também é publicada no <a href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest">GitHub Releases</a>, para quem prefere não usar a loja. Instalada assim, a extensão <strong>não se atualiza sozinha</strong>.</p>
+    <p>Cada versão também é publicada no <a href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest">GitHub Releases</a>, para quem prefere não usar a loja. No Firefox, a versão do GitHub se atualiza sozinha. No Chrome, no Edge, no Opera e no Brave, não: quando sai uma versão nova, o deckbuilder mostra um aviso no rodapé, com o link para baixá-la.</p>
     <p><a class="btn" href="https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest">Baixar a versão mais recente</a></p>
     <div class="note">
       <p>Se você já tem a versão da loja, desinstale-a antes. Com as duas instaladas, as duas tentam abrir o deckbuilder na mesma página.</p>
@@ -111,17 +111,18 @@
       <li>Ative o <strong>Modo do desenvolvedor</strong> (no Chrome, no canto superior direito; no Edge, na barra lateral).</li>
       <li>Clique em <strong>Carregar sem compactação</strong> e escolha a pasta extraída, a que tem o arquivo <code>manifest.json</code>.</li>
     </ol>
-    <p><strong>Para atualizar:</strong> baixe a versão nova, substitua o conteúdo da pasta pelos arquivos novos e clique no botão de recarregar (↻) no cartão da extensão, na mesma página de extensões.</p>
+    <p><strong>Para atualizar:</strong> quando sair uma versão nova, o rodapé do deckbuilder mostra <strong>Nova versão</strong>, com o link para ela. Baixe a versão nova, substitua o conteúdo da pasta pelos arquivos novos e clique no botão de recarregar (↻) no cartão da extensão, na mesma página de extensões.</p>
     <p>O Chrome pode avisar, ao abrir, que há extensões no modo do desenvolvedor. É o aviso padrão para qualquer extensão instalada fora da loja.</p>
 
     <h3>Firefox</h3>
-    <p>Enquanto a versão do Firefox Add-ons não é aprovada, o Firefox só aceita o pacote do GitHub como <strong>extensão temporária</strong>, que é removida quando o navegador fecha. Serve para testar.</p>
+    <p>O Firefox instala o arquivo <code>.xpi</code> do GitHub, assinado pela Mozilla, de vez: a extensão fica instalada e se atualiza sozinha a cada versão nova.</p>
     <ol>
-      <li>Baixe o arquivo que termina em <code>-firefox.zip</code>. Não precisa extrair.</li>
-      <li>Abra <code>about:debugging#/runtime/this-firefox</code>.</li>
-      <li>Clique em <strong>Carregar extensão temporária…</strong> e escolha o <code>.zip</code>.</li>
+      <li>Na página da versão, em <strong>Assets</strong>, baixe o arquivo que termina em <code>-firefox.xpi</code>.</li>
+      <li>Arraste o arquivo baixado para uma janela do Firefox. Ou abra <code>about:addons</code>, clique na engrenagem, em <strong>Instalar extensão de um arquivo…</strong>, e escolha o <code>.xpi</code>.</li>
+      <li>O Firefox pergunta se pode adicionar a extensão: clique em <strong>Adicionar</strong>.</li>
     </ol>
     <p>É preciso o Firefox 142 ou mais novo.</p>
+    <p>As versões mais antigas, sem o <code>.xpi</code>, só podem ser carregadas como <strong>extensão temporária</strong>, que é removida quando o navegador fecha: abra <code>about:debugging#/runtime/this-firefox</code>, clique em <strong>Carregar extensão temporária…</strong> e escolha o <code>-firefox.zip</code>.</p>
 
     <h2 id="usar">Como usar</h2>
     <p><strong>Com a extensão instalada, basta abrir um deck na LigaMagic.</strong> Não há botão para clicar nem configuração.</p>

@@ -3,5 +3,6 @@ dist/
 *.log
 verify-*.png
 dist-firefox/
+dist-firefox-github/
 release/
 dist-android/
