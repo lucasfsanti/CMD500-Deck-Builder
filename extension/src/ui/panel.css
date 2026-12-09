@@ -40,6 +40,9 @@
   --lmde-line: #dee2e6;
   /* Input and secondary-button borders, as on LigaMagic's own forms. */
   --lmde-line-strong: #ced4da;
+  /* First-load placeholders (DeckSkeleton) and the shine that sweeps them. */
+  --lmde-skeleton: #eceef0;
+  --lmde-skeleton-shine: #f8f9fa;
 
   /* LigaMagic orange. --lmde-primary is the exact site color (header bar,
      focus rings, active indicators); --lmde-primary-strong and its hover
@@ -563,7 +566,8 @@ input[type="number"] {
 }
 
 /* Collapsed: just the header, without the rule that separates it from cards. */
-.lmde-zone--collapsed .lmde-zone__header--toggle {
+.lmde-zone--collapsed .lmde-zone__header--toggle,
+.lmde-zone--collapsed > .lmde-zone__header {
   margin-bottom: 0;
   border-bottom-color: transparent;
 }
@@ -1446,15 +1450,165 @@ input[type="number"] {
   font-size: 16px;
 }
 
-/* The deck's first load: until the cards have their Scryfall data. */
-.lmde-tab__loading {
+/* ---------- First load (DeckSkeleton) ---------- */
+
+/*
+  Until the cards have their Scryfall data, placeholders in the deck's own
+  shape stand in for it: the toolbar, the card preview, the charts and the
+  zones, with a soft shine sweeping across them.
+*/
+.lmde-skeleton {
+  display: block;
+  border-radius: 4px;
+  background: linear-gradient(
+    100deg,
+    var(--lmde-skeleton) 40%,
+    var(--lmde-skeleton-shine) 50%,
+    var(--lmde-skeleton) 60%
+  );
+  background-size: 300% 100%;
+  background-attachment: fixed;
+  animation: lmde-shine 1.6s ease-in-out infinite;
+}
+
+@keyframes lmde-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.lmde-skeleton__filter {
+  flex: 0 1 320px;
+  min-width: 200px;
+  height: var(--lmde-control-height);
+  border-radius: var(--lmde-radius);
+}
+
+.lmde-skeleton__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.lmde-skeleton__control {
+  width: 130px;
+  height: var(--lmde-control-height);
+  border-radius: var(--lmde-radius);
+}
+
+.lmde-skeleton__control--square {
+  width: var(--lmde-control-height);
+}
+
+/* The preview keeps the card's own corner radius (.lmde-preview). */
+.lmde-preview.lmde-skeleton {
+  border-radius: 4.75% / 3.5%;
+}
+
+.lmde-skeleton__chart + .lmde-skeleton__chart {
+  margin-top: 12px;
+}
+
+.lmde-skeleton__chart-title {
+  width: 96px;
+  height: 11px;
+  margin: 2px 0 8px;
+}
+
+.lmde-skeleton__chart-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  height: 16px;
+}
+
+.lmde-skeleton__chart-label {
+  height: 8px;
+}
+
+.lmde-skeleton__chart-track {
+  height: 8px;
+}
+
+.lmde-skeleton__count {
+  width: 22px;
+  height: 11px;
+  align-self: center;
+}
+
+.lmde-skeleton__chevron {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.lmde-skeleton__group-title {
+  height: 13px;
+  margin: 2px 0;
+}
+
+/* A card row's shape (.lmde-card): quantity, name, mana cost and price. */
+.lmde-skeleton__row {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 12px;
-  padding: 64px 24px;
+  height: 37px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--lmde-bg-hover);
+  break-inside: avoid-column;
+}
+
+.lmde-skeleton__qty {
+  flex: none;
+  width: 10px;
+  height: 12px;
+}
+
+.lmde-skeleton__name {
+  flex: 0 1 auto;
+  min-width: 40px;
+  max-width: 55%;
+  height: 12px;
+}
+
+.lmde-skeleton__pips {
+  display: flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.lmde-skeleton__pip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.lmde-skeleton__price {
+  flex: none;
+  width: 48px;
+  height: 12px;
+}
+
+/* "Carregando as cartas…", where Main Deck's collapse toggle will be. */
+.lmde-skeleton__status {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
   color: var(--lmde-text-soft);
-  font-size: 16px;
+  white-space: nowrap;
 }
 
 .lmde-spinner {
@@ -1467,6 +1621,12 @@ input[type="number"] {
   animation: lmde-spin 0.8s linear infinite;
 }
 
+.lmde-spinner--small {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
 @keyframes lmde-spin {
   to {
     transform: rotate(360deg);
@@ -1474,12 +1634,17 @@ input[type="number"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lmde-skeleton {
+    animation: none;
+  }
+
   .lmde-spinner {
     animation-duration: 2.4s;
   }
 }
 
-.lmde-tab__body {
+.lmde-tab__body,
+.lmde-tab__skeleton {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2003,7 +2168,8 @@ input[type="number"] {
     padding: 6px 10px;
   }
 
-  .lmde-tab__body {
+  .lmde-tab__body,
+  .lmde-tab__skeleton {
     padding: 8px 8px 12px;
     gap: 8px;
   }
@@ -2014,12 +2180,14 @@ input[type="number"] {
     gap: 8px 12px;
   }
 
-  .lmde-toolbar__filter {
+  .lmde-toolbar__filter,
+  .lmde-skeleton__filter {
     flex: 1 1 100%;
     min-width: 0;
   }
 
-  .lmde-toolbar__filter + * {
+  .lmde-toolbar__filter + *,
+  .lmde-skeleton__controls {
     margin-left: 0;
   }
 

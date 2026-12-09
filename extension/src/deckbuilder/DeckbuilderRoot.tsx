@@ -14,6 +14,7 @@ import type { ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
 import { DeckFooter } from "../ui/components/DeckFooter";
+import { DeckSkeleton } from "../ui/components/DeckSkeleton";
 import { DeckMenu } from "../ui/components/DeckMenu";
 import type { DeckFormatInfo, DeckMenuEntry } from "../lib/ligamagic/deck-header";
 import { CardSearch } from "../ui/components/CardSearch";
@@ -218,12 +219,13 @@ export function DeckbuilderRoot({
         )}
 
         {(pageStatus === "reading" || (pageStatus === "ok" && !ready)) && (
-          // Until the cards have their Scryfall data, the deck would show
-          // every card under "Outros" and regroup a moment later.
-          <div className="lmde-tab__loading" role="status" aria-live="polite">
-            <span className="lmde-spinner" aria-hidden="true" />
-            <span>{pageStatus === "reading" ? "Lendo este deck…" : "Carregando as cartas…"}</span>
-          </div>
+          // Placeholders in the deck's shape: until the cards have their
+          // Scryfall data, the deck would show every card under "Outros" and
+          // regroup a moment later.
+          <DeckSkeleton
+            cards={pageStatus === "ok" ? cards : []}
+            message={pageStatus === "reading" ? "Lendo este deck…" : "Carregando as cartas…"}
+          />
         )}
         {pageStatus === "unrecognized-page" && (
           <p className="lmde-tab__status">
