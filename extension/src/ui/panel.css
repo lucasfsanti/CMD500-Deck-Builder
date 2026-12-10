@@ -2402,7 +2402,8 @@ input[type="number"] {
   color: var(--lmde-text-soft);
 }
 
-.lmde-tab__grouping select {
+.lmde-tab__grouping select,
+.lmde-view-menu__panel select {
   font-family: var(--lmde-font-body);
   font-size: 13px;
   border: 1px solid var(--lmde-line-strong);
@@ -2609,6 +2610,22 @@ input[type="number"] {
 .lmde-filter__clear:disabled {
   color: var(--lmde-text-soft);
   cursor: default;
+}
+
+/* "Exibição" (ViewMenu in DeckToolbar.tsx): phones only, in place of the
+   view, grouping and sort selects in the row. Its panel is as wide as the
+   longest option. */
+.lmde-view-menu {
+  display: none;
+}
+
+.lmde-view-menu__panel {
+  width: max-content;
+  min-width: 200px;
+}
+
+.lmde-view-menu__panel select {
+  width: 100%;
 }
 
 /* Deck bar and toolbar controls share one height, so the two text fields
@@ -2968,30 +2985,18 @@ input[type="number"] {
     margin-left: 0;
   }
 
-  /* "Visualização", "Agrupar por" and "Ordenar por" stay for screen
-     readers only, so the selects take less room. */
-  .lmde-tab__grouping-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+  /* "Visualização", "Agrupar por" and "Ordenar por" go into the
+     "Exibição" menu beside "Filtros", where each keeps its name. */
+  .lmde-toolbar__view {
+    display: none;
+  }
+
+  .lmde-view-menu {
+    display: block;
   }
 
   .lmde-toolbar {
     gap: 8px;
-  }
-
-  /* Beside "Filtros", then wrapping to the next row. */
-  .lmde-toolbar .lmde-tab__grouping {
-    flex: 1 1 0;
-    min-width: 130px;
-  }
-
-  .lmde-toolbar .lmde-tab__grouping select {
-    width: 100%;
-    min-width: 0;
   }
 
   .lmde-zone__header {
