@@ -21,6 +21,10 @@ val extensionVersionCode: Int = extensionVersion
 // Release signing comes from the environment, so no key ever lands in the
 // repository (see android/README.md). Without it, the release build is unsigned.
 val releaseKeystore: String? = System.getenv("ANDROID_KEYSTORE_FILE")
+// The same for the debug key, which CI keeps in a secret too, so every debug
+// APK it builds installs over the last one. Without it, debug builds sign with
+// the machine's own ~/.android/debug.keystore.
+val debugKeystore: String? = System.getenv("ANDROID_DEBUG_KEYSTORE_FILE")
 
 android {
     namespace = "dev.lucasfsanti.lmdeckenhancer"
@@ -37,6 +41,14 @@ android {
     }
 
     signingConfigs {
+        if (debugKeystore != null) {
+            getByName("debug") {
+                storeFile = file(debugKeystore)
+                storePassword = System.getenv("ANDROID_DEBUG_KEYSTORE_PASSWORD")
+                keyAlias = "androiddebugkey"
+                keyPassword = System.getenv("ANDROID_DEBUG_KEYSTORE_PASSWORD")
+            }
+        }
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = file(releaseKeystore)
@@ -48,6 +60,11 @@ android {
     }
 
     buildTypes {
+        // dev.lucasfsanti.lmdeckenhancer.debug: installs beside the release
+        // app, with its own data (and its own LigaMagic login).
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
