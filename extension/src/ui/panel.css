@@ -547,13 +547,18 @@ input[type="number"] {
 }
 
 /*
-  With a mouse, the card under the pointer comes to the front and shows
-  whole. Each card's name bar keeps a clear strip on top of every card
-  (the last card: its whole face), so moving the pointer down the column
-  still goes card by card, though the raised card covers the ones below.
-  The raised card's own strip lets clicks through, to its "⋮".
+  With a mouse or a hovering pen, the card under the pointer comes to the
+  front and shows whole. Each card's name bar keeps a clear strip on top
+  of every card (the last card: its whole face), so moving the pointer
+  down the column still goes card by card, though the raised card covers
+  the ones below. The raised card's own strip lets clicks through, to its
+  "⋮".
+
+  any-hover, not hover: on an Android phone or tablet the touch screen is
+  the primary pointer, so (hover: hover) is false even with a mouse or a
+  pen at hand. Without one, a finger never hovers and none of this applies.
 */
-@media (hover: hover) {
+@media (any-hover: hover) {
   .lmde-stack > .lmde-tile {
     position: relative;
   }
@@ -581,10 +586,23 @@ input[type="number"] {
   .lmde-stack > .lmde-tile:hover::after {
     pointer-events: none;
   }
+
+  /* Each "⋮" above the strips, so a finger on a device that also has a
+     mouse (where the "⋮" always shows) reaches it at once; while a card
+     is raised, only its own shows, not the ones of the cards it covers. */
+  .lmde-stack .lmde-tile__menu {
+    z-index: 4;
+  }
+
+  .lmde-stack:hover > .lmde-tile:not(:hover) .lmde-tile__menu {
+    visibility: hidden;
+  }
 }
 
-/* A card's "⋮" would cover the mana cost on its name bar: with a mouse it
-   shows on the card under the pointer (or focused); a touch screen keeps it. */
+/* A card's "⋮" would cover the mana cost on its name bar: where the mouse
+   is the primary pointer, it shows on the card under the pointer (or
+   focused); a touch screen keeps it, even with a mouse at hand, so the
+   finger still finds it. */
 @media (hover: hover) {
   .lmde-tile--stack .lmde-tile__menu {
     opacity: 0;
