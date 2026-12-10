@@ -57,14 +57,13 @@ export interface DeckToolbarProps {
   onResync(): void;
   /** Card search, at the row's right end (only on a deck the user can edit). */
   search?: ReactNode;
-  /** The deck's value and card total, after card search. */
-  totals?: ReactNode;
 }
 
 /**
- * The deck bar's second row: "Filtros" and the view, grouping and sort
- * controls on the left; card search and the deck's totals on the right.
- * Card names follow the language LigaMagic's own deck menu sets.
+ * The row under the deck bar: "Filtros" and the view, grouping and sort
+ * controls on the left; card search at the right end. Card names follow
+ * the language LigaMagic's own deck menu sets. It scrolls away with the
+ * page; only the deck bar above it stays.
  */
 export function DeckToolbar(p: DeckToolbarProps) {
   return (
@@ -122,12 +121,7 @@ export function DeckToolbar(p: DeckToolbarProps) {
           ↻
         </button>
       )}
-      {(p.search || p.totals) && (
-        <div className="lmde-toolbar__end">
-          {p.search}
-          {p.totals}
-        </div>
-      )}
+      {p.search && <div className="lmde-toolbar__end">{p.search}</div>}
     </div>
   );
 }

@@ -13,7 +13,8 @@ import { SaveErrorPanel } from "../ui/components/SaveErrorPanel";
 import type { ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
-import { DeckFooter } from "../ui/components/DeckFooter";
+import { LegalitySummary } from "../ui/components/LegalitySummary";
+import { ShowOriginalButton } from "../ui/components/ShowOriginalButton";
 import { DeckSkeleton } from "../ui/components/DeckSkeleton";
 import { DeckTotals } from "../ui/components/DeckTotals";
 import { EMPTY_DECK_FILTER, type DeckFilter } from "../lib/organizer/deck-filter";
@@ -202,8 +203,8 @@ export function DeckbuilderRoot({
       <FlaggedCardsContext.Provider value={flaggedCardIds}>
       <div className="lmde-tab">
         {/* The deck bar, in the style of LigaMagic's own deck header: its "☰"
-            menu, the deck's name and saved format and save; below them the
-            filters, view controls, card search and the deck's totals.
+            menu, the deck's name and saved format, the deck's value and
+            legality, and save.
             LigaMagic's site header stays above, untouched
             (ligamagic-native-chrome). Sticky, so it stays in reach while the
             deck list scrolls. */}
@@ -214,6 +215,14 @@ export function DeckbuilderRoot({
             {deckName && <span className="lmde-deckbar__name">{deckName}</span>}
             {deckFormat && <span className="lmde-deckbar__format">{deckFormat.label}</span>}
           </div>
+          {/* The deck's checks, beside "Salvar": its value (against the
+              budget, in a budget format) and its legality. */}
+          {pageStatus === "ok" && ready && (
+            <div className="lmde-deckbar__checks">
+              <DeckTotals budget={validation.budget} value={validation.value} />
+              <LegalitySummary legality={legality} format={format} />
+            </div>
+          )}
           {isDirty && (
             <span className="lmde-tab__unsaved" role="status">
               {saving ? "Salvando no LigaMagic…" : "Alterações não salvas"}
@@ -235,9 +244,37 @@ export function DeckbuilderRoot({
               {saving ? "Salvando…" : "Salvar"}
             </button>
           )}
-          {/* Second row: filters and view controls on the left; card search
-              and the deck's totals at the right end. */}
-          {pageStatus === "ok" && ready && (
+        </header>
+
+        {saveError && !saving && (
+          <SaveErrorPanel error={saveError} onOpenEditor={() => openEditorSave()} onDismiss={dismissSaveError} />
+        )}
+
+        {(pageStatus === "reading" || (pageStatus === "ok" && !ready)) && (
+          // Placeholders in the deck's shape: until the cards have their
+          // Scryfall data, the deck would show every card under "Outros" and
+          // regroup a moment later.
+          <DeckSkeleton
+            cards={pageStatus === "ok" ? cards : []}
+            message={pageStatus === "reading" ? "Lendo este deck…" : "Carregando as cartas…"}
+          />
+        )}
+        {pageStatus === "unrecognized-page" && (
+          <p className="lmde-tab__status">
+            Não foi possível ler esta página. O LigaMagic pode ter mudado o layout.
+          </p>
+        )}
+        {pageStatus === "deck-unavailable" && (
+          <p className="lmde-tab__status">
+            Este deck não existe, foi excluído ou você não tem acesso a ele.
+          </p>
+        )}
+
+        {pageStatus === "ok" && ready && (
+          <div className="lmde-tab__body">
+            {/* Filters and view controls on the left, card search at the
+                right end: a row of its own under the deck bar, scrolling
+                away with the page. */}
             <DeckToolbar
               filter={filter}
               onFilterChange={setFilter}
@@ -273,37 +310,7 @@ export function DeckbuilderRoot({
                   />
                 )
               }
-              totals={<DeckTotals {...validation} />}
             />
-          )}
-        </header>
-
-        {saveError && !saving && (
-          <SaveErrorPanel error={saveError} onOpenEditor={() => openEditorSave()} onDismiss={dismissSaveError} />
-        )}
-
-        {(pageStatus === "reading" || (pageStatus === "ok" && !ready)) && (
-          // Placeholders in the deck's shape: until the cards have their
-          // Scryfall data, the deck would show every card under "Outros" and
-          // regroup a moment later.
-          <DeckSkeleton
-            cards={pageStatus === "ok" ? cards : []}
-            message={pageStatus === "reading" ? "Lendo este deck…" : "Carregando as cartas…"}
-          />
-        )}
-        {pageStatus === "unrecognized-page" && (
-          <p className="lmde-tab__status">
-            Não foi possível ler esta página. O LigaMagic pode ter mudado o layout.
-          </p>
-        )}
-        {pageStatus === "deck-unavailable" && (
-          <p className="lmde-tab__status">
-            Este deck não existe, foi excluído ou você não tem acesso a ele.
-          </p>
-        )}
-
-        {pageStatus === "ok" && ready && (
-          <div className="lmde-tab__body">
             <DndContext
               // pointerWithin prefers the innermost match when the pointer is
               // over both a card's droppable and its enclosing zone's: it sorts
@@ -385,21 +392,14 @@ export function DeckbuilderRoot({
           />
         )}
 
-        {/* Whether the deck is valid, always in view, with "Ver página
-            original" at its right end, the same bottom-right spot as the
-            page's "Deckbuilder Enhancer" button, so the two act as one toggle.
-            Before it, "Nova versão" when an install from GitHub is behind. */}
-        <DeckFooter
-          status={pageStatus === "ok" && ready ? { legality, format } : undefined}
-          action={
-            <>
-              {update && <UpdateNotice update={update} onDismiss={dismissUpdate} />}
-              <button type="button" className="lmde-floating-action" onClick={onShowOriginal}>
-                Ver página original
-              </button>
-            </>
-          }
-        />
+        {/* "Ver página original" in the viewport's bottom-right corner, the
+            same spot as the page's "Deckbuilder Enhancer" button, so the two
+            act as one toggle. Before it, "Nova versão" when an install from
+            GitHub is behind. */}
+        <div className="lmde-corner">
+          {update && <UpdateNotice update={update} onDismiss={dismissUpdate} />}
+          <ShowOriginalButton onClick={onShowOriginal} />
+        </div>
 
       </div>
       </FlaggedCardsContext.Provider>

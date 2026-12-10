@@ -6,7 +6,7 @@ export interface UpdateNoticeProps {
 }
 
 /**
- * "Nova versão 0.2.0" in the footer, for an install that doesn't update
+ * "Nova versão 0.2.0" beside "Ver página original", for an install that doesn't update
  * itself: a link to the release, whose page has the new packages and how to
  * update, and a ✕ that stops showing it until the next version.
  */
