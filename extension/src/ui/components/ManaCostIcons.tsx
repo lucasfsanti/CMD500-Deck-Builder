@@ -1,6 +1,12 @@
-import { Fragment } from "react";
+import { createContext, Fragment, useContext } from "react";
 
 const LIGAMAGIC_SYMBOL_BASE = "https://www.ligamagic.com.br/arquivos/img/mtg/symb";
+
+/**
+ * Where the mana-symbol icons are loaded from: LigaMagic's asset host, or
+ * the demo's local copies (the demo runs offline).
+ */
+export const ManaSymbolBaseContext = createContext(LIGAMAGIC_SYMBOL_BASE);
 
 export interface ManaCostIconsProps {
   /** Ordered mana-symbol codes (e.g. ["2", "G", "U", "R"]) — DeckCard's `pageManaCostSymbols`. Ignored when `symbolGroups` is provided. */
@@ -24,6 +30,7 @@ export interface ManaCostIconsProps {
  * icons separated by a `//` divider instead of one flat run of icons.
  */
 export function ManaCostIcons({ symbols, symbolGroups }: ManaCostIconsProps) {
+  const symbolBase = useContext(ManaSymbolBaseContext);
   const groups = symbolGroups ?? (symbols ? [symbols] : []);
   if (groups.length === 0) return null;
 
@@ -36,7 +43,7 @@ export function ManaCostIcons({ symbols, symbolGroups }: ManaCostIconsProps) {
             <img
               key={`${symbol}-${symbolIndex}`}
               className="lmde-mana-cost__icon"
-              src={`${LIGAMAGIC_SYMBOL_BASE}/${encodeURIComponent(symbol)}.svg`}
+              src={`${symbolBase}/${encodeURIComponent(symbol)}.svg`}
               alt={symbol}
             />
           ))}

@@ -31,3 +31,8 @@ await esbuild.build({
 });
 
 cpSync(path.join(extensionRoot, "demo/index.html"), path.join(outdir, "index.html"));
+// The demo runs offline: its card images and mana symbols (written by
+// scripts/generate-demo-assets.mjs) go along with it.
+for (const folder of ["cards", "symbols"]) {
+  cpSync(path.join(extensionRoot, "demo", folder), path.join(outdir, folder), { recursive: true });
+}

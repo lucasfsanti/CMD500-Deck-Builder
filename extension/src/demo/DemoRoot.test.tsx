@@ -4,6 +4,22 @@ import { DemoRoot } from "./DemoRoot";
 import { searchDemoCards } from "./demo-search";
 import { DEMO_SAVE_MS } from "./use-demo-deck";
 import { SEARCH_PAUSE_MS } from "../deckbuilder/use-card-search";
+import { buildMockDeck } from "./mock-deck";
+import { demoCardImagePath } from "./demo-assets";
+
+describe("the demo's offline assets", () => {
+  it("names a card's image after the card", () => {
+    expect(demoCardImagePath("Yeva, Nature's Herald")).toBe("cards/yeva-nature-s-herald.jpg");
+    expect(demoCardImagePath("Thranduil, Sindarin Liege // Silvan Rally")).toBe("cards/thranduil-sindarin-liege-silvan-rally.jpg");
+  });
+
+  it("shows the sample deck's images from the demo's own copies", () => {
+    for (const card of buildMockDeck()) {
+      expect(card.pageImageUrl).toBe(demoCardImagePath(card.name));
+      expect(card.enrichment?.imageUrl ?? demoCardImagePath(card.name)).toBe(demoCardImagePath(card.name));
+    }
+  });
+});
 
 describe("searchDemoCards", () => {
   beforeEach(() => vi.useFakeTimers());
