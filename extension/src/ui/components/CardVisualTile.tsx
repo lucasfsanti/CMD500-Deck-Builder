@@ -10,8 +10,18 @@ import { PriceCell } from "./PriceCell";
 import { QuantityField } from "./QuantityField";
 import { CardMenuButton, contextMenuPoint, isCardTap, type CardContextMenuHandler } from "./CardContextMenu";
 
+/**
+ * "full": the Visual view's tile, artwork with quantity and price below it.
+ * "stack": a card in a Stacks column, artwork only; the cards above it cover
+ * all but its name bar. "compact": a smaller tile, artwork only. Both show
+ * the quantity as a badge on the artwork when there is more than one copy;
+ * quantity, price and moving are in the card's menu.
+ */
+export type TileVariant = "full" | "stack" | "compact";
+
 interface CardVisualTileContentProps {
   card: DeckCard;
+  variant: TileVariant;
   illegal?: boolean;
   overBudget?: boolean;
   nameLanguage?: NameLanguage;
@@ -24,6 +34,7 @@ interface CardVisualTileContentProps {
 
 function CardVisualTileContent({
   card,
+  variant,
   illegal,
   overBudget,
   nameLanguage = "en",
@@ -49,6 +60,11 @@ function CardVisualTileContent({
             {name}
           </div>
         )}
+        {variant !== "full" && card.quantity > 1 && (
+          <span className="lmde-tile__qty-badge" aria-label={`${card.quantity} cópias`}>
+            {card.quantity}x
+          </span>
+        )}
         {illegal && (
           <span className="lmde-card__badge lmde-card__badge--illegal" title="Ilegal neste formato" />
         )}
@@ -59,19 +75,21 @@ function CardVisualTileContent({
         )}
         {onOpenMenu && <CardMenuButton name={name} className="lmde-tile__menu" onOpen={onOpenMenu} />}
       </div>
-      <div className="lmde-tile__footer">
-        <QuantityField card={card} name={name} onQuantityChange={isCommanderZone(card.zone) ? undefined : onQuantityChange} />
-        {!basicLand && (
-          <PriceCell
-            card={card}
-            name={name}
-            overBudget={overBudget}
-            className="lmde-tile__price"
-            as="div"
-            onPriceChange={onPriceChange}
-          />
-        )}
-      </div>
+      {variant === "full" && (
+        <div className="lmde-tile__footer">
+          <QuantityField card={card} name={name} onQuantityChange={isCommanderZone(card.zone) ? undefined : onQuantityChange} />
+          {!basicLand && (
+            <PriceCell
+              card={card}
+              name={name}
+              overBudget={overBudget}
+              className="lmde-tile__price"
+              as="div"
+              onPriceChange={onPriceChange}
+            />
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -92,6 +110,8 @@ export interface CardVisualTileProps {
    * (small screens: opens the card's sheet).
    */
   onTap?: (card: DeckCard) => void;
+  /** Which view the tile is drawn for; the Visual view's full tile by default. */
+  variant?: TileVariant;
   /** Extra class name(s), e.g. for the DragOverlay clone's "lifted" styling. */
   className?: string;
   /**
@@ -107,6 +127,7 @@ export interface CardVisualTileProps {
 /** Visual-view counterpart to CardRow: an artwork tile instead of a name-only row. */
 export function CardVisualTile({
   card,
+  variant = "full",
   illegal,
   overBudget,
   nameLanguage = "en",
@@ -119,11 +140,13 @@ export function CardVisualTile({
   dragOverlay,
   onHover,
 }: CardVisualTileProps) {
+  const variantClass = `${variant !== "full" ? ` lmde-tile--${variant}` : ""}${illegal && variant !== "full" ? " lmde-tile--illegal" : ""}`;
   if (dragOverlay) {
     return (
-      <div className={`lmde-tile${className ? ` ${className}` : ""}`}>
+      <div className={`lmde-tile${variantClass}${className ? ` ${className}` : ""}`}>
         <CardVisualTileContent
           card={card}
+          variant={variant}
           illegal={illegal}
           overBudget={overBudget}
           nameLanguage={nameLanguage}
@@ -147,7 +170,7 @@ export function CardVisualTile({
   return (
     <div
       ref={setNodeRef}
-      className={`lmde-tile${isDragging ? " lmde-tile--dragging" : ""}${className ? ` ${className}` : ""}`}
+      className={`lmde-tile${variantClass}${isDragging ? " lmde-tile--dragging" : ""}${className ? ` ${className}` : ""}`}
       style={sortableStyle}
       onPointerEnter={onHover ? () => onHover(card) : undefined}
       {...listeners}
@@ -165,6 +188,7 @@ export function CardVisualTile({
     >
       <CardVisualTileContent
         card={card}
+        variant={variant}
         illegal={illegal}
         overBudget={overBudget}
         nameLanguage={nameLanguage}

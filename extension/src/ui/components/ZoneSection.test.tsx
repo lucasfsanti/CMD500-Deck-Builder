@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { DndContext } from "@dnd-kit/core";
 import type { SortableContextProps } from "@dnd-kit/sortable";
-import { ZoneSection } from "./ZoneSection";
+import { ZoneSection, type ViewMode } from "./ZoneSection";
 import type { DeckCard } from "../../lib/deck/types";
 
 const { sortableContextSpy } = vi.hoisted(() => ({ sortableContextSpy: vi.fn() }));
@@ -42,7 +42,7 @@ function card(): DeckCard {
   };
 }
 
-function renderZone(viewMode?: "list" | "visual", onQuantityChange = vi.fn()) {
+function renderZone(viewMode?: ViewMode, onQuantityChange = vi.fn()) {
   return {
     onQuantityChange,
     ...render(
@@ -101,6 +101,38 @@ describe("ZoneSection view-mode switching (task 4.4)", () => {
     fireEvent.change(input, { target: { value: "3" } });
     fireEvent.blur(input);
     expect(onQuantityChange).toHaveBeenCalledWith("a", 3);
+  });
+
+  it("draws Stacks view as a column of artwork-only cards with a quantity badge", () => {
+    const two = { ...card(), quantity: 2 };
+    const { container } = render(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[two, { ...card(), id: "b", name: "Mana Vault" }]} viewMode="stacks" />
+      </DndContext>,
+    );
+    expect(container.querySelector(".lmde-zone__dropzone--stacks")).not.toBeNull();
+    const stack = container.querySelector(".lmde-stack");
+    expect(stack?.querySelectorAll(".lmde-tile--stack")).toHaveLength(2);
+    // No quantity field or price: those are in the card's menu.
+    expect(container.querySelector(".lmde-tile__footer")).toBeNull();
+    expect(screen.getByLabelText("2 cópias").textContent).toBe("2x");
+    // A single copy gets no badge.
+    expect(container.querySelectorAll(".lmde-tile__qty-badge")).toHaveLength(1);
+  });
+
+  it("draws the compact grid with small artwork-only tiles", () => {
+    const { container } = renderZone("compact");
+    expect(container.querySelector(".lmde-tile-grid--compact .lmde-tile--compact")).not.toBeNull();
+    expect(container.querySelector(".lmde-tile__footer")).toBeNull();
+  });
+
+  it("frames an illegal card in red in Stacks and compact views", () => {
+    const { container } = render(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[card()]} viewMode="compact" illegalCardIds={new Set(["a"])} />
+      </DndContext>,
+    );
+    expect(container.querySelector(".lmde-tile--illegal")).not.toBeNull();
   });
 
   it("still marks the drop target for drag-and-drop in Visual mode", () => {

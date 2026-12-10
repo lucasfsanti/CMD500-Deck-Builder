@@ -170,6 +170,16 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const visualButton = screen.getByRole("button", { name: "Ver em modo visual" });
     expect(listButton.getAttribute("aria-pressed")).toBe("true");
     expect(visualButton.getAttribute("aria-pressed")).toBe("false");
+    const stacksButton = screen.getByRole("button", { name: "Ver em pilhas" });
+    const compactButton = screen.getByRole("button", { name: "Ver em grade compacta" });
+    expect(stacksButton.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(stacksButton);
+    expect(stacksButton.getAttribute("aria-pressed")).toBe("true");
+    expect(listButton.getAttribute("aria-pressed")).toBe("false");
+    expect(document.querySelector(".lmde-zone__dropzone--stacks")).not.toBeNull();
+    fireEvent.click(compactButton);
+    expect(compactButton.getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector(".lmde-tile-grid--compact")).not.toBeNull();
     // No leftover "Lista"/"Visual" visible text now that these are icons.
     expect(screen.queryByText("Lista")).toBeNull();
     expect(screen.queryByText("Visual")).toBeNull();

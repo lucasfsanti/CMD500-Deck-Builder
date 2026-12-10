@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { DndContext, DragOverlay, pointerWithin, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
+import { DndContext, DragOverlay, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
+import { innermostUnderPointer } from "../lib/organizer/collision";
 import { RemeasureOnScroll } from "../ui/components/RemeasureOnScroll";
 import { useDeckSensors } from "../ui/dnd-sensors";
 import type { DeckCard, Zone } from "../lib/deck/types";
@@ -10,7 +11,7 @@ import { validateDeck } from "../lib/format/deck-validation";
 import { unknownFormat } from "../lib/format/formats";
 import { FlaggedCardsContext, SingletonFormatContext } from "../ui/format-context";
 import { SaveErrorPanel } from "../ui/components/SaveErrorPanel";
-import type { ViewMode } from "../ui/components/ZoneSection";
+import { isHorizontalView, tileVariantFor, type ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
 import { LegalitySummary } from "../ui/components/LegalitySummary";
@@ -184,7 +185,7 @@ export function DeckbuilderRoot({
       groupingAxis,
       sortAxis,
       nameLanguage,
-      isInsertAfter(event.active.rect?.current?.translated, event.over?.rect, viewMode === "visual"),
+      isInsertAfter(event.active.rect?.current?.translated, event.over?.rect, isHorizontalView(viewMode)),
     );
     if (outcome.kind === "move") {
       // A drop into a collapsed zone still moves the card there and
@@ -312,15 +313,13 @@ export function DeckbuilderRoot({
               }
             />
             <DndContext
-              // pointerWithin prefers the innermost match when the pointer is
-              // over both a card's droppable and its enclosing zone's: it sorts
-              // collisions by average distance from the pointer to each rect's
-              // corners, and a small nested rect's corners are always closer.
-              // A drop on a card resolves to that card (reorder); a drop on the
-              // Comandante group inside Main Deck resolves to Comandante; a
-              // drop in a zone's empty space falls back to the zone.
+              // innermostUnderPointer picks the smallest droppable under the
+              // pointer: a drop on a card resolves to that card (reorder); a
+              // drop on the Comandante group inside Main Deck resolves to
+              // Comandante; a drop in a zone's empty space falls back to the
+              // zone. Between stacked cards (Stacks view), the one on top.
               sensors={sensors}
-          collisionDetection={pointerWithin}
+              collisionDetection={innermostUnderPointer}
               onDragStart={handleDragStart}
               onDragEnd={handleDragEnd}
               onDragCancel={endDrag}
@@ -348,10 +347,11 @@ export function DeckbuilderRoot({
               <RemeasureOnScroll />
               <DragOverlay dropAnimation={null}>
                 {draggedCard &&
-                  (viewMode === "visual" ? (
+                  (viewMode !== "list" ? (
                     <CardVisualTile
                       card={draggedCard}
                       nameLanguage={nameLanguage}
+                      variant={tileVariantFor(viewMode)}
                       dragOverlay
                       className="lmde-drag-overlay"
                     />

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { DndContext, DragOverlay, pointerWithin, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
+import { DndContext, DragOverlay, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
+import { innermostUnderPointer } from "../lib/organizer/collision";
 import { RemeasureOnScroll } from "../ui/components/RemeasureOnScroll";
 import { useDeckSensors } from "../ui/dnd-sensors";
 import type { DeckCard, Zone } from "../lib/deck/types";
@@ -7,7 +8,7 @@ import type { NameLanguage } from "../lib/deck/display-name";
 import type { GroupingAxis, SortAxis } from "../lib/organizer/group-sort";
 import { isInsertAfter, resolveDragOutcome } from "../lib/organizer/resolve-drop";
 import { validateDeck } from "../lib/format/deck-validation";
-import type { ViewMode } from "../ui/components/ZoneSection";
+import { isHorizontalView, tileVariantFor, type ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
 import { LegalitySummary } from "../ui/components/LegalitySummary";
@@ -84,7 +85,7 @@ export function DemoRoot() {
       groupingAxis,
       sortAxis,
       nameLanguage,
-      isInsertAfter(event.active.rect?.current?.translated, event.over?.rect, viewMode === "visual"),
+      isInsertAfter(event.active.rect?.current?.translated, event.over?.rect, isHorizontalView(viewMode)),
     );
     if (outcome.kind === "move") {
       moveCardToZone(outcome.cardId, outcome.toZone);
@@ -139,7 +140,7 @@ export function DemoRoot() {
           />
         <DndContext
           sensors={sensors}
-          collisionDetection={pointerWithin}
+          collisionDetection={innermostUnderPointer}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
           onDragCancel={() => {
@@ -169,8 +170,14 @@ export function DemoRoot() {
           <RemeasureOnScroll />
             <DragOverlay dropAnimation={null}>
             {draggedCard &&
-              (viewMode === "visual" ? (
-                <CardVisualTile card={draggedCard} nameLanguage={nameLanguage} dragOverlay className="lmde-drag-overlay" />
+              (viewMode !== "list" ? (
+                <CardVisualTile
+                  card={draggedCard}
+                  nameLanguage={nameLanguage}
+                  variant={tileVariantFor(viewMode)}
+                  dragOverlay
+                  className="lmde-drag-overlay"
+                />
               ) : (
                 <CardRow card={draggedCard} nameLanguage={nameLanguage} dragOverlay className="lmde-drag-overlay" />
               ))}
