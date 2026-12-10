@@ -1,14 +1,17 @@
 // Saves from the deck page through LigaMagic's own editor, loaded in a
-// hidden same-origin frame. The
-// deck page fills and submits the frame's form; LigaMagic's validation and
+// hidden same-origin frame as the deck loads (preloadHiddenEditor), so a
+// save only fills and submits the frame's form; LigaMagic's validation and
 // request run as on its editor page. The tab never leaves the deck page.
 // Nothing is retried: every outcome other than "saved" goes back to the user.
 
 import { fillForm, keepEditorCommanderOrder, readEditorErrors, showsRejection, submitForm, type EditorErrors } from "./editor-form";
 import type { SaveLineCardIds, SaveLists } from "./save-handoff";
 
-/** How long the hidden editor may take to show LigaMagic's form. */
-export const HIDDEN_FORM_TIMEOUT_MS = 15000;
+/**
+ * How long the hidden editor may take to finish loading. Past it, a form
+ * already there is filled and sent anyway; with no form, nothing is sent.
+ */
+export const HIDDEN_FORM_TIMEOUT_MS = 30000;
 /** How long LigaMagic may take to answer the submitted form. */
 export const HIDDEN_ANSWER_TIMEOUT_MS = 30000;
 
@@ -116,12 +119,17 @@ export function saveInHiddenEditor({
       resolve(outcome);
     };
 
-    // Step 1: LigaMagic's form, within the time limit.
-    const tryForm = () => {
+    // Step 1: LigaMagic's form, once its page has finished loading. The form
+    // shows before the scripts that check and send it (its onsubmit calls
+    // LigaMagic's `mydecks`): sent earlier, as on a slow phone, it went out
+    // unchecked and LigaMagic answered with the editor again, unsaved.
+    // `force`: the time is up, so a form already there goes anyway.
+    const tryForm = (force = false) => {
       if (submitted || settled) return;
       const doc = frame.document;
       const form = doc?.querySelector<HTMLFormElement>("form#formNewDeck");
       if (!doc || !form) return;
+      if (!force && doc.readyState !== "complete") return;
       submitted = true;
       clearInterval(poll);
       // Step 2: LigaMagic's fields and button.
@@ -141,8 +149,22 @@ export function saveInHiddenEditor({
       timers.push(setTimeout(() => finish({ kind: "unavailable", reason: "no-answer" }), answerTimeoutMs));
     };
 
+    // A preloaded frame that already ended on another page (a verification
+    // challenge, a login) won't show the form.
+    const startView = viewOf(frame.href);
+    if (startView !== undefined && startView !== "dks/editar" && frame.document?.readyState === "complete") {
+      frame.remove();
+      resolve({ kind: "unavailable", reason: "unexpected-page" });
+      return;
+    }
+
     const poll = setInterval(tryForm, pollMs);
-    timers.push(setTimeout(() => !submitted && finish({ kind: "unavailable", reason: "no-editor" }), formTimeoutMs));
+    timers.push(
+      setTimeout(() => {
+        tryForm(true);
+        if (!submitted) finish({ kind: "unavailable", reason: "no-editor" });
+      }, formTimeoutMs),
+    );
 
     // Step 4: where the submitted form leads.
     const offLoad = frame.onLoad(() => {
@@ -163,4 +185,63 @@ export function saveInHiddenEditor({
 
     tryForm();
   });
+}
+
+/** How long a preloaded editor is used for; an older one is loaded again, in case its form went stale. */
+export const PRELOADED_EDITOR_MAX_AGE_MS = 15 * 60 * 1000;
+
+/** LigaMagic's editor, loaded ahead in a hidden frame and ready to save. */
+export interface PreloadedEditor {
+  /**
+   * Fills and sends the editor's form. A frame is used once: after a save
+   * that didn't go through, a fresh editor loads for the next try.
+   */
+  save(input: { lists: SaveLists; lineCardIds?: SaveLineCardIds }): Promise<HiddenSaveOutcome>;
+  /** Removes the hidden frame. */
+  dispose(): void;
+}
+
+export interface PreloadOptions {
+  now?: () => number;
+  maxAgeMs?: number;
+  /** Passed on to each save (tests). */
+  saveOptions?: Omit<HiddenSaveOptions, "frame" | "lists" | "lineCardIds">;
+}
+
+/**
+ * Starts loading LigaMagic's editor in a hidden frame right away, so that
+ * "Salvar" finds its form loaded, with LigaMagic's scripts ready to check
+ * and send it.
+ */
+export function preloadHiddenEditor(createFrame: () => HiddenFrame, options: PreloadOptions = {}): PreloadedEditor {
+  const now = options.now ?? Date.now;
+  const maxAgeMs = options.maxAgeMs ?? PRELOADED_EDITOR_MAX_AGE_MS;
+  let disposed = false;
+  let frame: HiddenFrame | undefined;
+  let loadedAt = 0;
+  const load = () => {
+    frame = createFrame();
+    loadedAt = now();
+  };
+  load();
+
+  return {
+    save({ lists, lineCardIds }) {
+      if (!frame || now() - loadedAt > maxAgeMs) {
+        frame?.remove();
+        load();
+      }
+      const used = frame!;
+      frame = undefined;
+      return saveInHiddenEditor({ ...options.saveOptions, frame: used, lists, lineCardIds }).then((outcome) => {
+        if (outcome.kind !== "saved" && !disposed) load();
+        return outcome;
+      });
+    },
+    dispose() {
+      disposed = true;
+      frame?.remove();
+      frame = undefined;
+    },
+  };
 }
