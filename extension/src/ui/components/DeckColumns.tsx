@@ -24,6 +24,8 @@ export interface DeckColumnsProps {
    * charts always use the whole deck.
    */
   filter?: DeckFilter;
+  /** A click on a chart's bar or segment filters the deck by its cards. */
+  onFilterChange?: (filter: DeckFilter) => void;
   collapsedZones: ReadonlySet<Zone>;
   onToggleCollapse: (zone: Zone) => void;
   /** A commander format: the Comandante group shows even while empty, as its drop target. */
@@ -59,6 +61,7 @@ export function DeckColumns({
   sortNameLanguage,
   nameLanguage,
   filter = EMPTY_DECK_FILTER,
+  onFilterChange,
   collapsedZones,
   onToggleCollapse,
   hasCommander = false,
@@ -135,7 +138,7 @@ export function DeckColumns({
     <div className="lmde-tab__main-row">
       <aside className="lmde-tab__side">
         <CardPreview card={previewCard} nameLanguage={nameLanguage} />
-        <DeckCharts cards={cards} />
+        <DeckCharts cards={cards} nameLanguage={nameLanguage} filter={filter} onFilterChange={onFilterChange} />
       </aside>
       <div className="lmde-tab__deck-list">
         {zone("mainDeck", {

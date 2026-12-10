@@ -108,6 +108,7 @@ describe("ScryfallClient.lookupCard", () => {
         scryfallId: "abc-123",
         imageUrl: "https://cards.scryfall.io/normal/sol-ring.jpg",
         canBeCommander: false,
+        producedMana: [],
       },
     });
   });
@@ -135,6 +136,8 @@ describe("ScryfallClient.lookupCard", () => {
     expect((await lookUp(card({ oracle_text: "A deck can have any number of cards named Relentless Rats." })))?.deckCopies).toBe("any");
     expect((await lookUp(card({ oracle_text: "A deck can have up to seven cards named Seven Dwarves." })))?.deckCopies).toBe(7);
     expect((await lookUp(solRing))?.deckCopies).toBeUndefined();
+    expect((await lookUp(card({ produced_mana: ["C"] })))?.producedMana).toEqual(["C"]);
+    expect((await lookUp(solRing))?.producedMana).toEqual([]);
   });
 
   it("resolves imageUrl from top-level image_uris for a single-faced card (task 4.1)", async () => {

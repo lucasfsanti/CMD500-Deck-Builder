@@ -79,6 +79,9 @@
   --lmde-mana-gold: #9c8400;
   /* Terrenos (deck-analytics's dedicated land bucket). */
   --lmde-mana-land: #924a18;
+  /* The mana curve split into permanents and spells (no color meaning). */
+  --lmde-chart-permanent: #4a6178;
+  --lmde-chart-spell: #c2571a;
 
   /* Card prices: near-black like LigaMagic's own price columns, so the
      orange stays reserved for actions and the over-budget red stands out. */
@@ -934,111 +937,464 @@ input[type="number"] {
 
 /* ---------- Charts (deck-analytics) ---------- */
 
-/* The three charts share one compact card (DeckCharts), so the side
-   column fits in the viewport. A standalone chart keeps its own card. */
-.lmde-chart {
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius-card);
-  background: var(--lmde-bg);
-  padding: 12px 14px;
-}
-
-.lmde-chart__title {
-  font-family: var(--lmde-font-body);
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--lmde-line);
-}
-
+/* One card under the preview: Curva, Cores and Tipos behind tabs, one at a
+   time, so the side column still fits beside the deck list. The tooltip is
+   positioned against this card. */
 .lmde-charts {
+  position: relative;
   border: 1px solid var(--lmde-line);
   border-radius: var(--lmde-radius-card);
   background: var(--lmde-bg);
-  padding: 8px 12px;
+  padding: 4px 12px 10px;
 }
 
-.lmde-charts .lmde-chart {
+.lmde-charts__tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--lmde-line);
+  margin-bottom: 8px;
+}
+
+.lmde-charts__tab {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lmde-text-soft);
+  background: none;
   border: none;
-  border-radius: 0;
-  padding: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 6px 6px 5px;
+  cursor: pointer;
 }
 
-.lmde-charts .lmde-chart + .lmde-chart {
+.lmde-charts__tab:hover {
+  color: var(--lmde-text);
+}
+
+.lmde-charts__tab[aria-selected="true"] {
+  color: var(--lmde-text);
+  border-bottom-color: var(--lmde-primary-strong);
+}
+
+.lmde-charts__filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-top: 8px;
-}
-
-.lmde-charts .lmde-chart__title {
+  padding: 4px 4px 4px 8px;
+  border-radius: var(--lmde-radius);
+  background: var(--lmde-bg-hover);
   font-size: 12px;
-  margin-bottom: 4px;
-  padding-bottom: 2px;
+  color: var(--lmde-text);
 }
 
-.lmde-charts .lmde-chart__rows {
-  gap: 1px;
-}
-
-.lmde-charts .lmde-chart__label,
-.lmde-charts .lmde-chart__count {
-  font-size: 11px;
-  line-height: 15px;
-}
-
-.lmde-charts .lmde-chart__track {
-  height: 8px;
+.lmde-charts__filter-clear {
+  font: inherit;
+  font-weight: 600;
+  color: var(--lmde-primary-strong);
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  cursor: pointer;
 }
 
 .lmde-chart__empty {
   font-size: 13px;
   color: var(--lmde-text-soft);
   font-style: italic;
-  margin: 0;
+  margin: 4px 0;
 }
 
-.lmde-chart__rows {
+.lmde-chart__summary,
+.lmde-chart__note {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--lmde-text-soft);
+}
+
+.lmde-chart__summary strong {
+  color: var(--lmde-text);
+}
+
+.lmde-chart__note {
+  margin: 6px 0 0;
+  font-style: italic;
+}
+
+/* Cor | Permanente/mágica: a small segmented switch. */
+.lmde-chart__switch {
+  display: inline-flex;
+  margin-bottom: 6px;
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius);
+  overflow: hidden;
+}
+
+.lmde-chart__switch button {
+  font: inherit;
+  font-size: 11px;
+  color: var(--lmde-text-soft);
+  background: var(--lmde-bg);
+  border: none;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.lmde-chart__switch button + button {
+  border-left: 1px solid var(--lmde-line);
+}
+
+.lmde-chart__switch button[aria-checked="true"] {
+  background: var(--lmde-bg-hover);
+  color: var(--lmde-text);
+  font-weight: 600;
+}
+
+/* A segment of a stacked bar. The stacks set their segments 1px apart, so
+   they don't read by color alone. */
+.lmde-chart-seg {
+  display: block;
+  flex: none;
+}
+
+/* The mana curve: a column per mana value, stacked bottom-up. */
+.lmde-curve {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  border-bottom: 1px solid var(--lmde-line);
+}
+
+.lmde-curve__col,
+.lmde-hbars__row,
+.lmde-balance__bar {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: var(--lmde-radius);
+  padding: 0;
+  cursor: pointer;
+}
+
+.lmde-curve__col {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: stretch;
+  min-width: 0;
 }
 
-.lmde-chart__row {
-  display: grid;
-  grid-template-columns: 64px 1fr 24px;
+.lmde-curve__col:hover,
+.lmde-hbars__row:hover,
+.lmde-balance__bar:hover,
+.lmde-curve__col[aria-pressed="true"],
+.lmde-hbars__row[aria-pressed="true"],
+.lmde-balance__bar[aria-pressed="true"] {
+  background: var(--lmde-bg-hover);
+}
+
+.lmde-curve__col[aria-pressed="true"],
+.lmde-hbars__row[aria-pressed="true"],
+.lmde-balance__bar[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--lmde-primary-strong);
+}
+
+.lmde-curve__col:focus-visible,
+.lmde-hbars__row:focus-visible,
+.lmde-balance__bar:focus-visible {
+  outline: 2px solid var(--lmde-primary-strong);
+  outline-offset: 1px;
+}
+
+.lmde-curve__plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  height: 92px;
+  padding: 0 2px;
 }
 
-.lmde-chart__label {
-  font-size: 12px;
+.lmde-curve__count {
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--lmde-text-soft);
+}
+
+.lmde-curve__stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+  width: 100%;
+  max-height: calc(100% - 14px);
+  border-radius: 2px 2px 0 0;
+  overflow: hidden;
+}
+
+.lmde-curve__label {
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--lmde-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Horizontal bars: the types, and the color balance's bars. */
+.lmde-hbars,
+.lmde-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lmde-hbars__row,
+.lmde-balance__bar {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 78px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px;
+  text-align: left;
+}
+
+.lmde-hbars__label {
+  font-size: 11px;
   color: var(--lmde-text-soft);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.lmde-chart__track {
+.lmde-hbars__track {
   height: 10px;
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--lmde-bg-hover);
+  overflow: hidden;
 }
 
-.lmde-chart__bar {
+.lmde-hbars__stack {
+  display: flex;
+  gap: 1px;
   height: 100%;
-  min-width: 4px;
-  border-radius: 5px;
-  /* Curva/Tipo buckets carry no color-identity meaning, so they fall back to
-     this neutral hue; Cor buckets set their own color inline (see BarChart). */
-  background: var(--lmde-text-soft);
-  transition: width 0.2s ease, background 0.2s ease;
+  min-width: 2px;
 }
 
-.lmde-chart__count {
-  font-family: var(--lmde-font-body);
+.lmde-hbars__count {
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
   color: var(--lmde-text-soft);
   text-align: right;
+}
+
+/* The color balance: a line per color, its share of the cost symbols
+   (solid) over its share of the mana sources (striped). */
+.lmde-balance {
+  gap: 3px;
+}
+
+.lmde-balance__row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+}
+
+.lmde-balance__color {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lmde-balance__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lmde-balance__color .lmde-mana-cost__icon {
+  width: 14px;
+  height: 14px;
+}
+
+.lmde-balance__bars {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lmde-balance__bar {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  padding: 1px 2px;
+}
+
+.lmde-balance__bar .lmde-hbars__track {
+  height: 8px;
+}
+
+.lmde-balance__fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: currentColor;
+}
+
+.lmde-balance__bar--sources .lmde-balance__fill,
+.lmde-balance__swatch.lmde-balance__swatch--sources {
+  background: repeating-linear-gradient(-45deg, currentColor 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.lmde-balance__key {
+  display: flex;
+  gap: 10px;
+}
+
+.lmde-balance__key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lmde-balance__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  color: var(--lmde-text-soft);
+  background: currentColor;
+}
+
+/* The legend: a button per series, to hide or show it. */
+.lmde-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin-top: 6px;
+}
+
+.lmde-chart-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--lmde-text);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--lmde-radius);
+  padding: 1px 4px;
+  cursor: pointer;
+}
+
+.lmde-chart-legend__item:hover {
+  border-color: var(--lmde-line);
+}
+
+.lmde-chart-legend__item[aria-pressed="false"] {
+  color: var(--lmde-text-soft);
+  text-decoration: line-through;
+}
+
+.lmde-chart-legend__swatch,
+.lmde-chart-tip__swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.lmde-chart-legend__item[aria-pressed="false"] .lmde-chart-legend__swatch {
+  background: none !important;
+  box-shadow: inset 0 0 0 1px var(--lmde-text-soft);
+}
+
+/* The tooltip: count, share and cards of the bar or segment shown. */
+.lmde-chart-tip {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 8px;
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius);
+  background: var(--lmde-bg);
+  box-shadow: var(--lmde-shadow-menu);
+  font-size: 12px;
+  color: var(--lmde-text);
+  pointer-events: none;
+}
+
+.lmde-chart-tip__title {
+  font-weight: 700;
+}
+
+.lmde-chart-tip__summary,
+.lmde-chart-tip__hint,
+.lmde-chart-tip__more {
+  color: var(--lmde-text-soft);
+}
+
+.lmde-chart-tip__lines,
+.lmde-chart-tip__cards {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.lmde-chart-tip__lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.lmde-chart-tip__lines li {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.lmde-chart-tip__cards li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lmde-chart-tip__hint {
+  margin-top: 4px;
+  font-size: 11px;
+  font-style: italic;
+}
+
+/* The deck filter's "Gráfico" category: the chart part clicked, removable. */
+.lmde-filter__chart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.lmde-filter__chart-clear {
+  font: inherit;
+  color: var(--lmde-text-soft);
+  background: none;
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius);
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+}
+
+.lmde-filter__chart-clear:hover {
+  background: var(--lmde-bg-hover);
 }
 
 /* ==========================================================================
@@ -2082,30 +2438,45 @@ input[type="number"] {
   border-radius: 4.75% / 3.5%;
 }
 
-.lmde-skeleton__chart + .lmde-skeleton__chart {
-  margin-top: 12px;
+.lmde-skeleton__chart-tabs {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--lmde-line);
+}
+
+.lmde-skeleton__chart-tabs .lmde-skeleton {
+  width: 40px;
+  height: 11px;
 }
 
 .lmde-skeleton__chart-title {
-  width: 96px;
-  height: 11px;
-  margin: 2px 0 8px;
+  display: block;
+  width: 150px;
+  height: 10px;
+  margin-bottom: 12px;
 }
 
-.lmde-skeleton__chart-row {
+.lmde-skeleton__curve {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  height: 16px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: end;
+  gap: 5px;
+  height: 92px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--lmde-line);
 }
 
-.lmde-skeleton__chart-label {
-  height: 8px;
+.lmde-skeleton__curve .lmde-skeleton {
+  border-radius: 2px 2px 0 0;
 }
 
-.lmde-skeleton__chart-track {
-  height: 8px;
+.lmde-skeleton__chart-legend {
+  display: block;
+  width: 180px;
+  height: 9px;
+  margin-top: 10px;
 }
 
 .lmde-skeleton__count {

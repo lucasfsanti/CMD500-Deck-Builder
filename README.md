@@ -125,8 +125,13 @@ flowchart LR
   mostra só o total de cartas, sem limite.
 - 🔢 **Cópias conforme o formato**: nos formatos singleton cada carta tem uma
   cópia; nos outros (Modern, Pauper…) cada carta tem sua quantidade.
-- 📊 **Gráficos** de curva de mana, cor e tipo do Deck Principal,
-  recalculados a cada edição, abaixo da pré-visualização da carta.
+- 📊 **Gráficos interativos** do Deck Principal, abaixo da pré-visualização
+  da carta, recalculados a cada edição: a curva de mana empilhada por cor
+  (ou por permanentes e mágicas) com o custo médio com e sem terrenos; os
+  símbolos de mana nos custos de cada cor ao lado das fontes de mana dessa
+  cor; e os tipos divididos por cor. Passar o mouse, tocar ou navegar pelo
+  teclado mostra a contagem, a porcentagem e as cartas de cada barra; um
+  clique filtra o deck por elas, e a legenda oculta ou mostra cada cor.
 - 🧾 **Barra do deck sempre visível** com o nome e o formato do deck, o
   valor do deck, a validação e "Salvar"; logo abaixo, o filtro, os
   controles de visualização e a busca de cartas.
@@ -171,9 +176,10 @@ legalidade vem do Scryfall para os formatos que ele cobre e da lista curada
 do Duel Commander para Duel Commander 500.
 
 **📈 Encontrar buracos na curva de mana**
-Troque para a visão Visual, agrupe por Custo de Mana e olhe o gráfico de
-curva ao lado — picos e vazios ficam óbvios sem precisar contar cartas na
-mão.
+Olhe o gráfico de curva ao lado do deck — picos e vazios ficam óbvios sem
+precisar contar cartas na mão. Clique numa coluna (ou num pedaço dela) para
+ver só aquelas cartas no deck, e na aba Cores confira se as fontes de mana
+acompanham as cores que os custos pedem.
 
 **🔀 Reorganizar e salvar no LigaMagic**
 Arraste cartas entre Deck Principal, Sideboard, Maybeboard e Comandante

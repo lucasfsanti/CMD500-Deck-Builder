@@ -21,6 +21,8 @@ interface ScryfallCardResponse {
   legalities: Record<string, string>;
   /** Rules text; absent on most multi-faced layouts (see card_faces). */
   oracle_text?: string;
+  /** The colors of mana the card can produce, if any. */
+  produced_mana?: string[];
   id: string;
   prints_search_uri: string;
   /** Present for single-faced cards; absent for double-faced layouts (see card_faces). */
@@ -149,6 +151,7 @@ function toEnrichment(card: ScryfallCardResponse): CardEnrichment {
     faceManaCosts: resolveFaceManaCosts(card),
     ...(manaCost ? { manaCost } : {}),
     canBeCommander: resolveCanBeCommander(card),
+    producedMana: [...(card.produced_mana ?? [])],
     ...(deckCopies !== undefined ? { deckCopies } : {}),
   };
 }
@@ -189,7 +192,8 @@ export class ScryfallClient {
     this.cache = new TimedCache<EnrichmentResult>(
       options.store ?? new MemoryStore(),
       // v2: entries now carry every format's legality (all-ligamagic-formats).
-      "scryfall-enrichment-v2",
+      // v3: and whether the card can be a commander, its copy limit and the mana it makes.
+      "scryfall-enrichment-v3",
       options.enrichmentFreshnessMs ?? ENRICHMENT_FRESHNESS_MS,
     );
   }

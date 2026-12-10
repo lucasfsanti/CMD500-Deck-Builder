@@ -88,6 +88,12 @@ export interface CardEnrichment {
    * Undefined: the format's own limit.
    */
   deckCopies?: number | "any";
+  /**
+   * The colors of mana the card can produce (W, U, B, R, G, C), from
+   * Scryfall: the deck's mana sources; empty for a card that makes none.
+   * Optional: older saved data may not have it.
+   */
+  producedMana?: string[];
 }
 
 export type EnrichmentResult =

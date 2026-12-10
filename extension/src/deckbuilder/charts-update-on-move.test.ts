@@ -3,7 +3,7 @@ import { renderHook, act, waitFor } from "@testing-library/react";
 import * as messagingClient from "../lib/messaging/client";
 import { useDeck } from "./use-deck";
 import type { CaptureSource } from "../lib/capture/capture-emitter";
-import { manaCurveBuckets } from "../lib/analytics/bucket-counts";
+import { manaCurve } from "../lib/analytics/deck-stats";
 import type { CaptureResult } from "../lib/capture/deck-page-parser";
 
 let mockCapture: CaptureResult | undefined;
@@ -69,13 +69,13 @@ describe("charts update within the same interaction as a move into Main Deck (ta
     await waitFor(() => expect(result.current.cards[0]?.enrichmentStatus).toBe("ok"));
 
     // Before the move: card is in Maybeboard, so the Main-Deck-only mana curve is empty.
-    expect(manaCurveBuckets(result.current.cards)).toEqual([]);
+    expect(manaCurve(result.current.cards, "color").map((bar) => bar.total)).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
 
     act(() => result.current.moveCard("a", "mainDeck"));
 
     // After the move, within the same render's `cards`, the mana curve
     // immediately reflects it — same pure-function-per-render pattern as
     // budget/legality, now extended to the charts.
-    expect(manaCurveBuckets(result.current.cards)).toEqual([{ label: "3", count: 1 }]);
+    expect(manaCurve(result.current.cards, "color").map((bar) => bar.total)).toEqual([0, 0, 0, 1, 0, 0, 0, 0]);
   });
 });

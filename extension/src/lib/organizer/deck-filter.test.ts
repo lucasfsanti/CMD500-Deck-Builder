@@ -97,6 +97,13 @@ describe("deck filter", () => {
     expect(activeFilterCount(filter({ name: "  ", priceMin: "abc" }))).toBe(0);
   });
 
+  it("shows only a chart selection's cards, as one more category", () => {
+    const chart = filter({ chart: { key: "curve:color:1", label: "Custo 1", cardIds: ["A"] } });
+    expect(matchesDeckFilter(card("A"), chart)).toBe(true);
+    expect(matchesDeckFilter(card("B"), chart)).toBe(false);
+    expect(activeFilterCount(chart)).toBe(1);
+  });
+
   it("reads typed prices", () => {
     expect(parsePriceInput("2,50")).toBe(2.5);
     expect(parsePriceInput("R$ 10")).toBe(10);

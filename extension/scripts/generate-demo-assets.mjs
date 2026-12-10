@@ -143,6 +143,8 @@ for (const card of pool) {
   addAll(card.manaCost);
   card.faceManaCosts?.forEach(addAll);
 }
+// The six colors, for the filter's color chips and the charts' color rows.
+addAll(["W", "U", "B", "R", "G", "C"]);
 mkdirSync(path.join(demoDir, "symbols"), { recursive: true });
 for (const code of symbols) await download(`${SYMBOL_BASE}/${encodeURIComponent(code)}.svg`, path.join(demoDir, "symbols", `${code}.svg`));
 console.log(`${symbols.size} mana symbols: ${[...symbols].sort().join(" ")}`);
