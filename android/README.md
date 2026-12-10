@@ -65,9 +65,13 @@ instalar:
      atualiza a versão instalada; instalado assim, o app se atualiza sozinho
      (veja [Atualizações](#atualizações)).
    - **Último código:** na aba Actions, workflow **Android**, abra a última
-     execução e baixe o artefato `deckbuilder-enhancer-debug-apk`. Cada APK
-     de debug é assinado com uma chave diferente: para instalar outro por
-     cima, desinstale o anterior antes.
+     execução e baixe o artefato `deckbuilder-enhancer-debug-apk`. O app de
+     debug se chama **Deckbuilder Enhancer (debug)** e é instalado ao lado do
+     app das releases, com os próprios dados (e o próprio login no
+     LigaMagic). Todo APK de debug é assinado com a mesma chave
+     (`app/debug.keystore`), então um novo instala por cima do anterior. Só
+     um APK mais antigo que o instalado (de `versionCode` menor) não instala
+     por cima: desinstale o de debug antes.
 2. Abra o APK no celular e permita, quando o Android pedir, a instalação de
    apps dessa origem (o navegador ou o gerenciador de arquivos).
 3. Abra o **Deckbuilder Enhancer**, entre na sua conta do LigaMagic e abra um
@@ -103,8 +107,9 @@ instalado. Por isso:
 - só os APKs das releases, assinados pela chave dos secrets (veja
   [APK assinado nas releases](#apk-assinado-nas-releases)), se atualizam;
 - um APK de debug (do Actions ou compilado na sua máquina) não procura
-  atualizações. Para passar a recebê-las, desinstale-o e instale o APK de uma
-  release;
+  atualizações. Ele é outro app (`dev.lucasfsanti.lmdeckenhancer.debug`),
+  assinado com a chave de debug do repositório: para recebê-las, instale
+  também o APK de uma release;
 - se a chave dos secrets mudar, os apps instalados com a anterior não
   conseguem se atualizar: o app avisa e aponta a página da versão, para
   desinstalar e instalar de novo.

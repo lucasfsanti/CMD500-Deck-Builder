@@ -37,6 +37,16 @@ android {
     }
 
     signingConfigs {
+        // Every debug build, on any machine or in CI, signs with this key, so a
+        // new debug APK installs over the last one. It is public on purpose:
+        // the debug app never updates itself, and the release key stays secret.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storeType = "PKCS12"
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = file(releaseKeystore)
@@ -48,6 +58,11 @@ android {
     }
 
     buildTypes {
+        // dev.lucasfsanti.lmdeckenhancer.debug: installs beside the release
+        // app, with its own data (and its own LigaMagic login).
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

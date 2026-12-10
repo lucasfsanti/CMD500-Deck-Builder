@@ -30,8 +30,9 @@ import java.util.concurrent.Executors
  * app, so it's never done without asking: the deck may have unsaved edits.
  *
  * Android only takes an update signed with the installed app's key, so this
- * works between the signed APKs the releases carry. Debug builds, signed with
- * each machine's own key, never check.
+ * works between the signed APKs the releases carry. Debug builds, a separate
+ * app (applicationIdSuffix ".debug") signed with the repository's debug key,
+ * never check.
  */
 class AppUpdater(private val activity: ComponentActivity) {
     private val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

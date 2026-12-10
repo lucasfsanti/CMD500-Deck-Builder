@@ -7,3 +7,5 @@ local.properties
 captures/
 *.jks
 *.keystore
+# The fixed debug key (see app/build.gradle.kts): public on purpose.
+!app/debug.keystore
