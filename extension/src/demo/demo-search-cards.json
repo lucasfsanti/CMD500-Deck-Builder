@@ -1,0 +1,450 @@
+[
+  {
+    "name": "Birds of Paradise",
+    "typeLine": "Creature — Bird",
+    "colorIdentity": [
+      "G"
+    ],
+    "cmc": 1,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+    },
+    "scryfallId": "492c2f9a-51e7-4e0f-9899-23bf43ea988b",
+    "imageUrl": "https://cards.scryfall.io/normal/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+    "manaCost": [
+      "G"
+    ]
+  },
+  {
+    "name": "Craterhoof Behemoth",
+    "typeLine": "Creature — Beast",
+    "colorIdentity": [
+      "G"
+    ],
+    "cmc": 8,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+    },
+    "scryfallId": "276f5cee-a501-4658-bd4d-7a044bf1ccbc",
+    "imageUrl": "https://cards.scryfall.io/normal/front/2/7/276f5cee-a501-4658-bd4d-7a044bf1ccbc.jpg?1783907345",
+    "manaCost": [
+      "5",
+      "G",
+      "G",
+      "G"
+    ]
+  },
+  {
+    "name": "Cultivate",
+    "typeLine": "Sorcery",
+    "colorIdentity": [
+      "G"
+    ],
+    "cmc": 3,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+    },
+    "scryfallId": "a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba",
+    "imageUrl": "https://cards.scryfall.io/normal/front/a/7/a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba.jpg?1793281380",
+    "manaCost": [
+      "2",
+      "G"
+    ]
+  },
+  {
+    "name": "Elvish Visionary",
+    "typeLine": "Creature — Elf Shaman",
+    "colorIdentity": [
+      "G"
+    ],
+    "cmc": 2,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+    },
+    "scryfallId": "6d2f4a37-453f-4a2c-bfba-2d1227394c90",
+    "imageUrl": "https://cards.scryfall.io/normal/front/6/d/6d2f4a37-453f-4a2c-bfba-2d1227394c90.jpg?1785497604",
+    "manaCost": [
+      "1",
+      "G"
+    ]
+  },
+  {
+    "name": "Eternal Witness",
+    "typeLine": "Creature — Human Shaman",
+    "colorIdentity": [
+      "G"
+    ],
+    "cmc": 3,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+    },
+    "scryfallId": "39704000-65d3-4d39-849e-a3b617376bbc",
+    "imageUrl": "https://cards.scryfall.io/normal/front/3/9/39704000-65d3-4d39-849e-a3b617376bbc.jpg?1783915632",
+    "manaCost": [
+      "1",
+      "G",
+      "G"
+    ]
+  },
+  {
+    "name": "Harmonize",
+    "typeLine": "Sorcery",
+    "colorIdentity": [
+      "G"
+    ],
+    "cmc": 4,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+    },
+    "scryfallId": "4e9c9e24-7f41-402c-b346-e553cee90c58",
+    "imageUrl": "https://cards.scryfall.io/normal/front/4/e/4e9c9e24-7f41-402c-b346-e553cee90c58.jpg?1793281397",
+    "manaCost": [
+      "2",
+      "G",
+      "G"
+    ]
+  },
+  {
+    "name": "Kodama's Reach",
+    "typeLine": "Sorcery — Arcane",
+    "colorIdentity": [
+      "G"
+    ],
+    "cmc": 3,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+    },
+    "scryfallId": "90c423cc-1264-4067-9c50-e7c88c68ef2d",
+    "imageUrl": "https://cards.scryfall.io/normal/front/9/0/90c423cc-1264-4067-9c50-e7c88c68ef2d.jpg?1783904544",
+    "manaCost": [
+      "2",
+      "G"
+    ]
+  },
+  {
+    "name": "Lightning Bolt",
+    "typeLine": "Instant",
+    "colorIdentity": [
+      "R"
+    ],
+    "cmc": 1,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "banned",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+    },
+    "scryfallId": "7673784e-db4b-43a1-8d55-1bb9fc1e284f",
+    "imageUrl": "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008",
+    "manaCost": [
+      "R"
+    ]
+  },
+  {
+    "name": "Rampant Growth",
+    "typeLine": "Sorcery",
+    "colorIdentity": [
+      "G"
+    ],
+    "cmc": 2,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+    },
+    "scryfallId": "099c081d-06ae-4ca5-ab3b-f70d01509258",
+    "imageUrl": "https://cards.scryfall.io/normal/front/0/9/099c081d-06ae-4ca5-ab3b-f70d01509258.jpg?1793281421",
+    "manaCost": [
+      "1",
+      "G"
+    ]
+  },
+  {
+    "name": "Swords to Plowshares",
+    "typeLine": "Instant",
+    "colorIdentity": [
+      "W"
+    ],
+    "cmc": 1,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "banned",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+    },
+    "scryfallId": "4645eebf-c9fc-4ee7-b646-61dc1205b4b0",
+    "imageUrl": "https://cards.scryfall.io/normal/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861",
+    "manaCost": [
+      "W"
+    ]
+  },
+  {
+    "name": "Forest",
+    "typeLine": "Basic Land — Forest",
+    "colorIdentity": [
+      "G"
+    ],
+    "cmc": 0,
+    "layout": "normal",
+    "legalInCommander": true,
+    "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+    },
+    "scryfallId": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
+    "imageUrl": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317"
+  }
+]

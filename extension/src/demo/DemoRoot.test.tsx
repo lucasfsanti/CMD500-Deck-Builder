@@ -1,0 +1,47 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DemoRoot } from "./DemoRoot";
+import { searchDemoCards } from "./demo-search";
+import { DEMO_SAVE_MS } from "./use-demo-deck";
+import { SEARCH_PAUSE_MS } from "../deckbuilder/use-card-search";
+
+describe("searchDemoCards", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("finds the demo's fixed cards by part of their name, offline", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const pending = searchDemoCards("BOLT", { signal: new AbortController().signal });
+    await vi.runAllTimersAsync();
+    expect(await pending).toEqual({ kind: "ok", results: [{ cardId: 1, namePrimary: "Lightning Bolt" }] });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("DemoRoot: adding and saving, simulated", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("adds a searched card and simulates saving it", async () => {
+    render(<DemoRoot />);
+    const save = screen.getByRole("button", { name: "Salvar" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+
+    fireEvent.change(screen.getByLabelText("Procure e adicione cartas ao deck"), { target: { value: "cultiv" } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(SEARCH_PAUSE_MS + 200);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar Cultivate" }));
+
+    screen.getByText("Alterações não salvas");
+    expect(save.disabled).toBe(false);
+
+    fireEvent.click(save);
+    expect(save.textContent).toBe("Salvando…");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DEMO_SAVE_MS);
+    });
+    screen.getByText("Deck salvo (simulação)");
+    expect(save.disabled).toBe(true);
+  });
+});

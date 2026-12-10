@@ -17,7 +17,9 @@ import { EMPTY_DECK_FILTER, type DeckFilter } from "../lib/organizer/deck-filter
 import { CardRow } from "../ui/components/CardRow";
 import { CardVisualTile } from "../ui/components/CardVisualTile";
 import { CardContextMenu } from "../ui/components/CardContextMenu";
+import { CardSearch } from "../ui/components/CardSearch";
 import { useDemoDeck } from "./use-demo-deck";
+import { lookupDemoCards, searchDemoCards } from "./demo-search";
 import { useZoneCollapse } from "../deckbuilder/use-zone-collapse";
 
 /**
@@ -41,6 +43,11 @@ export function DemoRoot() {
     removeCard,
     reorderWithinGroup,
     clearCustomOrder,
+    addCard,
+    isDirty,
+    saving,
+    saveNotice,
+    save,
   } = useDemoDeck();
   // LigaMagic sets the names' language from its deck menu; the demo shows English.
   const nameLanguage: NameLanguage = "en";
@@ -106,7 +113,8 @@ export function DemoRoot() {
         <span className="lmde-demo__badge">Live Demo</span>
       </header>
 
-      {/* The same deck bar as the extension's (the demo has no save). */}
+      {/* The same deck bar as the extension's; "Salvar" is simulated, as the
+          demo has no LigaMagic to save to. */}
       <div className="lmde-deckbar">
         <div className="lmde-deckbar__title">
           <span className="lmde-deckbar__name">Deck de demonstração</span>
@@ -118,6 +126,25 @@ export function DemoRoot() {
           <DeckTotals budget={validation.budget} value={validation.value} />
           <LegalitySummary legality={legality} format={format} />
         </div>
+        {isDirty && (
+          <span className="lmde-tab__unsaved" role="status">
+            {saving ? "Salvando…" : "Alterações não salvas"}
+          </span>
+        )}
+        {!isDirty && saveNotice && (
+          <span className="lmde-tab__saved" role="status">
+            {saveNotice}
+          </span>
+        )}
+        <button
+          type="button"
+          className="lmde-tab__save"
+          disabled={!isDirty || saving}
+          title={isDirty ? "Simula salvar este deck (a demonstração não grava nada)" : "Nenhuma alteração para salvar"}
+          onClick={save}
+        >
+          {saving ? "Salvando…" : "Salvar"}
+        </button>
       </div>
 
       <div className="lmde-tab__body">
@@ -137,6 +164,20 @@ export function DemoRoot() {
             onResync={() => {
               if (hasCustomOrder) clearCustomOrder();
             }}
+            search={
+              // Simulated: the demo has no LigaMagic, so it searches a short list of cards.
+              <CardSearch
+                onShowOriginal={() => {}}
+                onAdd={(result, zone) => {
+                  const kind = addCard(result, zone);
+                  if (kind === "added") expandZoneOf(zone);
+                  return kind;
+                }}
+                search={searchDemoCards}
+                deckCards={cards}
+                lookupCards={lookupDemoCards}
+              />
+            }
           />
         <DndContext
           sensors={sensors}
