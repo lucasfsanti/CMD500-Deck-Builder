@@ -44,18 +44,27 @@ export interface DeckToolbarProps {
   groupingAxis: GroupingAxis;
   onGroupingAxisChange(axis: GroupingAxis): void;
   sortAxis: SortAxis;
+  /**
+   * Called on every sort the user picks. While `customOrder` is set, that
+   * includes the sort already active: picking it again reapplies it.
+   */
   onSortAxisChange(axis: SortAxis): void;
-  /** Shows "↻" when the order no longer follows the sort axis (a custom order). */
-  showResync: boolean;
-  onResync(): void;
+  /**
+   * Some cards were reordered by hand, so the order no longer follows the
+   * sort: "Ordenar por" shows "Ordem manual" until a sort is picked.
+   */
+  customOrder?: boolean;
   /** Card search, at the row's right end (only on a deck the user can edit). */
   search?: ReactNode;
 }
 
 type ViewChoices = Pick<
   DeckToolbarProps,
-  "viewMode" | "onViewModeChange" | "groupingAxis" | "onGroupingAxisChange" | "sortAxis" | "onSortAxisChange"
+  "viewMode" | "onViewModeChange" | "groupingAxis" | "onGroupingAxisChange" | "sortAxis" | "onSortAxisChange" | "customOrder"
 >;
+
+/** The sort select's value while the order is manual: not a sort, so picking any sort, the active one included, is a change. */
+const MANUAL_ORDER = "manual";
 
 interface ViewSelectsProps extends ViewChoices {
   labelClassName: string;
@@ -93,7 +102,21 @@ function ViewSelects(p: ViewSelectsProps) {
       </label>
       <label className={p.labelClassName}>
         <span className={p.textClassName}>Ordenar por</span>
-        <select value={p.sortAxis} onChange={(e) => p.onSortAxisChange(e.target.value as SortAxis)}>
+        {/* A native select fires no change when its current option is picked
+            again; with a manual order its value is MANUAL_ORDER instead, so
+            picking the active sort reapplies it, by mouse, touch or keyboard. */}
+        <select
+          value={p.customOrder ? MANUAL_ORDER : p.sortAxis}
+          title={p.customOrder ? `Ordem manual. Escolha uma ordenação (${SORT_AXIS_LABELS[p.sortAxis]} reaplica a atual) para descartá-la.` : undefined}
+          onChange={(e) => {
+            if (e.target.value !== MANUAL_ORDER) p.onSortAxisChange(e.target.value as SortAxis);
+          }}
+        >
+          {p.customOrder && (
+            <option value={MANUAL_ORDER} disabled hidden>
+              Ordem manual
+            </option>
+          )}
           {Object.entries(SORT_AXIS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -183,17 +206,6 @@ export function DeckToolbar(p: DeckToolbarProps) {
         labelClassName="lmde-tab__grouping lmde-toolbar__view"
         textClassName="lmde-tab__grouping-text"
       />
-      {p.showResync && (
-        <button
-          type="button"
-          className="lmde-tab__resync-sort"
-          title="Redefine a ordenação para o eixo ativo, descartando a ordem manual"
-          aria-label="Redefinir ordenação para o eixo ativo"
-          onClick={p.onResync}
-        >
-          ↻
-        </button>
-      )}
       {p.search && <div className="lmde-toolbar__end">{p.search}</div>}
     </div>
   );

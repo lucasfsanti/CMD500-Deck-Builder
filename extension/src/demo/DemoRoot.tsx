@@ -144,13 +144,10 @@ export function DemoRoot() {
             onGroupingAxisChange={setGroupingAxis}
             sortAxis={sortAxis}
             onSortAxisChange={(next) => {
-              if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
+              if (hasCustomOrder) clearCustomOrder();
               setSortAxis(next);
             }}
-            showResync={hasCustomOrder}
-            onResync={() => {
-              if (hasCustomOrder) clearCustomOrder();
-            }}
+            customOrder={hasCustomOrder}
             search={
               // Simulated: the demo has no LigaMagic, so it searches a short list of cards.
               <CardSearch

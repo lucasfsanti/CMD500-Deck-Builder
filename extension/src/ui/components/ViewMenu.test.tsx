@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ViewMenu } from "./DeckToolbar";
 
-function renderMenu() {
+function renderMenu(extra: { customOrder?: boolean } = {}) {
   const props = {
+    ...extra,
     viewMode: "list" as const,
     onViewModeChange: vi.fn(),
     groupingAxis: "type" as const,
@@ -50,5 +51,24 @@ describe("ViewMenu", () => {
     fireEvent.click(button);
     fireEvent.pointerDown(document.body);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("with a manual order, shows 'Ordem manual' and passes on the active sort picked again", () => {
+    const props = renderMenu({ customOrder: true });
+    fireEvent.click(screen.getByRole("button", { name: "Exibição" }));
+    const select = screen.getByLabelText("Ordenar por") as HTMLSelectElement;
+    expect(select.value).toBe("manual");
+    // The manual entry can't be picked: it is disabled and hidden from the list.
+    const manual = [...select.options].find((o) => o.value === "manual");
+    expect(manual?.disabled && manual.hidden).toBe(true);
+    fireEvent.change(select, { target: { value: "cmc" } });
+    expect(props.onSortAxisChange).toHaveBeenCalledWith("cmc");
+  });
+
+  it("without a manual order, offers only the sorts", () => {
+    renderMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Exibição" }));
+    const values = [...(screen.getByLabelText("Ordenar por") as HTMLSelectElement).options].map((o) => o.value);
+    expect(values).toEqual(["cmc", "name", "color", "price"]);
   });
 });

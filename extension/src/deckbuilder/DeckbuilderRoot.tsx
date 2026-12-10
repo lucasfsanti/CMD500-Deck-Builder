@@ -277,21 +277,16 @@ export function DeckbuilderRoot({
               onGroupingAxisChange={setGroupingAxis}
               sortAxis={sortAxis}
               onSortAxisChange={(next) => {
-                // A genuine axis change is itself an explicit "sort by this"
-                // signal, so it clears any manual custom order the same way
-                // the resync button does (custom-group-order). Gated on
+                // Picking a sort, the active one included (the select shows
+                // "Ordem manual" meanwhile), is an explicit "sort by this":
+                // it clears any manual order (custom-group-order). Gated on
                 // hasCustomOrder so an ordinary change, with nothing to clear,
                 // never marks hasLocalEdits and so never disconnects the
                 // deckbuilder from future re-syncs with the page.
-                if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
+                if (hasCustomOrder) clearCustomOrder();
                 setSortAxis(next);
               }}
-              showResync={hasCustomOrder}
-              onResync={() => {
-                // Only when there's a custom order to clear: a pure Name
-                // resync would otherwise needlessly mark hasLocalEdits.
-                if (hasCustomOrder) clearCustomOrder();
-              }}
+              customOrder={hasCustomOrder}
               search={
                 canEdit && (
                   <CardSearch
