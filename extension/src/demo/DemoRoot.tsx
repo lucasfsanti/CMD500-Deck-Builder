@@ -13,6 +13,7 @@ import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
 import { LegalitySummary } from "../ui/components/LegalitySummary";
 import { DeckTotals } from "../ui/components/DeckTotals";
+import { SaveButton } from "../ui/components/SaveButton";
 import { EMPTY_DECK_FILTER, type DeckFilter } from "../lib/organizer/deck-filter";
 import { CardRow } from "../ui/components/CardRow";
 import { CardVisualTile } from "../ui/components/CardVisualTile";
@@ -44,7 +45,6 @@ export function DemoRoot() {
     reorderWithinGroup,
     clearCustomOrder,
     addCard,
-    isDirty,
     saving,
     saveNotice,
     save,
@@ -124,27 +124,14 @@ export function DemoRoot() {
         </div>
         <div className="lmde-deckbar__checks">
           <DeckTotals budget={validation.budget} value={validation.value} />
-          <LegalitySummary legality={legality} format={format} />
+          <LegalitySummary legality={legality} format={format} cards={cards} nameLanguage={nameLanguage} />
         </div>
-        {isDirty && (
-          <span className="lmde-tab__unsaved" role="status">
-            {saving ? "Salvando…" : "Alterações não salvas"}
-          </span>
-        )}
-        {!isDirty && saveNotice && (
-          <span className="lmde-tab__saved" role="status">
-            {saveNotice}
-          </span>
-        )}
-        <button
-          type="button"
-          className="lmde-tab__save"
-          disabled={!isDirty || saving}
-          title={isDirty ? "Simula salvar este deck (a demonstração não grava nada)" : "Nenhuma alteração para salvar"}
-          onClick={save}
-        >
-          {saving ? "Salvando…" : "Salvar"}
-        </button>
+        <SaveButton
+          saving={saving}
+          savedMessage={saveNotice}
+          title="Simula salvar este deck (a demonstração não grava nada)"
+          onSave={save}
+        />
       </div>
 
       <div className="lmde-tab__body">

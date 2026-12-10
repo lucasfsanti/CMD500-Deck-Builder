@@ -1622,31 +1622,16 @@ input[type="number"] {
   }
 }
 
-/* Unsaved-changes indicator, save notice and "Salvar no LigaMagic"
-   (ligamagic-deck-save). */
-.lmde-tab__unsaved,
-.lmde-tab__saved {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-  background: var(--lmde-bg);
-}
-
-.lmde-tab__unsaved {
-  color: var(--lmde-status-bad);
-}
-
-.lmde-tab__saved {
-  color: var(--lmde-status-good);
-}
-
+/* "Salvar" (ligamagic-deck-save, SaveButton.tsx): a floppy-disk icon that
+   spins while saving and turns green with a check once saved. */
 .lmde-tab__save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--lmde-control-height);
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 5px 12px;
+  padding: 0;
   border-radius: var(--lmde-radius);
   border: 1px solid rgba(255, 255, 255, 0.7);
   background: var(--lmde-primary-strong);
@@ -1657,6 +1642,32 @@ input[type="number"] {
 
 .lmde-tab__save:hover:not(:disabled) {
   background: var(--lmde-primary-hover);
+}
+
+.lmde-tab__save:focus-visible {
+  outline: none;
+  box-shadow: var(--lmde-focus-ring);
+}
+
+.lmde-deckbar .lmde-tab__save--saved,
+.lmde-deckbar .lmde-tab__save--saved:hover:not(:disabled) {
+  background: var(--lmde-status-good-fill);
+  border-color: var(--lmde-status-good-fill);
+}
+
+.lmde-tab__save-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: lmde-spin 0.8s linear infinite;
+}
+
+@keyframes lmde-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Disabled: a muted white chip rather than a faded orange one, so the
@@ -1676,8 +1687,9 @@ input[type="number"] {
 .lmde-deckbar {
   display: flex;
   align-items: center;
-  gap: 10px 20px;
-  flex-wrap: wrap;
+  gap: 16px;
+  /* One line at any width: the deck's name gives way (ellipsis). */
+  flex-wrap: nowrap;
   padding: 10px 24px;
   border-bottom: 1px solid var(--lmde-line);
   background: var(--lmde-bg);
@@ -1697,9 +1709,7 @@ input[type="number"] {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  max-width: 320px;
-  flex-shrink: 1;
-  margin-right: auto;
+  flex: 1 1 auto;
 }
 
 .lmde-deckbar__name {
@@ -1716,12 +1726,13 @@ input[type="number"] {
   font-size: 12px;
   font-weight: 600;
   color: var(--lmde-text-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* On the white bar, chips get a border instead of sitting on orange. */
-.lmde-toolbar .lmde-search__input,
-.lmde-deckbar .lmde-tab__unsaved,
-.lmde-deckbar .lmde-tab__saved {
+/* On the white bar, fields get a border instead of sitting on orange. */
+.lmde-toolbar .lmde-search__input {
   border: 1px solid var(--lmde-line-strong);
 }
 
@@ -1729,8 +1740,7 @@ input[type="number"] {
   border-color: var(--lmde-primary-strong);
 }
 
-/* "Salvar" stays orange with nothing to save; the save state beside it
-   ("Salvo" / "Alterações não salvas") says whether there is anything to save. */
+/* "Salvar" stays orange while it saves; the spinner says it is busy. */
 .lmde-deckbar .lmde-tab__save:disabled {
   background: var(--lmde-primary-strong);
   border-color: var(--lmde-primary-strong);
@@ -2199,8 +2209,7 @@ input[type="number"] {
 .lmde-deckbar__checks {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: 8px;
 }
 
 /* The deck's value (DeckTotals): green within the budget, red above it,
@@ -2281,11 +2290,37 @@ input[type="number"] {
   font-weight: 700;
 }
 
+/* The deck's legality (LegalitySummary): a short chip whose details (the
+   full verdict and the illegal cards) open on a click. */
 .lmde-legality {
-  display: flex;
+  position: relative;
+}
+
+.lmde-legality__chip {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  box-sizing: border-box;
+  height: var(--lmde-control-height);
+  padding: 0 10px;
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
+  background: var(--lmde-bg);
+  color: var(--lmde-text);
+  font: inherit;
   font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lmde-legality__chip:hover {
+  background: var(--lmde-bg-raised);
+}
+
+.lmde-legality__chip:focus-visible {
+  outline: none;
+  box-shadow: var(--lmde-focus-ring);
 }
 
 .lmde-legality__dot {
@@ -2294,6 +2329,10 @@ input[type="number"] {
   border-radius: 50%;
   background: var(--lmde-status-good-fill);
   flex-shrink: 0;
+}
+
+.lmde-legality--illegal {
+  color: var(--lmde-status-bad);
 }
 
 .lmde-legality--illegal .lmde-legality__dot {
@@ -2313,10 +2352,46 @@ input[type="number"] {
   background: var(--lmde-text-soft);
 }
 
+.lmde-legality__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 220px;
+  /* Anchored at the chip's right edge, left of "Salvar": kept clear of the screen's left edge. */
+  max-width: min(320px, calc(100vw - 80px));
+  max-height: 60vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius);
+  background: var(--lmde-bg);
+  box-shadow: var(--lmde-shadow-menu);
+  color: var(--lmde-text);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.lmde-legality__verdict {
+  font-weight: 700;
+}
+
+.lmde-legality__cards {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--lmde-status-bad);
+}
+
+.lmde-legality__format,
 .lmde-legality__as-of {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--lmde-text-soft);
-  flex-shrink: 0;
 }
 
 .lmde-tab__grouping {
@@ -2816,29 +2891,24 @@ input[type="number"] {
     --lmde-control-height: 36px;
   }
 
-  /* Deck bar: the menu, the deck's name and "Salvar" on top; the filters
-     and view controls below them; then card search and the totals. */
+  /* Deck bar: still one line, tighter; the deck's name gives way. */
   .lmde-deckbar,
   .lmde-tab__header {
     padding: 8px 12px;
-    gap: 8px 10px;
-  }
-
-  .lmde-deckbar__title {
-    max-width: none;
-    flex: 1 1 0;
+    gap: 8px;
   }
 
   .lmde-deckbar__name {
     font-size: 16px;
   }
 
-  /* The value and legality get a row of their own under the deck's name
-     and "Salvar", so the name keeps its width. */
   .lmde-deckbar__checks {
-    order: 10;
-    flex: 1 1 100%;
-    gap: 6px 12px;
+    gap: 6px;
+  }
+
+  .lmde-legality__chip {
+    padding: 0 8px;
+    font-size: 12px;
   }
 
   .lmde-toolbar__end {
@@ -2993,9 +3063,6 @@ input[type="number"] {
     bottom: max(12px, env(safe-area-inset-bottom));
   }
 
-  .lmde-legality {
-    font-size: 12px;
-  }
 
   /* Save error: the actions go under the message. */
   .lmde-save-error {

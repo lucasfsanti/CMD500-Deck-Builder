@@ -31,7 +31,6 @@ export function useDemoDeck() {
   // The demo deck is a Commander 500 deck.
   const format: FormatRules = COMMANDER_500;
   const [zoneError, setZoneError] = useState<{ zone: Zone; message: string } | undefined>();
-  const [isDirty, setIsDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | undefined>();
   const addedCount = useRef(0);
@@ -39,7 +38,6 @@ export function useDemoDeck() {
   useEffect(() => () => clearTimeout(saveTimer.current), []);
 
   function edited() {
-    setIsDirty(true);
     setSaveNotice(undefined);
   }
 
@@ -112,12 +110,12 @@ export function useDemoDeck() {
     return outcome.kind;
   }
 
-  /** The demo's "Salvar", simulated: a moment of "Salvando…", then the deck counts as saved. Nothing is stored. */
+  /** The demo's "Salvar", simulated: a moment of "Salvando…", then "Salvo". Nothing is stored. */
   function save() {
+    setSaveNotice(undefined);
     setSaving(true);
     saveTimer.current = setTimeout(() => {
       setSaving(false);
-      setIsDirty(false);
       setSaveNotice("Deck salvo (simulação)");
     }, DEMO_SAVE_MS);
   }
@@ -127,7 +125,6 @@ export function useDemoDeck() {
     pageStatus: "ok" as const,
     format,
     zoneError,
-    isDirty,
     saving,
     saveNotice,
     moveCard,
