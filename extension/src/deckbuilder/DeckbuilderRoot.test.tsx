@@ -64,6 +64,12 @@ function card(id: string, name: string, zone: DeckCard["zone"]): DeckCard {
   };
 }
 
+/** Picks `option` from the toolbar's "Agrupar por" or "Ordenar por" list. */
+function choose(control: "Agrupar por" | "Ordenar por", option: string) {
+  fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${control}`) }));
+  fireEvent.click(within(screen.getByRole("listbox", { name: control })).getByRole("option", { name: new RegExp(`^.?${option.replace(/[()$]/g, "\\$&")}$`) }));
+}
+
 describe("DeckbuilderRoot (task 3.1)", () => {
   it("shows a loading state, not the deck, until the cards have their Scryfall data", async () => {
     mockUseDeck.mockReturnValue({
@@ -166,14 +172,14 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
 
-    const select = screen.getByLabelText("Visualização") as HTMLSelectElement;
-    expect(select.value).toBe("list");
-    expect([...select.options].map((o) => o.textContent)).toEqual(["Texto", "Pilhas", "Grade", "Grade Compacta"]);
-    fireEvent.change(select, { target: { value: "stacks" } });
+    const views = within(screen.getByRole("radiogroup", { name: "Visualização" }));
+    expect(views.getAllByRole("radio").map((r) => r.getAttribute("aria-label"))).toEqual(["Texto", "Pilhas", "Grade", "Grade Compacta"]);
+    expect(views.getByRole("radio", { name: "Texto" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(views.getByRole("radio", { name: "Pilhas" }));
     expect(document.querySelector(".lmde-zone__dropzone--stacks")).not.toBeNull();
-    fireEvent.change(select, { target: { value: "compact" } });
+    fireEvent.click(views.getByRole("radio", { name: "Grade Compacta" }));
     expect(document.querySelector(".lmde-tile-grid--compact")).not.toBeNull();
-    fireEvent.change(select, { target: { value: "visual" } });
+    fireEvent.click(views.getByRole("radio", { name: "Grade" }));
     expect(document.querySelector(".lmde-tile__footer")).not.toBeNull();
   });
 
@@ -188,7 +194,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
 
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
-    fireEvent.change(screen.getByLabelText("Visualização"), { target: { value: "stacks" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Pilhas" }));
 
     const pinned = () => [...document.querySelectorAll(".lmde-tile--pinned .lmde-tile__img")].map((img) => img.getAttribute("alt"));
     const tileOf = (name: string) => document.querySelector(`.lmde-tile__img[alt="${name}"]`)!.closest(".lmde-tile") as HTMLElement;
@@ -386,7 +392,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     let names = screen.getAllByText(/^(Alpha|Zeta)$/).map((el) => el.textContent);
     expect(names).toEqual(["Alpha", "Zeta"]);
 
-    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "price" } });
+    choose("Ordenar por", "Valor (R$)");
 
     // Price sort is descending (highest first): Zeta (R$100) before Alpha (R$1).
     names = screen.getAllByText(/^(Alpha|Zeta)$/).map((el) => el.textContent);
@@ -794,7 +800,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const end = toolbar.querySelector(".lmde-toolbar__end")!;
     expect(end).toBe(toolbar.lastElementChild);
     expect(within(end as HTMLElement).getByLabelText("Procure e adicione cartas ao deck")).toBeTruthy();
-    expect(within(toolbar as HTMLElement).getByLabelText("Visualização")).toBeTruthy();
+    expect(within(toolbar as HTMLElement).getByRole("radiogroup", { name: "Visualização" })).toBeTruthy();
     expect(toolbar.textContent).toContain("Agrupar por");
     expect(toolbar.textContent).toContain("Ordenar por");
     // Card names follow LigaMagic's own deck-menu language option: no toggle here.
@@ -844,7 +850,7 @@ describe("DeckbuilderRoot card names follow the page's language", () => {
     ]);
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
-    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "name" } });
+    choose("Ordenar por", "Nome");
     expect(names(container)).toEqual(["Anel Solar", "Zoológico"]);
   });
 
@@ -855,7 +861,7 @@ describe("DeckbuilderRoot card names follow the page's language", () => {
     ]);
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
-    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "name" } });
+    choose("Ordenar por", "Nome");
     expect(names(container)).toEqual(["Aardvark", "Zebra"]);
     expect(screen.queryByRole("button", { name: /Mudar nomes das cartas/ })).toBeNull();
   });
@@ -883,10 +889,7 @@ describe("DeckbuilderRoot custom-group-order resync (custom-group-order spec)", 
 
     expect(screen.queryByRole("button", { name: /Redefinir ordenação/ })).toBeNull();
     expect(screen.queryByText("↻")).toBeNull();
-    const select = screen.getByLabelText("Ordenar por") as HTMLSelectElement;
-    expect(select.value).toBe("manual");
-    expect(select.selectedOptions[0]?.textContent).toBe("Ordem manual");
-    expect(select.selectedOptions[0]?.disabled).toBe(true);
+    expect(screen.getByRole("button", { name: /^Ordenar por/ }).textContent).toBe("Ordenar porOrdem manual");
   });
 
   it("reapplies the active sort when it is picked again, clearing the manual order", async () => {
@@ -895,7 +898,7 @@ describe("DeckbuilderRoot custom-group-order resync (custom-group-order spec)", 
     render(<DeckbuilderRoot {...rootProps} />);
 
     // "cmc" is the default, active sort.
-    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "cmc" } });
+    choose("Ordenar por", "Custo de Mana");
     expect(clearCustomOrder).toHaveBeenCalledTimes(1);
   });
 
@@ -915,7 +918,7 @@ describe("DeckbuilderRoot custom-group-order resync (custom-group-order spec)", 
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
 
-    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "price" } });
+    choose("Ordenar por", "Valor (R$)");
     expect(clearCustomOrder).toHaveBeenCalled();
   });
 
@@ -933,7 +936,7 @@ describe("DeckbuilderRoot custom-group-order resync (custom-group-order spec)", 
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
 
-    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "price" } });
+    choose("Ordenar por", "Valor (R$)");
     expect(clearCustomOrder).not.toHaveBeenCalled();
   });
 });

@@ -46,18 +46,21 @@ report.check(
 const groupLabels = () => page.locator(".lmde-zone", { hasText: "Main Deck" }).first().locator(".lmde-group__label").allTextContents();
 const byType = await groupLabels();
 report.check("Type axis spans several real types", byType.length >= 4, byType.join(" | "));
-const grouping = page.locator(".lmde-tab__grouping", { hasText: "Agrupar por" }).locator("select");
-await grouping.selectOption("color");
+const groupBy = async (option) => {
+  await page.getByRole("button", { name: /^Agrupar por/ }).click();
+  await page.getByRole("listbox", { name: "Agrupar por" }).getByRole("option", { name: option, exact: true }).click();
+};
+await groupBy("Cor");
 await page.waitForTimeout(500);
 const byColor = await groupLabels();
 report.check("Color axis groups by color", byColor.length >= 2 && byColor.join() !== byType.join(), byColor.join(" | "));
-await grouping.selectOption("cmc");
+await groupBy("Custo de Mana");
 await page.waitForTimeout(500);
 const byCmc = await groupLabels();
 report.check("Mana Cost axis groups by cost", byCmc.length >= 2, byCmc.join(" | "));
 
 // --- Artwork in Visual view ---
-await page.getByLabel("Visualização").selectOption("visual");
+await page.getByRole("radio", { name: "Grade", exact: true }).click();
 await page.waitForTimeout(1000);
 const imgCount = await page.locator(".lmde-tile__img").count();
 const placeholderCount = await page.locator(".lmde-tile__placeholder").count();

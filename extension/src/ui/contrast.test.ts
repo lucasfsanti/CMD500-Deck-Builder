@@ -86,12 +86,18 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["#ffffff", "--lmde-primary-hover"],
   ["#ffffff", "--lmde-status-good"],
   ["#ffffff", "--lmde-status-bad"],
+  // Hovered buttons and options (--lmde-bg-hover): the view controls' names
+  // stay soft (ChoiceControls).
+  ["--lmde-text", "--lmde-bg-hover"],
+  ["--lmde-text-soft", "--lmde-bg-hover"],
 ];
 
 // Large text (the header wordmark, >=18.66px bold) and non-text marks: 3:1.
 const LARGE_OR_NON_TEXT_PAIRS: Array<[string, string]> = [
   ["#ffffff", "--lmde-primary"],
   ["--lmde-primary", "--lmde-bg"],
+  // The chosen option's ✓ in the view controls' lists, hovered or not.
+  ["--lmde-primary-strong", "--lmde-bg-hover"],
   ["--lmde-status-good-fill", "--lmde-bg"],
   ...[
     "--lmde-mana-w",

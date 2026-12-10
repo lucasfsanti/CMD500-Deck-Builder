@@ -1843,12 +1843,28 @@ input[type="number"] {
   max-width: 560px;
 }
 
+/* The field, with the magnifier at its left. */
+.lmde-search__field {
+  position: relative;
+  display: block;
+}
+
+.lmde-search__icon {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: var(--lmde-text-soft);
+  pointer-events: none;
+}
+
 .lmde-search__input {
   box-sizing: border-box;
   width: 100%;
   font: inherit;
   font-size: 14px;
-  padding: 8px 12px;
+  padding: 8px 12px 8px 30px;
+  text-overflow: ellipsis;
   color: var(--lmde-text);
   background: var(--lmde-bg);
   border: 1px solid transparent;
@@ -2402,25 +2418,6 @@ input[type="number"] {
   color: var(--lmde-text-soft);
 }
 
-.lmde-tab__grouping {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-tab__grouping select,
-.lmde-view-menu__panel select {
-  font-family: var(--lmde-font-body);
-  font-size: 13px;
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  background: var(--lmde-bg);
-  color: var(--lmde-text);
-  padding: 4px 8px;
-}
-
 /* ---------- Toolbar: filter and view controls (scrolls away) ---------- */
 
 /* The row under the deck bar: "Filtros", view, grouping and sort on the
@@ -2620,28 +2617,186 @@ input[type="number"] {
   cursor: default;
 }
 
+/* "Visualização" in the row: its name, then the views' segmented control. */
+.lmde-view-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--lmde-text-soft);
+}
+
+/* A segmented control (SegmentedControl in ChoiceControls.tsx): radio
+   buttons sharing one "Filtros"-style box, the chosen one filled. */
+.lmde-segmented {
+  display: inline-flex;
+  box-sizing: border-box;
+  height: var(--lmde-control-height);
+  background: var(--lmde-bg);
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
+}
+
+.lmde-segmented__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: calc(var(--lmde-control-height) + 2px);
+  padding: 0 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--lmde-text-soft);
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--lmde-line-strong);
+  cursor: pointer;
+}
+
+.lmde-segmented__option:first-child {
+  border-left: 0;
+  border-radius: var(--lmde-radius) 0 0 var(--lmde-radius);
+}
+
+.lmde-segmented__option:last-child {
+  border-radius: 0 var(--lmde-radius) var(--lmde-radius) 0;
+}
+
+.lmde-segmented__option:hover {
+  color: var(--lmde-text);
+  background: var(--lmde-bg-hover);
+}
+
+.lmde-segmented__option[aria-checked="true"] {
+  color: #ffffff;
+  background: var(--lmde-primary-strong);
+}
+
+/* Above its neighbors, so the whole focus ring shows. */
+.lmde-segmented__option:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.lmde-segmented__option:disabled {
+  cursor: default;
+}
+
+/* "Agrupar por" and "Ordenar por" (ChoiceMenu in ChoiceControls.tsx): a
+   "Filtros"-style button with the control's name, its value and a chevron,
+   opening a list. */
+.lmde-choice__name {
+  font-weight: 400;
+  color: var(--lmde-text-soft);
+}
+
+.lmde-choice__chevron {
+  margin-left: 2px;
+  color: var(--lmde-text-soft);
+  transition: transform 0.15s ease;
+}
+
+.lmde-choice__button[aria-expanded="true"] .lmde-choice__chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lmde-choice__chevron {
+    transition: none;
+  }
+}
+
+.lmde-choice__button:disabled {
+  cursor: default;
+}
+
+.lmde-choice__panel {
+  width: max-content;
+  min-width: 100%;
+  padding: 6px;
+  gap: 4px;
+}
+
+.lmde-choice__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lmde-choice__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 12px 7px 8px;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: var(--lmde-text);
+  background: none;
+  border: 0;
+  border-radius: var(--lmde-radius);
+  cursor: pointer;
+}
+
+.lmde-choice__option:hover {
+  background: var(--lmde-bg-hover);
+}
+
+.lmde-choice__option[aria-selected="true"] {
+  font-weight: 600;
+}
+
+/* The chosen option's mark: orange, a non-text mark (3:1), so it holds on
+   the hovered row too. */
+.lmde-choice__check {
+  flex: 0 0 12px;
+  text-align: center;
+  color: var(--lmde-primary-strong);
+}
+
+.lmde-choice__note {
+  max-width: 260px;
+  margin: 0;
+  padding: 4px 8px 6px;
+  font-size: 12px;
+  color: var(--lmde-text-soft);
+}
+
 /* "Exibição" (ViewMenu in DeckToolbar.tsx): phones only, in place of the
-   view, grouping and sort selects in the row. Its panel is as wide as the
-   longest option. */
+   view, grouping and sort controls in the row. The views fill its width,
+   each with its name under its icon. */
 .lmde-view-menu {
   display: none;
 }
 
 .lmde-view-menu__panel {
-  width: max-content;
-  min-width: 200px;
+  width: 300px;
 }
 
-.lmde-view-menu__panel select {
-  width: 100%;
+.lmde-view-menu__panel .lmde-segmented {
+  display: flex;
+  height: auto;
+}
+
+.lmde-view-menu__panel .lmde-segmented__option {
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 4px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.lmde-view-menu__panel .lmde-choice__option {
+  min-height: 40px;
 }
 
 /* Deck bar and toolbar controls share one height, so the two text fields
    don't stand taller than the buttons beside them. */
 .lmde-search__input,
 .lmde-deckbar .lmde-tab__save,
-.lmde-filter__button,
-.lmde-toolbar select {
+.lmde-filter__button {
   box-sizing: border-box;
   height: var(--lmde-control-height);
   padding-top: 0;
@@ -2935,12 +3090,20 @@ input[type="number"] {
     font-size: 12px;
   }
 
+  /* One row: "Filtros", "Exibição" and card search in the width left. */
+  .lmde-toolbar {
+    position: relative;
+    flex-wrap: nowrap;
+  }
+
   .lmde-toolbar__end {
-    flex: 1 1 100%;
+    flex: 1 1 0;
     margin-left: 0;
   }
 
+  /* The results open under the whole row, not just the narrow field. */
   .lmde-toolbar__end .lmde-search {
+    position: static;
     flex: 1 1 auto;
     min-width: 0;
     max-width: none;

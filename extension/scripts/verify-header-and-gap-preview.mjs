@@ -95,7 +95,7 @@ if (columnCount > 1) {
 }
 
 // --- 5. Visual view: the gap preview also works for tiles ---
-await page.getByLabel("Visualização").selectOption("visual");
+await page.getByRole("radio", { name: "Grade", exact: true }).click();
 await page.waitForTimeout(500);
 // Tiles of one Main Deck group (not the Comandante group shown first): the
 // gap only opens within a group.

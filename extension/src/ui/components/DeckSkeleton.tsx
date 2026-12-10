@@ -1,5 +1,5 @@
 import type { DeckCard, Zone } from "../../lib/deck/types";
-import { VIEW_FIELDS, ViewIcon } from "./DeckToolbar";
+import { ViewControlsRow, ViewIcon } from "./DeckToolbar";
 import { FilterIcon } from "./FilterMenu";
 
 export interface DeckSkeletonProps {
@@ -10,6 +10,16 @@ export interface DeckSkeletonProps {
   /** The deck will have card search in its toolbar (a deck the user can edit). */
   canEdit?: boolean;
 }
+
+/** The view controls' placeholder shows the deckbuilder's starting choices, so each box is as wide as the real control will be. */
+const SKELETON_VIEW = {
+  viewMode: "list",
+  onViewModeChange: () => {},
+  groupingAxis: "type",
+  onGroupingAxisChange: () => {},
+  sortAxis: "cmc",
+  onSortAxisChange: () => {},
+} as const;
 
 /** Rows shown in Main Deck before the page has been read. */
 const DEFAULT_ROWS = 24;
@@ -103,8 +113,8 @@ function SkeletonChart({ rows }: { rows: number }) {
  * The toolbar's placeholder: DeckToolbar's own pieces, with their classes and
  * content but hidden inside a shimmering box, so each box is the real
  * control's size at every width and the row wraps as the real one will:
- * "Filtros" and "Exibição" on phones, "Filtros" and the named view,
- * grouping and sort selects on wider screens, and card search on a deck the
+ * "Filtros" and "Exibição" on phones, "Filtros" and the view, grouping and
+ * sort controls on wider screens, and card search on a deck the
  * user can edit.
  */
 function SkeletonToolbar({ canEdit }: { canEdit: boolean }) {
@@ -126,20 +136,7 @@ function SkeletonToolbar({ canEdit }: { canEdit: boolean }) {
           </span>
         </span>
       </span>
-      {VIEW_FIELDS.map(({ name, options }) => (
-        <span key={name} className="lmde-tab__grouping lmde-toolbar__view">
-          <span className="lmde-skeleton lmde-skeleton__ghost">
-            <span className="lmde-tab__grouping-text">{name}</span>
-          </span>
-          <span className="lmde-skeleton lmde-skeleton__ghost">
-            <select tabIndex={-1} disabled>
-              {options.map((option) => (
-                <option key={option}>{option}</option>
-              ))}
-            </select>
-          </span>
-        </span>
-      ))}
+      <ViewControlsRow ghost {...SKELETON_VIEW} />
       {canEdit && (
         <div className="lmde-toolbar__end">
           <span className="lmde-search lmde-skeleton lmde-skeleton__search" />

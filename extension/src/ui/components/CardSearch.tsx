@@ -6,6 +6,7 @@ import type { AddCardOutcome } from "../../lib/organizer/deck-state";
 import { ZONES, type DeckCard, type EnrichmentResult, type Zone } from "../../lib/deck/types";
 import { defaultOpenPage } from "./card-actions";
 import { ManaCostIcons } from "./ManaCostIcons";
+import { PHONE_LAYOUT_QUERY, useCompactLayout } from "../use-compact-layout";
 import { ZONE_LABELS } from "./ZoneSection";
 
 export interface CardSearchProps {
@@ -63,6 +64,16 @@ export function deckPresence(result: CardSearchResult, cards: DeckCard[]): { zon
   })).filter((p) => p.quantity > 0);
 }
 
+/** A magnifier, at the search field's left. */
+export function SearchIcon() {
+  return (
+    <svg className="lmde-search__icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+      <circle cx="6" cy="6" r="4.25" />
+      <path d="M9.25 9.25L12.5 12.5" />
+    </svg>
+  );
+}
+
 const BLOCKED_TEXT: Record<BlockReason["kind"], string> = {
   challenge: "O LigaMagic pediu uma verificação antes de continuar. Abra a verificação, resolva-a e volte aqui para tentar de novo.",
   "rate-limited": "O LigaMagic pediu uma pausa: foram muitos pedidos seguidos. Espere um pouco e tente de novo.",
@@ -106,6 +117,8 @@ const FEEDBACK: Record<AddCardOutcome["kind"], (name: string, zone: Zone) => str
  */
 export function CardSearch({ openPage = defaultOpenPage, onAdd, gate, search, deckCards = [], lookupCards }: CardSearchProps) {
   const { query, state, setQuery, retry } = useCardSearch(search, gate);
+  // On phones the field shares its row with "Filtros" and "Exibição": a shorter placeholder.
+  const phone = useCompactLayout(PHONE_LAYOUT_QUERY);
   const listId = useId();
   const [zones, setZones] = useState<Record<number, Zone>>({});
   const [feedback, setFeedback] = useState<{ kind: AddCardOutcome["kind"]; text: string } | undefined>();
@@ -158,24 +171,27 @@ export function CardSearch({ openPage = defaultOpenPage, onAdd, gate, search, de
 
   return (
     <div className="lmde-search" role="search" ref={rootRef}>
-      <input
-        type="search"
-        className="lmde-search__input"
-        aria-label="Procure e adicione cartas ao deck"
-        placeholder="Procure e adicione cartas ao deck"
-        autoComplete="off"
-        spellCheck={false}
-        value={query}
-        aria-controls={showPanel ? listId : undefined}
-        aria-expanded={hasPanel ? showPanel : undefined}
-        onFocus={() => setOpen(true)}
-        onPointerDown={() => setOpen(true)}
-        onChange={(e) => {
-          setOpen(true);
-          setFeedback(undefined);
-          setQuery(e.target.value);
-        }}
-      />
+      <span className="lmde-search__field">
+        <SearchIcon />
+        <input
+          type="search"
+          className="lmde-search__input"
+          aria-label="Procure e adicione cartas ao deck"
+          placeholder={phone ? "Adicionar" : "Procure e adicione cartas ao deck"}
+          autoComplete="off"
+          spellCheck={false}
+          value={query}
+          aria-controls={showPanel ? listId : undefined}
+          aria-expanded={hasPanel ? showPanel : undefined}
+          onFocus={() => setOpen(true)}
+          onPointerDown={() => setOpen(true)}
+          onChange={(e) => {
+            setOpen(true);
+            setFeedback(undefined);
+            setQuery(e.target.value);
+          }}
+        />
+      </span>
       {showPanel && (
         <div className="lmde-search__panel" id={listId} aria-live="polite">
           {state.status === "loading" && <p className="lmde-search__message">Buscando…</p>}

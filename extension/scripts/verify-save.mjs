@@ -2,7 +2,7 @@
 // page (with the owner's edit link) loads LigaMagic's editor (the sanitized
 // fixture, with a stand-in for its `mydecks.saveValidation`) in a hidden
 // frame; the form POST is intercepted and leads to the deck page, and the
-// tab never shows the editor. Then a rejected save: LigaMagic's message and
+// tab never shows the editor, which is loaded again for the next save. Then a rejected save: LigaMagic's message and
 // flagged line in the deckbuilder, the edits kept. Then the fallback, "Abrir
 // no editor do LigaMagic": the editor in the tab, "Voltar ao LigaMagic Deckbuilder Enhancer", and the
 // work restored.
@@ -63,6 +63,9 @@ await context.route(/ligamagic\.com\.br\/\?view=dks\/editar&id=1&edt=1/, (route)
   // list. Playwright doesn't route the request a fulfilled 302 leads to, so
   // the redirect is done by the response page, keeping it on the fixtures.
   pages[DECK_URL] = ownDeck(savedSpec);
+  // The reloaded deck page preloads the editor for the next save: that one
+  // rejects, for the rejected save below.
+  pages[EDITOR_URL] = editorRejecting;
   return route.fulfill({
     status: 200,
     contentType: "text/html; charset=utf-8",
@@ -83,7 +86,15 @@ page.on("dialog", (dialog) => {
 });
 await waitForDeckbuilder(page, { enrichment: false });
 
-const unsaved = () => page.getByText("Alterações não salvas").count();
+// The deck bar no longer says "Alterações não salvas": unsaved edits show as
+// the browser's leave-page prompt, which the deckbuilder asks for by
+// cancelling "beforeunload". 1 when it would ask, 0 when it wouldn't.
+const unsaved = () =>
+  page.evaluate(() => {
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented ? 1 : 0;
+  });
 const saveButton = () => page.getByRole("button", { name: "Salvar" });
 
 async function addViaSearch(text, englishName) {
@@ -95,14 +106,16 @@ async function addViaSearch(text, englishName) {
 
 // --- Clean deck, then an edit ---
 report.check("freshly loaded deck shows no unsaved changes", (await unsaved()) === 0);
-report.check("save is offered, disabled while clean", (await saveButton().count()) === 1 && (await saveButton().isDisabled()));
+// "Salvar" always saves, with or without changes.
+report.check("save is offered, and enabled while clean", (await saveButton().count()) === 1 && (await saveButton().isEnabled()));
 await addViaSearch("Opt", "Opt");
 report.check("adding a card shows unsaved changes", (await unsaved()) === 1);
 
 // --- Save ---
+// Listening before the click: the save can post and reload the page quickly.
+const reloaded = page.waitForEvent("load", { timeout: 20000 });
 await saveButton().click();
-await page.getByText("Salvando no LigaMagic…").waitFor({ timeout: 5000 }).catch(() => {});
-await page.waitForEvent("load", { timeout: 20000 });
+await reloaded;
 report.check("the tab never showed LigaMagic's editor", tabUrls.every((url) => url === DECK_URL), tabUrls.join(", "));
 report.check("the tab reloaded the deck page once", tabUrls.filter((url) => url === DECK_URL).length === 1, tabUrls.join(", "));
 report.check("no leave-page prompt during the save", !dialogs.includes("beforeunload"), dialogs.join(", "));
@@ -129,19 +142,29 @@ report.check("fields LigaMagic Deckbuilder Enhancer doesn't manage keep LigaMagi
 
 // --- Back on the deck page ---
 await waitForDeckbuilder(page, { enrichment: false });
-await page.getByText("Deck salvo no LigaMagic").waitFor({ timeout: 5000 }).catch(() => {});
-report.check('"Deck salvo no LigaMagic" is shown', (await page.getByText("Deck salvo no LigaMagic").count()) === 1);
+// The confirmation is the button turning into "Salvo", and the message read
+// out by screen readers.
+await page.getByRole("button", { name: "Salvo" }).waitFor({ timeout: 5000 }).catch(() => {});
+report.check('"Salvar" turns into "Salvo"', (await page.getByRole("button", { name: "Salvo" }).count()) === 1);
+report.check('"Deck salvo no LigaMagic" is announced', (await page.getByRole("status").filter({ hasText: "Deck salvo no LigaMagic" }).count()) === 1);
 report.check("the deckbuilder is clean afterwards", (await unsaved()) === 0);
 const mainDeck = page.locator(".lmde-zone", { hasText: "Main Deck" }).first();
 report.check("the saved card is in Main Deck, as LigaMagic now has it", (await mainDeck.locator(".lmde-card", { hasText: "Opt" }).count()) === 1);
 report.check("the hand-off entry is gone", (await page.evaluate(() => sessionStorage.getItem("ligamagic-deckbuilder-enhancer:pendingSave:1"))) === null);
-report.check("the hidden frame is gone", (await page.locator("html > iframe").count()) === 0);
+// The editor is loaded again in a hidden frame, ready for the next save.
+const hiddenEditor = async () => {
+  await page.waitForFunction((url) => [...document.querySelectorAll("html > iframe")].some((f) => f.src === url), EDITOR_URL, { timeout: 10000 }).catch(() => {});
+  return page.evaluate(() => [...document.querySelectorAll("html > iframe")].map((f) => f.src));
+};
+const preloaded = await hiddenEditor();
+report.check("one hidden frame, LigaMagic's editor for the next save", preloaded.length === 1 && preloaded[0] === EDITOR_URL, preloaded.join(", "));
 await page.screenshot({ path: "verify-save-saved.png" });
 
 // --- A rejected save keeps the work and shows LigaMagic's errors ---
-pages[EDITOR_URL] = editorRejecting;
 tabUrls.length = 0;
 await addViaSearch("Preordain", "Preordain");
+// "Salvo" goes back to "Salvar" a few seconds after a save.
+await saveButton().waitFor({ timeout: 10000 });
 await saveButton().click();
 const panel = page.getByRole("alert").filter({ hasText: "não salvou o deck" });
 await panel.waitFor({ timeout: 20000 }).catch(() => {});
@@ -157,7 +180,8 @@ report.check("other cards are not marked", (await page.getByRole("img", { name: 
 report.check("the deck still shows unsaved changes", (await unsaved()) === 1);
 report.check("the tab stayed on the deck page", tabUrls.length === 0 && page.url() === DECK_URL, tabUrls.join(", "));
 report.check("no second POST", posts.length === 1);
-report.check("the hidden frame is gone", (await page.locator("html > iframe").count()) === 0);
+const reloadedEditor = await hiddenEditor();
+report.check("the used editor is replaced by a fresh one", reloadedEditor.length === 1 && reloadedEditor[0] === EDITOR_URL, reloadedEditor.join(", "));
 await page.screenshot({ path: "verify-save-rejected.png" });
 
 // --- Fallback: LigaMagic's editor in the tab, then back ---
