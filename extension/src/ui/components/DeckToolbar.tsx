@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
 import type { GroupingAxis, SortAxis } from "../../lib/organizer/group-sort";
+import type { DeckFilter } from "../../lib/organizer/deck-filter";
+import { FilterMenu } from "./FilterMenu";
 import type { ViewMode } from "./ZoneSection";
 
 const GROUPING_AXIS_LABELS: Record<GroupingAxis, string> = {
@@ -41,8 +44,8 @@ function GridIcon() {
 }
 
 export interface DeckToolbarProps {
-  filterText: string;
-  onFilterTextChange(text: string): void;
+  filter: DeckFilter;
+  onFilterChange(filter: DeckFilter): void;
   viewMode: ViewMode;
   onViewModeChange(mode: ViewMode): void;
   groupingAxis: GroupingAxis;
@@ -52,25 +55,21 @@ export interface DeckToolbarProps {
   /** Shows "↻" when the order no longer follows the sort axis (a custom order). */
   showResync: boolean;
   onResync(): void;
+  /** Card search, at the row's right end (only on a deck the user can edit). */
+  search?: ReactNode;
+  /** The deck's value and card total, after card search. */
+  totals?: ReactNode;
 }
 
 /**
- * The row between the deck bar and the deck: the universal name filter, then
- * the view, grouping and sort controls. Card names follow the language
- * LigaMagic's own deck menu sets. It scrolls away
- * with the page; only the deck bar above it stays.
+ * The deck bar's second row: "Filtros" and the view, grouping and sort
+ * controls on the left; card search and the deck's totals on the right.
+ * Card names follow the language LigaMagic's own deck menu sets.
  */
 export function DeckToolbar(p: DeckToolbarProps) {
   return (
     <div className="lmde-toolbar">
-      <input
-        type="search"
-        className="lmde-toolbar__filter"
-        placeholder="Filtrar cartas por nome…"
-        aria-label="Filtrar cartas do deck por nome"
-        value={p.filterText}
-        onChange={(e) => p.onFilterTextChange(e.target.value)}
-      />
+      <FilterMenu filter={p.filter} onFilterChange={p.onFilterChange} />
       <div className="lmde-tab__view-toggle" role="group" aria-label="Modo de visualização">
         <span className="lmde-tab__view-toggle-label">Visualização</span>
         <button
@@ -93,7 +92,7 @@ export function DeckToolbar(p: DeckToolbarProps) {
         </button>
       </div>
       <label className="lmde-tab__grouping">
-        Agrupar por
+        <span className="lmde-tab__grouping-text">Agrupar por</span>
         <select value={p.groupingAxis} onChange={(e) => p.onGroupingAxisChange(e.target.value as GroupingAxis)}>
           {Object.entries(GROUPING_AXIS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
@@ -103,7 +102,7 @@ export function DeckToolbar(p: DeckToolbarProps) {
         </select>
       </label>
       <label className="lmde-tab__grouping">
-        Ordenar por
+        <span className="lmde-tab__grouping-text">Ordenar por</span>
         <select value={p.sortAxis} onChange={(e) => p.onSortAxisChange(e.target.value as SortAxis)}>
           {Object.entries(SORT_AXIS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
@@ -122,6 +121,12 @@ export function DeckToolbar(p: DeckToolbarProps) {
         >
           ↻
         </button>
+      )}
+      {(p.search || p.totals) && (
+        <div className="lmde-toolbar__end">
+          {p.search}
+          {p.totals}
+        </div>
       )}
     </div>
   );

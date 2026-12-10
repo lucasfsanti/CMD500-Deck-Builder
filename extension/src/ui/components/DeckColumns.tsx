@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { DeckCard, Zone } from "../../lib/deck/types";
 import type { NameLanguage } from "../../lib/deck/display-name";
 import { groupCardsByZone, type GroupingAxis, type SortAxis } from "../../lib/organizer/group-sort";
+import { EMPTY_DECK_FILTER, isDeckFilterActive, matchesDeckFilter, type DeckFilter } from "../../lib/organizer/deck-filter";
 import { ZoneSection, type ViewMode } from "./ZoneSection";
 import { CardPreview } from "./CardPreview";
 import { DeckCharts } from "./charts/DeckCharts";
@@ -18,11 +19,11 @@ export interface DeckColumnsProps {
   sortNameLanguage: NameLanguage;
   nameLanguage: NameLanguage;
   /**
-   * The universal name filter (deck-organizer): narrows what every zone
-   * shows, by English or Portuguese name. Budget, count, legality and the
+   * The deck filter (deck-organizer): narrows what every zone shows, by
+   * name, color, mana value, type and price. Budget, count, legality and the
    * charts always use the whole deck.
    */
-  filterText?: string;
+  filter?: DeckFilter;
   collapsedZones: ReadonlySet<Zone>;
   onToggleCollapse: (zone: Zone) => void;
   /** A commander format: the Comandante group shows even while empty, as its drop target. */
@@ -33,13 +34,6 @@ export interface DeckColumnsProps {
   onCardContextMenu?: CardContextMenuHandler;
   /** A tap on a card itself (small screens: opens its sheet). */
   onCardTap?: (card: DeckCard) => void;
-}
-
-/** Whether a card's English or Portuguese name contains the filter text. */
-export function matchesNameFilter(card: DeckCard, filterText: string): boolean {
-  const needle = filterText.trim().toLowerCase();
-  if (!needle) return true;
-  return card.name.toLowerCase().includes(needle) || (card.pageNamePt?.toLowerCase().includes(needle) ?? false);
 }
 
 /**
@@ -64,7 +58,7 @@ export function DeckColumns({
   sortAxis,
   sortNameLanguage,
   nameLanguage,
-  filterText = "",
+  filter = EMPTY_DECK_FILTER,
   collapsedZones,
   onToggleCollapse,
   hasCommander = false,
@@ -76,7 +70,7 @@ export function DeckColumns({
 }: DeckColumnsProps) {
   const [hoveredId, setHoveredId] = useState<string | undefined>();
   const byZone = groupCardsByZone(cards);
-  const shown = groupCardsByZone(cards.filter((c) => matchesNameFilter(c, filterText)));
+  const shown = groupCardsByZone(cards.filter((c) => matchesDeckFilter(c, filter)));
   // The latest copy of the hovered card (prices and enrichment update in
   // place); the commander until a card is hovered, or after it leaves the deck.
   const previewCard =
@@ -119,7 +113,7 @@ export function DeckColumns({
       <div className="lmde-tab__deck-list">
         {zone("mainDeck", {
           leadGroups: [
-            { zone: "comandante", cards: shown.comandante, error: errorFor("comandante"), showWhenEmpty: hasCommander && !filterText.trim() },
+            { zone: "comandante", cards: shown.comandante, error: errorFor("comandante"), showWhenEmpty: hasCommander && !isDeckFilterActive(filter) },
             { zone: "comandanteParceiro", cards: shown.comandanteParceiro, error: errorFor("comandanteParceiro") },
           ],
         })}

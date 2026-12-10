@@ -94,7 +94,7 @@ report.check("card rows use Open Sans first", /^"?Open Sans"?,/.test(look.rowFon
 report.check("prices use tabular numerals", look.priceNumerals === "tabular-nums", look.priceNumerals);
 report.check("LigaMagic's <html> has no data-theme", (await deck.evaluate(() => document.documentElement.dataset.theme)) === undefined);
 
-const filter = deck.locator(".lmde-toolbar__filter");
+const filter = deck.locator(".lmde-search__input, .lmde-filter__button").first();
 await filter.focus();
 const ring = await filter.evaluate((el) => getComputedStyle(el).boxShadow);
 report.check("focused input shows the orange focus ring", ring.includes("rgba(255, 90, 0"), ring);
@@ -119,11 +119,11 @@ report.check(
   JSON.stringify(floating),
 );
 
-// Moxfield-style layout: the deck bar (sticky); the toolbar (filter, view
-// controls) below it; a side column with the card preview at Moxfield's
+// Moxfield-style layout: the deck bar (sticky), whose second row holds
+// "Filtros", the view controls, card search and the deck's totals; a side column with the card preview at Moxfield's
 // size and the charts beneath it, in one card; the Main Deck card, whose
 // first groups are Comandante and Comandante Parceiro (each only while filled), then
-// Maybeboard; and a fixed footer with the deck's validity.
+// Maybeboard; and a fixed footer with the deck's legality.
 const layout = await deck.evaluate((id) => {
   const root = document.getElementById(id).shadowRoot;
   const rect = (el) => el?.getBoundingClientRect();
@@ -138,12 +138,12 @@ const layout = await deck.evaluate((id) => {
   return {
     bars: root.querySelectorAll(".lmde-deckbar").length,
     barSticky: getComputedStyle(root.querySelector(".lmde-deckbar")).position,
-    barHasNumbers: Boolean(root.querySelector(".lmde-deckbar .lmde-legality, .lmde-deckbar select")),
-    toolbarBelowBar: rect(root.querySelector(".lmde-toolbar")).top >= rect(root.querySelector(".lmde-deckbar")).bottom,
-    toolbarSticky: getComputedStyle(root.querySelector(".lmde-toolbar")).position,
+    barHasNumbers: Boolean(root.querySelector(".lmde-deckbar .lmde-legality")),
+    toolbarInBar: Boolean(root.querySelector(".lmde-deckbar .lmde-toolbar .lmde-filter__button")),
+    totalsInBar: root.querySelectorAll(".lmde-deckbar .lmde-toolbar__end .lmde-total").length === 2,
     footerFixed: footer && getComputedStyle(footer).position,
     footerAtBottom: footer && Math.round(window.innerHeight - rect(footer).bottom),
-    footerHasValidity: Boolean(footer?.querySelector(".lmde-legality") && footer.querySelectorAll(".lmde-gauge").length === 2),
+    footerHasValidity: Boolean(footer?.querySelector(".lmde-legality") && !footer.querySelector(".lmde-total")),
     preview: preview && { w: Math.round(preview.width), h: Math.round(preview.height) },
     chartsBelowPreview: Boolean(preview && charts && charts.top >= preview.bottom && Math.abs(charts.left - preview.left) < 2),
     chartCards: root.querySelectorAll(".lmde-charts").length,
@@ -161,9 +161,9 @@ const layout = await deck.evaluate((id) => {
     groupRule: getComputedStyle(columns.querySelector(".lmde-group__label")).borderBottomStyle,
   };
 }, HOST_ID);
-report.check("one sticky deck bar, with no numbers or view controls in it", layout.bars === 1 && layout.barSticky === "sticky" && !layout.barHasNumbers, JSON.stringify(layout));
-report.check("filter and view controls below the bar, not sticky", layout.toolbarBelowBar && layout.toolbarSticky === "static");
-report.check("a fixed footer at the bottom with budget, card count and legality", layout.footerFixed === "fixed" && layout.footerAtBottom === 0 && layout.footerHasValidity);
+report.check("one sticky deck bar, with no legality in it", layout.bars === 1 && layout.barSticky === "sticky" && !layout.barHasNumbers, JSON.stringify(layout));
+report.check("Filtros, view controls, search and the totals on the bar's second row", layout.toolbarInBar && layout.totalsInBar);
+report.check("a fixed footer at the bottom with legality", layout.footerFixed === "fixed" && layout.footerAtBottom === 0 && layout.footerHasValidity);
 report.check("card preview at Moxfield's 251×350", layout.preview?.w === 251 && layout.preview?.h === 350, JSON.stringify(layout.preview));
 report.check("charts in one card, beneath the preview", layout.chartsBelowPreview && layout.chartCards === 1);
 report.check(
@@ -274,7 +274,7 @@ report.check(
 // Every deck bar and toolbar control has the same height.
 const heights = await own.evaluate((id) => {
   const root = document.getElementById(id).shadowRoot;
-  const sel = [".lmde-search__input", ".lmde-tab__save", ".lmde-toolbar__filter", ".lmde-toolbar select", ".lmde-toolbar .lmde-tab__view-toggle button"];
+  const sel = [".lmde-search__input", ".lmde-tab__save", ".lmde-filter__button", ".lmde-toolbar select", ".lmde-toolbar .lmde-tab__view-toggle button"];
   return Object.fromEntries(sel.map((s) => [s, root.querySelector(s) && Math.round(root.querySelector(s).getBoundingClientRect().height)]));
 }, HOST_ID);
 const present = Object.values(heights).filter((h) => h != null);

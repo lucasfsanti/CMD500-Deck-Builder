@@ -34,7 +34,7 @@ const BASIC_LANDS = new Set(["Plains", "Island", "Swamp", "Mountain", "Forest", 
 const expected = [...SAMPLE_DECK_SPEC.main, ...(SAMPLE_DECK_SPEC.partner ? [SAMPLE_DECK_SPEC.partner] : [])]
   .filter(([name]) => !BASIC_LANDS.has(name))
   .reduce((sum, [, price, quantity = 1]) => sum + (price ?? 0) * quantity, 0);
-const budgetText = await page.locator(".lmde-gauge__amount").first().textContent();
+const budgetText = await page.locator(".lmde-total__amount").first().textContent();
 const displayed = Number.parseFloat((budgetText ?? "").replace(/[^\d,]/g, "").replace(",", "."));
 report.check(
   "budget counts Main Deck and partner only, without basic lands",

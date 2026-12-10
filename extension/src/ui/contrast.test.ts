@@ -79,6 +79,8 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["--lmde-text", "--lmde-status-good-soft"],
   ["--lmde-text", "--lmde-status-bad-soft"],
   ["--lmde-status-bad", "--lmde-status-bad-soft"],
+  // The deck bar's totals (DeckTotals): green within the cap, red above it.
+  ["--lmde-status-good", "--lmde-status-good-soft"],
   // Filled buttons and header chips carry small white labels.
   ["#ffffff", "--lmde-primary-strong"],
   ["#ffffff", "--lmde-primary-hover"],
