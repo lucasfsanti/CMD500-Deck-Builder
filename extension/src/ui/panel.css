@@ -547,68 +547,55 @@ input[type="number"] {
 }
 
 /*
-  With a mouse or a hovering pen, the card under the pointer comes to the
-  front and shows whole. Each card's name bar keeps a clear strip on top
-  of every card (the last card: its whole face), so moving the pointer
-  down the column still goes card by card, though the raised card covers
-  the ones below. The raised card's own strip lets clicks through, to its
-  "⋮".
-
-  any-hover, not hover: on an Android phone or tablet the touch screen is
-  the primary pointer, so (hover: hover) is false even with a mouse or a
-  pen at hand. Without one, a finger never hovers and none of this applies.
+  A click on a stacked card brings it to the front, whole; a press anywhere
+  else sends it back (DeckColumns). The pointer on a card only frames it and
+  shows it in the side column's preview.
 */
-@media (any-hover: hover) {
-  .lmde-stack > .lmde-tile {
-    position: relative;
-  }
-
-  .lmde-stack > .lmde-tile::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: var(--lmde-stack-strip);
-    z-index: 3;
-  }
-
-  .lmde-stack > .lmde-tile:last-child::after {
-    height: auto;
-    bottom: 0;
-  }
-
-  .lmde-stack > .lmde-tile:hover,
-  .lmde-stack > .lmde-tile:focus-within {
-    z-index: 2;
-  }
-
-  .lmde-stack > .lmde-tile:hover::after {
-    pointer-events: none;
-  }
-
-  /* Each "⋮" above the strips, so a finger on a device that also has a
-     mouse (where the "⋮" always shows) reaches it at once; while a card
-     is raised, only its own shows, not the ones of the cards it covers. */
-  .lmde-stack .lmde-tile__menu {
-    z-index: 4;
-  }
-
-  .lmde-stack:hover > .lmde-tile:not(:hover) .lmde-tile__menu {
-    visibility: hidden;
-  }
+.lmde-stack > .lmde-tile {
+  position: relative;
 }
 
-/* A card's "⋮" would cover the mana cost on its name bar: where the mouse
-   is the primary pointer, it shows on the card under the pointer (or
-   focused); a touch screen keeps it, even with a mouse at hand, so the
-   finger still finds it. */
+.lmde-stack > .lmde-tile--pinned {
+  z-index: 2;
+}
+
+.lmde-stack > .lmde-tile--pinned .lmde-tile__art {
+  box-shadow: 0 0 0 2px var(--lmde-primary);
+}
+
+/* The quantity, on the name bar's left edge, half outside the card. A
+   single copy's shows only on the card under the pointer or in front. */
+.lmde-tile__qty-badge--side {
+  top: 5px;
+  left: -7px;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #212529;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.lmde-tile--stack .lmde-tile__qty-badge--single {
+  display: none;
+}
+
+.lmde-tile--stack:hover .lmde-tile__qty-badge--single,
+.lmde-tile--stack.lmde-tile--pinned .lmde-tile__qty-badge--single {
+  display: block;
+}
+
+/* A card's "⋮" would cover the mana cost on its name bar: with a mouse it
+   shows on the card under the pointer or in front (or focused); a touch
+   screen keeps it. */
 @media (hover: hover) {
   .lmde-tile--stack .lmde-tile__menu {
     opacity: 0;
   }
 
   .lmde-tile--stack:hover .lmde-tile__menu,
+  .lmde-tile--stack.lmde-tile--pinned .lmde-tile__menu,
   .lmde-tile--stack .lmde-tile__menu:focus-visible {
     opacity: 1;
   }

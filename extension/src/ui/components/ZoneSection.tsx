@@ -127,6 +127,10 @@ interface CardProps {
   onCardContextMenu?: CardContextMenuHandler;
   onCardTap?: (card: DeckCard) => void;
   onCardHover?: (card: DeckCard) => void;
+  /** Stacks view: the card clicked to the front of its stack. */
+  pinnedCardId?: string;
+  /** Stacks view: a click on a card brings it to the front. */
+  onCardPin?: (card: DeckCard) => void;
 }
 
 /**
@@ -156,6 +160,7 @@ function CardGroup({
   gap?: { cardId: string; after: boolean };
 }) {
   const tiles = p.viewMode !== "list";
+  const stacks = p.viewMode === "stacks";
   return (
     <>
       <div className="lmde-group__label">
@@ -187,7 +192,14 @@ function CardGroup({
             };
             const mark = gap?.cardId === card.id ? `lmde-insert-mark lmde-insert-mark--${gap.after ? "after" : "before"}` : undefined;
             return tiles ? (
-              <CardVisualTile key={card.id} {...shared} variant={tileVariantFor(p.viewMode)} className={mark} />
+              <CardVisualTile
+                key={card.id}
+                {...shared}
+                variant={tileVariantFor(p.viewMode)}
+                pinned={stacks && p.pinnedCardId === card.id}
+                onPin={stacks ? p.onCardPin : undefined}
+                className={mark}
+              />
             ) : (
               <CardRow key={card.id} {...shared} className={mark} />
             );
@@ -264,6 +276,10 @@ export interface ZoneSectionProps {
   onCardTap?: (card: DeckCard) => void;
   /** The pointer entered a card: the side column's preview shows it. */
   onCardHover?: (card: DeckCard) => void;
+  /** Stacks view: the card clicked to the front of its stack (owned by DeckColumns). */
+  pinnedCardId?: string;
+  /** Stacks view: a click on a card brings it to the front. */
+  onCardPin?: (card: DeckCard) => void;
   /**
    * Other zones shown as the first groups of this one (Comandante and
    * Comandante Parceiro inside Main Deck). Only groups that hold a card are shown.
@@ -302,6 +318,8 @@ export function ZoneSection({
   onCardContextMenu,
   onCardTap,
   onCardHover,
+  pinnedCardId,
+  onCardPin,
   leadGroups = [],
   collapsed = false,
   onToggleCollapse,
@@ -342,6 +360,8 @@ export function ZoneSection({
     onCardContextMenu,
     onCardTap,
     onCardHover,
+    pinnedCardId,
+    onCardPin,
   };
   const shownLeadGroups = leadGroups.filter((g) => g.cards.length > 0 || g.showWhenEmpty);
 

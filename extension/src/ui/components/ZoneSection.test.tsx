@@ -115,9 +115,9 @@ describe("ZoneSection view-mode switching (task 4.4)", () => {
     expect(stack?.querySelectorAll(".lmde-tile--stack")).toHaveLength(2);
     // No quantity field or price: those are in the card's menu.
     expect(container.querySelector(".lmde-tile__footer")).toBeNull();
-    expect(screen.getByLabelText("2 cópias").textContent).toBe("2x");
-    // A single copy gets no badge.
-    expect(container.querySelectorAll(".lmde-tile__qty-badge")).toHaveLength(1);
+    expect(screen.getByLabelText("2 cópias").textContent).toBe("2");
+    // A single copy's badge shows only on hover or in front (CSS).
+    expect(screen.getByLabelText("1 cópia").classList.contains("lmde-tile__qty-badge--single")).toBe(true);
   });
 
   it("draws the compact grid with small artwork-only tiles", () => {
@@ -565,5 +565,33 @@ describe("ZoneSection empty state", () => {
       </DndContext>,
     );
     expect(screen.queryByText("Nenhuma carta nesta zona.")).toBeNull();
+  });
+});
+
+describe("ZoneSection Stacks view: a click brings a card to the front", () => {
+  it("pins the clicked card and marks the pinned one", () => {
+    const onCardPin = vi.fn();
+    const { container, rerender } = render(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[card()]} viewMode="stacks" onCardPin={onCardPin} />
+      </DndContext>,
+    );
+    fireEvent.click(container.querySelector(".lmde-tile--stack")!);
+    expect(onCardPin).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }));
+    rerender(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[card()]} viewMode="stacks" pinnedCardId="a" onCardPin={onCardPin} />
+      </DndContext>,
+    );
+    expect(container.querySelector(".lmde-tile--pinned")).not.toBeNull();
+  });
+
+  it("pins nothing in the other views", () => {
+    const { container } = render(
+      <DndContext>
+        <ZoneSection zone="mainDeck" cards={[card()]} viewMode="visual" pinnedCardId="a" />
+      </DndContext>,
+    );
+    expect(container.querySelector(".lmde-tile--pinned")).toBeNull();
   });
 });

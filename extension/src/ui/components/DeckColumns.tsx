@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DeckCard, Zone } from "../../lib/deck/types";
 import type { NameLanguage } from "../../lib/deck/display-name";
 import { groupCardsByZone, type GroupingAxis, type SortAxis } from "../../lib/organizer/group-sort";
@@ -69,6 +69,28 @@ export function DeckColumns({
   onCardTap,
 }: DeckColumnsProps) {
   const [hoveredId, setHoveredId] = useState<string | undefined>();
+  // Stacks view: the card clicked to the front of its stack. A press
+  // anywhere but on that card (or in its menu) sends it back, as does Esc.
+  const [pinnedId, setPinnedId] = useState<string | undefined>();
+  useEffect(() => {
+    if (pinnedId === undefined) return;
+    const unpinOutside = (event: Event) => {
+      const keep = event
+        .composedPath()
+        .some((node) => node instanceof Element && (node.classList.contains("lmde-tile--pinned") || node.getAttribute("role") === "menu"));
+      if (!keep) setPinnedId(undefined);
+    };
+    const unpinOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPinnedId(undefined);
+    };
+    // Capture: the "⋮" stops its own pointerdown from bubbling.
+    document.addEventListener("pointerdown", unpinOutside, true);
+    document.addEventListener("keydown", unpinOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", unpinOutside, true);
+      document.removeEventListener("keydown", unpinOnEscape);
+    };
+  }, [pinnedId]);
   const byZone = groupCardsByZone(cards);
   const shown = groupCardsByZone(cards.filter((c) => matchesDeckFilter(c, filter)));
   // The latest copy of the hovered card (prices and enrichment update in
@@ -97,6 +119,11 @@ export function DeckColumns({
         onCardContextMenu={onCardContextMenu}
         onCardTap={onCardTap}
         onCardHover={(card) => setHoveredId(card.id)}
+        pinnedCardId={viewMode === "stacks" ? pinnedId : undefined}
+        onCardPin={(card) => {
+          setPinnedId(card.id);
+          setHoveredId(card.id);
+        }}
         collapsed={collapsedZones.has(id)}
         onToggleCollapse={() => onToggleCollapse(id)}
         {...extra}

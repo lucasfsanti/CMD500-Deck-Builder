@@ -177,6 +177,39 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(document.querySelector(".lmde-tile__footer")).not.toBeNull();
   });
 
+  it("Stacks view: a click brings a card to the front; a press elsewhere or Esc sends it back", async () => {
+    mockUseDeck.mockReturnValue({
+      cards: [card("a", "Sol Ring", "mainDeck"), card("b", "Mana Vault", "mainDeck")],
+      pageStatus: "ok",
+      zoneError: undefined,
+      moveCard: vi.fn(),
+      setQuantity: vi.fn(),
+    });
+
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    render(<DeckbuilderRoot {...rootProps} />);
+    fireEvent.change(screen.getByLabelText("Visualização"), { target: { value: "stacks" } });
+
+    const pinned = () => [...document.querySelectorAll(".lmde-tile--pinned .lmde-tile__img")].map((img) => img.getAttribute("alt"));
+    const tileOf = (name: string) => document.querySelector(`.lmde-tile__img[alt="${name}"]`)!.closest(".lmde-tile") as HTMLElement;
+
+    fireEvent.click(tileOf("Sol Ring"));
+    expect(pinned()).toEqual(["Sol Ring"]);
+    // A press on the card in front keeps it there.
+    fireEvent.pointerDown(tileOf("Sol Ring"));
+    expect(pinned()).toEqual(["Sol Ring"]);
+    // Another card takes its place.
+    fireEvent.pointerDown(tileOf("Mana Vault"));
+    fireEvent.click(tileOf("Mana Vault"));
+    expect(pinned()).toEqual(["Mana Vault"]);
+    // A press anywhere else sends it back.
+    fireEvent.pointerDown(document.body);
+    expect(pinned()).toEqual([]);
+    fireEvent.click(tileOf("Sol Ring"));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(pinned()).toEqual([]);
+  });
+
   it("lays out a side column (preview, then charts) beside the deck list (Comandante, Comandante Parceiro, Main Deck, Maybeboard)", async () => {
     mockUseDeck.mockReturnValue({
       cards: [
