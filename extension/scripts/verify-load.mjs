@@ -277,11 +277,11 @@ report.check(
 // Every deck bar and toolbar control has the same height.
 const heights = await own.evaluate((id) => {
   const root = document.getElementById(id).shadowRoot;
-  const sel = [".lmde-search__input", ".lmde-tab__save", ".lmde-filter__button", ".lmde-toolbar select", ".lmde-toolbar .lmde-tab__view-toggle button"];
+  const sel = [".lmde-search__input", ".lmde-tab__save", ".lmde-filter__button", ".lmde-toolbar select"];
   return Object.fromEntries(sel.map((s) => [s, root.querySelector(s) && Math.round(root.querySelector(s).getBoundingClientRect().height)]));
 }, HOST_ID);
 const present = Object.values(heights).filter((h) => h != null);
-report.check("search, filter, selects, toggles and Salvar share one height", present.length === 5 && new Set(present).size === 1, JSON.stringify(heights));
+report.check("search, filter, selects and Salvar share one height", present.length === 4 && new Set(present).size === 1, JSON.stringify(heights));
 
 await own.getByRole("button", { name: "Menu do deck" }).click();
 const deckMenu = await own.getByRole("menuitem").allTextContents();
