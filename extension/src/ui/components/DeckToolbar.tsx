@@ -26,6 +26,16 @@ const VIEW_MODE_LABELS: Record<ViewMode, string> = {
   compact: "Grade Compacta",
 };
 
+/**
+ * Each view select's name and options, in order: what the loading screen's
+ * placeholders (DeckSkeleton) are sized from.
+ */
+export const VIEW_FIELDS: readonly { name: string; options: readonly string[] }[] = [
+  { name: "Visualização", options: Object.values(VIEW_MODE_LABELS) },
+  { name: "Agrupar por", options: Object.values(GROUPING_AXIS_LABELS) },
+  { name: "Ordenar por", options: Object.values(SORT_AXIS_LABELS) },
+];
+
 export interface DeckToolbarProps {
   filter: DeckFilter;
   onFilterChange(filter: DeckFilter): void;
@@ -95,7 +105,7 @@ function ViewSelects(p: ViewSelectsProps) {
   );
 }
 
-function ViewIcon() {
+export function ViewIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
       <path

@@ -249,6 +249,7 @@ export function DeckbuilderRoot({
           <DeckSkeleton
             cards={pageStatus === "ok" ? cards : []}
             message={pageStatus === "reading" ? "Lendo este deck…" : "Carregando as cartas…"}
+            canEdit={canEdit}
           />
         )}
         {pageStatus === "unrecognized-page" && (

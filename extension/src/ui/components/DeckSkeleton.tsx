@@ -1,10 +1,14 @@
 import type { DeckCard, Zone } from "../../lib/deck/types";
+import { VIEW_FIELDS, ViewIcon } from "./DeckToolbar";
+import { FilterIcon } from "./FilterMenu";
 
 export interface DeckSkeletonProps {
   /** The cards read from the page so far (none while the page is still being read). */
   cards: readonly DeckCard[];
   /** What is happening, for the status line and screen readers. */
   message: string;
+  /** The deck will have card search in its toolbar (a deck the user can edit). */
+  canEdit?: boolean;
 }
 
 /** Rows shown in Main Deck before the page has been read. */
@@ -53,6 +57,8 @@ function SkeletonGroup({ rows, firstIndex }: { rows: number; firstIndex: number 
     <div className="lmde-group">
       <div className="lmde-group__label">
         <span className="lmde-skeleton lmde-skeleton__group-title" style={{ width: `${70 + (firstIndex % 4) * 14}px` }} />
+        {/* A line of the label's text, so the label is as tall as a real one. */}
+        <span aria-hidden="true">{"\u200b"}</span>
       </div>
       <div className="lmde-group__cards">
         {Array.from({ length: rows }, (_, i) => (
@@ -94,6 +100,56 @@ function SkeletonChart({ rows }: { rows: number }) {
 }
 
 /**
+ * The toolbar's placeholder: DeckToolbar's own pieces, with their classes and
+ * content but hidden inside a shimmering box, so each box is the real
+ * control's size at every width and the row wraps as the real one will:
+ * "Filtros" and "Exibição" on phones, "Filtros" and the named view,
+ * grouping and sort selects on wider screens, and card search on a deck the
+ * user can edit.
+ */
+function SkeletonToolbar({ canEdit }: { canEdit: boolean }) {
+  return (
+    <div className="lmde-toolbar" aria-hidden="true">
+      <span className="lmde-filter">
+        <span className="lmde-skeleton lmde-skeleton__ghost">
+          <span className="lmde-filter__button">
+            <FilterIcon />
+            Filtros
+          </span>
+        </span>
+      </span>
+      <span className="lmde-filter lmde-view-menu">
+        <span className="lmde-skeleton lmde-skeleton__ghost">
+          <span className="lmde-filter__button">
+            <ViewIcon />
+            Exibição
+          </span>
+        </span>
+      </span>
+      {VIEW_FIELDS.map(({ name, options }) => (
+        <span key={name} className="lmde-tab__grouping lmde-toolbar__view">
+          <span className="lmde-skeleton lmde-skeleton__ghost">
+            <span className="lmde-tab__grouping-text">{name}</span>
+          </span>
+          <span className="lmde-skeleton lmde-skeleton__ghost">
+            <select tabIndex={-1} disabled>
+              {options.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+            </select>
+          </span>
+        </span>
+      ))}
+      {canEdit && (
+        <div className="lmde-toolbar__end">
+          <span className="lmde-search lmde-skeleton lmde-skeleton__search" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * The deck's first load, in the deck's own shape (toolbar, card preview,
  * charts and the three zones), so the page doesn't jump when the cards
  * arrive. Until the cards have their Scryfall data, the real deck would show
@@ -102,25 +158,21 @@ function SkeletonChart({ rows }: { rows: number }) {
  * Once the page has been read, the zones show their real card counts and
  * Main Deck as many placeholder rows as it has distinct cards.
  */
-export function DeckSkeleton({ cards, message }: DeckSkeletonProps) {
+export function DeckSkeleton({ cards, message, canEdit = false }: DeckSkeletonProps) {
   const read = cards.length > 0;
-  const commanders = cards.filter((c) => c.zone === "comandante" || c.zone === "comandanteParceiro").length;
+  // "Comandante" and "Comandante Parceiro" are groups of their own, as in
+  // the deck; the rest of Main Deck's groups wait for the cards' types.
+  const commanderGroups = (["comandante", "comandanteParceiro"] as const)
+    .map((zone) => cards.filter((c) => c.zone === zone).length)
+    .filter((n) => n > 0);
   const mainRows = read ? cards.filter((c) => c.zone === "mainDeck").length : DEFAULT_ROWS;
-  const sizes = [...(commanders > 0 ? [commanders] : []), ...groupSizes(Math.min(mainRows, MAX_ROWS))];
+  const sizes = [...commanderGroups, ...groupSizes(Math.min(mainRows, MAX_ROWS))];
   const firstIndexes = sizes.map((_, i) => sizes.slice(0, i).reduce((sum, n) => sum + n, 0));
   const count = (zone: Zone) => (read ? quantityIn(cards, zone) : undefined);
 
   return (
     <div className="lmde-tab__skeleton" aria-busy="true">
-      <div className="lmde-toolbar" aria-hidden="true">
-        <span className="lmde-skeleton lmde-skeleton__filter" />
-        <span className="lmde-skeleton__controls">
-          <span className="lmde-skeleton lmde-skeleton__control lmde-skeleton__control--square" />
-          <span className="lmde-skeleton lmde-skeleton__control lmde-skeleton__control--square" />
-          <span className="lmde-skeleton lmde-skeleton__control" />
-          <span className="lmde-skeleton lmde-skeleton__control" />
-        </span>
-      </div>
+      <SkeletonToolbar canEdit={canEdit} />
       <div className="lmde-tab__main-row">
         <aside className="lmde-tab__side" aria-hidden="true">
           <div className="lmde-preview lmde-skeleton" />

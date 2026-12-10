@@ -2032,28 +2032,22 @@ input[type="number"] {
   }
 }
 
-.lmde-skeleton__filter {
-  flex: 0 1 320px;
-  min-width: 200px;
-  height: var(--lmde-control-height);
-  border-radius: var(--lmde-radius);
-}
-
-.lmde-skeleton__controls {
+/* The toolbar's placeholders (SkeletonToolbar in DeckSkeleton.tsx): a
+   shimmering box the size of the real control inside it, which stays
+   hidden. */
+.lmde-skeleton__ghost {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-left: auto;
-}
-
-.lmde-skeleton__control {
-  width: 130px;
-  height: var(--lmde-control-height);
+  width: fit-content;
   border-radius: var(--lmde-radius);
 }
 
-.lmde-skeleton__control--square {
-  width: var(--lmde-control-height);
+.lmde-skeleton__ghost > * {
+  visibility: hidden;
+}
+
+.lmde-skeleton__search {
+  height: var(--lmde-control-height);
+  border-radius: var(--lmde-radius);
 }
 
 /* The preview keeps the card's own corner radius (.lmde-preview). */
@@ -2104,7 +2098,7 @@ input[type="number"] {
 
 .lmde-skeleton__group-title {
   height: 13px;
-  margin: 2px 0;
+  align-self: center;
 }
 
 /* A card row's shape (.lmde-card): quantity, name, mana cost and price. */
@@ -2150,10 +2144,13 @@ input[type="number"] {
 }
 
 /* "Carregando as cartas…", where Main Deck's collapse toggle will be. */
+/* In the chevron's place (.lmde-zone__chevron), as tall, so the header
+   keeps its height when the cards arrive. */
 .lmde-skeleton__status {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
+  min-height: 26px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2976,15 +2973,6 @@ input[type="number"] {
     gap: 8px 12px;
   }
 
-  .lmde-skeleton__filter {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-
-  .lmde-skeleton__controls {
-    margin-left: 0;
-  }
-
   /* "Visualização", "Agrupar por" and "Ordenar por" go into the
      "Exibição" menu beside "Filtros", where each keeps its name. */
   .lmde-toolbar__view {
@@ -3010,6 +2998,12 @@ input[type="number"] {
   /* Rows a finger can hit. */
   .lmde-card {
     padding: 8px 6px;
+  }
+
+  /* Their placeholders, as tall (.lmde-skeleton__row). */
+  .lmde-skeleton__row {
+    height: 41px;
+    padding: 0 6px;
   }
 
   /* Visual view: two or more tiles a row, each scaled to the width. */

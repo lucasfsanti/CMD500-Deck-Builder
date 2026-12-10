@@ -27,7 +27,7 @@ export interface FilterMenuProps {
   onFilterChange(filter: DeckFilter): void;
 }
 
-function FilterIcon() {
+export function FilterIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
       <path d="M1 2h12L8.5 7.5V12l-3 1.2V7.5z" fill="currentColor" />
