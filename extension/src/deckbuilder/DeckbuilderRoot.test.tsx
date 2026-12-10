@@ -488,11 +488,11 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       const { unmount } = render(
         <DeckbuilderRoot {...rootProps} deckFormat={{ label: "Commander 500", rules: formatById("35")! }} />,
       );
-      expect(screen.queryByText("Nenhuma carta ilegal")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Legalidade: Nenhuma carta ilegal" })).toBeTruthy();
       unmount();
 
       render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Duel Commander 500", rules: formatById("31")! }} />);
-      expect(screen.queryByText("Nenhuma carta ilegal")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Legalidade: Nenhuma carta ilegal" })).toBeNull();
     });
 
     it("shows the saved format's name with no Commander 500 note, the deck's value, and validates only what the format checks", async () => {
@@ -508,7 +508,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       const modern = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Modern", rules: formatById("3")! }} />);
       expect(modern.container.querySelector(".lmde-deckbar__format")?.textContent).toBe("Modern");
       // Modern: legality checked; the value shown, not validated.
-      expect(screen.queryByText("Nenhuma carta ilegal")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Legalidade: Nenhuma carta ilegal" })).toBeTruthy();
       expect(totals(modern.container)).toEqual([{ checked: false, label: expect.stringContaining("Valor total") }]);
       modern.unmount();
 
@@ -525,7 +525,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       const unknown = render(
         <DeckbuilderRoot {...rootProps} deckFormat={{ label: "Mystery", rules: unknownFormat("Mystery") }} />,
       );
-      expect(screen.getByText("Legalidade não verificada neste formato")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Legalidade: Legalidade não verificada neste formato" })).toBeTruthy();
       expect(totals(unknown.container)).toHaveLength(1);
       expect(totals(unknown.container)[0]?.checked).toBe(false);
     });
@@ -1038,44 +1038,44 @@ describe("DeckbuilderRoot save controls (ligamagic-deck-save)", () => {
     };
   }
 
-  it("shows no unsaved-changes indicator on a freshly loaded deck", async () => {
-    mockUseDeck.mockReturnValue(deckState());
-    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-    render(<DeckbuilderRoot {...rootProps} canEdit />);
-    expect(screen.queryByText("Alterações não salvas")).toBeNull();
-    expect((screen.getByRole("button", { name: "Salvar" }) as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  it("shows the indicator once there are unsaved changes, and saves on click", async () => {
-    const state = deckState({ isDirty: true });
+  it("saves on click even with no changes, with no unsaved-changes indicator", async () => {
+    const state = deckState();
     mockUseDeck.mockReturnValue(state);
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} canEdit />);
-    expect(screen.getByText("Alterações não salvas")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(screen.queryByText("Alterações não salvas")).toBeNull();
+    const save = screen.getByRole("button", { name: "Salvar" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(false);
+    fireEvent.click(save);
     expect(state.startSave).toHaveBeenCalledTimes(1);
   });
 
-  it("offers no save control where search isn't offered, but still shows the indicator", async () => {
+  it("shows no unsaved-changes indicator with unsaved changes either", async () => {
+    mockUseDeck.mockReturnValue(deckState({ isDirty: true }));
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    render(<DeckbuilderRoot {...rootProps} canEdit />);
+    expect(screen.queryByText("Alterações não salvas")).toBeNull();
+  });
+
+  it("offers no save control where search isn't offered", async () => {
     mockUseDeck.mockReturnValue(deckState({ isDirty: true }));
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} canEdit={false} />);
-    expect(screen.queryByRole("button", { name: /Salvar/ })).toBeNull();
-    expect(screen.getByText("Alterações não salvas")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Salv/ })).toBeNull();
   });
 
-  it('shows "Deck salvo no LigaMagic" after a save comes back', async () => {
+  it("turns the button into a green check after a save comes back, and announces it", async () => {
     mockUseDeck.mockReturnValue(deckState({ saveNotice: "Deck salvo no LigaMagic" }));
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} canEdit />);
+    expect(screen.getByRole("button", { name: "Salvo" }).className).toContain("lmde-tab__save--saved");
     expect(screen.getByText("Deck salvo no LigaMagic")).toBeTruthy();
   });
 
-  it('shows "Salvando no LigaMagic…" while the save runs', async () => {
+  it("waits while the save runs", async () => {
     mockUseDeck.mockReturnValue(deckState({ isDirty: true, saving: true }));
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} canEdit />);
-    expect(screen.getByText("Salvando no LigaMagic…")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Salvando…" }) as HTMLButtonElement).disabled).toBe(true);
   });
 

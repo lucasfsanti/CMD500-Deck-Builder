@@ -28,6 +28,7 @@ await waitForDeckbuilder(c500Page);
 const c500 = (await c500Page.locator(".lmde-legality").textContent())?.trim();
 report.check("legality known for a deck saved as Commander 500", (await c500Page.locator(".lmde-legality--unknown").count()) === 0, c500);
 report.check("deck bar shows Commander 500", (await c500Page.locator(".lmde-deckbar__format").textContent()) === "Commander 500");
+await c500Page.locator(".lmde-legality__chip").click();
 report.check("no Duel as-of date on Commander 500", (await c500Page.locator(".lmde-legality__as-of").count()) === 0);
 report.check("Commander 500 checks the budget", (await budgetChecks(c500Page)) === 1);
 
@@ -35,6 +36,8 @@ const duelPage = await openPage(context, SECOND_DECK_URL);
 await waitForDeckbuilder(duelPage);
 const duel = (await duelPage.locator(".lmde-legality").textContent())?.trim();
 report.check("deck bar shows Duel Commander 500", (await duelPage.locator(".lmde-deckbar__format").textContent()) === "Duel Commander 500");
+// The as-of date is in the legality details, opened from the chip.
+await duelPage.locator(".lmde-legality__chip").click();
 report.check("Duel legality shows its as-of date", (await duelPage.locator(".lmde-legality__as-of").count()) > 0, duel);
 report.check("no format select to override it", (await duelPage.locator(".lmde-tab__format-select").count()) === 0);
 

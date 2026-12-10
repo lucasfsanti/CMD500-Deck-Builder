@@ -18,6 +18,7 @@ import { LegalitySummary } from "../ui/components/LegalitySummary";
 import { ShowOriginalButton } from "../ui/components/ShowOriginalButton";
 import { DeckSkeleton } from "../ui/components/DeckSkeleton";
 import { DeckTotals } from "../ui/components/DeckTotals";
+import { SaveButton } from "../ui/components/SaveButton";
 import { EMPTY_DECK_FILTER, type DeckFilter } from "../lib/organizer/deck-filter";
 import { DeckMenu } from "../ui/components/DeckMenu";
 import type { DeckFormatInfo, DeckMenuEntry } from "../lib/ligamagic/deck-header";
@@ -94,7 +95,6 @@ export function DeckbuilderRoot({
     reorderWithinGroup,
     clearCustomOrder,
     addCard,
-    isDirty,
     saving,
     saveNotice,
     saveError,
@@ -225,29 +225,16 @@ export function DeckbuilderRoot({
           {pageStatus === "ok" && ready && (
             <div className="lmde-deckbar__checks">
               <DeckTotals budget={validation.budget} value={validation.value} />
-              <LegalitySummary legality={legality} format={format} />
+              <LegalitySummary legality={legality} format={format} cards={cards} nameLanguage={nameLanguage} />
             </div>
           )}
-          {isDirty && (
-            <span className="lmde-tab__unsaved" role="status">
-              {saving ? "Salvando no LigaMagic…" : "Alterações não salvas"}
-            </span>
-          )}
-          {!isDirty && saveNotice && (
-            <span className="lmde-tab__saved" role="status">
-              {saveNotice}
-            </span>
-          )}
           {canEdit && (
-            <button
-              type="button"
-              className="lmde-tab__save"
-              disabled={!isDirty || saving}
-              title={isDirty ? "Salvar este deck no LigaMagic, sem sair desta página" : "Nenhuma alteração para salvar"}
-              onClick={() => startSave()}
-            >
-              {saving ? "Salvando…" : "Salvar"}
-            </button>
+            <SaveButton
+              saving={saving}
+              savedMessage={saveNotice}
+              title="Salvar este deck no LigaMagic, sem sair desta página"
+              onSave={() => startSave()}
+            />
           )}
         </header>
 

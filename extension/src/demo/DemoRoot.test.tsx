@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DemoRoot } from "./DemoRoot";
 import { searchDemoCards } from "./demo-search";
 import { DEMO_SAVE_MS } from "./use-demo-deck";
+import { SAVED_FLASH_MS } from "../ui/components/SaveButton";
 import { SEARCH_PAUSE_MS } from "../deckbuilder/use-card-search";
 import { buildMockDeck } from "./mock-deck";
 import { demoCardImagePath } from "./demo-assets";
@@ -41,23 +42,27 @@ describe("DemoRoot: adding and saving, simulated", () => {
   it("adds a searched card and simulates saving it", async () => {
     render(<DemoRoot />);
     const save = screen.getByRole("button", { name: "Salvar" }) as HTMLButtonElement;
-    expect(save.disabled).toBe(true);
+    // Saving needs no changes.
+    expect(save.disabled).toBe(false);
 
     fireEvent.change(screen.getByLabelText("Procure e adicione cartas ao deck"), { target: { value: "cultiv" } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(SEARCH_PAUSE_MS + 200);
     });
     fireEvent.click(screen.getByRole("button", { name: "Adicionar Cultivate" }));
-
-    screen.getByText("Alterações não salvas");
-    expect(save.disabled).toBe(false);
+    expect(screen.queryByText("Alterações não salvas")).toBeNull();
 
     fireEvent.click(save);
-    expect(save.textContent).toBe("Salvando…");
+    expect(save.getAttribute("aria-label")).toBe("Salvando…");
+    expect(save.disabled).toBe(true);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(DEMO_SAVE_MS);
     });
+    expect(save.getAttribute("aria-label")).toBe("Salvo");
     screen.getByText("Deck salvo (simulação)");
-    expect(save.disabled).toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(SAVED_FLASH_MS);
+    });
+    expect(save.getAttribute("aria-label")).toBe("Salvar");
   });
 });
