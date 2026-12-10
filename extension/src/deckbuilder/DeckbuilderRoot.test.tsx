@@ -136,10 +136,10 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
 
-    const budgetBefore = container.querySelector(".lmde-gauge__amount")?.textContent;
-    const cardCountBefore = container.querySelectorAll(".lmde-gauge__amount")[1]?.textContent;
+    const totalsBefore = container.querySelector(".lmde-totals")?.textContent;
     const legalityBefore = container.querySelector(".lmde-legality")?.textContent;
 
+    fireEvent.click(screen.getByRole("button", { name: "Filtros" }));
     fireEvent.change(screen.getByLabelText("Filtrar cartas do deck por nome"), {
       target: { value: "Llanowar" },
     });
@@ -148,9 +148,10 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(screen.queryByText("Sol Ring")).toBeNull();
     // The commander is filtered out too: the filter covers every zone.
     expect(container.querySelector(".lmde-tab__deck-list")?.textContent).not.toContain("Xyris");
-    expect(container.querySelector(".lmde-gauge__amount")?.textContent).toBe(budgetBefore);
-    expect(container.querySelectorAll(".lmde-gauge__amount")[1]?.textContent).toBe(cardCountBefore);
+    expect(container.querySelector(".lmde-totals")?.textContent).toBe(totalsBefore);
     expect(container.querySelector(".lmde-legality")?.textContent).toBe(legalityBefore);
+    // The button says a filter is in use.
+    expect(screen.getByRole("button", { name: "Filtros (1 em uso)" })).toBeTruthy();
   });
 
   it("exposes the view-mode toggle as icon buttons with accessible names (task 7.2)", async () => {
@@ -438,7 +439,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       expect(heading.classList.contains("lmde-visually-hidden")).toBe(true);
       expect(screen.getByText("[500] Deck de Exemplo")).toBeTruthy();
       expect(container.querySelector(".lmde-deckbar__format")?.textContent).toBe("Commander 500");
-      // No logo: the bar's only images are its gauges and button icons.
+      // No logo: the bar's only images are its button icons.
       expect(container.querySelector("header img, .lmde-deckbar__title svg")).toBeNull();
       expect(container.querySelector("select.lmde-tab__format-select")).toBeNull();
       expect(screen.queryByRole("button", { name: /copiar|baixar/i })).toBeNull();
@@ -462,9 +463,10 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     it("shows the saved format's name with no Commander 500 note, every total, and validates only what the format checks", async () => {
       setup();
       const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-      // Gauges validate against a cap; plain stats only show a total (all-ligamagic-formats).
-      const gauges = (root: HTMLElement) => root.querySelectorAll(".lmde-footer .lmde-gauge:not(.lmde-stat)").length;
-      const stats = (root: HTMLElement) => Array.from(root.querySelectorAll(".lmde-footer .lmde-stat")).map((el) => el.textContent);
+      // Totals checked against a cap are green or red; plain totals are neutral (all-ligamagic-formats).
+      const gauges = (root: HTMLElement) => root.querySelectorAll(".lmde-totals .lmde-total:not(.lmde-total--neutral)").length;
+      const stats = (root: HTMLElement) =>
+        Array.from(root.querySelectorAll(".lmde-totals .lmde-total--neutral")).map((el) => el.getAttribute("aria-label"));
 
       const modern = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Modern", rules: formatById("3")! }} />);
       expect(modern.container.querySelector(".lmde-deckbar__format")?.textContent).toBe("Modern");
@@ -472,16 +474,16 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       expect(screen.queryByText("Nenhuma carta ilegal")).toBeTruthy();
       expect(gauges(modern.container)).toBe(0);
       expect(stats(modern.container)).toHaveLength(2);
-      expect(stats(modern.container)[0]).toContain("valor total");
+      expect(stats(modern.container)[0]).toContain("Valor total");
       expect(stats(modern.container)[1]).toMatch(/cartas?$/);
       modern.unmount();
 
       const commander = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Commander", rules: formatById("9")! }} />);
       // Commander: card count validated, value only shown.
       expect(gauges(commander.container)).toBe(1);
-      expect(commander.container.querySelector(".lmde-footer")?.textContent).toContain("de 99 cartas");
+      expect(commander.container.querySelector(".lmde-total--count")?.getAttribute("aria-label")).toContain("de 99 cartas");
       expect(stats(commander.container)).toHaveLength(1);
-      expect(stats(commander.container)[0]).toContain("valor total");
+      expect(stats(commander.container)[0]).toContain("Valor total");
       commander.unmount();
 
       const c250 = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Commander 250", rules: formatById("30")! }} />);
@@ -701,7 +703,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     });
   });
 
-  it("shows the deck's validity in a footer, with 'Ver página original', and no credit link", async () => {
+  it("shows legality in a footer, with 'Ver página original', and no credit link", async () => {
     mockUseDeck.mockReturnValue({
       cards: [card("a", "Sol Ring", "mainDeck")],
       pageStatus: "ok",
@@ -714,7 +716,9 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
 
     const footer = container.querySelector("footer.lmde-footer")!;
-    expect(footer.querySelectorAll(".lmde-gauge")).toHaveLength(2);
+    // The totals moved to the deck bar.
+    expect(footer.querySelector(".lmde-total")).toBeNull();
+    expect(container.querySelectorAll(".lmde-deckbar .lmde-total")).toHaveLength(2);
     expect(footer.querySelector(".lmde-legality")).not.toBeNull();
     fireEvent.click(within(footer as HTMLElement).getByRole("button", { name: "Ver página original" }));
     expect(onShowOriginal).toHaveBeenCalled();
@@ -726,11 +730,11 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
     const footer = container.querySelector("footer.lmde-footer")!;
-    expect(footer.querySelector(".lmde-gauge")).toBeNull();
+    expect(container.querySelector(".lmde-total")).toBeNull();
     expect(within(footer as HTMLElement).getByRole("button", { name: "Ver página original" })).toBeTruthy();
   });
 
-  it("keeps the deck bar to the deck (menu, name, search, save), with the filter and view controls below it", async () => {
+  it("puts the filters, view controls, card search and totals on the deck bar's second row", async () => {
     mockUseDeck.mockReturnValue({
       cards: [card("a", "Sol Ring", "mainDeck")],
       pageStatus: "ok",
@@ -744,13 +748,19 @@ describe("DeckbuilderRoot (task 3.1)", () => {
 
     const bar = container.querySelector(".lmde-deckbar")!;
     expect(bar.textContent).toContain("[500] Deck de Exemplo");
-    expect(within(bar as HTMLElement).getByLabelText("Procure e adicione cartas ao deck")).toBeTruthy();
     expect(within(bar as HTMLElement).getByRole("button", { name: "Salvar" })).toBeTruthy();
-    expect(bar.querySelector(".lmde-gauge, .lmde-legality, select")).toBeNull();
+    expect(bar.querySelector(".lmde-legality")).toBeNull();
 
-    const toolbar = container.querySelector(".lmde-toolbar")!;
-    expect(toolbar.previousElementSibling).toBeNull(); // first thing in the body, under the bar
-    expect(within(toolbar as HTMLElement).getByLabelText("Filtrar cartas do deck por nome")).toBeTruthy();
+    const toolbar = bar.querySelector(".lmde-toolbar")!;
+    expect(toolbar).not.toBeNull();
+    expect(container.querySelector(".lmde-tab__body .lmde-toolbar")).toBeNull();
+    expect(within(toolbar as HTMLElement).getByRole("button", { name: "Filtros" })).toBeTruthy();
+    // Card search and the totals sit together at the row's right end, after the view controls.
+    const end = toolbar.querySelector(".lmde-toolbar__end")!;
+    expect(end.lastElementChild).toBe(toolbar.lastElementChild?.lastElementChild);
+    expect(within(end as HTMLElement).getByLabelText("Procure e adicione cartas ao deck")).toBeTruthy();
+    expect(end.querySelector(".lmde-totals")).not.toBeNull();
+    expect(end.querySelector(".lmde-search")?.nextElementSibling).toBe(end.querySelector(".lmde-totals"));
     expect(within(toolbar as HTMLElement).getByRole("group", { name: "Modo de visualização" })).toBeTruthy();
     expect(toolbar.textContent).toContain("Agrupar por");
     expect(toolbar.textContent).toContain("Ordenar por");

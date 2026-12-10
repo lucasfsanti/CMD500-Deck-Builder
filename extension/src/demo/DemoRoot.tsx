@@ -11,6 +11,8 @@ import type { ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
 import { DeckFooter } from "../ui/components/DeckFooter";
+import { DeckTotals } from "../ui/components/DeckTotals";
+import { EMPTY_DECK_FILTER, type DeckFilter } from "../lib/organizer/deck-filter";
 import { CardRow } from "../ui/components/CardRow";
 import { CardVisualTile } from "../ui/components/CardVisualTile";
 import { CardContextMenu } from "../ui/components/CardContextMenu";
@@ -44,7 +46,7 @@ export function DemoRoot() {
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [groupingAxis, setGroupingAxis] = useState<GroupingAxis>("type");
   const [sortAxis, setSortAxis] = useState<SortAxis>("cmc");
-  const [filterText, setFilterText] = useState("");
+  const [filter, setFilter] = useState<DeckFilter>(EMPTY_DECK_FILTER);
   const [draggedCard, setDraggedCard] = useState<DeckCard | undefined>();
   const { collapsedZones, toggleZoneCollapsed, expandZoneOf } = useZoneCollapse();
   const [contextMenu, setContextMenu] = useState<{ card: DeckCard; x: number; y: number } | undefined>();
@@ -103,7 +105,7 @@ export function DemoRoot() {
         <span className="lmde-demo__badge">Live Demo</span>
       </header>
 
-      {/* The same deck bar as the extension's. */}
+      {/* The same deck bar as the extension's (the demo has no card search). */}
       <div className="lmde-deckbar">
         <div className="lmde-deckbar__title">
           <span className="lmde-deckbar__name">Deck de demonstração</span>
@@ -111,12 +113,9 @@ export function DemoRoot() {
               LigaMagic; the demo deck is a Commander 500 deck. */}
           <span className="lmde-deckbar__format">{format.label}</span>
         </div>
-      </div>
-
-      <div className="lmde-tab__body">
         <DeckToolbar
-          filterText={filterText}
-          onFilterTextChange={setFilterText}
+          filter={filter}
+          onFilterChange={setFilter}
           viewMode={viewMode}
           onViewModeChange={setViewMode}
           groupingAxis={groupingAxis}
@@ -130,7 +129,11 @@ export function DemoRoot() {
           onResync={() => {
             if (hasCustomOrder) clearCustomOrder();
           }}
+          totals={<DeckTotals {...validation} />}
         />
+      </div>
+
+      <div className="lmde-tab__body">
         <DndContext
           sensors={sensors}
           collisionDetection={pointerWithin}
@@ -151,7 +154,7 @@ export function DemoRoot() {
             sortAxis={sortAxis}
             sortNameLanguage={nameLanguage}
             nameLanguage={nameLanguage}
-            filterText={filterText}
+            filter={filter}
             collapsedZones={collapsedZones}
             hasCommander={format.cardCountCap !== undefined}
             onToggleCollapse={toggleZoneCollapsed}
@@ -185,7 +188,7 @@ export function DemoRoot() {
         />
       )}
 
-      <DeckFooter status={{ ...validation, format }} />
+      <DeckFooter status={{ legality, format }} />
 
     </div>
   );

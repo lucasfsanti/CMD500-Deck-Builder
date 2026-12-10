@@ -94,8 +94,9 @@
   --lmde-font-body: "Open Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   /* Approximate rendered height of the sticky deck bar (.lmde-deckbar),
-     used to offset the sticky side column so it clears the bar. */
-  --lmde-bar-height: 64px;
+     its two rows included, used to offset the sticky side column so it
+     clears the bar. */
+  --lmde-bar-height: 108px;
   /* One height for every control in the deck bar and toolbar: search,
      filter, selects, toggles and "Salvar". */
   --lmde-control-height: 32px;
@@ -2003,66 +2004,86 @@ input[type="number"] {
   margin: 0 auto;
 }
 
-.lmde-gauge {
+/* The deck's value and card total (DeckTotals), at the deck bar's right
+   end: green within the format's cap, red above it, plain with no cap. The
+   share of the cap shows in a tooltip on hover or focus. */
+.lmde-totals {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.lmde-gauge__dial {
-  flex-shrink: 0;
-}
-
-.lmde-gauge__arc-track {
-  fill: none;
-  stroke: var(--lmde-line);
-  stroke-width: 6;
-}
-
-.lmde-gauge__arc-fill {
-  fill: none;
-  stroke: var(--lmde-status-good-fill);
-  stroke-width: 6;
-  stroke-linecap: round;
-  transition: stroke-dasharray 0.25s ease, stroke 0.25s ease;
-}
-
-.lmde-gauge--over .lmde-gauge__arc-fill {
-  stroke: var(--lmde-status-bad);
-}
-
-.lmde-gauge__body {
-  min-width: 0;
-}
-
-.lmde-gauge__amount {
-  font-family: var(--lmde-font-body);
+.lmde-total {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  box-sizing: border-box;
+  height: var(--lmde-control-height);
+  padding: 0 10px;
+  line-height: var(--lmde-control-height);
+  border-radius: var(--lmde-radius);
   font-variant-numeric: tabular-nums;
-  font-size: 16px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.lmde-total:focus-visible {
+  outline: none;
+  box-shadow: var(--lmde-focus-ring);
+}
+
+.lmde-total__amount {
+  font-size: 15px;
   font-weight: 700;
 }
 
-.lmde-gauge--over .lmde-gauge__amount {
+.lmde-total__unit {
+  font-size: 12px;
+}
+
+.lmde-total--ok {
+  color: var(--lmde-status-good);
+  background: var(--lmde-status-good-soft);
+}
+
+.lmde-total--over {
   color: var(--lmde-status-bad);
+  background: var(--lmde-status-bad-soft);
 }
 
-.lmde-gauge__cap {
-  font-size: 12px;
-  color: var(--lmde-text-soft);
+.lmde-total--neutral {
+  color: var(--lmde-text);
+  background: var(--lmde-bg-raised);
 }
 
-.lmde-gauge__over-note {
-  margin-top: 2px;
+.lmde-total__tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius);
+  background: var(--lmde-bg);
+  box-shadow: var(--lmde-shadow-menu);
+  color: var(--lmde-text);
   font-size: 12px;
-  font-weight: 600;
-  color: var(--lmde-status-bad);
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
 }
 
-.lmde-gauge__incomplete-note {
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--lmde-text-soft);
-  font-style: italic;
+.lmde-total:hover .lmde-total__tip,
+.lmde-total:focus .lmde-total__tip {
+  display: flex;
+}
+
+.lmde-total__tip-line:first-child {
+  font-weight: 700;
 }
 
 .lmde-legality {
@@ -2156,40 +2177,209 @@ input[type="number"] {
 
 /* ---------- Toolbar: filter and view controls (scrolls away) ---------- */
 
+/* The deck bar's second row: "Filtros", view, grouping and sort on the
+   left; card search and the deck's totals at the right end. */
 .lmde-toolbar {
+  flex: 1 1 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 24px;
+  gap: 10px 20px;
 }
 
-.lmde-toolbar__filter {
-  flex: 0 1 320px;
-  min-width: 200px;
-  box-sizing: border-box;
+.lmde-toolbar__end {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 12px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.lmde-toolbar__end .lmde-search {
+  flex: 0 1 340px;
+  min-width: 220px;
+}
+
+/* "Filtros" and its menu (FilterMenu.tsx). */
+.lmde-filter {
+  position: relative;
+}
+
+.lmde-filter__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font: inherit;
-  font-size: 14px;
-  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 12px;
+  color: var(--lmde-text);
+  background: var(--lmde-bg);
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: var(--lmde-radius);
+  cursor: pointer;
+}
+
+.lmde-filter__button:hover,
+.lmde-filter__button[aria-expanded="true"] {
+  background: var(--lmde-bg-hover);
+}
+
+.lmde-filter__button--active {
+  border-color: var(--lmde-primary-strong);
+  color: var(--lmde-primary-strong);
+}
+
+.lmde-filter__count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--lmde-primary-strong);
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.lmde-filter__panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--lmde-bg);
+  border: 1px solid var(--lmde-line);
+  border-radius: var(--lmde-radius);
+  box-shadow: var(--lmde-shadow-menu);
+  color: var(--lmde-text);
+}
+
+.lmde-filter__section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.lmde-filter__heading {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lmde-text-soft);
+}
+
+.lmde-filter__text {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--lmde-control-height);
+  font: inherit;
+  font-size: 13px;
+  padding: 0 10px;
   color: var(--lmde-text);
   background: var(--lmde-bg);
   border: 1px solid var(--lmde-line-strong);
   border-radius: var(--lmde-radius);
 }
 
-/* The filter on the left; view, grouping, sort and language on the right. */
-.lmde-toolbar__filter + * {
-  margin-left: auto;
+.lmde-filter__text::placeholder {
+  color: var(--lmde-text-soft);
 }
 
-.lmde-toolbar__filter::placeholder {
+.lmde-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lmde-filter__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 9px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--lmde-text);
+  background: var(--lmde-bg);
+  border: 1px solid var(--lmde-line-strong);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.lmde-filter__chip:hover {
+  background: var(--lmde-bg-hover);
+}
+
+.lmde-filter__chip[aria-pressed="true"] {
+  background: var(--lmde-primary-strong);
+  border-color: var(--lmde-primary-strong);
+  color: #ffffff;
+}
+
+.lmde-filter__chip--mana {
+  padding: 0 5px;
+}
+
+.lmde-filter__chip--mana[aria-pressed="true"] {
+  background: var(--lmde-bg);
+  box-shadow: 0 0 0 2px var(--lmde-primary-strong);
+}
+
+.lmde-filter__range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
   color: var(--lmde-text-soft);
+}
+
+.lmde-filter__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lmde-filter__clear {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  color: var(--lmde-primary-strong);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--lmde-radius);
+  cursor: pointer;
+}
+
+.lmde-filter__clear:hover:not(:disabled) {
+  background: var(--lmde-bg-hover);
+}
+
+.lmde-filter__clear:disabled {
+  color: var(--lmde-text-soft);
+  cursor: default;
 }
 
 /* Deck bar and toolbar controls share one height, so the two text fields
    don't stand taller than the buttons beside them. */
 .lmde-deckbar .lmde-search__input,
 .lmde-deckbar .lmde-tab__save,
-.lmde-toolbar__filter,
+.lmde-filter__button,
 .lmde-toolbar select,
 .lmde-toolbar .lmde-tab__view-toggle button,
 .lmde-toolbar .lmde-tab__resync-sort {
@@ -2199,8 +2389,7 @@ input[type="number"] {
   padding-bottom: 0;
 }
 
-.lmde-deckbar .lmde-search__input,
-.lmde-toolbar__filter {
+.lmde-deckbar .lmde-search__input {
   font-size: 13px;
 }
 
@@ -2462,7 +2651,7 @@ input[type="number"] {
   .lmde-tab input,
   .lmde-tab select,
   .lmde-deckbar .lmde-search__input,
-  .lmde-toolbar__filter {
+  .lmde-filter__text {
     font-size: 16px;
   }
 }
@@ -2471,13 +2660,11 @@ input[type="number"] {
 @media (max-width: 640px) {
   :host,
   :root {
-    /* The footer wraps to two rows here (see .lmde-footer below). */
-    --lmde-footer-height: 96px;
     --lmde-control-height: 36px;
   }
 
-  /* Deck bar: the menu, the deck's name and "Salvar" on top, card search
-     on a row of its own below them, full width. */
+  /* Deck bar: the menu, the deck's name and "Salvar" on top; the filters
+     and view controls below them; then card search and the totals. */
   .lmde-deckbar,
   .lmde-tab__header {
     padding: 8px 12px;
@@ -2493,10 +2680,23 @@ input[type="number"] {
     font-size: 16px;
   }
 
-  .lmde-search {
-    order: 10;
+  .lmde-toolbar__end {
     flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .lmde-toolbar__end .lmde-search {
+    flex: 1 1 auto;
+    min-width: 0;
     max-width: none;
+  }
+
+  .lmde-total {
+    padding: 0 8px;
+  }
+
+  .lmde-total__amount {
+    font-size: 14px;
   }
 
   /* Search results: the zone and "Adicionar" go under the card's name. */
@@ -2524,25 +2724,47 @@ input[type="number"] {
     gap: 8px;
   }
 
-  /* Toolbar: the filter takes the whole first row; the view, grouping and
-     sort controls share the next. */
   .lmde-toolbar {
     gap: 8px 12px;
   }
 
-  .lmde-toolbar__filter,
   .lmde-skeleton__filter {
     flex: 1 1 100%;
     min-width: 0;
   }
 
-  .lmde-toolbar__filter + *,
   .lmde-skeleton__controls {
     margin-left: 0;
   }
 
   .lmde-tab__view-toggle-label {
     display: none;
+  }
+
+  /* "Agrupar por" and "Ordenar por" stay for screen readers only, so
+     "Filtros", the view toggle and both selects fit on one row and the
+     sticky bar stays short. */
+  .lmde-tab__grouping-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .lmde-toolbar {
+    gap: 8px;
+  }
+
+  .lmde-toolbar .lmde-tab__grouping {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .lmde-toolbar .lmde-tab__grouping select {
+    width: 100%;
+    min-width: 0;
   }
 
   .lmde-zone__header {
@@ -2584,8 +2806,8 @@ input[type="number"] {
     right: -5px;
   }
 
-  /* Footer, on two rows: the deck's numbers on top; legality and "Ver
-     página original" (pushed to the right end) below them. */
+  /* Footer: legality, and "Ver página original" pushed to the right end
+     (a row of its own when legality needs the width). */
   .lmde-footer {
     height: auto;
     min-height: var(--lmde-footer-height);
@@ -2601,15 +2823,6 @@ input[type="number"] {
   .lmde-floating-action {
     padding: 8px 14px;
     font-size: 13px;
-  }
-
-  .lmde-gauge__amount {
-    font-size: 14px;
-  }
-
-  .lmde-gauge__dial {
-    width: 36px;
-    height: 21px;
   }
 
   .lmde-legality {

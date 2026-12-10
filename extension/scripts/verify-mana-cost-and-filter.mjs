@@ -17,12 +17,13 @@ report.check("Forest (a land) shows no mana cost", (await forest.locator(".lmde-
 await page.screenshot({ path: "verify-mana-cost.png" });
 
 // --- Universal filter ---
+await page.getByRole("button", { name: "Filtros" }).click();
 const filter = page.getByLabel("Filtrar cartas do deck por nome");
 report.check("one filter for the whole deck, none per zone", (await filter.count()) === 1 && (await page.locator(".lmde-zone__filter").count()) === 0);
 
 const snapshot = async () => ({
-  budget: await page.locator(".lmde-gauge__amount").first().textContent(),
-  count: await page.locator(".lmde-gauge__amount").nth(1).textContent(),
+  budget: await page.locator(".lmde-total__amount").first().textContent(),
+  count: await page.locator(".lmde-total__amount").nth(1).textContent(),
   legality: await page.locator(".lmde-legality").textContent(),
 });
 const before = await snapshot();

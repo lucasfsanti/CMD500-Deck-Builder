@@ -15,6 +15,8 @@ import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
 import { DeckFooter } from "../ui/components/DeckFooter";
 import { DeckSkeleton } from "../ui/components/DeckSkeleton";
+import { DeckTotals } from "../ui/components/DeckTotals";
+import { EMPTY_DECK_FILTER, type DeckFilter } from "../lib/organizer/deck-filter";
 import { DeckMenu } from "../ui/components/DeckMenu";
 import type { DeckFormatInfo, DeckMenuEntry } from "../lib/ligamagic/deck-header";
 import { CardSearch } from "../ui/components/CardSearch";
@@ -102,8 +104,8 @@ export function DeckbuilderRoot({
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [groupingAxis, setGroupingAxis] = useState<GroupingAxis>("type");
   const [sortAxis, setSortAxis] = useState<SortAxis>("cmc");
-  // The universal name filter (deck-organizer): session-only, every zone.
-  const [filterText, setFilterText] = useState("");
+  // The deck filter (deck-organizer): session-only, every zone.
+  const [filter, setFilter] = useState<DeckFilter>(EMPTY_DECK_FILTER);
   const [draggedCard, setDraggedCard] = useState<DeckCard | undefined>();
   // Per-zone collapse/expand (zone-collapse-toggle): session-only; Main Deck
   // starts open, Sideboard and Maybeboard closed. Lifted here so a drop or
@@ -200,7 +202,8 @@ export function DeckbuilderRoot({
       <FlaggedCardsContext.Provider value={flaggedCardIds}>
       <div className="lmde-tab">
         {/* The deck bar, in the style of LigaMagic's own deck header: its "☰"
-            menu, the deck's name and saved format, card search and save.
+            menu, the deck's name and saved format and save; below them the
+            filters, view controls, card search and the deck's totals.
             LigaMagic's site header stays above, untouched
             (ligamagic-native-chrome). Sticky, so it stays in reach while the
             deck list scrolls. */}
@@ -211,15 +214,6 @@ export function DeckbuilderRoot({
             {deckName && <span className="lmde-deckbar__name">{deckName}</span>}
             {deckFormat && <span className="lmde-deckbar__format">{deckFormat.label}</span>}
           </div>
-          {canEdit && (
-            <CardSearch
-              onShowOriginal={onShowOriginal}
-              onAdd={addCardToZone}
-              gate={ligamagic.gate}
-              deckCards={cards}
-              lookupCards={backgroundClient.lookupCards}
-            />
-          )}
           {isDirty && (
             <span className="lmde-tab__unsaved" role="status">
               {saving ? "Salvando no LigaMagic…" : "Alterações não salvas"}
@@ -240,6 +234,47 @@ export function DeckbuilderRoot({
             >
               {saving ? "Salvando…" : "Salvar"}
             </button>
+          )}
+          {/* Second row: filters and view controls on the left; card search
+              and the deck's totals at the right end. */}
+          {pageStatus === "ok" && ready && (
+            <DeckToolbar
+              filter={filter}
+              onFilterChange={setFilter}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+              groupingAxis={groupingAxis}
+              onGroupingAxisChange={setGroupingAxis}
+              sortAxis={sortAxis}
+              onSortAxisChange={(next) => {
+                // A genuine axis change is itself an explicit "sort by this"
+                // signal, so it clears any manual custom order the same way
+                // the resync button does (custom-group-order). Gated on
+                // hasCustomOrder so an ordinary change, with nothing to clear,
+                // never marks hasLocalEdits and so never disconnects the
+                // deckbuilder from future re-syncs with the page.
+                if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
+                setSortAxis(next);
+              }}
+              showResync={hasCustomOrder}
+              onResync={() => {
+                // Only when there's a custom order to clear: a pure Name
+                // resync would otherwise needlessly mark hasLocalEdits.
+                if (hasCustomOrder) clearCustomOrder();
+              }}
+              search={
+                canEdit && (
+                  <CardSearch
+                    onShowOriginal={onShowOriginal}
+                    onAdd={addCardToZone}
+                    gate={ligamagic.gate}
+                    deckCards={cards}
+                    lookupCards={backgroundClient.lookupCards}
+                  />
+                )
+              }
+              totals={<DeckTotals {...validation} />}
+            />
           )}
         </header>
 
@@ -269,31 +304,6 @@ export function DeckbuilderRoot({
 
         {pageStatus === "ok" && ready && (
           <div className="lmde-tab__body">
-            <DeckToolbar
-              filterText={filterText}
-              onFilterTextChange={setFilterText}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              groupingAxis={groupingAxis}
-              onGroupingAxisChange={setGroupingAxis}
-              sortAxis={sortAxis}
-              onSortAxisChange={(next) => {
-                // A genuine axis change is itself an explicit "sort by this"
-                // signal, so it clears any manual custom order the same way
-                // the resync button does (custom-group-order). Gated on
-                // hasCustomOrder so an ordinary change, with nothing to clear,
-                // never marks hasLocalEdits and so never disconnects the
-                // deckbuilder from future re-syncs with the page.
-                if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
-                setSortAxis(next);
-              }}
-              showResync={hasCustomOrder}
-              onResync={() => {
-                // Only when there's a custom order to clear: a pure Name
-                // resync would otherwise needlessly mark hasLocalEdits.
-                if (hasCustomOrder) clearCustomOrder();
-              }}
-            />
             <DndContext
               // pointerWithin prefers the innermost match when the pointer is
               // over both a card's droppable and its enclosing zone's: it sorts
@@ -318,7 +328,7 @@ export function DeckbuilderRoot({
                 sortAxis={sortAxis}
                 sortNameLanguage={nameLanguage}
                 nameLanguage={nameLanguage}
-                filterText={filterText}
+                filter={filter}
                 collapsedZones={collapsedZones}
                 hasCommander={format.cardCountCap !== undefined}
                 onToggleCollapse={toggleZoneCollapsed}
@@ -380,7 +390,7 @@ export function DeckbuilderRoot({
             page's "Deckbuilder Enhancer" button, so the two act as one toggle.
             Before it, "Nova versão" when an install from GitHub is behind. */}
         <DeckFooter
-          status={pageStatus === "ok" && ready ? { ...validation, format } : undefined}
+          status={pageStatus === "ok" && ready ? { legality, format } : undefined}
           action={
             <>
               {update && <UpdateNotice update={update} onDismiss={dismissUpdate} />}

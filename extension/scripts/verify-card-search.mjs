@@ -57,7 +57,7 @@ const page = await openPage(context, OWN_DECK_URL);
 await waitForDeckbuilder(page, { enrichment: false });
 
 const budget = async () => {
-  const text = await page.locator(".lmde-gauge__amount").first().textContent();
+  const text = await page.locator(".lmde-total__amount").first().textContent();
   return Number.parseFloat((text ?? "").replace(/[^\d,]/g, "").replace(",", "."));
 };
 const budgetBefore = await budget();
