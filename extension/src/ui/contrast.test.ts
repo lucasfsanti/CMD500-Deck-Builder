@@ -108,6 +108,8 @@ const LARGE_OR_NON_TEXT_PAIRS: Array<[string, string]> = [
     "--lmde-mana-gold",
     "--lmde-mana-c",
     "--lmde-mana-land",
+    "--lmde-chart-permanent",
+    "--lmde-chart-spell",
   ].flatMap((fg) => SURFACES.map((bg): [string, string] => [fg, bg])),
 ];
 

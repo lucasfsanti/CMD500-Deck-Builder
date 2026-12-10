@@ -196,6 +196,7 @@ export function DemoRoot() {
             sortNameLanguage={nameLanguage}
             nameLanguage={nameLanguage}
             filter={filter}
+            onFilterChange={setFilter}
             collapsedZones={collapsedZones}
             hasCommander={format.cardCountCap !== undefined}
             onToggleCollapse={toggleZoneCollapsed}

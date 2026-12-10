@@ -95,16 +95,25 @@ function SkeletonZoneHeader({ title, count, children }: { title: string; count: 
   );
 }
 
-function SkeletonChart({ rows }: { rows: number }) {
+/** A typical curve's column heights, in percent. */
+const SKELETON_CURVE = [8, 45, 90, 70, 40, 22, 12, 8];
+
+/** The charts card while the deck loads: its tabs, a curve and a legend. */
+function SkeletonCharts() {
   return (
-    <div className="lmde-skeleton__chart">
+    <div className="lmde-charts">
+      <div className="lmde-skeleton__chart-tabs">
+        <span className="lmde-skeleton" />
+        <span className="lmde-skeleton" />
+        <span className="lmde-skeleton" />
+      </div>
       <span className="lmde-skeleton lmde-skeleton__chart-title" />
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="lmde-skeleton__chart-row">
-          <span className="lmde-skeleton lmde-skeleton__chart-label" />
-          <span className="lmde-skeleton lmde-skeleton__chart-track" />
-        </div>
-      ))}
+      <div className="lmde-skeleton__curve">
+        {SKELETON_CURVE.map((height, i) => (
+          <span key={i} className="lmde-skeleton" style={{ height: `${height}%` }} />
+        ))}
+      </div>
+      <span className="lmde-skeleton lmde-skeleton__chart-legend" />
     </div>
   );
 }
@@ -173,11 +182,7 @@ export function DeckSkeleton({ cards, message, canEdit = false }: DeckSkeletonPr
       <div className="lmde-tab__main-row">
         <aside className="lmde-tab__side" aria-hidden="true">
           <div className="lmde-preview lmde-skeleton" />
-          <div className="lmde-charts">
-            <SkeletonChart rows={4} />
-            <SkeletonChart rows={3} />
-            <SkeletonChart rows={4} />
-          </div>
+          <SkeletonCharts />
         </aside>
         <div className="lmde-tab__deck-list">
           <section className="lmde-zone">

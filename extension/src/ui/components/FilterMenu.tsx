@@ -73,6 +73,24 @@ export function FilterMenu({ filter, onFilterChange }: FilterMenuProps) {
       </button>
       {open && (
         <div className="lmde-filter__panel" id={panelId} role="dialog" aria-label="Filtrar cartas do deck">
+          {filter.chart && (
+            <div className="lmde-filter__section">
+              <span className="lmde-filter__heading">Gráfico</span>
+              <div className="lmde-filter__chart">
+                <span>
+                  {filter.chart.label} ({filter.chart.cardIds.length} {filter.chart.cardIds.length === 1 ? "carta" : "cartas"})
+                </span>
+                <button
+                  type="button"
+                  className="lmde-filter__chart-clear"
+                  aria-label={`Remover o filtro do gráfico: ${filter.chart.label}`}
+                  onClick={() => set({ chart: undefined })}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          )}
           <label className="lmde-filter__section">
             <span className="lmde-filter__heading">Nome</span>
             <input

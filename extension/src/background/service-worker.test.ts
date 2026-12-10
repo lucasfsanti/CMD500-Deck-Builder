@@ -86,6 +86,7 @@ describe("background service worker (task 2.3)", () => {
           legalities: { commander: "legal" },
           scryfallId: "abc-123",
           canBeCommander: false,
+          producedMana: [],
         },
       },
     });

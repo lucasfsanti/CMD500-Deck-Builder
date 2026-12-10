@@ -9,6 +9,18 @@ export type FilterType = (typeof TYPE_ORDER)[number];
 export const CMC_FILTER_MAX = 7;
 
 /**
+ * A part of a chart clicked to filter the deck by (deck-analytics): the
+ * cards it counted when it was clicked.
+ */
+export interface ChartSelection {
+  /** Which part of which chart, e.g. "curve:2:U"; a second click on it clears it. */
+  key: string;
+  /** What it shows, e.g. "Custo 2 · Azul". */
+  label: string;
+  cardIds: string[];
+}
+
+/**
  * The deck filter (deck-organizer): narrows what every zone shows. Each
  * category left empty filters nothing; a card shows when it matches every
  * category in use. Within a category the choices are alternatives (any of
@@ -27,6 +39,8 @@ export interface DeckFilter {
   /** The price range, as typed ("10", "2,50"); empty for no bound. */
   priceMin: string;
   priceMax: string;
+  /** A chart's bar or segment: only its cards show. */
+  chart?: ChartSelection;
 }
 
 export const EMPTY_DECK_FILTER: DeckFilter = { name: "", colors: [], cmc: [], types: [], priceMin: "", priceMax: "" };
@@ -46,7 +60,7 @@ export function matchesNameFilter(card: DeckCard, filterText: string): boolean {
   return card.name.toLowerCase().includes(needle) || (card.pageNamePt?.toLowerCase().includes(needle) ?? false);
 }
 
-/** How many of the filter's categories (name, color, mana value, type, price) are in use. */
+/** How many of the filter's categories (name, color, mana value, type, price, chart) are in use. */
 export function activeFilterCount(filter: DeckFilter): number {
   return [
     filter.name.trim() !== "",
@@ -54,6 +68,7 @@ export function activeFilterCount(filter: DeckFilter): number {
     filter.cmc.length > 0,
     filter.types.length > 0,
     parsePriceInput(filter.priceMin) !== undefined || parsePriceInput(filter.priceMax) !== undefined,
+    filter.chart !== undefined,
   ].filter(Boolean).length;
 }
 
@@ -103,6 +118,7 @@ export function matchesDeckFilter(card: DeckCard, filter: DeckFilter): boolean {
     matchesColors(card, filter.colors) &&
     matchesCmc(card, filter.cmc) &&
     matchesTypes(card, filter.types) &&
-    matchesPrice(card, filter.priceMin, filter.priceMax)
+    matchesPrice(card, filter.priceMin, filter.priceMax) &&
+    (filter.chart === undefined || filter.chart.cardIds.includes(card.id))
   );
 }

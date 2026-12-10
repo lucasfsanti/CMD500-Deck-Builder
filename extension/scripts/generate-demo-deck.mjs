@@ -120,6 +120,8 @@ const deckCards = captured.map((card) => {
         scryfallId: sc.id,
         imageUrl: cardArtUrl(sc),
         faceManaCosts: undefined,
+        // The deck's mana sources, for the charts' color balance.
+        producedMana: sc.produced_mana ?? [],
       }
     : undefined;
 

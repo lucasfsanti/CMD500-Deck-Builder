@@ -4,8 +4,8 @@ import { useState } from "react";
 import { EMPTY_DECK_FILTER, type DeckFilter } from "../../lib/organizer/deck-filter";
 import { FilterMenu } from "./FilterMenu";
 
-function Harness({ onChange }: { onChange?: (f: DeckFilter) => void }) {
-  const [filter, setFilter] = useState<DeckFilter>(EMPTY_DECK_FILTER);
+function Harness({ onChange, initial = EMPTY_DECK_FILTER }: { onChange?: (f: DeckFilter) => void; initial?: DeckFilter }) {
+  const [filter, setFilter] = useState<DeckFilter>(initial);
   return (
     <FilterMenu
       filter={filter}
@@ -48,6 +48,17 @@ describe("FilterMenu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
     expect(onChange).toHaveBeenLastCalledWith(EMPTY_DECK_FILTER);
     expect(screen.getByRole("button", { name: "Filtros" })).toBeTruthy();
+  });
+
+  it("shows a chart selection as the 'Gráfico' category, which can be removed", () => {
+    const onChange = vi.fn();
+    const chart = { key: "curve:color:2", label: "Custo 2 · Azul", cardIds: ["a", "b"] };
+    render(<Harness onChange={onChange} initial={{ ...EMPTY_DECK_FILTER, cmc: [2], chart }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Filtros (2 em uso)" }));
+    expect(screen.getByText("Custo 2 · Azul (2 cartas)")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remover o filtro do gráfico: Custo 2 · Azul" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...EMPTY_DECK_FILTER, cmc: [2], chart: undefined });
+    expect(screen.queryByText("Gráfico")).toBeNull();
   });
 
   it("closes on Escape and on a click outside", () => {
