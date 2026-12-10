@@ -1985,7 +1985,18 @@ input[type="number"] {
   background: var(--lmde-status-bad-soft);
 }
 
-.lmde-search__show-original {
+.lmde-search__note {
+  font-size: 12px;
+  color: var(--lmde-text-soft);
+}
+
+.lmde-search__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lmde-search__action {
   font: inherit;
   font-size: 12px;
   padding: 3px 8px;

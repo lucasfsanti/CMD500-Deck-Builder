@@ -1,15 +1,19 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { MIN_SEARCH_CHARS, useCardSearch, type SearchFn } from "../../deckbuilder/use-card-search";
 import { normalizeSearchQuery, type CardSearchResult } from "../../lib/ligamagic/card-search";
-import type { RequestGate } from "../../lib/ligamagic/request-gate";
+import type { BlockReason, RequestGate } from "../../lib/ligamagic/request-gate";
 import type { AddCardOutcome } from "../../lib/organizer/deck-state";
 import { ZONES, type DeckCard, type EnrichmentResult, type Zone } from "../../lib/deck/types";
+import { defaultOpenPage } from "./card-actions";
 import { ManaCostIcons } from "./ManaCostIcons";
 import { ZONE_LABELS } from "./ZoneSection";
 
 export interface CardSearchProps {
-  /** Shows LigaMagic's page, so the user can resolve a challenge there. */
-  onShowOriginal(): void;
+  /**
+   * Opens a verification's address in a new tab (on the Android app, a
+   * screen over the deck), where the user can resolve it. Injected in tests.
+   */
+  openPage?(url: string): void;
   /** Adds a result to a zone; the outcome's kind drives the feedback line. */
   onAdd?(result: CardSearchResult, zone: Zone): AddCardOutcome["kind"];
   /** The page's shared blocked state, also used by price lookups. */
@@ -59,6 +63,36 @@ export function deckPresence(result: CardSearchResult, cards: DeckCard[]): { zon
   })).filter((p) => p.quantity > 0);
 }
 
+const BLOCKED_TEXT: Record<BlockReason["kind"], string> = {
+  challenge: "O LigaMagic pediu uma verificação antes de continuar. Abra a verificação, resolva-a e volte aqui para tentar de novo.",
+  "rate-limited": "O LigaMagic pediu uma pausa: foram muitos pedidos seguidos. Espere um pouco e tente de novo.",
+  error: "Não foi possível falar com o LigaMagic (sem conexão, fora do ar ou pedido recusado). Espere um pouco e tente de novo.",
+};
+
+/**
+ * Why searching stopped, and what to do: a verification opens where it can
+ * be resolved; every block ends with the user's own "tentar de novo", which
+ * repeats the last search and the prices the block stopped.
+ */
+function BlockedMessage({ reason, openPage, onRetry }: { reason: BlockReason; openPage(url: string): void; onRetry(): void }) {
+  return (
+    <div className="lmde-search__message lmde-search__message--warning" data-block={reason.kind}>
+      <p>{BLOCKED_TEXT[reason.kind]}</p>
+      <p className="lmde-search__note">Até lá, a busca e os preços das cartas adicionadas ficam pausados.</p>
+      <div className="lmde-search__actions">
+        {reason.kind === "challenge" && (
+          <button type="button" className="lmde-search__action" onClick={() => openPage(reason.url)}>
+            Abrir verificação
+          </button>
+        )}
+        <button type="button" className="lmde-search__action" onClick={onRetry}>
+          {reason.kind === "challenge" ? "Já resolvi, tentar de novo" : "Tentar de novo"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const FEEDBACK: Record<AddCardOutcome["kind"], (name: string, zone: Zone) => string> = {
   added: (name, zone) => `${name} adicionada em ${ZONE_LABELS[zone]}.`,
   duplicate: (name) => `${name} já está no deck.`,
@@ -70,8 +104,8 @@ const FEEDBACK: Record<AddCardOutcome["kind"], (name: string, zone: Zone) => str
  * LigaMagic lets the user edit, so the hook, and any request, exists only
  * there.
  */
-export function CardSearch({ onShowOriginal, onAdd, gate, search, deckCards = [], lookupCards }: CardSearchProps) {
-  const { query, state, setQuery, releaseBlock } = useCardSearch(search, gate);
+export function CardSearch({ openPage = defaultOpenPage, onAdd, gate, search, deckCards = [], lookupCards }: CardSearchProps) {
+  const { query, state, setQuery, retry } = useCardSearch(search, gate);
   const listId = useId();
   const [zones, setZones] = useState<Record<number, Zone>>({});
   const [feedback, setFeedback] = useState<{ kind: AddCardOutcome["kind"]; text: string } | undefined>();
@@ -146,23 +180,11 @@ export function CardSearch({ onShowOriginal, onAdd, gate, search, deckCards = []
         <div className="lmde-search__panel" id={listId} aria-live="polite">
           {state.status === "loading" && <p className="lmde-search__message">Buscando…</p>}
           {state.status === "unavailable" && (
-            <p className="lmde-search__message lmde-search__message--warning">busca indisponível</p>
+            <p className="lmde-search__message lmde-search__message--warning">
+              busca indisponível: o LigaMagic respondeu de um jeito que a extensão não reconhece.
+            </p>
           )}
-          {state.status === "blocked" && (
-            <div className="lmde-search__message lmde-search__message--warning">
-              <p>O LigaMagic interrompeu a busca ou pediu uma verificação. Resolva na página original e digite de novo para voltar a buscar.</p>
-              <button
-                type="button"
-                className="lmde-search__show-original"
-                onClick={() => {
-                  releaseBlock();
-                  onShowOriginal();
-                }}
-              >
-                Ver página original
-              </button>
-            </div>
-          )}
+          {state.status === "blocked" && <BlockedMessage reason={state.reason} openPage={openPage} onRetry={retry} />}
           {state.status === "results" && state.results.length === 0 && (
             <p className="lmde-search__message">nenhuma carta encontrada</p>
           )}

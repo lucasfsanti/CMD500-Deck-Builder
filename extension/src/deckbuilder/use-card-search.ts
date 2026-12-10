@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { normalizeSearchQuery, searchCards, type CardSearchResponse, type CardSearchResult } from "../lib/ligamagic/card-search";
-import { createRequestGate, type RequestGate } from "../lib/ligamagic/request-gate";
+import { createRequestGate, type BlockReason, type RequestGate } from "../lib/ligamagic/request-gate";
 
 // Pacing mirrors LigaMagic's own search bar (3 characters,
 // a 250 ms pause), one request in flight per page, a per-page cache, and a
-// blocked state after a challenge or error. There is no retry anywhere.
+// blocked state after a verification, rate limit or failed request. Nothing
+// is retried automatically: only the user's "tentar de novo" sends again.
 
 export const MIN_SEARCH_CHARS = 3;
 export const SEARCH_PAUSE_MS = 250;
@@ -13,8 +14,8 @@ export type CardSearchState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "results"; results: CardSearchResult[] }
-  /** A challenge, block or failed request: nothing is sent until the user resolves it. */
-  | { status: "blocked" }
+  /** LigaMagic stopped answering (here or in a price lookup): nothing is sent until the user retries. */
+  | { status: "blocked"; reason: BlockReason }
   /** LigaMagic's search answered in a shape we don't recognize. */
   | { status: "unavailable" };
 
@@ -25,10 +26,10 @@ export interface CardSearch {
   state: CardSearchState;
   setQuery(text: string): void;
   /**
-   * Called when the user chooses "Ver página original" from the blocked
-   * message. Searching resumes the next time they type.
+   * The user's "tentar de novo" from the blocked message: reopens the page's
+   * requests and searches the current text again, without retyping it.
    */
-  releaseBlock(): void;
+  retry(): void;
 }
 
 /**
@@ -47,6 +48,7 @@ export function useCardSearch(search: SearchFn = searchCards, gate?: RequestGate
   gateRef.current = activeGate;
   const searchRef = useRef(search);
   searchRef.current = search;
+  const queryRef = useRef("");
 
   const cancelPending = useCallback(() => {
     if (timer.current !== undefined) clearTimeout(timer.current);
@@ -56,18 +58,6 @@ export function useCardSearch(search: SearchFn = searchCards, gate?: RequestGate
   }, []);
 
   useEffect(() => cancelPending, [cancelPending]);
-
-  // A block from anywhere on the page (a price lookup's challenge, say)
-  // stops searching and shows the message.
-  useEffect(
-    () =>
-      activeGate.subscribe((next) => {
-        if (next !== "blocked") return;
-        cancelPending();
-        setState({ status: "blocked" });
-      }),
-    [activeGate, cancelPending],
-  );
 
   const run = useCallback(async (normalized: string) => {
     inFlight.current?.abort();
@@ -80,7 +70,7 @@ export function useCardSearch(search: SearchFn = searchCards, gate?: RequestGate
       response = await searchRef.current(normalized, { signal: controller.signal });
     } catch {
       if (controller.signal.aborted) return;
-      response = { kind: "error" };
+      response = { kind: "stopped", reason: { kind: "error" } };
     }
     if (inFlight.current !== controller) return;
     inFlight.current = undefined;
@@ -90,10 +80,9 @@ export function useCardSearch(search: SearchFn = searchCards, gate?: RequestGate
         cache.current.set(normalized, response.results);
         setState({ status: "results", results: response.results });
         break;
-      case "challenge":
-      case "error":
-        setState({ status: "blocked" });
-        gateRef.current.block();
+      case "stopped":
+        setState({ status: "blocked", reason: response.reason });
+        gateRef.current.block(response.reason);
         break;
       case "unrecognized":
         setState({ status: "unavailable" });
@@ -101,12 +90,10 @@ export function useCardSearch(search: SearchFn = searchCards, gate?: RequestGate
     }
   }, []);
 
-  const setQuery = useCallback(
-    (text: string) => {
-      setQueryValue(text);
-      if (!gateRef.current.resume()) return;
+  /** Shows `text`'s results: from the cache, or by a search after the pause (`pause: false` sends at once). */
+  const searchFor = useCallback(
+    (text: string, { pause }: { pause: boolean }) => {
       cancelPending();
-
       const normalized = normalizeSearchQuery(text);
       if (normalized.length < MIN_SEARCH_CHARS) {
         setState({ status: "idle" });
@@ -117,6 +104,10 @@ export function useCardSearch(search: SearchFn = searchCards, gate?: RequestGate
         setState({ status: "results", results: cached });
         return;
       }
+      if (!pause) {
+        void run(normalized);
+        return;
+      }
       timer.current = setTimeout(() => {
         timer.current = undefined;
         void run(normalized);
@@ -125,7 +116,37 @@ export function useCardSearch(search: SearchFn = searchCards, gate?: RequestGate
     [cancelPending, run],
   );
 
-  const releaseBlock = useCallback(() => gateRef.current.release(), []);
+  // A block from anywhere on the page (a price lookup's verification, say)
+  // stops searching and shows the message; the user's retry, from here or
+  // elsewhere, searches the current text again.
+  useEffect(() => {
+    const current = activeGate.reason();
+    if (current) {
+      cancelPending();
+      setState({ status: "blocked", reason: current });
+    }
+    return activeGate.subscribe((next, reason) => {
+      if (next === "blocked" && reason) {
+        cancelPending();
+        setState({ status: "blocked", reason });
+      } else if (next === "open") {
+        searchFor(queryRef.current, { pause: false });
+      }
+    });
+  }, [activeGate, cancelPending, searchFor]);
 
-  return { query, state, setQuery, releaseBlock };
+  const setQuery = useCallback(
+    (text: string) => {
+      setQueryValue(text);
+      queryRef.current = text;
+      // Typing while blocked sends nothing: only "tentar de novo" reopens.
+      if (gateRef.current.isBlocked()) return;
+      searchFor(text, { pause: true });
+    },
+    [searchFor],
+  );
+
+  const retry = useCallback(() => gateRef.current.retry(), []);
+
+  return { query, state, setQuery, retry };
 }

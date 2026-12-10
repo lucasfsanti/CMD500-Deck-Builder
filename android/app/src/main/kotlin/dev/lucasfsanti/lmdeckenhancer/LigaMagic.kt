@@ -17,4 +17,15 @@ object LigaMagic {
 
     fun isLigaMagic(uri: Uri?): Boolean =
         uri != null && uri.scheme == "https" && uri.host in HOSTS
+
+    /**
+     * LigaMagic's card search service, which the deckbuilder's search calls.
+     * A verification it asks for opens in the app, with the app's cookies,
+     * not in the phone's browser.
+     */
+    private val SEARCH_HOSTS: Set<String> = setOf("www.clubedaliga.com.br", "clubedaliga.com.br")
+
+    /** Pages a new window opens on a screen of the app (PageActivity) rather than in the phone's browser. */
+    fun opensInApp(uri: Uri?): Boolean =
+        isLigaMagic(uri) || (uri != null && uri.scheme == "https" && uri.host in SEARCH_HOSTS)
 }

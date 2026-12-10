@@ -295,7 +295,6 @@ export function DeckbuilderRoot({
               search={
                 canEdit && (
                   <CardSearch
-                    onShowOriginal={onShowOriginal}
                     onAdd={addCardToZone}
                     gate={ligamagic.gate}
                     deckCards={cards}

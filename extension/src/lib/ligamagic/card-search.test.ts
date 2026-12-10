@@ -55,26 +55,42 @@ describe("searchCards", () => {
     });
   });
 
-  it.each([403, 429, 503])("treats HTTP %i as a challenge", async (status) => {
-    expect(await searchCards("sol ring", { fetchImpl: respond("blocked", { status }) })).toEqual({ kind: "challenge" });
+  const SOL_RING_URL = buildCardSearchUrl("sol ring");
+  const challenge = { kind: "stopped", reason: { kind: "challenge", url: SOL_RING_URL } };
+
+  it.each([403, 503])("treats HTTP %i as a verification to open at the request's URL", async (status) => {
+    expect(await searchCards("sol ring", { fetchImpl: respond("blocked", { status }) })).toEqual(challenge);
   });
 
-  it("treats a captcha page answered with 200 as a challenge", async () => {
+  it("treats Cloudflare's cf-mitigated header as a verification, whatever the status", async () => {
+    const fetchImpl = respond("<html></html>", { status: 200, headers: { "cf-mitigated": "challenge" } });
+    expect(await searchCards("sol ring", { fetchImpl })).toEqual(challenge);
+  });
+
+  it("treats HTTP 429 as a rate limit, not a verification", async () => {
+    expect(await searchCards("sol ring", { fetchImpl: respond("slow down", { status: 429 }) })).toEqual({
+      kind: "stopped",
+      reason: { kind: "rate-limited" },
+    });
+  });
+
+  it("treats a captcha page answered with 200 as a verification", async () => {
     const body = "<html><body><div class=\"g-recaptcha\">Please complete the captcha</div></body></html>";
-    expect(await searchCards("sol ring", { fetchImpl: respond(body) })).toEqual({ kind: "challenge" });
+    expect(await searchCards("sol ring", { fetchImpl: respond(body) })).toEqual(challenge);
   });
 
-  it("treats a redirect away from the search service as a challenge", async () => {
+  it("treats a redirect away from the search service as a verification", async () => {
     const fetchImpl = respond("<html></html>", { redirected: true, url: "https://www.clubedaliga.com.br/verify" });
-    expect(await searchCards("sol ring", { fetchImpl })).toEqual({ kind: "challenge" });
+    expect(await searchCards("sol ring", { fetchImpl })).toEqual(challenge);
   });
 
   it("treats other failed statuses and network failures as errors", async () => {
-    expect(await searchCards("sol ring", { fetchImpl: respond("oops", { status: 500 }) })).toEqual({ kind: "error" });
+    const error = { kind: "stopped", reason: { kind: "error" } };
+    expect(await searchCards("sol ring", { fetchImpl: respond("oops", { status: 500 }) })).toEqual(error);
     const offline: FetchLike = vi.fn(async () => {
       throw new TypeError("Failed to fetch");
     });
-    expect(await searchCards("sol ring", { fetchImpl: offline })).toEqual({ kind: "error" });
+    expect(await searchCards("sol ring", { fetchImpl: offline })).toEqual(error);
   });
 
   it("rethrows an abort so a superseded search isn't reported as a failure", async () => {

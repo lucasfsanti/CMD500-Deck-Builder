@@ -44,7 +44,8 @@ flowchart LR
   aba continuam no app, para logins e pagamentos guardarem os cookies. Links
   que abrem uma nova janela abrem as páginas do LigaMagic numa tela própria do
   app, por cima do deck (`PageActivity.kt`: o "Ver na LigaMagic" do menu de
-  cada carta), que o "✕" ou o voltar fecham, deixando o deck como estava; os
+  cada carta, e o "Abrir verificação" quando o LigaMagic pede uma verificação
+  na busca ou no preço, que assim fica resolvida com os cookies do app), que o "✕" ou o voltar fecham, deixando o deck como estava; os
   de outros sites (como "Ver no Scryfall") vão para o navegador do celular.
   Links de outros apps (e-mail, WhatsApp) vão para esses apps. Girar a tela ou abrir o teclado não recarrega a página, e
   as alterações não salvas do deck continuam lá.

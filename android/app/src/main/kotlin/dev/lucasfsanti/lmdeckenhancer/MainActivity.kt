@@ -225,9 +225,9 @@ class MainActivity : ComponentActivity() {
         }
 
         /**
-         * A new window (target=_blank, window.open): a LigaMagic page opens on
-         * its own screen in the app (PageActivity), anything else in the
-         * phone's browser.
+         * A new window (target=_blank, window.open): a LigaMagic page, or a
+         * verification its card search asks for, opens on its own screen in
+         * the app (PageActivity), anything else in the phone's browser.
          */
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
             if (!isUserGesture) return false
@@ -239,7 +239,7 @@ class MainActivity : ComponentActivity() {
                     if (handled || url == "about:blank") return
                     handled = true
                     val uri = Uri.parse(url)
-                    if (LigaMagic.isLigaMagic(uri)) {
+                    if (LigaMagic.opensInApp(uri)) {
                         PageActivity.open(this@MainActivity, uri)
                     } else {
                         ExternalLinks.open(this@MainActivity, url)

@@ -33,7 +33,7 @@ afterEach(() => {
 
 describe("CardSearch (card-search spec)", () => {
   it("lists LigaMagic's card results with their secondary names, without products or Art Cards", async () => {
-    render(<CardSearch onShowOriginal={vi.fn()} search={answering(anelSolar)} />);
+    render(<CardSearch search={answering(anelSolar)} />);
     await type("Anel Sol");
 
     const items = screen.getAllByRole("listitem");
@@ -51,56 +51,80 @@ describe("CardSearch (card-search spec)", () => {
         { cardId: 70001, namePrimary: "Sol Ring (#249)" },
       ],
     });
-    render(<CardSearch onShowOriginal={vi.fn()} search={search} />);
+    render(<CardSearch search={search} />);
     await type("sol ring");
     expect(screen.getByText("Sol Ring (#249)")).toBeTruthy();
   });
 
   it('shows "nenhuma carta encontrada" when there are no cards', async () => {
-    render(<CardSearch onShowOriginal={vi.fn()} search={answering({ kind: "ok", results: [] })} />);
+    render(<CardSearch search={answering({ kind: "ok", results: [] })} />);
     await type("zzzz");
     expect(screen.getByText("nenhuma carta encontrada")).toBeTruthy();
   });
 
   it('shows "busca indisponível" when the response is unrecognized', async () => {
-    render(<CardSearch onShowOriginal={vi.fn()} search={answering({ kind: "unrecognized" })} />);
+    render(<CardSearch search={answering({ kind: "unrecognized" })} />);
     await type("sol ring");
-    expect(screen.getByText("busca indisponível")).toBeTruthy();
+    expect(screen.getByText(/^busca indisponível: o LigaMagic respondeu de um jeito/)).toBeTruthy();
   });
 
   it("shows nothing below 3 characters", async () => {
     const search = answering(anelSolar);
-    render(<CardSearch onShowOriginal={vi.fn()} search={search} />);
+    render(<CardSearch search={search} />);
     await type("so");
     expect(search).not.toHaveBeenCalled();
     expect(screen.queryByRole("listitem")).toBeNull();
   });
 
-  it("on a challenge, offers the original page and resumes once the user types again", async () => {
-    const onShowOriginal = vi.fn();
+  it("on a verification, opens it where it can be resolved and, once the user says so, searches again without retyping", async () => {
+    const url = "https://www.clubedaliga.com.br/api/cardsearch?query=sol+ring";
+    const openPage = vi.fn();
     const search = vi
       .fn<SearchFn>()
-      .mockResolvedValueOnce({ kind: "challenge" })
+      .mockResolvedValueOnce({ kind: "stopped", reason: { kind: "challenge", url } })
       .mockResolvedValueOnce(anelSolar);
-    render(<CardSearch onShowOriginal={onShowOriginal} search={search} />);
+    render(<CardSearch openPage={openPage} search={search} />);
 
     await type("sol ring");
     expect(screen.getByText(/pediu uma verificação/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ver página original" })).toBeNull();
 
+    // Typing while blocked sends nothing.
     await type("anel solar");
     expect(search).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Ver página original" }));
-    expect(onShowOriginal).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir verificação" }));
+    expect(openPage).toHaveBeenCalledWith(url);
+    expect(search).toHaveBeenCalledTimes(1);
 
-    await type("anel sola");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Já resolvi, tentar de novo" }));
+    });
+    expect(search).toHaveBeenCalledTimes(2);
+    expect(search.mock.calls[1]?.[0]).toBe("anel solar");
+    expect(screen.getByText("Anel Solar")).toBeTruthy();
+    expect(screen.queryByText(/pediu uma verificação/)).toBeNull();
+  });
+
+  it.each([
+    ["rate-limited", /pediu uma pausa/],
+    ["error", /Não foi possível falar com o LigaMagic/],
+  ] as const)("on a %s block, says so and offers only a retry", async (kind, text) => {
+    const search = vi.fn<SearchFn>().mockResolvedValueOnce({ kind: "stopped", reason: { kind } }).mockResolvedValueOnce(anelSolar);
+    render(<CardSearch openPage={vi.fn()} search={search} />);
+    await type("anel solar");
+    expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Abrir verificação" })).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    });
     expect(search).toHaveBeenCalledTimes(2);
     expect(screen.getByText("Anel Solar")).toBeTruthy();
   });
 
   it("adds a result to the zone picked for it, Main Deck by default", async () => {
     const onAdd = vi.fn(() => "added" as const);
-    render(<CardSearch onShowOriginal={vi.fn()} onAdd={onAdd} search={answering(anelSolar)} />);
+    render(<CardSearch onAdd={onAdd} search={answering(anelSolar)} />);
     await type("anel solar");
 
     fireEvent.click(screen.getByRole("button", { name: "Adicionar Sol Ring" }));
@@ -117,7 +141,7 @@ describe("CardSearch (card-search spec)", () => {
     render(
       <div>
         <button type="button">fora</button>
-        <CardSearch onShowOriginal={vi.fn()} onAdd={onAdd} search={answering(anelSolar)} />
+        <CardSearch onAdd={onAdd} search={answering(anelSolar)} />
       </div>,
     );
     await type("anel solar");
@@ -149,7 +173,7 @@ describe("CardSearch (card-search spec)", () => {
       const known: Record<string, EnrichmentResult> = { "Sol Ring": enrichment("Sol Ring", { manaCost: ["1"] }) };
       return Object.fromEntries(names.filter((n) => n in known).map((n) => [n, known[n]!]));
     });
-    const { container } = render(<CardSearch onShowOriginal={vi.fn()} search={answering(anelSolar)} lookupCards={lookupCards} />);
+    const { container } = render(<CardSearch search={answering(anelSolar)} lookupCards={lookupCards} />);
     await type("anel solar");
     await act(async () => {});
 
@@ -163,7 +187,7 @@ describe("CardSearch (card-search spec)", () => {
 
   it("shows no cost while Scryfall hasn't answered or when it fails", async () => {
     const lookupCards = vi.fn(() => Promise.reject(new Error("offline")));
-    const { container } = render(<CardSearch onShowOriginal={vi.fn()} search={answering(anelSolar)} lookupCards={lookupCards} />);
+    const { container } = render(<CardSearch search={answering(anelSolar)} lookupCards={lookupCards} />);
     await type("anel solar");
     await act(async () => {});
     expect(screen.getByText("Anel Solar")).toBeTruthy();
@@ -176,14 +200,14 @@ describe("CardSearch (card-search spec)", () => {
   });
 
   it("offers all five zones", async () => {
-    render(<CardSearch onShowOriginal={vi.fn()} onAdd={vi.fn(() => "added" as const)} search={answering(anelSolar)} />);
+    render(<CardSearch onAdd={vi.fn(() => "added" as const)} search={answering(anelSolar)} />);
     await type("anel solar");
     const options = Array.from((screen.getByLabelText("Zona para Sol Ring") as HTMLSelectElement).options).map((o) => o.value);
     expect(options).toEqual(["comandante", "comandanteParceiro", "mainDeck", "sideboard", "maybeboard"]);
   });
 
   it("says when the card was already in the deck", async () => {
-    render(<CardSearch onShowOriginal={vi.fn()} onAdd={vi.fn(() => "duplicate" as const)} search={answering(anelSolar)} />);
+    render(<CardSearch onAdd={vi.fn(() => "duplicate" as const)} search={answering(anelSolar)} />);
     await type("anel solar");
     fireEvent.click(screen.getByRole("button", { name: "Adicionar Sol Ring" }));
     expect(screen.getByRole("status").textContent).toBe("Sol Ring já está no deck.");
@@ -194,7 +218,6 @@ describe("CardSearch (card-search spec)", () => {
       ({ id: `${zone}-${name}`, name, quantity, zone, pageNamePt, enrichmentStatus: "ok" }) as DeckCard;
     render(
       <CardSearch
-        onShowOriginal={vi.fn()}
         onAdd={vi.fn(() => "added" as const)}
         search={answering(anelSolar)}
         deckCards={[inDeck("mainDeck", "Sol Ring", 1), inDeck("maybeboard", "sol ring", 2)]}
@@ -218,7 +241,7 @@ describe("CardSearch (card-search spec)", () => {
   });
 
   it("shows no add control without onAdd", async () => {
-    render(<CardSearch onShowOriginal={vi.fn()} search={answering(anelSolar)} />);
+    render(<CardSearch search={answering(anelSolar)} />);
     await type("anel solar");
     expect(screen.queryByRole("button", { name: /Adicionar/ })).toBeNull();
   });
@@ -226,11 +249,11 @@ describe("CardSearch (card-search spec)", () => {
   it("stops searching when a price lookup blocks the shared gate", async () => {
     const gate = createRequestGate();
     const search = answering(anelSolar);
-    render(<CardSearch onShowOriginal={vi.fn()} search={search} gate={gate} />);
+    render(<CardSearch search={search} gate={gate} />);
     await type("anel solar");
     expect(search).toHaveBeenCalledTimes(1);
 
-    act(() => gate.block());
+    act(() => gate.block({ kind: "challenge", url: "https://www.ligamagic.com.br/?view=cards%2Fcard&card=Ponder&tipo=1" }));
     expect(screen.getByText(/pediu uma verificação/)).toBeTruthy();
     await type("ponder");
     expect(search).toHaveBeenCalledTimes(1);

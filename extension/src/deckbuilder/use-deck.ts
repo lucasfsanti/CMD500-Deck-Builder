@@ -210,6 +210,10 @@ export function useDeck(
   const hasLocalEdits = useRef(false);
   const enriching = useRef(new Set<string>());
   const addedCount = useRef(0);
+  // Ids of added cards whose price lookup a block stopped.
+  const stoppedPrices = useRef(new Set<string>());
+  const cardsRef = useRef(cards);
+  cardsRef.current = cards;
 
   const captured = useCapture(captures);
   const pageStatus: PageReadStatus = !captured ? "reading" : captured.status;
@@ -453,16 +457,44 @@ export function useDeck(
     setCards(outcome.cards);
 
     const added = outcome.cards.find((c) => c.id === outcome.cardId);
-    if (priceLookup && added && added.pageLowestPrice === undefined && !isBasicLand(added.name)) {
-      void priceLookup.lookup(added.name).then((lookup) => {
-        if (lookup.kind !== "ok" || lookup.price === undefined) return;
-        const price = lookup.price;
-        // A price the user typed meanwhile wins.
-        setCards((prev) => prev.map((c) => (c.id === added.id && c.pageLowestPrice === undefined ? { ...c, pageLowestPrice: price } : c)));
-      });
-    }
+    if (added && added.pageLowestPrice === undefined && !isBasicLand(added.name)) lookUpPrice(added);
     return outcome.kind;
   }
+
+  /**
+   * Looks up an added card's price. A lookup a block stopped (or that wasn't
+   * sent because of one) is remembered and sent again when the user retries.
+   */
+  function lookUpPrice(card: DeckCard) {
+    if (!priceLookup) return;
+    void priceLookup.lookup(card.name).then((lookup) => {
+      if (lookup.kind === "stopped" || lookup.kind === "blocked") {
+        stoppedPrices.current.add(card.id);
+        return;
+      }
+      stoppedPrices.current.delete(card.id);
+      if (lookup.kind !== "ok" || lookup.price === undefined) return;
+      const price = lookup.price;
+      // A price the user typed meanwhile wins.
+      setCards((prev) => prev.map((c) => (c.id === card.id && c.pageLowestPrice === undefined ? { ...c, pageLowestPrice: price } : c)));
+    });
+  }
+  const lookUpPriceRef = useRef(lookUpPrice);
+  lookUpPriceRef.current = lookUpPrice;
+
+  // The user's "tentar de novo" after a block: the prices it stopped are
+  // looked up again, for the cards still in the deck without one.
+  useEffect(() => {
+    if (!priceLookup) return;
+    return priceLookup.onRetry(() => {
+      const stopped = [...stoppedPrices.current];
+      stoppedPrices.current.clear();
+      for (const id of stopped) {
+        const card = cardsRef.current.find((c) => c.id === id);
+        if (card && card.pageLowestPrice === undefined) lookUpPriceRef.current(card);
+      }
+    });
+  }, [priceLookup]);
 
   function clearCustomOrder() {
     edited();
