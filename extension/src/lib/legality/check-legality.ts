@@ -7,6 +7,12 @@ const COMMANDER_ZONES = new Set(["comandante", "comandanteParceiro"]);
 /** Scryfall's values that allow a card in a deck ("restricted" allows one copy). */
 const ALLOWED = new Set(["legal", "restricted"]);
 
+/**
+ * Why a card is illegal: banned, not legal in the format at all, or, in Duel
+ * Commander 500, banned only as a commander or as a companion.
+ */
+export type IllegalReason = "banned" | "not-legal" | "banned-as-commander" | "banned-as-companion";
+
 export interface LegalityResult {
   /**
    * "unknown": a Scryfall-backed check could not resolve every card yet.
@@ -14,18 +20,23 @@ export interface LegalityResult {
    */
   status: "ok" | "unknown" | "unchecked";
   illegalCardIds: ReadonlySet<string>;
+  /** Why each illegal card is illegal. Optional so a hand-built result still type-checks. */
+  reasons?: ReadonlyMap<string, IllegalReason>;
 }
 
-function isIllegalOnScryfall(card: DeckCard, key: string): boolean {
+/** Why the card is illegal on Scryfall in this format, or undefined when it is allowed. */
+function illegalOnScryfall(card: DeckCard, key: string): IllegalReason | undefined {
   const enrichment = card.enrichment!;
   const value = enrichment.legalities?.[key];
   // An enrichment without the map (built before it existed) still knows Commander.
-  if (value === undefined) return key === "commander" ? !enrichment.legalInCommander : false;
-  return !ALLOWED.has(value);
+  if (value === undefined) return key === "commander" && !enrichment.legalInCommander ? "not-legal" : undefined;
+  if (ALLOWED.has(value)) return undefined;
+  return value === "banned" ? "banned" : "not-legal";
 }
 
 function checkScryfall(cards: DeckCard[], key: string): LegalityResult {
   const illegalCardIds = new Set<string>();
+  const reasons = new Map<string, IllegalReason>();
   // "pending" (still loading) counts as unresolved too, not just
   // "unavailable" (gave up) — otherwise the panel could briefly report a
   // confident "no illegal cards" before every card has actually been
@@ -37,30 +48,36 @@ function checkScryfall(cards: DeckCard[], key: string): LegalityResult {
       anyUnresolved = true;
       continue;
     }
-    if (card.enrichment && isIllegalOnScryfall(card, key)) {
+    const reason = card.enrichment ? illegalOnScryfall(card, key) : undefined;
+    if (reason) {
       illegalCardIds.add(card.id);
+      reasons.set(card.id, reason);
     }
   }
 
-  return { status: anyUnresolved ? "unknown" : "ok", illegalCardIds };
+  return { status: anyUnresolved ? "unknown" : "ok", illegalCardIds, reasons };
 }
 
 function checkCommander500Duel(cards: DeckCard[]): LegalityResult {
   const illegalCardIds = new Set<string>();
+  const reasons = new Map<string, IllegalReason>();
 
   for (const card of cards) {
     const category = lookupCommander500DuelCategory(card.name);
     const isInCommanderZone = COMMANDER_ZONES.has(card.zone);
 
-    if (category === "banned-in-deck" || category === "banned-as-companion") {
+    let reason: IllegalReason | undefined;
+    if (category === "banned-in-deck") reason = "banned";
+    else if (category === "banned-as-companion") reason = "banned-as-companion";
+    else if (category === "banned-as-commander" && isInCommanderZone) reason = "banned-as-commander";
+    if (reason) {
       illegalCardIds.add(card.id);
-    } else if (category === "banned-as-commander" && isInCommanderZone) {
-      illegalCardIds.add(card.id);
+      reasons.set(card.id, reason);
     }
   }
 
   // Bundled dataset: always available offline, never "unknown".
-  return { status: "ok", illegalCardIds };
+  return { status: "ok", illegalCardIds, reasons };
 }
 
 /**
@@ -77,6 +94,6 @@ export function checkLegality(cards: DeckCard[], format: FormatRules): LegalityR
     case "duel500-banlist":
       return checkCommander500Duel(cards);
     case "none":
-      return { status: "unchecked", illegalCardIds: new Set() };
+      return { status: "unchecked", illegalCardIds: new Set(), reasons: new Map() };
   }
 }

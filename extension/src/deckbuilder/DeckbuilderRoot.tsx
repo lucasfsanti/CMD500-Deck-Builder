@@ -14,7 +14,9 @@ import { SaveErrorPanel } from "../ui/components/SaveErrorPanel";
 import { isHorizontalView, tileVariantFor, type ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
-import { LegalitySummary } from "../ui/components/LegalitySummary";
+import { DeckValidationButton } from "../ui/components/DeckValidationButton";
+import { checkDeck } from "../lib/validation/check-deck";
+import { useRevealCard } from "./use-reveal-card";
 import { ShowOriginalButton } from "../ui/components/ShowOriginalButton";
 import { DeckSkeleton } from "../ui/components/DeckSkeleton";
 import { DeckTotals } from "../ui/components/DeckTotals";
@@ -151,6 +153,10 @@ export function DeckbuilderRoot({
   const sheetCard = sheetCardId === undefined ? undefined : cards.find((c) => c.id === sheetCardId);
 
   const validation = validateDeck(cards, format);
+  const deckCheck = checkDeck(cards, format, validation);
+  // The validation details name cards: a click shows the card in the deck.
+  const tabRef = useRef<HTMLDivElement>(null);
+  const revealCard = useRevealCard({ rootRef: tabRef, cards, filter, setFilter, expandZoneOf });
   const { budget, legality } = validation;
   const hasCustomOrder = cards.some((c) => c.customOrder !== undefined);
 
@@ -206,7 +212,7 @@ export function DeckbuilderRoot({
   return (
     <SingletonFormatContext.Provider value={format.singleton}>
       <FlaggedCardsContext.Provider value={flaggedCardIds}>
-      <div className="lmde-tab">
+      <div className="lmde-tab" ref={tabRef}>
         {/* The deck bar, in the style of LigaMagic's own deck header: its "☰"
             menu, the deck's name and saved format, the deck's value and
             legality, and save.
@@ -225,7 +231,14 @@ export function DeckbuilderRoot({
           {pageStatus === "ok" && ready && (
             <div className="lmde-deckbar__checks">
               <DeckTotals budget={validation.budget} value={validation.value} />
-              <LegalitySummary legality={legality} format={format} cards={cards} nameLanguage={nameLanguage} />
+              <DeckValidationButton
+                check={deckCheck}
+                legality={legality}
+                format={format}
+                cards={cards}
+                nameLanguage={nameLanguage}
+                onShowCard={revealCard}
+              />
             </div>
           )}
           {canEdit && (

@@ -2229,7 +2229,7 @@ input[type="number"] {
   margin: 0 auto;
 }
 
-/* The deck's checks, beside "Salvar": its value (DeckTotals) and legality. */
+/* The deck's checks, beside "Salvar": its value (DeckTotals) and validation. */
 .lmde-deckbar__checks {
   display: flex;
   align-items: center;
@@ -2314,13 +2314,13 @@ input[type="number"] {
   font-weight: 700;
 }
 
-/* The deck's legality (LegalitySummary): a short chip whose details (the
-   full verdict and the illegal cards) open on a click. */
-.lmde-legality {
+/* The deck's validation (DeckValidationButton), beside "Salvar": valid,
+   its number of problems, or not verified; its details open on a click. */
+.lmde-validation {
   position: relative;
 }
 
-.lmde-legality__chip {
+.lmde-validation__button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2338,84 +2338,186 @@ input[type="number"] {
   cursor: pointer;
 }
 
-.lmde-legality__chip:hover {
+.lmde-validation__button:hover {
   background: var(--lmde-bg-raised);
 }
 
-.lmde-legality__chip:focus-visible {
+.lmde-validation__button:focus-visible {
   outline: none;
   box-shadow: var(--lmde-focus-ring);
 }
 
-.lmde-legality__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lmde-status-good-fill);
+.lmde-validation__icon {
   flex-shrink: 0;
 }
 
-.lmde-legality--illegal {
+.lmde-validation--valid .lmde-validation__icon {
+  color: var(--lmde-status-good-fill);
+}
+
+.lmde-validation--invalid {
   color: var(--lmde-status-bad);
+  border-color: var(--lmde-status-bad);
 }
 
-.lmde-legality--illegal .lmde-legality__dot {
-  background: var(--lmde-status-bad);
+.lmde-validation--invalid:hover {
+  background: var(--lmde-status-bad-soft);
 }
 
-.lmde-legality--unknown .lmde-legality__dot {
-  background: var(--lmde-status-warn);
-}
-
-/* A format with no legality data (all-ligamagic-formats): neutral, not "all legal". */
-.lmde-legality--unchecked {
+/* Legality not checked: neutral, not "valid". */
+.lmde-validation--unverified {
   color: var(--lmde-text-soft);
 }
 
-.lmde-legality--unchecked .lmde-legality__dot {
-  background: var(--lmde-text-soft);
-}
-
-.lmde-legality__panel {
+.lmde-validation__panel {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
   z-index: 30;
   box-sizing: border-box;
   width: max-content;
-  min-width: 220px;
-  /* Anchored at the chip's right edge, left of "Salvar": kept clear of the screen's left edge. */
-  max-width: min(320px, calc(100vw - 80px));
-  max-height: 60vh;
+  min-width: 260px;
+  /* Anchored at the button's right edge, left of "Salvar": kept clear of the screen's left edge. */
+  max-width: min(380px, calc(100vw - 80px));
+  max-height: 70vh;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--lmde-line);
   border-radius: var(--lmde-radius);
   background: var(--lmde-bg);
   box-shadow: var(--lmde-shadow-menu);
   color: var(--lmde-text);
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 1.45;
   text-align: left;
 }
 
-.lmde-legality__verdict {
+.lmde-validation__panel:focus {
+  outline: none;
+}
+
+.lmde-validation__verdict {
+  margin: 0 0 4px;
   font-weight: 700;
 }
 
-.lmde-legality__cards {
-  margin: 0;
-  padding-left: 18px;
+.lmde-validation__verdict--valid {
+  color: var(--lmde-status-good);
+}
+
+.lmde-validation__verdict--invalid {
   color: var(--lmde-status-bad);
 }
 
-.lmde-legality__format,
-.lmde-legality__as-of {
+.lmde-validation__section {
+  margin-top: 10px;
+}
+
+.lmde-validation__heading {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--lmde-text-soft);
+}
+
+.lmde-validation__count {
+  font-weight: 400;
+}
+
+.lmde-validation__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lmde-validation__item {
+  padding: 3px 0;
+}
+
+.lmde-validation__list--notices .lmde-validation__item {
+  color: var(--lmde-text-soft);
+}
+
+/* A card's name: a link to it in the deck. */
+.lmde-validation__card {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lmde-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+button.lmde-validation__card {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--lmde-line-strong);
+  text-underline-offset: 2px;
+}
+
+button.lmde-validation__card:hover {
+  color: var(--lmde-primary-strong);
+  text-decoration-color: currentColor;
+}
+
+button.lmde-validation__card:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--lmde-focus-ring);
+}
+
+.lmde-validation__format {
+  margin: 10px 0 0;
   font-size: 12px;
   color: var(--lmde-text-soft);
+}
+
+.lmde-validation__format + .lmde-validation__format {
+  margin-top: 2px;
+}
+
+/* On a phone the details are a sheet, with roomier lines for a finger. */
+.lmde-validation__sheet {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.lmde-validation__sheet .lmde-validation__item {
+  padding: 6px 0;
+}
+
+.lmde-validation__sheet .lmde-validation__heading {
+  font-size: 13px;
+}
+
+.lmde-validation__sheet .lmde-validation__format {
+  font-size: 13px;
+}
+
+/* A card shown from the validation details: a moment's highlight. */
+.lmde-reveal {
+  animation: lmde-reveal 1.6s ease-out;
+}
+
+@keyframes lmde-reveal {
+  0%,
+  40% {
+    box-shadow: 0 0 0 3px var(--lmde-primary);
+    background-color: rgba(255, 90, 0, 0.12);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lmde-reveal {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--lmde-primary);
+  }
 }
 
 /* ---------- Toolbar: filter and view controls (scrolls away) ---------- */
@@ -3085,9 +3187,14 @@ input[type="number"] {
     gap: 6px;
   }
 
-  .lmde-legality__chip {
+  /* Icon and number only; the button's name still says it all. */
+  .lmde-validation__button {
     padding: 0 8px;
-    font-size: 12px;
+    font-size: 13px;
+  }
+
+  .lmde-validation__words {
+    display: none;
   }
 
   /* One row: "Filtros", "Exibição" and card search in the width left. */

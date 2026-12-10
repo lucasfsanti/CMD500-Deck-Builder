@@ -167,6 +167,7 @@ export function CardRow({
   return (
     <div
       ref={setNodeRef}
+      data-card-id={card.id}
       className={`lmde-card${isDragging ? " lmde-card--dragging" : ""}${className ? ` ${className}` : ""}`}
       style={sortableStyle}
       {...listeners}

@@ -19,6 +19,8 @@ interface ScryfallCardResponse {
   /** The card's own cost; empty for lands and absent for most multi-faced layouts. */
   mana_cost?: string;
   legalities: Record<string, string>;
+  /** Rules text; absent on most multi-faced layouts (see card_faces). */
+  oracle_text?: string;
   id: string;
   prints_search_uri: string;
   /** Present for single-faced cards; absent for double-faced layouts (see card_faces). */
@@ -28,7 +30,33 @@ interface ScryfallCardResponse {
    * image_uris and its own mana_cost (empty string when that face has no
    * printed cost, e.g. a transform card's back face or an MDFC land face).
    */
-  card_faces?: Array<{ image_uris?: ScryfallImageUris; mana_cost?: string }>;
+  card_faces?: Array<{ image_uris?: ScryfallImageUris; mana_cost?: string; type_line?: string; oracle_text?: string }>;
+}
+
+const NUMBER_WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+
+/** The card's whole rules text, every face's included. */
+function oracleText(card: ScryfallCardResponse): string {
+  return [card.oracle_text ?? "", ...(card.card_faces ?? []).map((face) => face.oracle_text ?? "")].join("\n");
+}
+
+/**
+ * Whether the card can be a commander: its front face is a legendary
+ * creature, or its text says it can be your commander.
+ */
+function resolveCanBeCommander(card: ScryfallCardResponse): boolean {
+  const front = card.card_faces?.[0]?.type_line ?? card.type_line.split(" // ")[0] ?? card.type_line;
+  if (/\bLegendary\b/.test(front) && /\bCreature\b/.test(front)) return true;
+  return /can be your commander/i.test(oracleText(card));
+}
+
+/** The copies the card's own text allows in a deck ("any number", "up to seven"), if it lifts the limit. */
+function resolveDeckCopies(card: ScryfallCardResponse): number | "any" | undefined {
+  const text = oracleText(card);
+  if (/A deck can have any number of cards named/i.test(text)) return "any";
+  const upTo = /A deck can have up to (\w+) cards named/i.exec(text);
+  const word = upTo?.[1]?.toLowerCase();
+  return word ? NUMBER_WORDS[word] : undefined;
 }
 
 interface ScryfallListResponse<T> {
@@ -107,6 +135,7 @@ function resolveFaceManaCosts(card: ScryfallCardResponse): string[][] | undefine
 
 function toEnrichment(card: ScryfallCardResponse): CardEnrichment {
   const manaCost = card.mana_cost ? parseScryfallManaCost(card.mana_cost) : undefined;
+  const deckCopies = resolveDeckCopies(card);
   return {
     name: card.name,
     typeLine: card.type_line,
@@ -119,6 +148,8 @@ function toEnrichment(card: ScryfallCardResponse): CardEnrichment {
     imageUrl: resolveImageUrl(card),
     faceManaCosts: resolveFaceManaCosts(card),
     ...(manaCost ? { manaCost } : {}),
+    canBeCommander: resolveCanBeCommander(card),
+    ...(deckCopies !== undefined ? { deckCopies } : {}),
   };
 }
 

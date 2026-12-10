@@ -64,6 +64,17 @@ function card(id: string, name: string, zone: DeckCard["zone"]): DeckCard {
   };
 }
 
+/** Opens the deck's validation details and lists its invalid cards, then closes them. */
+function invalidCards(): string[] {
+  const button = screen.getByRole("button", { name: /^Validação:/ });
+  fireEvent.click(button);
+  const panel = screen.getByRole("dialog", { name: "Validação do deck" });
+  const section = [...panel.querySelectorAll("section")].find((el) => el.querySelector("h3")?.textContent?.startsWith("Cartas inválidas"));
+  const items = [...(section?.querySelectorAll("li") ?? [])].map((li) => li.textContent ?? "");
+  fireEvent.click(button);
+  return items;
+}
+
 /** Picks `option` from the toolbar's "Agrupar por" or "Ordenar por" list. */
 function choose(control: "Agrupar por" | "Ordenar por", option: string) {
   fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${control}`) }));
@@ -143,7 +154,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { container } = render(<DeckbuilderRoot {...rootProps} />);
 
     const totalsBefore = container.querySelector(".lmde-totals")?.textContent;
-    const legalityBefore = container.querySelector(".lmde-legality")?.textContent;
+    const validationBefore = container.querySelector(".lmde-validation")?.textContent;
 
     fireEvent.click(screen.getByRole("button", { name: "Filtros" }));
     fireEvent.change(screen.getByLabelText("Filtrar cartas do deck por nome"), {
@@ -155,7 +166,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     // The commander is filtered out too: the filter covers every zone.
     expect(container.querySelector(".lmde-tab__deck-list")?.textContent).not.toContain("Xyris");
     expect(container.querySelector(".lmde-totals")?.textContent).toBe(totalsBefore);
-    expect(container.querySelector(".lmde-legality")?.textContent).toBe(legalityBefore);
+    expect(container.querySelector(".lmde-validation")?.textContent).toBe(validationBefore);
     // The button says a filter is in use.
     expect(screen.getByRole("button", { name: "Filtros (1 em uso)" })).toBeTruthy();
   });
@@ -494,11 +505,11 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       const { unmount } = render(
         <DeckbuilderRoot {...rootProps} deckFormat={{ label: "Commander 500", rules: formatById("35")! }} />,
       );
-      expect(screen.queryByRole("button", { name: "Legalidade: Nenhuma carta ilegal" })).toBeTruthy();
+      expect(invalidCards()).toEqual([]);
       unmount();
 
       render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Duel Commander 500", rules: formatById("31")! }} />);
-      expect(screen.queryByRole("button", { name: "Legalidade: Nenhuma carta ilegal" })).toBeNull();
+      expect(invalidCards()).toEqual(["Sol Ring: banida em Duel Commander 500"]);
     });
 
     it("shows the saved format's name with no Commander 500 note, the deck's value, and validates only what the format checks", async () => {
@@ -514,7 +525,8 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       const modern = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Modern", rules: formatById("3")! }} />);
       expect(modern.container.querySelector(".lmde-deckbar__format")?.textContent).toBe("Modern");
       // Modern: legality checked; the value shown, not validated.
-      expect(screen.queryByRole("button", { name: "Legalidade: Nenhuma carta ilegal" })).toBeTruthy();
+      expect(modern.container.querySelector(".lmde-validation")?.getAttribute("data-legality")).toBe("ok");
+      expect(invalidCards()).toEqual([]);
       expect(totals(modern.container)).toEqual([{ checked: false, label: expect.stringContaining("Valor total") }]);
       modern.unmount();
 
@@ -531,7 +543,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
       const unknown = render(
         <DeckbuilderRoot {...rootProps} deckFormat={{ label: "Mystery", rules: unknownFormat("Mystery") }} />,
       );
-      expect(screen.getByRole("button", { name: "Legalidade: Legalidade não verificada neste formato" })).toBeTruthy();
+      expect(unknown.container.querySelector(".lmde-validation")?.getAttribute("data-legality")).toBe("unchecked");
       expect(totals(unknown.container)).toHaveLength(1);
       expect(totals(unknown.container)[0]?.checked).toBe(false);
     });
@@ -755,7 +767,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(container.querySelector("footer")).toBeNull();
     const checks = container.querySelector(".lmde-deckbar .lmde-deckbar__checks")!;
     expect(checks.querySelectorAll(".lmde-total")).toHaveLength(1);
-    expect(checks.querySelector(".lmde-legality")).not.toBeNull();
+    expect(checks.querySelector(".lmde-validation")).not.toBeNull();
     // The checks come right before the save state and "Salvar".
     const save = within(container.querySelector(".lmde-deckbar") as HTMLElement).getByRole("button", { name: "Salvar" });
     expect(checks.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -938,6 +950,41 @@ describe("DeckbuilderRoot custom-group-order resync (custom-group-order spec)", 
 
     choose("Ordenar por", "Valor (R$)");
     expect(clearCustomOrder).not.toHaveBeenCalled();
+  });
+});
+
+describe("DeckbuilderRoot deck validation (validation beside Salvar)", () => {
+  it("shows a card named in the details: opens its zone, clears a filter hiding it, scrolls to it and highlights it", async () => {
+    // Sol Ring is banned in Duel Commander 500; here it sits in the closed Sideboard.
+    mockUseDeck.mockReturnValue({
+      cards: [card("a", "Xyris, the Writhing Storm", "comandante"), card("b", "Sol Ring", "sideboard")],
+      pageStatus: "ok",
+      zoneError: undefined,
+      moveCard: vi.fn(),
+      setQuantity: vi.fn(),
+    });
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    const { container } = render(<DeckbuilderRoot {...rootProps} deckFormat={{ label: "Duel Commander 500", rules: formatById("31")! }} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    fireEvent.change(screen.getByLabelText("Filtrar cartas do deck por nome"), { target: { value: "Xyris" } });
+    fireEvent.keyDown(screen.getByLabelText("Filtrar cartas do deck por nome"), { key: "Escape" });
+    expect(screen.queryByText("Sol Ring")).toBeNull();
+
+    const validation = screen.getByRole("button", { name: /^Validação:/ });
+    expect(validation.classList.contains("lmde-validation--invalid")).toBe(true);
+    fireEvent.click(validation);
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Validação do deck" })).getByRole("button", { name: "Sol Ring" }));
+
+    expect(screen.queryByRole("dialog", { name: "Validação do deck" })).toBeNull();
+    expect(screen.getByRole("button", { name: "recolher Sideboard" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Filtros" })).toBeTruthy();
+    const row = container.querySelector<HTMLElement>('[data-card-id="b"]');
+    expect(row?.classList.contains("lmde-reveal")).toBe(true);
+    expect(document.activeElement).toBe(row);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "center", behavior: "smooth" });
   });
 });
 

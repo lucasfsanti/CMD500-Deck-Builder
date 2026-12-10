@@ -27,7 +27,7 @@ report.check(
 );
 
 // --- Legality resolves ---
-report.check("legality resolved", (await page.locator(".lmde-legality--unknown").count()) === 0, (await page.locator(".lmde-legality").textContent())?.trim());
+report.check("legality resolved", (await page.locator(".lmde-validation[data-legality='unknown']").count()) === 0, (await page.locator(".lmde-validation").textContent())?.trim());
 
 // --- Budget scope ---
 const BASIC_LANDS = new Set(["Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"]);
