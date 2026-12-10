@@ -452,6 +452,113 @@ input[type="number"] {
   padding: 4px 2px;
 }
 
+/* ---------- Stacks and compact grid (Moxfield's views) ---------- */
+
+/*
+  The artwork of a stacked or compact card: a card's proportions (63:88)
+  at the view's width, with no quantity or price footer below it.
+*/
+.lmde-tile--compact {
+  --lmde-tile-w: 126px;
+}
+
+.lmde-tile--stack {
+  --lmde-tile-w: 170px;
+}
+
+.lmde-tile--stack,
+.lmde-tile--compact {
+  width: var(--lmde-tile-w);
+}
+
+.lmde-tile--stack .lmde-tile__art,
+.lmde-tile--compact .lmde-tile__art {
+  width: var(--lmde-tile-w);
+  height: calc(var(--lmde-tile-w) * 88 / 63);
+}
+
+.lmde-tile-grid--compact {
+  gap: 6px;
+}
+
+/* Their quantity, on the artwork's top-left corner (the menu is top-right). */
+.lmde-tile__qty-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 1;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(33, 37, 41, 0.85);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Illegal in the deck's format: a red frame (there is no row to mark). */
+.lmde-tile--illegal .lmde-tile__art {
+  border: 2px solid var(--lmde-status-bad);
+}
+
+.lmde-tile--stack .lmde-card__badge--illegal,
+.lmde-tile--compact .lmde-card__badge--illegal {
+  display: none;
+}
+
+/*
+  Stacks: each group is a column whose cards overlap, so only each card's
+  name bar shows, and the last card shows whole. The pointer on a card
+  frames it, and the side column's preview shows it.
+*/
+.lmde-zone__dropzone--stacks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 14px;
+}
+
+.lmde-zone__dropzone--stacks .lmde-group {
+  width: 170px;
+}
+
+.lmde-zone__dropzone--stacks .lmde-group__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lmde-stack {
+  /* The part of each card left in view: its name bar. */
+  --lmde-stack-strip: 30px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+}
+
+.lmde-stack > .lmde-tile + .lmde-tile {
+  margin-top: calc(var(--lmde-stack-strip) - var(--lmde-tile-w) * 88 / 63);
+}
+
+.lmde-stack > .lmde-tile:hover .lmde-tile__art {
+  box-shadow: 0 0 0 2px var(--lmde-primary);
+}
+
+/* A card's "⋮" would cover the mana cost on its name bar: with a mouse it
+   shows on the card under the pointer (or focused); a touch screen keeps it. */
+@media (hover: hover) {
+  .lmde-tile--stack .lmde-tile__menu {
+    opacity: 0;
+  }
+
+  .lmde-tile--stack:hover .lmde-tile__menu,
+  .lmde-tile--stack .lmde-tile__menu:focus-visible {
+    opacity: 1;
+  }
+}
+
 /* ---------- Zones (deck-organizer) ---------- */
 
 .lmde-zone {
@@ -718,6 +825,29 @@ input[type="number"] {
 
 .lmde-tile.lmde-insert-mark--after::before {
   right: -6px;
+}
+
+/* In a stack, a line across the column: above the card's name bar, or
+   where the next card's name bar starts (under the last card, below it). */
+.lmde-stack > .lmde-tile.lmde-insert-mark::before {
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 3px;
+  bottom: auto;
+}
+
+.lmde-stack > .lmde-tile.lmde-insert-mark--before::before {
+  top: -3px;
+}
+
+.lmde-stack > .lmde-tile.lmde-insert-mark--after::before {
+  top: calc(var(--lmde-stack-strip) - 1px);
+}
+
+.lmde-stack > .lmde-tile:last-child.lmde-insert-mark--after::before {
+  top: auto;
+  bottom: -4px;
 }
 
 .lmde-group__hint {
@@ -1441,6 +1571,12 @@ input[type="number"] {
   .lmde-card,
   .lmde-tile {
     cursor: pointer;
+  }
+
+  /* The sheet has every action a stacked card's "⋮" would open, and the
+     "⋮" would cover the card's name bar. */
+  .lmde-tile--stack .lmde-tile__menu {
+    display: none;
   }
 }
 
@@ -2781,9 +2917,10 @@ input[type="number"] {
     gap: 8px;
   }
 
+  /* Under "Filtros" and the view buttons when they fill the row. */
   .lmde-toolbar .lmde-tab__grouping {
     flex: 1 1 0;
-    min-width: 0;
+    min-width: 130px;
   }
 
   .lmde-toolbar .lmde-tab__grouping select {
@@ -2820,6 +2957,31 @@ input[type="number"] {
     width: 100%;
     height: auto;
     aspect-ratio: 210 / 294;
+  }
+
+  /* Compact grid: smaller tiles, three or more a row. */
+  .lmde-tile-grid--compact {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 6px;
+  }
+
+  .lmde-tile--compact .lmde-tile__art {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 63 / 88;
+  }
+
+  /* Stacks: two columns side by side. */
+  .lmde-tile--stack {
+    --lmde-tile-w: 150px;
+  }
+
+  .lmde-zone__dropzone--stacks {
+    gap: 14px 10px;
+  }
+
+  .lmde-zone__dropzone--stacks .lmde-group {
+    width: 150px;
   }
 
   .lmde-tile.lmde-insert-mark--before::before {

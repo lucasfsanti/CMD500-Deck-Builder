@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useDndContext, useDndMonitor, useDroppable, type DragMoveEvent } from "@dnd-kit/core";
-import { SortableContext, rectSortingStrategy, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  rectSortingStrategy,
+  verticalListSortingStrategy,
+  type SortingStrategy,
+} from "@dnd-kit/sortable";
 import type { DeckCard, Zone } from "../../lib/deck/types";
 import {
   groupAndSortZone,
@@ -14,7 +19,7 @@ import { dropFeedback, isInsertAfter, type DropFeedback } from "../../lib/organi
 import type { CardContextMenuHandler } from "./CardContextMenu";
 import type { NameLanguage } from "../../lib/deck/display-name";
 import { CardRow } from "./CardRow";
-import { CardVisualTile } from "./CardVisualTile";
+import { CardVisualTile, type TileVariant } from "./CardVisualTile";
 
 /**
  * Translates a group's English classification key (from group-sort.ts) to
@@ -50,7 +55,53 @@ function ChevronIcon({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-export type ViewMode = "list" | "visual";
+/**
+ * How a zone's cards are shown (Moxfield's views): "list", name-only rows in
+ * columns; "visual", artwork tiles with quantity and price; "stacks", each
+ * group a column of overlapping cards, only their name bars showing; and
+ * "compact", smaller artwork tiles without the quantity and price footer.
+ */
+export type ViewMode = "list" | "visual" | "stacks" | "compact";
+
+/** Whether the view lays a group's cards out side by side (a drop lands left or right of a card). */
+export function isHorizontalView(mode: ViewMode): boolean {
+  return mode === "visual" || mode === "compact";
+}
+
+/** The tile variant each artwork view draws its cards with. */
+export function tileVariantFor(mode: ViewMode): TileVariant {
+  return mode === "stacks" ? "stack" : mode === "compact" ? "compact" : "full";
+}
+
+/**
+ * Stacks: the other cards stay put while one is dragged. The list strategy
+ * would move them by a whole card's height, though a stacked card only
+ * shows its name bar, so the card under the pointer would keep changing;
+ * left in place, the card under the pointer (framed, as on hover) is where
+ * the drop puts the dragged card.
+ */
+const stackSortingStrategy: SortingStrategy = () => null;
+
+const SORTING_STRATEGY: Record<ViewMode, SortingStrategy> = {
+  list: verticalListSortingStrategy,
+  visual: rectSortingStrategy,
+  stacks: stackSortingStrategy,
+  compact: rectSortingStrategy,
+};
+
+const CARDS_CLASS: Record<ViewMode, string> = {
+  list: "lmde-group__cards",
+  visual: "lmde-tile-grid",
+  stacks: "lmde-stack",
+  compact: "lmde-tile-grid lmde-tile-grid--compact",
+};
+
+const DROPZONE_CLASS: Record<ViewMode, string> = {
+  list: "lmde-zone__dropzone--columns",
+  visual: "lmde-zone__dropzone--visual",
+  stacks: "lmde-zone__dropzone--stacks",
+  compact: "lmde-zone__dropzone--visual",
+};
 
 // "Comandante", "Comandante Parceiro", "Sideboard" and "Maybeboard" are kept
 // exactly as LigaMagic's own page shows them (see zone-labels.ts); "Main Deck"
@@ -104,7 +155,7 @@ function CardGroup({
    */
   gap?: { cardId: string; after: boolean };
 }) {
-  const visual = p.viewMode === "visual";
+  const tiles = p.viewMode !== "list";
   return (
     <>
       <div className="lmde-group__label">
@@ -116,8 +167,11 @@ function CardGroup({
           </span>
         )}
       </div>
-      <SortableContext items={cards.map((c) => c.id)} strategy={visual ? rectSortingStrategy : verticalListSortingStrategy}>
-        <div className={visual ? "lmde-tile-grid" : "lmde-group__cards"}>
+      <SortableContext
+        items={cards.map((c) => c.id)}
+        strategy={SORTING_STRATEGY[p.viewMode]}
+      >
+        <div className={CARDS_CLASS[p.viewMode]}>
           {cards.map((card) => {
             const shared = {
               card,
@@ -132,8 +186,8 @@ function CardGroup({
               onHover: p.onCardHover,
             };
             const mark = gap?.cardId === card.id ? `lmde-insert-mark lmde-insert-mark--${gap.after ? "after" : "before"}` : undefined;
-            return visual ? (
-              <CardVisualTile key={card.id} {...shared} className={mark} />
+            return tiles ? (
+              <CardVisualTile key={card.id} {...shared} variant={tileVariantFor(p.viewMode)} className={mark} />
             ) : (
               <CardRow key={card.id} {...shared} className={mark} />
             );
@@ -228,7 +282,8 @@ export interface ZoneSectionProps {
 /**
  * A zone's card: its header (title, count, collapse toggle) and its cards,
  * grouped. In List view the groups flow through as many columns as the card
- * is wide (Moxfield-style); in Visual view tiles wrap into a grid.
+ * is wide (Moxfield-style); in Visual and compact view tiles wrap into a
+ * grid; in Stacks view each group is a column of overlapping cards.
  */
 export function ZoneSection({
   zone,
@@ -257,7 +312,7 @@ export function ZoneSection({
   // moves the card in; a card of another group in the same zone marks that
   // group, as a drop there changes nothing.
   const { active: dragActive, over } = useDndContext();
-  const horizontal = viewMode === "visual";
+  const horizontal = isHorizontalView(viewMode);
   // dnd-kit re-renders this only when the card under the pointer changes, so
   // the side of the line would stick to wherever the pointer entered that
   // card. Following the side here re-renders it when the pointer crosses the
@@ -330,7 +385,7 @@ export function ZoneSection({
       {!collapsed && (
         <div
           ref={setNodeRef}
-          className={`lmde-zone__dropzone${zoneActive ? " lmde-zone__dropzone--active" : ""}${viewMode === "visual" ? " lmde-zone__dropzone--visual" : " lmde-zone__dropzone--columns"}`}
+          className={`lmde-zone__dropzone${zoneActive ? " lmde-zone__dropzone--active" : ""} ${DROPZONE_CLASS[viewMode]}`}
         >
           {groups.length === 0 && shownLeadGroups.length === 0 && (
             // An open zone with no cards says so, instead of a blank strip.

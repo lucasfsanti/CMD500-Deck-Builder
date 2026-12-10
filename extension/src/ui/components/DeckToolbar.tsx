@@ -43,6 +43,36 @@ function GridIcon() {
   );
 }
 
+function StacksIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <rect x="1" y="1" width="5" height="2.5" rx="0.75" fill="currentColor" />
+      <rect x="1" y="4.5" width="5" height="2.5" rx="0.75" fill="currentColor" />
+      <rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" />
+      <rect x="8" y="1" width="5" height="2.5" rx="0.75" fill="currentColor" />
+      <rect x="8" y="4.5" width="5" height="8.5" rx="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+function CompactGridIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      {[1, 5.25, 9.5].flatMap((y) =>
+        [1, 5.25, 9.5].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="3.5" height="3.5" rx="0.75" fill="currentColor" />),
+      )}
+    </svg>
+  );
+}
+
+/** The view toggle's buttons, in order (Moxfield's views). */
+const VIEW_OPTIONS: { mode: ViewMode; label: string; Icon: () => JSX.Element }[] = [
+  { mode: "list", label: "Ver em lista", Icon: ListIcon },
+  { mode: "visual", label: "Ver em modo visual", Icon: GridIcon },
+  { mode: "stacks", label: "Ver em pilhas", Icon: StacksIcon },
+  { mode: "compact", label: "Ver em grade compacta", Icon: CompactGridIcon },
+];
+
 export interface DeckToolbarProps {
   filter: DeckFilter;
   onFilterChange(filter: DeckFilter): void;
@@ -71,24 +101,18 @@ export function DeckToolbar(p: DeckToolbarProps) {
       <FilterMenu filter={p.filter} onFilterChange={p.onFilterChange} />
       <div className="lmde-tab__view-toggle" role="group" aria-label="Modo de visualização">
         <span className="lmde-tab__view-toggle-label">Visualização</span>
-        <button
-          type="button"
-          aria-pressed={p.viewMode === "list"}
-          aria-label="Ver em lista"
-          title="Ver em lista"
-          onClick={() => p.onViewModeChange("list")}
-        >
-          <ListIcon />
-        </button>
-        <button
-          type="button"
-          aria-pressed={p.viewMode === "visual"}
-          aria-label="Ver em modo visual"
-          title="Ver em modo visual"
-          onClick={() => p.onViewModeChange("visual")}
-        >
-          <GridIcon />
-        </button>
+        {VIEW_OPTIONS.map(({ mode, label, Icon }) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={p.viewMode === mode}
+            aria-label={label}
+            title={label}
+            onClick={() => p.onViewModeChange(mode)}
+          >
+            <Icon />
+          </button>
+        ))}
       </div>
       <label className="lmde-tab__grouping">
         <span className="lmde-tab__grouping-text">Agrupar por</span>
