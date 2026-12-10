@@ -224,6 +224,39 @@ describe("saveInHiddenEditor", () => {
     expect(submits).toHaveLength(0);
   });
 
+  it("waits for the editor page to finish loading before sending the form (its scripts check it)", async () => {
+    vi.useFakeTimers();
+    const frame = fakeFrame();
+    const doc = editorDoc();
+    let readyState: DocumentReadyState = "loading";
+    Object.defineProperty(doc, "readyState", { get: () => readyState });
+    const done = saveInHiddenEditor({ frame, lists: LISTS, pollMs: 100 });
+    frame.load(EDITOR, doc);
+    await vi.advanceTimersByTimeAsync(1000);
+    // The form is there, LigaMagic's scripts aren't yet: nothing sent.
+    expect(submits).toHaveLength(0);
+    readyState = "complete";
+    await vi.advanceTimersByTimeAsync(100);
+    expect(submits).toHaveLength(1);
+    frame.load(DECK, doc);
+    await expect(done).resolves.toEqual({ kind: "saved" });
+  });
+
+  it("sends a form that is there when the time is up, even if the page is still loading", async () => {
+    vi.useFakeTimers();
+    const frame = fakeFrame();
+    const doc = editorDoc();
+    Object.defineProperty(doc, "readyState", { get: () => "interactive" });
+    const done = saveInHiddenEditor({ frame, lists: LISTS, pollMs: 100, formTimeoutMs: 1000 });
+    frame.load(EDITOR, doc);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(submits).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(submits).toHaveLength(1);
+    frame.load(DECK, doc);
+    await expect(done).resolves.toEqual({ kind: "saved" });
+  });
+
   it("finds a form that appears after the frame loaded", async () => {
     vi.useFakeTimers();
     const frame = fakeFrame();

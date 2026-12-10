@@ -7,8 +7,11 @@
 import { fillForm, keepEditorCommanderOrder, readEditorErrors, showsRejection, submitForm, type EditorErrors } from "./editor-form";
 import type { SaveLineCardIds, SaveLists } from "./save-handoff";
 
-/** How long the hidden editor may take to show LigaMagic's form. */
-export const HIDDEN_FORM_TIMEOUT_MS = 15000;
+/**
+ * How long the hidden editor may take to finish loading. Past it, a form
+ * already there is filled and sent anyway; with no form, nothing is sent.
+ */
+export const HIDDEN_FORM_TIMEOUT_MS = 30000;
 /** How long LigaMagic may take to answer the submitted form. */
 export const HIDDEN_ANSWER_TIMEOUT_MS = 30000;
 
@@ -116,12 +119,17 @@ export function saveInHiddenEditor({
       resolve(outcome);
     };
 
-    // Step 1: LigaMagic's form, within the time limit.
-    const tryForm = () => {
+    // Step 1: LigaMagic's form, once its page has finished loading. The form
+    // shows before the scripts that check and send it (its onsubmit calls
+    // LigaMagic's `mydecks`): sent earlier, as on a slow phone, it went out
+    // unchecked and LigaMagic answered with the editor again, unsaved.
+    // `force`: the time is up, so a form already there goes anyway.
+    const tryForm = (force = false) => {
       if (submitted || settled) return;
       const doc = frame.document;
       const form = doc?.querySelector<HTMLFormElement>("form#formNewDeck");
       if (!doc || !form) return;
+      if (!force && doc.readyState !== "complete") return;
       submitted = true;
       clearInterval(poll);
       // Step 2: LigaMagic's fields and button.
@@ -142,7 +150,12 @@ export function saveInHiddenEditor({
     };
 
     const poll = setInterval(tryForm, pollMs);
-    timers.push(setTimeout(() => !submitted && finish({ kind: "unavailable", reason: "no-editor" }), formTimeoutMs));
+    timers.push(
+      setTimeout(() => {
+        tryForm(true);
+        if (!submitted) finish({ kind: "unavailable", reason: "no-editor" });
+      }, formTimeoutMs),
+    );
 
     // Step 4: where the submitted form leads.
     const offLoad = frame.onLoad(() => {
