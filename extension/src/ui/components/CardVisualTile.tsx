@@ -186,6 +186,7 @@ export function CardVisualTile({
   return (
     <div
       ref={setNodeRef}
+      data-card-id={card.id}
       className={`lmde-tile${variantClass}${pinned ? " lmde-tile--pinned" : ""}${isDragging ? " lmde-tile--dragging" : ""}${className ? ` ${className}` : ""}`}
       style={sortableStyle}
       onPointerEnter={onHover ? () => onHover(card) : undefined}

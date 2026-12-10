@@ -76,6 +76,18 @@ export interface CardEnrichment {
    * cached before it existed stay valid.
    */
   manaCost?: string[];
+  /**
+   * Whether the card can be a commander: a legendary creature, or a card
+   * whose text says it can be your commander. Optional: enrichments cached
+   * before it existed don't have it (deck-validation then reads the type line).
+   */
+  canBeCommander?: boolean;
+  /**
+   * How many copies a deck may hold when the card's text lifts the usual
+   * limit ("A deck can have any number of cards named…", "…up to seven…").
+   * Undefined: the format's own limit.
+   */
+  deckCopies?: number | "any";
 }
 
 export type EnrichmentResult =

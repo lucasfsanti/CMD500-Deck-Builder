@@ -25,30 +25,30 @@ const budgetCaps = (page) => page.locator(".lmde-deckbar .lmde-total:not(.lmde-t
 
 const c500Page = await openPage(context, DECK_URL);
 await waitForDeckbuilder(c500Page);
-const c500 = (await c500Page.locator(".lmde-legality").textContent())?.trim();
-report.check("legality known for a deck saved as Commander 500", (await c500Page.locator(".lmde-legality--unknown").count()) === 0, c500);
+const c500 = (await c500Page.locator(".lmde-validation").textContent())?.trim();
+report.check("legality known for a deck saved as Commander 500", (await c500Page.locator(".lmde-validation[data-legality='unknown']").count()) === 0, c500);
 report.check("deck bar shows Commander 500", (await c500Page.locator(".lmde-deckbar__format").textContent()) === "Commander 500");
-await c500Page.locator(".lmde-legality__chip").click();
-report.check("no Duel as-of date on Commander 500", (await c500Page.locator(".lmde-legality__as-of").count()) === 0);
+await c500Page.locator(".lmde-validation__button").click();
+report.check("no Duel as-of date on Commander 500", (await c500Page.getByText(/Lista de banidos do Duel/).count()) === 0);
 report.check("Commander 500 checks the budget", (await budgetChecks(c500Page)) === 1);
 
 const duelPage = await openPage(context, SECOND_DECK_URL);
 await waitForDeckbuilder(duelPage);
-const duel = (await duelPage.locator(".lmde-legality").textContent())?.trim();
+const duel = (await duelPage.locator(".lmde-validation").textContent())?.trim();
 report.check("deck bar shows Duel Commander 500", (await duelPage.locator(".lmde-deckbar__format").textContent()) === "Duel Commander 500");
-// The as-of date is in the legality details, opened from the chip.
-await duelPage.locator(".lmde-legality__chip").click();
-report.check("Duel legality shows its as-of date", (await duelPage.locator(".lmde-legality__as-of").count()) > 0, duel);
+// The as-of date is in the validation details, opened from its button.
+await duelPage.locator(".lmde-validation__button").click();
+report.check("Duel legality shows its as-of date", (await duelPage.getByText(/Lista de banidos do Duel atualizada em/).count()) > 0, duel);
 report.check("no format select to override it", (await duelPage.locator(".lmde-tab__format-select").count()) === 0);
 
 const modernPage = await openPage(context, MODERN_URL);
 await waitForDeckbuilder(modernPage);
-const modern = (await modernPage.locator(".lmde-legality").textContent())?.trim();
+const modern = (await modernPage.locator(".lmde-validation").textContent())?.trim();
 report.check("deck bar shows Modern, with no Commander 500 note", (await modernPage.locator(".lmde-deckbar__format").textContent()) === "Modern");
 const modernStats = await plainValues(modernPage);
 report.check("Modern doesn't check a budget", (await budgetChecks(modernPage)) === 0);
 report.check("Modern still shows its total value", modernStats.length === 1 && modernStats[0].includes("Valor total"), JSON.stringify(modernStats));
-report.check("Modern legality is checked", (await modernPage.locator(".lmde-legality--unknown, .lmde-legality--unchecked").count()) === 0, modern);
+report.check("Modern legality is checked", (await modernPage.locator(".lmde-validation[data-legality='unknown'], .lmde-validation[data-legality='unchecked']").count()) === 0, modern);
 report.check("Modern cards have a quantity control", (await modernPage.locator(".lmde-zone[data-zone='mainDeck'] .lmde-card input.lmde-qty").count()) > 1);
 
 const c10Page = await openPage(context, C10_URL);

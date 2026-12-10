@@ -23,7 +23,7 @@ report.check("one filter for the whole deck, none per zone", (await filter.count
 
 const snapshot = async () => ({
   budget: await page.locator(".lmde-total__amount").first().textContent(),
-  legality: await page.locator(".lmde-legality").textContent(),
+  legality: await page.locator(".lmde-validation").textContent(),
 });
 const before = await snapshot();
 

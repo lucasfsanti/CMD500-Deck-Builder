@@ -88,6 +88,13 @@ flowchart LR
   atualizada); Duel Commander 500 usa a lista do Duel Commander, mantida com
   curadoria própria. Formatos sem dados de legalidade (Livre, Sacola 50…)
   dizem que a legalidade não é verificada.
+- 🩺 **Validação do deck ao lado de "Salvar"**: um botão diz se o deck é
+  válido, quantos problemas tem ou se não pôde ser verificado. Ao clicar,
+  os problemas aparecem por tipo: cartas banidas ou ilegais, cópias acima do
+  limite e deck fora do tamanho, valor acima do teto, falta de comandante,
+  carta que não pode ser comandante e cartas fora da identidade de cor. Cada
+  carta citada leva até ela no deck. No celular, os detalhes sobem da parte
+  de baixo da tela.
 - 🗂️ **Cinco zonas organizáveis**, como no LigaMagic: Comandante,
   Comandante Parceiro, Deck Principal, Sideboard e Maybeboard, com arrastar
   e soltar, ordem customizável e zonas recolhíveis.
@@ -120,10 +127,9 @@ flowchart LR
   cópia; nos outros (Modern, Pauper…) cada carta tem sua quantidade.
 - 📊 **Gráficos** de curva de mana, cor e tipo do Deck Principal,
   recalculados a cada edição, abaixo da pré-visualização da carta.
-- 🧾 **Barra do deck sempre visível** com o nome e o formato do deck, a
-  busca de cartas e "Salvar"; logo abaixo, o filtro e os controles de
-  visualização. Valor do deck, total de cartas e legalidade ficam num
-  rodapé fixo, junto com "Ver página original".
+- 🧾 **Barra do deck sempre visível** com o nome e o formato do deck, o
+  valor do deck, a validação e "Salvar"; logo abaixo, o filtro, os
+  controles de visualização e a busca de cartas.
 - ➕ **Busca de cartas do LigaMagic** dentro do deckbuilder: cada resultado
   traz o custo de mana da carta e quantas cópias já estão em cada zona, e
   é adicionado à zona que você escolher, com o preço buscado no LigaMagic.
@@ -158,10 +164,11 @@ na própria lista; o rodapé mostra o valor total e o total de cartas do
 deck, e a legalidade é conferida no formato do deck.
 
 **🛡️ Conferir legalidade antes de um evento**
-Antes de levar o deck para uma mesa, abra-o na extensão e veja o resumo de
-legalidade: o formato é o que está salvo no deck do LigaMagic, e qualquer
-carta ilegal nele aparece sinalizada, com a fonte (Scryfall para os formatos
-que ele cobre, a lista curada do Duel Commander para Duel Commander 500).
+Antes de levar o deck para uma mesa, abra-o na extensão e veja a validação
+ao lado de "Salvar": o formato é o que está salvo no deck do LigaMagic, e
+cada problema aparece listado, com a carta a um clique no deck. A
+legalidade vem do Scryfall para os formatos que ele cobre e da lista curada
+do Duel Commander para Duel Commander 500.
 
 **📈 Encontrar buracos na curva de mana**
 Troque para a visão Visual, agrupe por Custo de Mana e olhe o gráfico de

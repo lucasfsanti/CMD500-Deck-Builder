@@ -109,7 +109,8 @@ const floating = await deck.evaluate((id) => {
     name: button.getAttribute("aria-label"),
     icon: button.querySelector(".lmde-floating-action__icon")?.textContent,
     width: Math.round(rect.width),
-    right: Math.round(window.innerWidth - rect.right),
+    // From the viewport's edge, the page's scrollbar left out.
+    right: Math.round(document.documentElement.clientWidth - rect.right),
     bottom: Math.round(window.innerHeight - rect.bottom),
     bg: getComputedStyle(button).backgroundColor,
   };
@@ -140,7 +141,7 @@ const layout = await deck.evaluate((id) => {
     bars: root.querySelectorAll(".lmde-deckbar").length,
     barSticky: getComputedStyle(root.querySelector(".lmde-deckbar")).position,
     barHasControls: Boolean(root.querySelector(".lmde-deckbar .lmde-toolbar, .lmde-deckbar .lmde-search, .lmde-deckbar select")),
-    checksInBar: Boolean(root.querySelector(".lmde-deckbar .lmde-deckbar__checks .lmde-legality")) &&
+    checksInBar: Boolean(root.querySelector(".lmde-deckbar .lmde-deckbar__checks .lmde-validation")) &&
       root.querySelectorAll(".lmde-deckbar .lmde-total").length === 1,
     toolbarBelowBar: rect(root.querySelector(".lmde-toolbar")).top >= rect(root.querySelector(".lmde-deckbar")).bottom,
     toolbarSticky: getComputedStyle(root.querySelector(".lmde-toolbar")).position,
@@ -165,7 +166,8 @@ const layout = await deck.evaluate((id) => {
 }, HOST_ID);
 report.check("one sticky deck bar, with no view controls or search in it", layout.bars === 1 && layout.barSticky === "sticky" && !layout.barHasControls, JSON.stringify(layout));
 report.check("the deck's value and legality in the bar", layout.checksInBar);
-report.check("Filtros, view controls and search below the bar, not sticky", layout.toolbarBelowBar && layout.toolbarSticky === "static" && layout.searchInToolbar);
+// This deck isn't the user's: no card search (it shows on a deck the user can edit, below).
+report.check("Filtros and view controls below the bar, not sticky", layout.toolbarBelowBar && layout.toolbarSticky === "static" && !layout.searchInToolbar);
 report.check("no footer", layout.noFooter);
 report.check("card preview at Moxfield's 251×350", layout.preview?.w === 251 && layout.preview?.h === 350, JSON.stringify(layout.preview));
 report.check("charts in one card, beneath the preview", layout.chartsBelowPreview && layout.chartCards === 1);
@@ -238,8 +240,8 @@ await deck.keyboard.press("Escape");
 await waitForDeckbuilder(deck);
 report.check(
   "cards enriched from Scryfall (legality known)",
-  (await deck.locator(".lmde-legality--unknown").count()) === 0,
-  (await deck.locator(".lmde-legality").textContent())?.trim(),
+  (await deck.locator(".lmde-validation[data-legality='unknown']").count()) === 0,
+  (await deck.locator(".lmde-validation").textContent())?.trim(),
 );
 // After enrichment, so the rows no longer re-render under the pointer.
 const hovered = deck.locator(".lmde-zone[data-zone='mainDeck'] .lmde-group:not(.lmde-group--lead) .lmde-card").first();
@@ -274,14 +276,15 @@ report.check(
   (await own.locator(".lmde-deckbar__name").textContent()) === "[500] Deck de Exemplo" &&
     (await own.locator(".lmde-deckbar__format").textContent()) === "Commander 500",
 );
+report.check("on the user's own deck, card search in that row", (await own.locator(".lmde-toolbar .lmde-search").count()) === 1);
 // Every deck bar and toolbar control has the same height.
 const heights = await own.evaluate((id) => {
   const root = document.getElementById(id).shadowRoot;
-  const sel = [".lmde-search__input", ".lmde-tab__save", ".lmde-filter__button", ".lmde-toolbar select"];
+  const sel = [".lmde-search__input", ".lmde-tab__save", ".lmde-validation__button", ".lmde-filter__button", ".lmde-choice__button", ".lmde-toolbar .lmde-segmented"];
   return Object.fromEntries(sel.map((s) => [s, root.querySelector(s) && Math.round(root.querySelector(s).getBoundingClientRect().height)]));
 }, HOST_ID);
 const present = Object.values(heights).filter((h) => h != null);
-report.check("search, filter, selects and Salvar share one height", present.length === 4 && new Set(present).size === 1, JSON.stringify(heights));
+report.check("search, filter, view controls, validation and Salvar share one height", present.length === 6 && new Set(present).size === 1, JSON.stringify(heights));
 
 await own.getByRole("button", { name: "Menu do deck" }).click();
 const deckMenu = await own.getByRole("menuitem").allTextContents();

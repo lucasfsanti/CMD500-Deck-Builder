@@ -107,8 +107,34 @@ describe("ScryfallClient.lookupCard", () => {
         legalities: { commander: "legal" },
         scryfallId: "abc-123",
         imageUrl: "https://cards.scryfall.io/normal/sol-ring.jpg",
+        canBeCommander: false,
       },
     });
+  });
+
+  it("knows whether a card can be a commander and how many copies its text allows", async () => {
+    const card = (overrides: Record<string, unknown>) => ({ ...solRing, ...overrides });
+    const lookUp = async (body: unknown) => {
+      const client = new ScryfallClient({ fetchImpl: vi.fn(async () => jsonResponse(body)) });
+      const result = await client.lookupCard("x");
+      return result.status === "ok" ? result.card : undefined;
+    };
+    expect((await lookUp(card({ type_line: "Legendary Creature — Elf" })))?.canBeCommander).toBe(true);
+    expect((await lookUp(card({ type_line: "Legendary Artifact" })))?.canBeCommander).toBe(false);
+    expect((await lookUp(card({ type_line: "Legendary Planeswalker — Teferi", oracle_text: "Teferi can be your commander." })))?.canBeCommander).toBe(true);
+    // A double-faced card counts by its front face.
+    expect(
+      (await lookUp(card({ type_line: "Legendary Creature — Elf Noble // Sorcery", card_faces: [{ type_line: "Legendary Creature — Elf Noble" }, { type_line: "Sorcery" }] })))
+        ?.canBeCommander,
+    ).toBe(true);
+    expect(
+      (await lookUp(card({ type_line: "Sorcery // Legendary Creature — Elf", card_faces: [{ type_line: "Sorcery" }, { type_line: "Legendary Creature — Elf" }] })))
+        ?.canBeCommander,
+    ).toBe(false);
+
+    expect((await lookUp(card({ oracle_text: "A deck can have any number of cards named Relentless Rats." })))?.deckCopies).toBe("any");
+    expect((await lookUp(card({ oracle_text: "A deck can have up to seven cards named Seven Dwarves." })))?.deckCopies).toBe(7);
+    expect((await lookUp(solRing))?.deckCopies).toBeUndefined();
   });
 
   it("resolves imageUrl from top-level image_uris for a single-faced card (task 4.1)", async () => {
