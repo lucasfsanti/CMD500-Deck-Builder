@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { saveInHiddenEditor, createHiddenFrame, type HiddenFrame } from "./hidden-editor-save";
+import { saveInHiddenEditor, createHiddenFrame, preloadHiddenEditor, type HiddenFrame } from "./hidden-editor-save";
 import { readEditorErrors } from "./editor-form";
 import { buildSaveListsWithCards, type SaveLists } from "./save-handoff";
 import type { DeckCard, Zone } from "../deck/types";
@@ -314,5 +314,102 @@ describe("buildSaveListsWithCards", () => {
     expect(lineCardIds.commander).toEqual(["a"]);
     expect(lineCardIds.side).toEqual(["d"]);
     expect(lineCardIds.partner).toEqual([]);
+  });
+});
+
+describe("preloadHiddenEditor", () => {
+  it("loads the editor right away, and a save only fills and sends its form", async () => {
+    const frames: ReturnType<typeof fakeFrame>[] = [];
+    const editor = preloadHiddenEditor(() => {
+      const f = fakeFrame();
+      frames.push(f);
+      return f;
+    });
+    expect(frames).toHaveLength(1);
+    frames[0]!.load(EDITOR, editorDoc());
+    expect(submits).toHaveLength(0);
+
+    const done = editor.save({ lists: LISTS });
+    // The form was ready: sent at once, in the preloaded frame.
+    expect(submits).toHaveLength(1);
+    expect(frames).toHaveLength(1);
+    frames[0]!.load(DECK, editorDoc());
+    await expect(done).resolves.toEqual({ kind: "saved" });
+    expect(frames).toHaveLength(1);
+  });
+
+  it("waits for a preloaded editor still loading when the user saves", async () => {
+    const frames: ReturnType<typeof fakeFrame>[] = [];
+    const editor = preloadHiddenEditor(() => {
+      const f = fakeFrame();
+      frames.push(f);
+      return f;
+    });
+    const done = editor.save({ lists: LISTS });
+    expect(submits).toHaveLength(0);
+    frames[0]!.load(EDITOR, editorDoc());
+    expect(submits).toHaveLength(1);
+    frames[0]!.load(DECK, editorDoc());
+    await expect(done).resolves.toEqual({ kind: "saved" });
+  });
+
+  it("loads a fresh editor for the next try after a save that didn't go through", async () => {
+    const frames: ReturnType<typeof fakeFrame>[] = [];
+    const editor = preloadHiddenEditor(() => {
+      const f = fakeFrame();
+      frames.push(f);
+      return f;
+    });
+    const doc = editorDoc();
+    onSubmit = () => warn(doc, "Limite de Cards", "Poucas cartas.");
+    frames[0]!.load(EDITOR, doc);
+    const outcome = await editor.save({ lists: LISTS });
+    expect(outcome.kind).toBe("rejected");
+    expect(frames[0]!.removed).toBe(true);
+    expect(frames).toHaveLength(2);
+    expect(frames[1]!.removed).toBe(false);
+  });
+
+  it("is unavailable at once when the preloaded frame ended on another page", async () => {
+    const frames: ReturnType<typeof fakeFrame>[] = [];
+    const editor = preloadHiddenEditor(() => {
+      const f = fakeFrame();
+      frames.push(f);
+      return f;
+    });
+    frames[0]!.load("https://www.ligamagic.com.br/?view=login", new DOMParser().parseFromString("<html></html>", "text/html"));
+    await expect(editor.save({ lists: LISTS })).resolves.toEqual({ kind: "unavailable", reason: "unexpected-page" });
+    expect(submits).toHaveLength(0);
+  });
+
+  it("loads the editor again when the preloaded one is too old", () => {
+    let time = 0;
+    const frames: ReturnType<typeof fakeFrame>[] = [];
+    const editor = preloadHiddenEditor(
+      () => {
+        const f = fakeFrame();
+        frames.push(f);
+        return f;
+      },
+      { now: () => time, maxAgeMs: 1000 },
+    );
+    frames[0]!.load(EDITOR, editorDoc());
+    time = 1001;
+    void editor.save({ lists: LISTS });
+    expect(frames[0]!.removed).toBe(true);
+    expect(frames).toHaveLength(2);
+    expect(submits).toHaveLength(0);
+  });
+
+  it("removes the frame when disposed, and loads no other", () => {
+    const frames: ReturnType<typeof fakeFrame>[] = [];
+    const editor = preloadHiddenEditor(() => {
+      const f = fakeFrame();
+      frames.push(f);
+      return f;
+    });
+    editor.dispose();
+    expect(frames[0]!.removed).toBe(true);
+    expect(frames).toHaveLength(1);
   });
 });

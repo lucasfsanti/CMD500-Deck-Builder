@@ -24,7 +24,12 @@ import {
   type SaveLists,
   type SaveStorage,
 } from "../lib/ligamagic/save-handoff";
-import { createHiddenFrame, saveInHiddenEditor, type HiddenSaveOutcome } from "../lib/ligamagic/hidden-editor-save";
+import {
+  createHiddenFrame,
+  preloadHiddenEditor,
+  type HiddenSaveOutcome,
+  type PreloadedEditor,
+} from "../lib/ligamagic/hidden-editor-save";
 import type { CardSearchResult } from "../lib/ligamagic/card-search";
 import type { CardPriceLookup } from "../lib/ligamagic/card-price";
 import { backgroundClient } from "../lib/messaging/client";
@@ -51,8 +56,16 @@ export interface UseDeckOptions {
   /** Reloads this tab after a save; `location.reload` by default. */
   reload?: () => void;
   /**
+   * Whether this deck can be saved: then LigaMagic's editor loads in a
+   * hidden frame along with the deck, ready for "Salvar".
+   */
+  canSave?: boolean;
+  /** Loads LigaMagic's editor ahead in a hidden frame on this document by default. */
+  preloadEditor?: (editorUrl: string) => PreloadedEditor;
+  /**
    * Runs the save in LigaMagic's editor without leaving the page
-   * (save-without-leaving-deck); a hidden frame on this document by default.
+   * (save-without-leaving-deck). By default, through the preloaded editor
+   * (or one loaded at that moment).
    */
   hiddenSave?: (input: { editorUrl: string; lists: SaveLists; lineCardIds: SaveLineCardIds }) => Promise<HiddenSaveOutcome>;
   /** The LigaMagic origin the editor URL is built on. */
@@ -70,8 +83,8 @@ export interface UseDeckOptions {
 /** A save that didn't go through. */
 export type SaveError = Exclude<HiddenSaveOutcome, { kind: "saved" }>;
 
-function defaultHiddenSave(input: { editorUrl: string; lists: SaveLists; lineCardIds: SaveLineCardIds }): Promise<HiddenSaveOutcome> {
-  return saveInHiddenEditor({ frame: createHiddenFrame(document, input.editorUrl), lists: input.lists, lineCardIds: input.lineCardIds });
+function defaultPreloadEditor(url: string): PreloadedEditor {
+  return preloadHiddenEditor(() => createHiddenFrame(document, url));
 }
 
 function defaultSaveStorage(): SaveStorage | undefined {
@@ -172,7 +185,9 @@ export function useDeck(
     saveStorage = defaultSaveStorage(),
     navigate = (url) => globalThis.location.assign(url),
     reload = () => globalThis.location.reload(),
-    hiddenSave = defaultHiddenSave,
+    canSave = false,
+    preloadEditor = defaultPreloadEditor,
+    hiddenSave,
     origin = globalThis.location?.origin ?? "https://www.ligamagic.com.br",
     now = Date.now,
     singleton = true,
@@ -185,6 +200,20 @@ export function useDeck(
   const [saving, setSaving] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | undefined>();
   const [saveError, setSaveError] = useState<SaveError | undefined>();
+  // LigaMagic's editor, loading in a hidden frame from the moment the deck
+  // opens, so "Salvar" only fills and sends its form.
+  const editorRef = useRef<PreloadedEditor | undefined>(undefined);
+  const preloadEditorRef = useRef(preloadEditor);
+  preloadEditorRef.current = preloadEditor;
+  useEffect(() => {
+    if (!canSave || !deckId || hiddenSave) return;
+    const editor = preloadEditorRef.current(editorUrl(origin, deckId));
+    editorRef.current = editor;
+    return () => {
+      editor.dispose();
+      if (editorRef.current === editor) editorRef.current = undefined;
+    };
+  }, [canSave, deckId, origin, hiddenSave]);
   // A save coming back to this page, read once.
   const returningSave = useRef<PendingSave | undefined | null>(null);
   if (returningSave.current === null) {
@@ -266,8 +295,8 @@ export function useDeck(
   }
 
   /**
-   * "Salvar" (save-without-leaving-deck): runs LigaMagic's editor in a hidden
-   * frame. Saved → reloads this page through the `submitted` hand-off, which
+   * "Salvar" (save-without-leaving-deck): fills and sends the form of
+   * LigaMagic's editor, preloaded in a hidden frame. Saved → reloads this page through the `submitted` hand-off, which
    * shows the deck as LigaMagic now has it. Otherwise the edits stay and
    * `saveError` says why. Returns false when it can't start.
    */
@@ -278,7 +307,16 @@ export function useDeck(
     setSaving(true);
     setSaveNotice(undefined);
     setSaveError(undefined);
-    void hiddenSave({ editorUrl: editorUrl(origin, deckId), lists, lineCardIds })
+    const url = editorUrl(origin, deckId);
+    let run: Promise<HiddenSaveOutcome>;
+    if (hiddenSave) run = hiddenSave({ editorUrl: url, lists, lineCardIds });
+    else if (editorRef.current) run = editorRef.current.save({ lists, lineCardIds });
+    else {
+      // Nothing preloaded: load the editor now, for this save only.
+      const editor = preloadEditorRef.current(url);
+      run = editor.save({ lists, lineCardIds }).finally(() => editor.dispose());
+    }
+    void run
       .catch((): HiddenSaveOutcome => ({ kind: "unavailable", reason: "no-editor" }))
       .then((outcome) => {
         if (outcome.kind === "saved") {

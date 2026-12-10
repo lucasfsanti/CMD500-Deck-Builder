@@ -504,6 +504,35 @@ describe("useDeck save (ligamagic-deck-save)", () => {
     expect(hiddenSave).toHaveBeenCalledTimes(1);
   });
 
+  it("loads LigaMagic's editor along with the deck when it can be saved, and saves through it", async () => {
+    const save = vi.fn((): Promise<HiddenSaveOutcome> => new Promise(() => {}));
+    const dispose = vi.fn();
+    const preloadEditor = vi.fn(() => ({ save, dispose }));
+    // One storage for every render: a new one each time re-runs the capture effect without end.
+    const storage = memoryStorage();
+    const hook = renderHook(() =>
+      useDeck(captures, "42", { saveStorage: storage, canSave: true, preloadEditor, origin: "https://www.ligamagic.com.br" }),
+    );
+    // Preloaded at once, before any save.
+    expect(preloadEditor).toHaveBeenCalledWith("https://www.ligamagic.com.br/?view=dks/editar&id=42");
+    await waitFor(() => expect(hook.result.current.cards).toHaveLength(5));
+    act(() => {
+      hook.result.current.startSave();
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(preloadEditor).toHaveBeenCalledTimes(1);
+    hook.unmount();
+    expect(dispose).toHaveBeenCalled();
+  });
+
+  it("preloads no editor for a deck that can't be saved", async () => {
+    const preloadEditor = vi.fn();
+    const storage = memoryStorage();
+    const hook = renderHook(() => useDeck(captures, "42", { saveStorage: storage, preloadEditor }));
+    await waitFor(() => expect(hook.result.current.cards).toHaveLength(5));
+    expect(preloadEditor).not.toHaveBeenCalled();
+  });
+
   it("once saved, hands the manual prices to the reloaded page and reloads it", async () => {
     const { result, storage, reload } = await renderDeck(memoryStorage(), vi.fn(), vi.fn(async (): Promise<HiddenSaveOutcome> => ({ kind: "saved" })));
     act(() => result.current.setPrice("c2", 3.5));

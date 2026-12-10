@@ -102,7 +102,11 @@ export function DeckbuilderRoot({
     dismissSaveError,
     startSave,
     openEditorSave,
-  } = useDeck(captures, deckId, { priceLookup: ligamagic.priceLookup, singleton: format.singleton });
+  } = useDeck(captures, deckId, {
+    priceLookup: ligamagic.priceLookup,
+    singleton: format.singleton,
+    canSave: canEdit,
+  });
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [groupingAxis, setGroupingAxis] = useState<GroupingAxis>("type");
   const [sortAxis, setSortAxis] = useState<SortAxis>("cmc");
