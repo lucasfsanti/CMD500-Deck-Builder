@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useRef } from "react";
 import {
   CMC_FILTER_MAX,
   EMPTY_DECK_FILTER,
@@ -9,6 +9,7 @@ import {
 } from "../../lib/organizer/deck-filter";
 import { TYPE_GROUP_LABELS, TYPE_ORDER } from "../../lib/organizer/group-sort";
 import { ManaCostIcons } from "./ManaCostIcons";
+import { usePopover } from "./use-popover";
 
 const COLORS: { color: FilterColor; label: string }[] = [
   { color: "W", label: "Branco" },
@@ -26,7 +27,7 @@ export interface FilterMenuProps {
   onFilterChange(filter: DeckFilter): void;
 }
 
-function FilterIcon() {
+export function FilterIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
       <path d="M1 2h12L8.5 7.5V12l-3 1.2V7.5z" fill="currentColor" />
@@ -46,33 +47,10 @@ function toggle<T>(list: T[], value: T): T[] {
  * Escape or a click outside it.
  */
 export function FilterMenu({ filter, onFilterChange }: FilterMenuProps) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
-  const panelId = useId();
+  const { open, setOpen, rootRef, buttonRef, panelId, onKeyDown } = usePopover(() => nameRef.current?.focus());
   const count = activeFilterCount(filter);
   const set = (patch: Partial<DeckFilter>) => onFilterChange({ ...filter, ...patch });
-
-  useEffect(() => {
-    if (!open) return;
-    nameRef.current?.focus();
-    function onPointerDown(event: PointerEvent) {
-      const root = rootRef.current;
-      if (root && event.composedPath().includes(root)) return;
-      setOpen(false);
-    }
-    window.addEventListener("pointerdown", onPointerDown, true);
-    return () => window.removeEventListener("pointerdown", onPointerDown, true);
-  }, [open]);
-
-  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      setOpen(false);
-      buttonRef.current?.focus();
-    }
-  }
 
   return (
     <div className="lmde-filter" ref={rootRef} onKeyDown={open ? onKeyDown : undefined}>

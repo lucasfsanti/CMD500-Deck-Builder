@@ -99,7 +99,10 @@ await context.route(/^https:\/\/(www\.)?ligamagic\.com\.br\//, (route) => {
   const raw = pages[route.request().url()];
   if (raw !== undefined && route.request().resourceType() === "document") {
     const html = /<body[\s>]/i.test(raw) ? raw : ligaMagicShell(raw);
-    return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html });
+    // LigaMagic's pages fit a phone's width (as in ligamagic-deck-mobile.html),
+    // so the WebView lays them out 412px wide, not at a desktop's 980px.
+    const phoneHtml = html.replace(/<head>/i, '<head><meta name="viewport" content="width=device-width, initial-scale=1">');
+    return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: phoneHtml });
   }
   return route.abort();
 });
@@ -145,6 +148,49 @@ try {
     "LigaMagic's window.chrome left as it was",
     (await page.evaluate(() => typeof window.chrome)) === pageChromeBefore,
   );
+
+  // On a phone, view, grouping and sort sit in the "Exibição" menu beside
+  // "Filtros", each named, in place of the selects in the toolbar.
+  const toolbar = await page.evaluate((hostId) => {
+    const root = document.getElementById(hostId).shadowRoot;
+    const shown = (element) => Boolean(element && element.getClientRects().length);
+    const button = [...root.querySelectorAll(".lmde-toolbar button")].find((b) => b.textContent.includes("Exibição"));
+    return {
+      width: window.innerWidth,
+      button: shown(button),
+      inlineSelects: [...root.querySelectorAll(".lmde-toolbar__view")].filter(shown).length,
+    };
+  }, HOST_ID);
+  report.check(
+    '"Exibição" in the toolbar, in place of the view, grouping and sort selects',
+    toolbar.button && toolbar.inlineSelects === 0,
+    `${toolbar.width}px wide, ${toolbar.inlineSelects} select(s) in the row`,
+  );
+  const menu = await page.evaluate((hostId) => {
+    const root = document.getElementById(hostId).shadowRoot;
+    [...root.querySelectorAll(".lmde-toolbar button")].find((b) => b.textContent.includes("Exibição"))?.click();
+    return new Promise((resolve) =>
+      requestAnimationFrame(() => {
+        const panel = root.querySelector('.lmde-toolbar [role="dialog"]');
+        resolve({
+          names: [...(panel?.querySelectorAll("label") ?? [])].map((label) => label.firstElementChild.textContent),
+          selects: panel?.querySelectorAll("select").length ?? 0,
+          insideScreen: panel ? panel.getBoundingClientRect().right <= window.innerWidth : false,
+        });
+      }),
+    );
+  }, HOST_ID);
+  report.check(
+    '"Exibição" opens Visualização, Agrupar por and Ordenar por, within the screen',
+    menu.names.join("|") === "Visualização|Agrupar por|Ordenar por" && menu.selects === 3 && menu.insideScreen,
+    menu.names.join(", "),
+  );
+  await page.keyboard.press("Escape");
+  const menuClosed = await page.evaluate(
+    (hostId) => !document.getElementById(hostId).shadowRoot.querySelector('.lmde-toolbar [role="dialog"]'),
+    HOST_ID,
+  );
+  report.check('"Exibição" closes on Escape', menuClosed);
 
   // LigaMagic's hidden editor (and any frame) stays without the deckbuilder.
   const requestsBeforeFrame = requests.length;

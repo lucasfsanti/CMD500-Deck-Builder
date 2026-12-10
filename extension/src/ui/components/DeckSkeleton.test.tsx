@@ -42,6 +42,37 @@ describe("DeckSkeleton", () => {
     expect(screen.queryByText("forest")).toBeNull();
   });
 
+  it("gives Comandante and Comandante Parceiro a group each, as the deck does", () => {
+    const cards = [card("commander", "comandante"), card("partner", "comandanteParceiro"), card("a", "mainDeck")];
+    const { container } = render(<DeckSkeleton cards={cards} message="Carregando as cartas…" />);
+    const groupRows = [...container.querySelectorAll(".lmde-zone__dropzone .lmde-group")].map(
+      (group) => group.querySelectorAll(".lmde-skeleton__row").length,
+    );
+    expect(groupRows).toEqual([1, 1, 1]);
+  });
+
+  it("holds the toolbar's places: Filtros, Exibição and the named view selects, and search on a deck the user can edit", () => {
+    const { container, rerender } = render(<DeckSkeleton cards={[]} message="Lendo este deck…" />);
+    const toolbar = () => container.querySelector(".lmde-toolbar")!;
+    expect(toolbar().getAttribute("aria-hidden")).toBe("true");
+    expect(toolbar().textContent).toContain("Filtros");
+    expect(toolbar().textContent).toContain("Exibição");
+    expect([...toolbar().querySelectorAll(".lmde-tab__grouping-text")].map((el) => el.textContent)).toEqual([
+      "Visualização",
+      "Agrupar por",
+      "Ordenar por",
+    ]);
+    // The placeholders can't be used: no select reachable by keyboard.
+    for (const select of toolbar().querySelectorAll("select")) {
+      expect(select.disabled).toBe(true);
+      expect(select.tabIndex).toBe(-1);
+    }
+    expect(toolbar().querySelector(".lmde-search")).toBeNull();
+
+    rerender(<DeckSkeleton cards={[]} message="Lendo este deck…" canEdit />);
+    expect(toolbar().querySelector(".lmde-toolbar__end .lmde-search")).not.toBeNull();
+  });
+
   it("shows placeholder counts and a default number of rows before the page is read", () => {
     const { container } = render(<DeckSkeleton cards={[]} message="Lendo este deck…" />);
     expect(container.querySelectorAll(".lmde-zone__count")).toHaveLength(0);
