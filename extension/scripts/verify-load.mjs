@@ -99,37 +99,38 @@ await filter.focus();
 const ring = await filter.evaluate((el) => getComputedStyle(el).boxShadow);
 report.check("focused input shows the orange focus ring", ring.includes("rgba(255, 90, 0"), ring);
 
-// "Ver página original" sits bottom-right, in the fixed footer, where
-// "Deckbuilder Enhancer" sits on LigaMagic's page.
+// "Ver página original" is a round "✕" fixed to the bottom-right, where
+// "Deckbuilder Enhancer" sits on LigaMagic's page; its label shows on hover.
 const floating = await deck.evaluate((id) => {
   const button = document.getElementById(id).shadowRoot.querySelector(".lmde-floating-action");
   if (!button) return undefined;
   const rect = button.getBoundingClientRect();
   return {
-    text: button.textContent.trim(),
+    name: button.getAttribute("aria-label"),
+    icon: button.querySelector(".lmde-floating-action__icon")?.textContent,
+    width: Math.round(rect.width),
     right: Math.round(window.innerWidth - rect.right),
     bottom: Math.round(window.innerHeight - rect.bottom),
     bg: getComputedStyle(button).backgroundColor,
-    inFooter: Boolean(button.closest("footer.lmde-footer")),
   };
 }, HOST_ID);
 report.check(
-  "'Ver página original' at the bottom-right, in the footer, in the dark orange",
-  floating?.text === "Ver página original" && floating.right === 20 && floating.inFooter && floating.bottom > 0 && floating.bottom < 20 && floating.bg === "rgb(199, 70, 0)",
+  "'Ver página original' is a round ✕ at the bottom-right, in the dark orange",
+  floating?.name === "Ver página original" && floating.icon === "✕" && floating.width === 40 && floating.right === 20 && floating.bottom === 20 && floating.bg === "rgb(199, 70, 0)",
   JSON.stringify(floating),
 );
 
-// Moxfield-style layout: the deck bar (sticky), whose second row holds
-// "Filtros", the view controls, card search and the deck's totals; a side column with the card preview at Moxfield's
+// Moxfield-style layout: the deck bar (sticky), with the deck's value and
+// legality beside "Salvar"; under it, a row that scrolls away with
+// "Filtros", the view controls and card search; a side column with the card preview at Moxfield's
 // size and the charts beneath it, in one card; the Main Deck card, whose
 // first groups are Comandante and Comandante Parceiro (each only while filled), then
-// Maybeboard; and a fixed footer with the deck's legality.
+// Maybeboard; and no footer.
 const layout = await deck.evaluate((id) => {
   const root = document.getElementById(id).shadowRoot;
   const rect = (el) => el?.getBoundingClientRect();
   const preview = rect(root.querySelector(".lmde-preview"));
   const charts = rect(root.querySelector(".lmde-charts"));
-  const footer = root.querySelector("footer.lmde-footer");
   const main = root.querySelector(".lmde-zone[data-zone='mainDeck']");
   const columns = main.querySelector(".lmde-zone__dropzone--columns");
   const cards = Array.from(columns.querySelectorAll(".lmde-card")).map(rect);
@@ -138,12 +139,13 @@ const layout = await deck.evaluate((id) => {
   return {
     bars: root.querySelectorAll(".lmde-deckbar").length,
     barSticky: getComputedStyle(root.querySelector(".lmde-deckbar")).position,
-    barHasNumbers: Boolean(root.querySelector(".lmde-deckbar .lmde-legality")),
-    toolbarInBar: Boolean(root.querySelector(".lmde-deckbar .lmde-toolbar .lmde-filter__button")),
-    totalsInBar: root.querySelectorAll(".lmde-deckbar .lmde-toolbar__end .lmde-total").length === 2,
-    footerFixed: footer && getComputedStyle(footer).position,
-    footerAtBottom: footer && Math.round(window.innerHeight - rect(footer).bottom),
-    footerHasValidity: Boolean(footer?.querySelector(".lmde-legality") && !footer.querySelector(".lmde-total")),
+    barHasControls: Boolean(root.querySelector(".lmde-deckbar .lmde-toolbar, .lmde-deckbar .lmde-search, .lmde-deckbar select")),
+    checksInBar: Boolean(root.querySelector(".lmde-deckbar .lmde-deckbar__checks .lmde-legality")) &&
+      root.querySelectorAll(".lmde-deckbar .lmde-total").length === 1,
+    toolbarBelowBar: rect(root.querySelector(".lmde-toolbar")).top >= rect(root.querySelector(".lmde-deckbar")).bottom,
+    toolbarSticky: getComputedStyle(root.querySelector(".lmde-toolbar")).position,
+    searchInToolbar: Boolean(root.querySelector(".lmde-toolbar .lmde-search")),
+    noFooter: !root.querySelector("footer"),
     preview: preview && { w: Math.round(preview.width), h: Math.round(preview.height) },
     chartsBelowPreview: Boolean(preview && charts && charts.top >= preview.bottom && Math.abs(charts.left - preview.left) < 2),
     chartCards: root.querySelectorAll(".lmde-charts").length,
@@ -161,9 +163,10 @@ const layout = await deck.evaluate((id) => {
     groupRule: getComputedStyle(columns.querySelector(".lmde-group__label")).borderBottomStyle,
   };
 }, HOST_ID);
-report.check("one sticky deck bar, with no legality in it", layout.bars === 1 && layout.barSticky === "sticky" && !layout.barHasNumbers, JSON.stringify(layout));
-report.check("Filtros, view controls, search and the totals on the bar's second row", layout.toolbarInBar && layout.totalsInBar);
-report.check("a fixed footer at the bottom with legality", layout.footerFixed === "fixed" && layout.footerAtBottom === 0 && layout.footerHasValidity);
+report.check("one sticky deck bar, with no view controls or search in it", layout.bars === 1 && layout.barSticky === "sticky" && !layout.barHasControls, JSON.stringify(layout));
+report.check("the deck's value and legality in the bar", layout.checksInBar);
+report.check("Filtros, view controls and search below the bar, not sticky", layout.toolbarBelowBar && layout.toolbarSticky === "static" && layout.searchInToolbar);
+report.check("no footer", layout.noFooter);
 report.check("card preview at Moxfield's 251×350", layout.preview?.w === 251 && layout.preview?.h === 350, JSON.stringify(layout.preview));
 report.check("charts in one card, beneath the preview", layout.chartsBelowPreview && layout.chartCards === 1);
 report.check(
@@ -176,16 +179,16 @@ report.check("card columns at least 300px wide", layout.columnWidth >= 300, `${l
 report.check("no color rail on rows; group titles have a rule below", layout.railColor === "0px" && layout.groupRule === "solid", `${layout.railColor} / ${layout.groupRule}`);
 
 
-// At the bottom of the page, the fixed footer stays above LigaMagic's own
-// footer (positioned, after the host), not behind it.
+// At the bottom of the page, "Ver página original" stays above LigaMagic's
+// own footer (positioned, after the host), not behind it.
 await deck.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 await deck.waitForTimeout(300);
 const footerOnTop = await deck.evaluate((id) => {
-  const f = document.getElementById(id).shadowRoot.querySelector("footer.lmde-footer").getBoundingClientRect();
+  const f = document.getElementById(id).shadowRoot.querySelector(".lmde-floating-action").getBoundingClientRect();
   const hit = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2);
   return hit?.id === id;
 }, HOST_ID);
-report.check("footer stays above LigaMagic's footer at the bottom of the page", footerOnTop);
+report.check("'Ver página original' stays above LigaMagic's footer at the bottom of the page", footerOnTop);
 await deck.evaluate(() => window.scrollTo(0, 0));
 
 

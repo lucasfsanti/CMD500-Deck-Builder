@@ -69,10 +69,10 @@ try {
       const shadow = document.getElementById(hostId).shadowRoot;
       return {
         rows: shadow.querySelectorAll("[data-card-id], .lmde-card-row, .lmde-row").length,
-        footer: shadow.querySelector("footer")?.textContent?.replace(/\s+/g, " ").trim().slice(0, 160),
+        checks: shadow.querySelector(".lmde-deckbar__checks")?.textContent?.replace(/\s+/g, " ").trim().slice(0, 160),
       };
     }, HOST_ID);
-    check(summary.footer !== undefined, "footer with budget, count and legality", summary);
+    check(summary.checks !== undefined, "deck bar with the deck's value and legality", summary);
   }
 
   const ownErrors = errors.filter((e) => /moz-extension|lmde|deckbuilder|content\.js|ui\.js/i.test(e));

@@ -17,11 +17,11 @@ const { context, errors } = await launchWithFixtures({
   },
 });
 
-// Totals checked against a cap are green or red; neutral totals are shown unvalidated.
-const footerGauges = (page) => page.locator(".lmde-deckbar .lmde-total:not(.lmde-total--neutral)").count();
-const footerStats = async (page) =>
+// A value checked against a budget is green or red; a neutral value is shown unvalidated.
+const budgetChecks = (page) => page.locator(".lmde-deckbar .lmde-total:not(.lmde-total--neutral)").count();
+const plainValues = async (page) =>
   Promise.all((await page.locator(".lmde-deckbar .lmde-total--neutral").all()).map((t) => t.getAttribute("aria-label")));
-const gaugeCaps = (page) => page.locator(".lmde-deckbar .lmde-total:not(.lmde-total--neutral) .lmde-total__tip-line:first-child").allTextContents();
+const budgetCaps = (page) => page.locator(".lmde-deckbar .lmde-total:not(.lmde-total--neutral) .lmde-total__tip-line:first-child").allTextContents();
 
 const c500Page = await openPage(context, DECK_URL);
 await waitForDeckbuilder(c500Page);
@@ -29,7 +29,7 @@ const c500 = (await c500Page.locator(".lmde-legality").textContent())?.trim();
 report.check("legality known for a deck saved as Commander 500", (await c500Page.locator(".lmde-legality--unknown").count()) === 0, c500);
 report.check("deck bar shows Commander 500", (await c500Page.locator(".lmde-deckbar__format").textContent()) === "Commander 500");
 report.check("no Duel as-of date on Commander 500", (await c500Page.locator(".lmde-legality__as-of").count()) === 0);
-report.check("Commander 500 shows budget and card count", (await footerGauges(c500Page)) === 2);
+report.check("Commander 500 checks the budget", (await budgetChecks(c500Page)) === 1);
 
 const duelPage = await openPage(context, SECOND_DECK_URL);
 await waitForDeckbuilder(duelPage);
@@ -42,16 +42,16 @@ const modernPage = await openPage(context, MODERN_URL);
 await waitForDeckbuilder(modernPage);
 const modern = (await modernPage.locator(".lmde-legality").textContent())?.trim();
 report.check("deck bar shows Modern, with no Commander 500 note", (await modernPage.locator(".lmde-deckbar__format").textContent()) === "Modern");
-const modernStats = await footerStats(modernPage);
-report.check("Modern validates neither budget nor card count", (await footerGauges(modernPage)) === 0);
-report.check("Modern still shows its total value and card total", modernStats.length === 2 && modernStats[0].includes("Valor total") && /cartas$/.test(modernStats[1]), JSON.stringify(modernStats));
+const modernStats = await plainValues(modernPage);
+report.check("Modern doesn't check a budget", (await budgetChecks(modernPage)) === 0);
+report.check("Modern still shows its total value", modernStats.length === 1 && modernStats[0].includes("Valor total"), JSON.stringify(modernStats));
 report.check("Modern legality is checked", (await modernPage.locator(".lmde-legality--unknown, .lmde-legality--unchecked").count()) === 0, modern);
 report.check("Modern cards have a quantity control", (await modernPage.locator(".lmde-zone[data-zone='mainDeck'] .lmde-card input.lmde-qty").count()) > 1);
 
 const c10Page = await openPage(context, C10_URL);
 await waitForDeckbuilder(c10Page);
-const caps = await gaugeCaps(c10Page);
-report.check("Commander 10 checks budget and card count", (await footerGauges(c10Page)) === 2, JSON.stringify(caps));
+const caps = await budgetCaps(c10Page);
+report.check("Commander 10 checks the budget", (await budgetChecks(c10Page)) === 1, JSON.stringify(caps));
 const budgetFill = await c10Page.locator(".lmde-deckbar .lmde-total").first().getAttribute("class");
 report.check("Commander 10 budget uses its own R$10 cap (the sample deck costs ~R$47)", budgetFill?.includes("lmde-total--over") ?? false, budgetFill);
 

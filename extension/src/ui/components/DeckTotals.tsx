@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { DeckValidation } from "../../lib/format/deck-validation";
 
-export type DeckTotalsProps = Pick<DeckValidation, "budget" | "value" | "cardCount" | "deckCards">;
+export type DeckTotalsProps = Pick<DeckValidation, "budget" | "value">;
 
 function formatBrl(amount: number): string {
   return `R$${amount.toFixed(2).replace(".", ",")}`;
@@ -18,8 +18,6 @@ function missingPriceNote(count: number): string | undefined {
 
 interface DeckTotalProps {
   amount: string;
-  /** The word after the figure ("cartas"); none for the value, whose "R$" says what it is. */
-  unit?: string;
   /** ok: within the format's cap; over: above it; neutral: the format has no cap. */
   state: "ok" | "over" | "neutral";
   /** What hovering (or focusing) the figure shows: the share of the cap, what is left or over. */
@@ -29,7 +27,7 @@ interface DeckTotalProps {
   className: string;
 }
 
-function DeckTotal({ amount, unit, state, details, label, className }: DeckTotalProps) {
+function DeckTotal({ amount, state, details, label, className }: DeckTotalProps) {
   const tipId = useId();
   const lines = details.filter((d): d is string => Boolean(d));
   return (
@@ -41,7 +39,6 @@ function DeckTotal({ amount, unit, state, details, label, className }: DeckTotal
       aria-describedby={tipId}
     >
       <span className="lmde-total__amount">{amount}</span>
-      {unit && <span className="lmde-total__unit">{unit}</span>}
       <span className="lmde-total__tip" role="tooltip" id={tipId}>
         {lines.map((line) => (
           <span key={line} className="lmde-total__tip-line">
@@ -54,14 +51,14 @@ function DeckTotal({ amount, unit, state, details, label, className }: DeckTotal
 }
 
 /**
- * The deck's value and card total, in the bar beside card search. Each is
- * colored by whether it fits the format's cap (green within, red above);
- * a format with no cap shows a plain total. The share of the cap, and what
- * is left or over, show on hover or focus.
+ * The deck's value, in the deck bar beside "Salvar". In a budget format it
+ * is colored by whether it fits the budget (green within, red above), and
+ * its share of the budget and what is left or over show on hover or focus;
+ * any other format shows a plain total.
  */
-export function DeckTotals({ budget, value, cardCount, deckCards }: DeckTotalsProps) {
+export function DeckTotals({ budget, value }: DeckTotalsProps) {
   return (
-    <div className="lmde-totals" aria-label="Totais do deck" role="group">
+    <div className="lmde-totals">
       {budget && (
         <DeckTotal
           className="lmde-total--value"
@@ -84,31 +81,6 @@ export function DeckTotals({ budget, value, cardCount, deckCards }: DeckTotalsPr
           state="neutral"
           label={`Valor total: ${formatBrl(value.total)}`}
           details={["Valor total do deck", "Este formato não tem limite de valor", missingPriceNote(value.cardsMissingPrice.length)]}
-        />
-      )}
-      {cardCount && (
-        <DeckTotal
-          className="lmde-total--count"
-          amount={String(cardCount.total)}
-          unit={cardCount.total === 1 ? "carta" : "cartas"}
-          state={cardCount.isOverCap ? "over" : "ok"}
-          label={`${cardCount.total} de ${cardCount.cap} cartas`}
-          details={[
-            `${percent(cardCount.total, cardCount.cap)} do limite de ${cardCount.cap} cartas`,
-            cardCount.isOverCap
-              ? `${cardCount.overAmount} acima do limite`
-              : `${cardCount.cap - cardCount.total} restantes`,
-          ]}
-        />
-      )}
-      {deckCards !== undefined && (
-        <DeckTotal
-          className="lmde-total--count"
-          amount={String(deckCards)}
-          unit={deckCards === 1 ? "carta" : "cartas"}
-          state="neutral"
-          label={`${deckCards} ${deckCards === 1 ? "carta" : "cartas"}`}
-          details={["Cartas no deck", "Este formato não tem limite de cartas"]}
         />
       )}
     </div>

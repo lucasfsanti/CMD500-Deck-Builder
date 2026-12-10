@@ -10,7 +10,7 @@ import { validateDeck } from "../lib/format/deck-validation";
 import type { ViewMode } from "../ui/components/ZoneSection";
 import { DeckColumns } from "../ui/components/DeckColumns";
 import { DeckToolbar } from "../ui/components/DeckToolbar";
-import { DeckFooter } from "../ui/components/DeckFooter";
+import { LegalitySummary } from "../ui/components/LegalitySummary";
 import { DeckTotals } from "../ui/components/DeckTotals";
 import { EMPTY_DECK_FILTER, type DeckFilter } from "../lib/organizer/deck-filter";
 import { CardRow } from "../ui/components/CardRow";
@@ -105,7 +105,7 @@ export function DemoRoot() {
         <span className="lmde-demo__badge">Live Demo</span>
       </header>
 
-      {/* The same deck bar as the extension's (the demo has no card search). */}
+      {/* The same deck bar as the extension's (the demo has no save). */}
       <div className="lmde-deckbar">
         <div className="lmde-deckbar__title">
           <span className="lmde-deckbar__name">Deck de demonstração</span>
@@ -113,27 +113,30 @@ export function DemoRoot() {
               LigaMagic; the demo deck is a Commander 500 deck. */}
           <span className="lmde-deckbar__format">{format.label}</span>
         </div>
-        <DeckToolbar
-          filter={filter}
-          onFilterChange={setFilter}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          groupingAxis={groupingAxis}
-          onGroupingAxisChange={setGroupingAxis}
-          sortAxis={sortAxis}
-          onSortAxisChange={(next) => {
-            if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
-            setSortAxis(next);
-          }}
-          showResync={hasCustomOrder}
-          onResync={() => {
-            if (hasCustomOrder) clearCustomOrder();
-          }}
-          totals={<DeckTotals {...validation} />}
-        />
+        <div className="lmde-deckbar__checks">
+          <DeckTotals budget={validation.budget} value={validation.value} />
+          <LegalitySummary legality={legality} format={format} />
+        </div>
       </div>
 
       <div className="lmde-tab__body">
+          <DeckToolbar
+            filter={filter}
+            onFilterChange={setFilter}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            groupingAxis={groupingAxis}
+            onGroupingAxisChange={setGroupingAxis}
+            sortAxis={sortAxis}
+            onSortAxisChange={(next) => {
+              if (next !== sortAxis && hasCustomOrder) clearCustomOrder();
+              setSortAxis(next);
+            }}
+            showResync={hasCustomOrder}
+            onResync={() => {
+              if (hasCustomOrder) clearCustomOrder();
+            }}
+          />
         <DndContext
           sensors={sensors}
           collisionDetection={pointerWithin}
@@ -188,7 +191,6 @@ export function DemoRoot() {
         />
       )}
 
-      <DeckFooter status={{ legality, format }} />
 
     </div>
   );

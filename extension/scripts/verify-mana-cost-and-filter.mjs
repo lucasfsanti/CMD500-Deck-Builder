@@ -23,7 +23,6 @@ report.check("one filter for the whole deck, none per zone", (await filter.count
 
 const snapshot = async () => ({
   budget: await page.locator(".lmde-total__amount").first().textContent(),
-  count: await page.locator(".lmde-total__amount").nth(1).textContent(),
   legality: await page.locator(".lmde-legality").textContent(),
 });
 const before = await snapshot();
@@ -35,7 +34,6 @@ report.check("every zone shows only matching cards", visible.length > 0 && visib
 
 const after = await snapshot();
 report.check("budget unaffected by the filter", before.budget === after.budget, `${before.budget} -> ${after.budget}`);
-report.check("card count unaffected by the filter", before.count === after.count, `${before.count} -> ${after.count}`);
 report.check("legality unaffected by the filter", before.legality === after.legality);
 
 await filter.fill("");

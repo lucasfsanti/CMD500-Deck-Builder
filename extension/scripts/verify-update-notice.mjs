@@ -1,7 +1,7 @@
 // "Nova versão disponível" for the extension loaded unpacked (lib/updates):
 // management.getSelf() says "development" without any permission, the
 // background script reaches GitHub's API without a host permission, and the
-// deckbuilder's footer shows the newer release until it's dismissed.
+// deckbuilder shows the newer release beside "Ver página original" until it's dismissed.
 import {
   launchWithFixtures, openPage, waitForDeckbuilder, createReport, fixture, withDeckFormat, DECK_URL, HOST_ID,
 } from "./lib/fixture-harness.mjs";
@@ -61,7 +61,7 @@ await waitForDeckbuilder(deck, { enrichment: false });
 const link = deck.locator(`#${HOST_ID} .lmde-update__link`);
 await link.waitFor({ timeout: 10000 }).catch(() => undefined);
 const shown = await link.count();
-report.check("the footer shows the newer release", shown === 1 && (await link.textContent()) === "Nova versão 9.9.9");
+report.check("the corner shows the newer release", shown === 1 && (await link.textContent()) === "Nova versão 9.9.9");
 if (shown) {
   report.check(
     "it links to the release page",
