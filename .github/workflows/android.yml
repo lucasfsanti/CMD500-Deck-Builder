@@ -82,10 +82,24 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Com a chave de debug dos secrets, todo APK de debug sai com a mesma
+      # assinatura e instala por cima do anterior. Sem ela, cada execução
+      # assina com uma chave nova.
       - name: APK de debug
         if: env.TAG == ''
         working-directory: android
-        run: ./gradlew assembleDebug
+        env:
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_DEBUG_KEYSTORE_BASE64" ]; then
+            export ANDROID_DEBUG_KEYSTORE_FILE="$RUNNER_TEMP/debug.keystore"
+            echo "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_DEBUG_KEYSTORE_FILE"
+          else
+            echo "::notice::Sem ANDROID_DEBUG_KEYSTORE_BASE64 nos secrets do repositório; o APK de debug sai com uma chave nova e não instala por cima do anterior (veja android/README.md)."
+          fi
+          ./gradlew assembleDebug
+          rm -f "$RUNNER_TEMP/debug.keystore"
 
       - uses: actions/upload-artifact@v4
         if: env.TAG == ''

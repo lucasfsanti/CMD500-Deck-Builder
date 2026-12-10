@@ -68,9 +68,10 @@ instalar:
      execução e baixe o artefato `deckbuilder-enhancer-debug-apk`. O app de
      debug se chama **Deckbuilder Enhancer (debug)** e é instalado ao lado do
      app das releases, com os próprios dados (e o próprio login no
-     LigaMagic). Todo APK de debug é assinado com a mesma chave
-     (`app/debug.keystore`), então um novo instala por cima do anterior. Só
-     um APK mais antigo que o instalado (de `versionCode` menor) não instala
+     LigaMagic). Com a chave de debug cadastrada nos secrets (veja
+     [Chave de debug](#chave-de-debug)), todo APK de debug do Actions sai
+     com a mesma assinatura, e um novo instala por cima do anterior. Só um
+     APK mais antigo que o instalado (de `versionCode` menor) não instala
      por cima: desinstale o de debug antes.
 2. Abra o APK no celular e permita, quando o Android pedir, a instalação de
    apps dessa origem (o navegador ou o gerenciador de arquivos).
@@ -108,8 +109,8 @@ instalado. Por isso:
   [APK assinado nas releases](#apk-assinado-nas-releases)), se atualizam;
 - um APK de debug (do Actions ou compilado na sua máquina) não procura
   atualizações. Ele é outro app (`dev.lucasfsanti.lmdeckenhancer.debug`),
-  assinado com a chave de debug do repositório: para recebê-las, instale
-  também o APK de uma release;
+  assinado com uma chave de debug: para recebê-las, instale também o APK de
+  uma release;
 - se a chave dos secrets mudar, os apps instalados com a anterior não
   conseguem se atualizar: o app avisa e aponta a página da versão, para
   desinstalar e instalar de novo.
@@ -206,6 +207,35 @@ Para gerar o APK assinado localmente, exporte `ANDROID_KEYSTORE_FILE` (o
 caminho do `.jks`) e as três variáveis de senha e alias acima, e rode
 `./gradlew assembleRelease`. Sem elas, o `assembleRelease` gera um APK não
 assinado.
+
+### Chave de debug
+
+Os APKs de debug do Actions são assinados com a chave destes secrets, para
+que um novo instale por cima do anterior sem desinstalar:
+
+| Secret | Conteúdo |
+| --- | --- |
+| `ANDROID_DEBUG_KEYSTORE_BASE64` | o keystore de debug, em base64 |
+| `ANDROID_DEBUG_KEYSTORE_PASSWORD` | a senha do keystore (e da chave) |
+
+Sem eles, cada execução assina com uma chave nova. Para criar a chave (o
+alias precisa ser `androiddebugkey`; o keytool pede a senha):
+
+```bash
+keytool -genkeypair -v -keystore debug.keystore -storetype PKCS12 \
+  -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+  -dname "CN=Android Debug,O=Android,C=US"
+base64 -w0 debug.keystore       # o valor de ANDROID_DEBUG_KEYSTORE_BASE64
+```
+
+Use uma chave diferente da de release. Se a chave de debug mudar, o app de
+debug instalado com a anterior precisa ser desinstalado uma vez.
+
+Para compilar localmente com a mesma chave (e instalar por cima do APK do
+Actions), exporte `ANDROID_DEBUG_KEYSTORE_FILE` (o caminho do keystore) e
+`ANDROID_DEBUG_KEYSTORE_PASSWORD` antes do `./gradlew assembleDebug`. Sem
+elas, o build usa a chave de debug da sua máquina
+(`~/.android/debug.keystore`).
 
 ## Limitações
 

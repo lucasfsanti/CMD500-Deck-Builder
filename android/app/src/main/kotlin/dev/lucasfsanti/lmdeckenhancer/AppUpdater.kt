@@ -31,8 +31,7 @@ import java.util.concurrent.Executors
  *
  * Android only takes an update signed with the installed app's key, so this
  * works between the signed APKs the releases carry. Debug builds, a separate
- * app (applicationIdSuffix ".debug") signed with the repository's debug key,
- * never check.
+ * app (applicationIdSuffix ".debug") signed with a debug key, never check.
  */
 class AppUpdater(private val activity: ComponentActivity) {
     private val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

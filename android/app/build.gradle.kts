@@ -21,6 +21,10 @@ val extensionVersionCode: Int = extensionVersion
 // Release signing comes from the environment, so no key ever lands in the
 // repository (see android/README.md). Without it, the release build is unsigned.
 val releaseKeystore: String? = System.getenv("ANDROID_KEYSTORE_FILE")
+// The same for the debug key, which CI keeps in a secret too, so every debug
+// APK it builds installs over the last one. Without it, debug builds sign with
+// the machine's own ~/.android/debug.keystore.
+val debugKeystore: String? = System.getenv("ANDROID_DEBUG_KEYSTORE_FILE")
 
 android {
     namespace = "dev.lucasfsanti.lmdeckenhancer"
@@ -37,15 +41,13 @@ android {
     }
 
     signingConfigs {
-        // Every debug build, on any machine or in CI, signs with this key, so a
-        // new debug APK installs over the last one. It is public on purpose:
-        // the debug app never updates itself, and the release key stays secret.
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storeType = "PKCS12"
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        if (debugKeystore != null) {
+            getByName("debug") {
+                storeFile = file(debugKeystore)
+                storePassword = System.getenv("ANDROID_DEBUG_KEYSTORE_PASSWORD")
+                keyAlias = "androiddebugkey"
+                keyPassword = System.getenv("ANDROID_DEBUG_KEYSTORE_PASSWORD")
+            }
         }
         if (releaseKeystore != null) {
             create("release") {
