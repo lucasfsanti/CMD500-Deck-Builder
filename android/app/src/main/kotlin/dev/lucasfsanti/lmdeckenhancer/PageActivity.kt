@@ -28,7 +28,8 @@ import androidx.core.view.WindowInsetsCompat
 
 /**
  * A LigaMagic page the deck opened in a new window (the card menu's "Ver na
- * LigaMagic"), on a screen of its own over the deck: "✕" or Back returns to
+ * LigaMagic", or a verification the search or a price lookup ran into), on a
+ * screen of its own over the deck: "✕" or Back returns to
  * the deck as it was, unsaved edits included, which loading the page in the
  * deck's own WebView would lose. It shares the app's cookies, so the user's
  * LigaMagic login carries over. The deckbuilder doesn't run here.
@@ -50,7 +51,7 @@ class PageActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.BLACK),
         )
         super.onCreate(savedInstanceState)
-        val url = intent.data?.takeIf(LigaMagic::isLigaMagic)
+        val url = intent.data?.takeIf(LigaMagic::opensInApp)
         if (url == null) {
             finish()
             return

@@ -197,7 +197,7 @@ node scripts/verify-header-and-gap-preview.mjs  # cabeçalho das zonas e prévia
 node scripts/verify-mana-cost-and-filter.mjs    # ícones de custo de mana e filtro universal
 node scripts/verify-legality.mjs  # formato lido do deck + resumo de legalidade
 node scripts/verify-bugfixes.mjs  # escopo do orçamento, volume de enriquecimento em lote, legalidade, arte, eixos de agrupamento
-node scripts/verify-card-search.mjs  # busca e adição de carta com respostas simuladas do LigaMagic: preço, orçamento, desafio que bloqueia novas requisições
+node scripts/verify-card-search.mjs  # busca e adição de carta com respostas simuladas do LigaMagic: preço, orçamento, verificação que bloqueia novas requisições, "Abrir verificação" e "Já resolvi, tentar de novo"
 node scripts/verify-save.mjs     # "Salvar": editor da fixture num frame escondido, POST interceptado, a aba fica no deck; um salvamento recusado com a mensagem e a linha marcada no deckbuilder; e o "Abrir no editor do LigaMagic" com "Voltar ao LigaMagic Deckbuilder Enhancer"
 ```
 

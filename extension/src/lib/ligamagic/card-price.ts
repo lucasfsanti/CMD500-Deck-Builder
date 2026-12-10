@@ -7,7 +7,7 @@
 
 import { isBasicLand } from "../deck/types";
 import type { FetchLike } from "./card-search";
-import type { RequestGate } from "./request-gate";
+import { blockFromResponse, CHALLENGE_BODY, type BlockReason, type RequestGate } from "./request-gate";
 
 /**
  * Edition codes that aren't valid for tournament play, each confirmed on a
@@ -29,15 +29,14 @@ export type CardPageResult =
   | { kind: "challenge" };
 
 export type CardPriceResult =
-  | CardPageResult
-  | { kind: "error" }
+  | { kind: "ok"; price: number | undefined }
+  | { kind: "unrecognized" }
+  /** LigaMagic stopped answering: the page's requests are now blocked for `reason`. */
+  | { kind: "stopped"; reason: BlockReason }
   /** No request was sent: the page's requests are blocked. */
   | { kind: "blocked" }
   /** No request was sent: basic lands are never looked up. */
   | { kind: "basic-land" };
-
-const CHALLENGE_STATUSES = new Set([403, 429, 503]);
-const CHALLENGE_BODY = /captcha|cf-chl|challenge-platform|verify you are human|verifique que você é humano/i;
 
 const COMBINING_DIACRITICS = new RegExp(`[${String.fromCharCode(0x0300)}-${String.fromCharCode(0x036f)}]`, "g");
 
@@ -144,6 +143,11 @@ function readLiteral(html: string, name: string): unknown {
 export interface CardPriceLookup {
   /** Looks up `englishName`'s price once per page; later calls reuse a found result. */
   lookup(englishName: string): Promise<CardPriceResult>;
+  /**
+   * Calls `listener` each time the user retries after a block (the shared
+   * gate reopens), so lookups the block stopped can be sent again.
+   */
+  onRetry(listener: () => void): () => void;
 }
 
 /**
@@ -162,20 +166,25 @@ export function createCardPriceLookup({
   const cache = new Map<string, Promise<CardPriceResult>>();
 
   async function request(englishName: string): Promise<CardPriceResult> {
+    const url = buildCardPageUrl(englishName, origin);
+    // Same origin, with the user's cookies: a verification solved on this
+    // URL in a tab vouches for the next request.
+    const challenge: CardPriceResult = { kind: "stopped", reason: { kind: "challenge", url } };
+    const failed: CardPriceResult = { kind: "stopped", reason: { kind: "error" } };
     let response: Response;
     let html: string;
     try {
-      response = await fetchImpl(buildCardPageUrl(englishName, origin), { method: "GET", credentials: "same-origin" });
-      if (CHALLENGE_STATUSES.has(response.status)) return { kind: "challenge" };
-      if (!response.ok) return { kind: "error" };
-      if (response.redirected && !new URL(response.url).searchParams.get("view")?.startsWith("cards/card")) {
-        return { kind: "challenge" };
-      }
+      response = await fetchImpl(url, { method: "GET", credentials: "same-origin" });
+      const block = blockFromResponse(response, url);
+      if (block) return { kind: "stopped", reason: block };
+      if (!response.ok) return failed;
+      if (response.redirected && !new URL(response.url).searchParams.get("view")?.startsWith("cards/card")) return challenge;
       html = await response.text();
     } catch {
-      return { kind: "error" };
+      return failed;
     }
-    return parseCardPage(html, englishName);
+    const page = parseCardPage(html, englishName);
+    return page.kind === "challenge" ? challenge : page;
   }
 
   return {
@@ -184,17 +193,22 @@ export function createCardPriceLookup({
       const key = normalizePriceName(englishName);
       const cached = cache.get(key);
       if (cached) return cached;
-      if (!gate.resume()) return Promise.resolve({ kind: "blocked" });
+      if (gate.isBlocked()) return Promise.resolve({ kind: "blocked" });
 
       const pending = request(englishName).then((result) => {
-        if (result.kind === "challenge" || result.kind === "error") gate.block();
+        if (result.kind === "stopped") gate.block(result.reason);
         // Only a page we could read is reused; a failure may be retried by
-        // the user adding the card again once the page is reachable.
+        // the user retrying, or adding the card again, once the page is reachable.
         if (result.kind !== "ok") cache.delete(key);
         return result;
       });
       cache.set(key, pending);
       return pending;
+    },
+    onRetry(listener) {
+      return gate.subscribe((state) => {
+        if (state === "open") listener();
+      });
     },
   };
 }

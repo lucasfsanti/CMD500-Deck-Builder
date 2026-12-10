@@ -1,6 +1,14 @@
 // LigaMagic card search: the same service LigaMagic's
 // own header search bar calls in Marketplace mode, sent from the content
 // script with the page's origin, no credentials and no added headers.
+//
+// The service answers `Access-Control-Allow-Origin: *`, so it can't be sent
+// cookies: a verification solved in a tab can't vouch for these requests
+// (no cookie of the solved verification reaches them). Most blocks it sends
+// lack the CORS header and so reach us as a failed request: "stopped" with
+// an "error" reason, which the user can retry.
+
+import { blockFromResponse, CHALLENGE_BODY, type BlockReason } from "./request-gate";
 
 export const CARD_SEARCH_ENDPOINT = "https://www.clubedaliga.com.br/api/cardsearch";
 
@@ -15,18 +23,13 @@ export interface CardSearchResult {
 
 export type CardSearchResponse =
   | { kind: "ok"; results: CardSearchResult[] }
-  /** A block, rate limit or verification challenge: stop and send the user to the original page. */
-  | { kind: "challenge" }
-  /** A failed request (network failure or an unexpected status). */
-  | { kind: "error" }
+  /** LigaMagic stopped answering (a verification, a rate limit, a failed request): stop sending until the user retries. */
+  | { kind: "stopped"; reason: BlockReason }
   /** A 2xx answer that isn't the JSON shape we know: LigaMagic likely changed its search. */
   | { kind: "unrecognized" };
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
-/** Statuses LigaMagic's edge uses for blocks, rate limits and challenges. */
-const CHALLENGE_STATUSES = new Set([403, 429, 503]);
-const CHALLENGE_BODY = /captcha|cf-chl|challenge-platform|verify you are human|verifique que você é humano/i;
 const CARD_KEY = /^marketplace:cards:tcg1:(\d+)_\d+$/;
 
 export function normalizeSearchQuery(text: string): string {
@@ -46,37 +49,48 @@ export async function searchCards(
   text: string,
   { signal, fetchImpl = fetch }: { signal?: AbortSignal; fetchImpl?: FetchLike } = {},
 ): Promise<CardSearchResponse> {
+  const url = buildCardSearchUrl(text);
   let response: Response;
   try {
-    response = await fetchImpl(buildCardSearchUrl(text), { method: "GET", credentials: "omit", signal });
+    response = await fetchImpl(url, { method: "GET", credentials: "omit", signal });
   } catch (error) {
     if (isAbortError(error)) throw error;
-    return { kind: "error" };
+    return FAILED;
   }
 
-  if (CHALLENGE_STATUSES.has(response.status)) return { kind: "challenge" };
-  if (!response.ok) return { kind: "error" };
+  const block = blockFromResponse(response, url);
+  if (block) return { kind: "stopped", reason: block };
+  if (!response.ok) return FAILED;
   // The endpoint lives on another origin; being redirected elsewhere means
   // an interstitial, not results.
-  if (response.redirected && !response.url.startsWith(CARD_SEARCH_ENDPOINT)) return { kind: "challenge" };
+  if (response.redirected && !response.url.startsWith(CARD_SEARCH_ENDPOINT)) return challengeAt(url);
 
   let body: string;
   try {
     body = await response.text();
   } catch (error) {
     if (isAbortError(error)) throw error;
-    return { kind: "error" };
+    return FAILED;
   }
-  return parseCardSearchBody(body);
+  return parseCardSearchBody(body, url);
 }
 
-/** Classifies a 2xx body: the known JSON shape, a challenge page, or unrecognized. */
-export function parseCardSearchBody(body: string): CardSearchResponse {
+const FAILED: CardSearchResponse = { kind: "stopped", reason: { kind: "error" } };
+
+function challengeAt(url: string): CardSearchResponse {
+  return { kind: "stopped", reason: { kind: "challenge", url } };
+}
+
+/**
+ * Classifies a 2xx body: the known JSON shape, a verification page, or
+ * unrecognized. `url` is the request's, where a verification can be opened.
+ */
+export function parseCardSearchBody(body: string, url: string = CARD_SEARCH_ENDPOINT): CardSearchResponse {
   let json: unknown;
   try {
     json = JSON.parse(body);
   } catch {
-    return CHALLENGE_BODY.test(body) ? { kind: "challenge" } : { kind: "unrecognized" };
+    return CHALLENGE_BODY.test(body) ? challengeAt(url) : { kind: "unrecognized" };
   }
   if (!isRecord(json) || !Array.isArray(json.data)) return { kind: "unrecognized" };
 

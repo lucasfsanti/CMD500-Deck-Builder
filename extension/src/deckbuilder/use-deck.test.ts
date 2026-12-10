@@ -3,6 +3,11 @@ import { renderHook, act, waitFor } from "@testing-library/react";
 import * as messagingClient from "../lib/messaging/client";
 import type { HiddenSaveOutcome } from "../lib/ligamagic/hidden-editor-save";
 import { useDeck } from "./use-deck";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { createCardPriceLookup, type CardPriceLookup, type CardPriceResult } from "../lib/ligamagic/card-price";
+import type { FetchLike } from "../lib/ligamagic/card-search";
+import { createRequestGate } from "../lib/ligamagic/request-gate";
 import type { CaptureSource } from "../lib/capture/capture-emitter";
 import type { CaptureResult } from "../lib/capture/deck-page-parser";
 
@@ -295,10 +300,10 @@ describe("useDeck.addCard (card-search: user adds a search result to a chosen zo
   });
 
   function priceLookup(price: number | undefined) {
-    return { lookup: vi.fn(async () => ({ kind: "ok" as const, price })) };
+    return { lookup: vi.fn(async (): Promise<CardPriceResult> => ({ kind: "ok", price })), onRetry: vi.fn(() => () => {}) };
   }
 
-  async function renderDeck(lookup = priceLookup(6.84)) {
+  async function renderDeck<L extends CardPriceLookup>(lookup: L = priceLookup(6.84) as unknown as L) {
     const hook = renderHook(() => useDeck(captures, "1", { priceLookup: lookup }));
     await waitFor(() => expect(hook.result.current.cards).toHaveLength(2));
     return { ...hook, lookup };
@@ -347,6 +352,39 @@ describe("useDeck.addCard (card-search: user adds a search result to a chosen zo
     });
     await act(async () => {});
     expect(result.current.cards.find((c) => c.name === "Sol Ring")?.pageLowestPrice).toBeUndefined();
+  });
+
+  it("looks a price up again when the user retries after a block stopped it", async () => {
+    const gate = createRequestGate();
+    const fetchImpl = vi
+      .fn<FetchLike>()
+      .mockResolvedValueOnce(new Response("", { status: 403 }))
+      .mockResolvedValueOnce(new Response(readFileSync(path.join(process.cwd(), "test/fixtures/ligamagic-card/sol-ring.html"), "utf8")));
+    const { result } = await renderDeck(createCardPriceLookup({ gate, fetchImpl }));
+    act(() => {
+      result.current.addCard(solRingResult, "mainDeck");
+    });
+    await waitFor(() => expect(gate.reason()?.kind).toBe("challenge"));
+    expect(result.current.cards.find((c) => c.name === "Sol Ring")?.pageLowestPrice).toBeUndefined();
+
+    act(() => gate.retry());
+    await waitFor(() => expect(result.current.cards.find((c) => c.name === "Sol Ring")?.pageLowestPrice).toBe(6.84));
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not look a price up again for a card removed meanwhile", async () => {
+    const gate = createRequestGate();
+    const fetchImpl = vi.fn<FetchLike>().mockResolvedValue(new Response("", { status: 500 }));
+    const { result } = await renderDeck(createCardPriceLookup({ gate, fetchImpl }));
+    act(() => {
+      result.current.addCard(solRingResult, "mainDeck");
+    });
+    await waitFor(() => expect(gate.isBlocked()).toBe(true));
+    const added = result.current.cards.find((c) => c.name === "Sol Ring");
+    act(() => result.current.removeCard(added!.id));
+    act(() => gate.retry());
+    await act(async () => {});
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
   it("keeps a single copy of a card already in the deck and says so", async () => {

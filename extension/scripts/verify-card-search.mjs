@@ -1,7 +1,9 @@
 // Search and add a card on the user's own deck page, with stubbed
 // LigaMagic search and card-page responses. Type a query, add a result to
 // Main Deck, check the card shows its looked-up price and the budget
-// updates, then check that a stubbed challenge stops every further request.
+// updates, then check that a stubbed verification stops every further
+// request, opens in a new tab, and that "Já resolvi, tentar de novo" sends
+// the last search and the stopped price again.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { launchWithFixtures, openPage, waitForDeckbuilder, createReport, fixture, root } from "./lib/fixture-harness.mjs";
@@ -41,15 +43,17 @@ let challenge = false;
 await context.route(/clubedaliga\.com\.br\/api\/cardsearch/, (route) => {
   const url = new URL(route.request().url());
   searchRequests.push(url.searchParams.get("query"));
-  if (challenge) return route.fulfill({ status: 429, body: "Too Many Requests", headers: { "access-control-allow-origin": "*" } });
+  if (challenge) return route.fulfill({ status: 403, body: "<html>challenge-platform</html>", headers: { "access-control-allow-origin": "*" } });
   const query = url.searchParams.get("query") ?? "";
   const body = query.startsWith("pond") ? PONDER_SEARCH : query.startsWith("contra") ? COUNTERSPELL_SEARCH : BRAINSTORM_SEARCH;
   return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body });
 });
 const cardPageRequests = [];
+let cardPageChallenge = false;
 await context.route(/ligamagic\.com\.br\/\?view=cards%2Fcard/, (route) => {
   const url = new URL(route.request().url());
   cardPageRequests.push(url.searchParams.get("card"));
+  if (cardPageChallenge) return route.fulfill({ status: 403, contentType: "text/html", body: "<html>challenge-platform</html>" });
   return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: brainstormPage });
 });
 
@@ -148,19 +152,59 @@ report.check("the query is kept", (await input.inputValue()) === "Tempestade");
 await input.click();
 report.check("a click on the field reopens them", (await panel.count()) === 1 && (await page.locator(".lmde-search__result").count()) === 1);
 
-// --- A challenge stops every further request ---
+// --- A verification stops every further request ---
 challenge = true;
 await input.fill("");
 await input.pressSequentially("ponder", { delay: 40 });
 await page.getByText(/pediu uma verificação/).waitFor({ timeout: 5000 });
-report.check("the challenge message is shown", true);
-report.check("its control shows the original page", (await page.locator(".lmde-search__show-original").count()) === 1);
+report.check("the verification message is shown", true);
+report.check("no 'Ver página original' in the message", (await page.locator(".lmde-search__panel", { hasText: "Ver página original" }).count()) === 0);
 const requestsAtChallenge = searchRequests.length;
 await input.fill("");
 await input.pressSequentially("ponderar", { delay: 40 });
 await page.waitForTimeout(1500);
-report.check("no search request after the challenge", searchRequests.length === requestsAtChallenge, `${requestsAtChallenge} -> ${searchRequests.length}`);
+report.check("no search request after the verification", searchRequests.length === requestsAtChallenge, `${requestsAtChallenge} -> ${searchRequests.length}`);
 await page.screenshot({ path: "verify-card-search-challenge.png" });
+
+// --- "Abrir verificação" opens the blocked address in a new tab ---
+const [verificationTab] = await Promise.all([
+  context.waitForEvent("page", { timeout: 5000 }),
+  page.getByRole("button", { name: "Abrir verificação" }).click(),
+]);
+await verificationTab.waitForLoadState("domcontentloaded").catch(() => {});
+const opened = new URL(verificationTab.url());
+report.check(
+  "the verification opens in a new tab, at the search that was blocked",
+  opened.href.startsWith("https://www.clubedaliga.com.br/api/cardsearch") && opened.searchParams.get("query") === "ponder",
+  opened.href,
+);
+report.check("the deck stays on the deckbuilder", (await page.locator(".lmde-search__panel").count()) === 1);
+await verificationTab.close();
+
+// --- "Já resolvi, tentar de novo" searches the current text again ---
+challenge = false;
+const beforeRetry = searchRequests.length;
+await page.getByRole("button", { name: "Já resolvi, tentar de novo" }).click();
+await page.locator(".lmde-search__result", { hasText: "Ponder" }).waitFor({ timeout: 5000 });
+report.check(
+  "the retry searches what's in the field, without retyping",
+  searchRequests.length === beforeRetry + 1 && searchRequests.at(-1) === "ponderar",
+  searchRequests.slice(beforeRetry).join(", "),
+);
+
+// --- A price lookup's verification blocks the search, and the retry sends the price again ---
+cardPageChallenge = true;
+await page.getByRole("button", { name: "Adicionar Ponder" }).click();
+await page.getByText(/pediu uma verificação/).waitFor({ timeout: 5000 });
+report.check("a price lookup's verification shows the same message", true);
+const ponderRequests = () => cardPageRequests.filter((name) => name === "Ponder").length;
+report.check("one card-page request for the added card", ponderRequests() === 1);
+cardPageChallenge = false;
+await page.getByRole("button", { name: "Já resolvi, tentar de novo" }).click();
+for (let waited = 0; waited < 5000 && ponderRequests() < 2; waited += 100) await page.waitForTimeout(100);
+report.check("the retry looks the stopped price up again", ponderRequests() === 2, cardPageRequests.join(", "));
+report.check("the message is gone after the retry", (await page.getByText(/pediu uma verificação/).count()) === 0);
+await page.screenshot({ path: "verify-card-search-retried.png" });
 
 await context.close();
 report.finish(errors);

@@ -154,7 +154,6 @@ export function DemoRoot() {
             search={
               // Simulated: the demo has no LigaMagic, so it searches a short list of cards.
               <CardSearch
-                onShowOriginal={() => {}}
                 onAdd={(result, zone) => {
                   const kind = addCard(result, zone);
                   if (kind === "added") expandZoneOf(zone);

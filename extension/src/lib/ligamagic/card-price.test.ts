@@ -176,29 +176,51 @@ describe("createCardPriceLookup", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  const SOL_RING_URL = buildCardPageUrl("Sol Ring", "https://www.ligamagic.com.br");
+
   it.each([
-    ["HTTP 429", () => fetchReturning("", { status: 429 }), "challenge"],
-    ["a captcha page", () => fetchReturning("<html><title>Verificação</title><div class=\"g-recaptcha\"></div></html>"), "challenge"],
-    ["HTTP 500", () => fetchReturning("", { status: 500 }), "error"],
-  ] as const)("blocks the shared gate after %s, so nothing more is sent", async (_label, makeFetch, kind) => {
+    ["HTTP 403", () => fetchReturning("", { status: 403 }), { kind: "challenge", url: SOL_RING_URL }],
+    ["Cloudflare's cf-mitigated header", () => fetchReturning("<html></html>", { headers: { "cf-mitigated": "challenge" } }), { kind: "challenge", url: SOL_RING_URL }],
+    ["a captcha page", () => fetchReturning("<html><title>Verificação</title><div class=\"g-recaptcha\"></div></html>"), { kind: "challenge", url: SOL_RING_URL }],
+    ["HTTP 429", () => fetchReturning("", { status: 429 }), { kind: "rate-limited" }],
+    ["HTTP 500", () => fetchReturning("", { status: 500 }), { kind: "error" }],
+  ] as const)("blocks the shared gate after %s, with its reason, so nothing more is sent", async (_label, makeFetch, reason) => {
     const gate = createRequestGate();
     const fetchImpl = makeFetch();
-    const lookup = createCardPriceLookup({ gate, fetchImpl });
-    expect(await lookup.lookup("Sol Ring")).toEqual({ kind });
+    const lookup = createCardPriceLookup({ gate, origin: "https://www.ligamagic.com.br", fetchImpl });
+    expect(await lookup.lookup("Sol Ring")).toEqual({ kind: "stopped", reason });
     expect(gate.isBlocked()).toBe(true);
+    expect(gate.reason()).toEqual(reason);
     expect(await lookup.lookup("Ponder")).toEqual({ kind: "blocked" });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
-  it("is blocked by a challenge the search hit, and resumes after the user releases it", async () => {
+  it("is blocked by a verification the search hit, and sends again once the user retries", async () => {
     const gate = createRequestGate();
     const fetchImpl = fetchReturning(solRing);
     const lookup = createCardPriceLookup({ gate, fetchImpl });
-    gate.block();
+    const retried = vi.fn();
+    lookup.onRetry(retried);
+    gate.block({ kind: "challenge", url: "https://www.clubedaliga.com.br/api/cardsearch" });
     expect(await lookup.lookup("Sol Ring")).toEqual({ kind: "blocked" });
-    gate.release();
+    expect(fetchImpl).not.toHaveBeenCalled();
+    gate.retry();
+    expect(retried).toHaveBeenCalledTimes(1);
     expect(await lookup.lookup("Sol Ring")).toEqual({ kind: "ok", price: 6.84 });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("looks a stopped card up again after the retry, now that the verification is resolved", async () => {
+    const gate = createRequestGate();
+    const fetchImpl = vi
+      .fn<FetchLike>()
+      .mockResolvedValueOnce(new Response("", { status: 403 }))
+      .mockResolvedValueOnce(new Response(solRing));
+    const lookup = createCardPriceLookup({ gate, fetchImpl });
+    expect((await lookup.lookup("Sol Ring")).kind).toBe("stopped");
+    gate.retry();
+    expect(await lookup.lookup("Sol Ring")).toEqual({ kind: "ok", price: 6.84 });
+    expect(gate.isBlocked()).toBe(false);
   });
 
   it("does not block on an unrecognized page", async () => {
