@@ -19,10 +19,10 @@ const SORT_AXIS_LABELS: Record<SortAxis, string> = {
 
 /** The views, in the selector's order (Moxfield's views). */
 const VIEW_MODE_LABELS: Record<ViewMode, string> = {
-  list: "Lista",
-  visual: "Visual",
+  list: "Texto",
   stacks: "Pilhas",
-  compact: "Grade compacta",
+  visual: "Grade",
+  compact: "Grade Compacta",
 };
 
 export interface DeckToolbarProps {

@@ -168,7 +168,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
 
     const select = screen.getByLabelText("Visualização") as HTMLSelectElement;
     expect(select.value).toBe("list");
-    expect([...select.options].map((o) => o.textContent)).toEqual(["Lista", "Visual", "Pilhas", "Grade compacta"]);
+    expect([...select.options].map((o) => o.textContent)).toEqual(["Texto", "Pilhas", "Grade", "Grade Compacta"]);
     fireEvent.change(select, { target: { value: "stacks" } });
     expect(document.querySelector(".lmde-zone__dropzone--stacks")).not.toBeNull();
     fireEvent.change(select, { target: { value: "compact" } });
