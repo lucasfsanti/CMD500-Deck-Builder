@@ -7,10 +7,22 @@
 # Quando uma release é publicada, gera o APK de release assinado e o anexa à
 # release, se as credenciais de assinatura estiverem cadastradas em Settings →
 # Secrets and variables → Actions (passo a passo em android/README.md). Sem
-# elas, a release segue sem APK.
+# elas, a release segue sem APK. É esse APK que o app instalado baixa para se
+# atualizar (android/app/src/main/kotlin/.../AppUpdater.kt).
+#
+# O workflow Release chama este workflow (workflow_call) logo depois de criar
+# a release: a release que ele cria com o GITHUB_TOKEN não dispara o evento
+# "release" nos outros workflows. O evento vale para a release publicada pela
+# interface do GitHub (um rascunho, por exemplo). Para anexar o APK a uma
+# release que ficou sem ele, rode este workflow à mão com a tag.
 name: Android
 
 on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
   push:
     paths:
       - "android/**"
@@ -24,21 +36,32 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release que recebe o APK assinado (por exemplo, v0.2.0); vazio gera só o APK de debug"
+        type: string
+        required: false
 
 permissions:
   contents: write
 
+# Os builds de uma release nunca são cancelados; os de uma branch, sim, por um
+# push mais novo.
 concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
+  group: android-${{ inputs.tag || github.event.release.tag_name || github.ref }}
+  cancel-in-progress: ${{ !(inputs.tag || github.event.release.tag_name) }}
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     env:
       HAS_SIGNING_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      # A tag da release que recebe o APK; vazia nos builds de debug.
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name || github.ref }}
 
       - uses: actions/setup-node@v4
         with:
@@ -60,19 +83,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: APK de debug
-        if: github.event_name != 'release'
+        if: env.TAG == ''
         working-directory: android
         run: ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v4
-        if: github.event_name != 'release'
+        if: env.TAG == ''
         with:
           name: deckbuilder-enhancer-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
       - name: APK de release assinado
-        if: github.event_name == 'release' && env.HAS_SIGNING_KEY == 'true'
+        if: env.TAG != '' && env.HAS_SIGNING_KEY == 'true'
         working-directory: android
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -86,15 +109,14 @@ jobs:
           rm -f "$ANDROID_KEYSTORE_FILE"
 
       - name: Anexar o APK à release
-        if: github.event_name == 'release' && env.HAS_SIGNING_KEY == 'true'
+        if: env.TAG != '' && env.HAS_SIGNING_KEY == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
         run: |
           apk="$RUNNER_TEMP/ligamagic-deckbuilder-enhancer-$TAG.apk"
           cp android/app/build/outputs/apk/release/app-release.apk "$apk"
           gh release upload "$TAG" "$apk" --clobber
 
       - name: Release sem APK
-        if: github.event_name == 'release' && env.HAS_SIGNING_KEY != 'true'
+        if: env.TAG != '' && env.HAS_SIGNING_KEY != 'true'
         run: echo "::notice::Sem ANDROID_KEYSTORE_BASE64 nos secrets do repositório; a release segue sem APK (veja android/README.md)."

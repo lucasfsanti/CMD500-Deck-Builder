@@ -121,7 +121,12 @@ Antes de cada envio, suba a versão em `package.json` e em `public/manifest.json
 1. Suba a versão em `package.json` (e no `package-lock.json`, com `npm version <x.y.z> --no-git-tag-version`) e em `public/manifest.json`, num PR, e faça o merge na `main`. A `main` só aceita mudanças por PR, então o workflow não sobe a versão sozinho.
 2. Em **Actions → Release → Run workflow**, rode na branch `main`. Marque "rascunho" para revisar a release antes de publicar.
 
-O workflow [`release.yml`](../.github/workflows/release.yml) confere que as duas versões batem e que ela ainda não foi publicada, roda o typecheck e os testes, executa `npm run package`, cria a tag `vX.Y.Z` e a release com os três zips. O texto da release vem de [`.github/release-notes.md`](../.github/release-notes.md), com `{{VERSION}}` trocado pela versão, seguido da lista de PRs desde a release anterior. Em seguida, o workflow [`stores.yml`](../.github/workflows/stores.yml) envia a versão às lojas (veja abaixo). Se a release foi criada como rascunho, o envio acontece quando você a publica.
+O workflow [`release.yml`](../.github/workflows/release.yml) confere que as duas versões batem e que ela ainda não foi publicada, roda o typecheck e os testes, executa `npm run package`, cria a tag `vX.Y.Z` e a release com os três zips. O texto da release vem de [`.github/release-notes.md`](../.github/release-notes.md), com `{{VERSION}}` trocado pela versão, seguido da lista de PRs desde a release anterior. Em seguida, o workflow [`stores.yml`](../.github/workflows/stores.yml) envia a versão às lojas (veja abaixo), o [`android.yml`](../.github/workflows/android.yml) anexa o APK do app Android e o [`firefox-xpi.yml`](../.github/workflows/firefox-xpi.yml) anexa o XPI do Firefox. Se a release foi criada como rascunho, isso tudo acontece quando você a publica.
+
+## 🔄 Atualizações de quem instala pelo GitHub
+
+- **Firefox:** o `…-firefox.xpi` das releases é um complemento à parte no Firefox Add-ons, não listado (id `ligamagic-deckbuilder-enhancer-github@lucasfsanti`), gerado por `node scripts/build.mjs --target=firefox-github`. A Mozilla o assina na hora, sem revisão. O manifest dele tem um `update_url` que aponta para o `firefox-updates.json` da última release (`releases/latest/download/firefox-updates.json`), com a versão, o link e o hash do XPI (`scripts/firefox-update-manifest.mjs`); o Firefox consulta esse arquivo e se atualiza sozinho. É outro id porque o AMO não aceita o mesmo número de versão numa versão listada e numa não listada do mesmo complemento. O workflow [`firefox-xpi.yml`](../.github/workflows/firefox-xpi.yml) usa os secrets `AMO_API_KEY` e `AMO_API_SECRET` (veja [Firefox Add-ons](#firefox-add-ons)); sem eles, a release sai sem o XPI.
+- **Chrome, Edge, Opera e Brave:** fora da loja, esses navegadores não atualizam extensões. Carregada sem compactação, a extensão (`management.getSelf()` diz `installType: "development"`) pergunta à API do GitHub pela última release, no máximo uma vez por dia, e o rodapé do deckbuilder mostra **Nova versão X.Y.Z**, com o link para a release, até ela ser instalada ou o aviso ser dispensado no ✕ (`src/lib/updates/`). As instalações pela loja e o app Android não fazem essa consulta. `node scripts/verify-update-notice.mjs` confere isso no navegador.
 
 ## 🚀 Envio automático às lojas
 
@@ -162,7 +167,7 @@ O Edge recusa um envio enquanto outro ainda está em revisão.
    - `AMO_API_KEY`: o **emissor JWT** (JWT issuer, começa com `user:`)
    - `AMO_API_SECRET`: o **segredo JWT**
 
-O envio usa `web-ext sign --channel listed`, com o zip de código-fonte e as instruções de build para o revisor.
+O envio usa `web-ext sign --channel listed`, com o zip de código-fonte e as instruções de build para o revisor. As mesmas credenciais assinam o XPI das releases do GitHub (veja [Atualizações de quem instala pelo GitHub](#-atualizações-de-quem-instala-pelo-github)).
 
 ## 🧪 Rodando os testes
 

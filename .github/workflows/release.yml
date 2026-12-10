@@ -88,8 +88,28 @@ jobs:
             echo
             echo "https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSION"
             echo
-            echo "O envio às lojas roda em seguida, no workflow Lojas."
+            echo "Em seguida: o envio às lojas (workflow Lojas), o APK do app Android (workflow Android) e o XPI do Firefox (workflow Firefox (XPI))."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # O APK assinado do app Android, anexado à release. Num rascunho, ele é gerado
+  # quando a release for publicada (pelo evento "release" do workflow Android).
+  android:
+    needs: release
+    if: ${{ !inputs.draft }}
+    uses: ./.github/workflows/android.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit
+
+  # O XPI do Firefox assinado pela Mozilla, que se atualiza sozinho pelas
+  # releases. Num rascunho, ele é gerado quando a release for publicada.
+  firefox-xpi:
+    needs: release
+    if: ${{ !inputs.draft }}
+    uses: ./.github/workflows/firefox-xpi.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit
 
   stores:
     needs: release

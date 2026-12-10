@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private lateinit var progress: ProgressBar
     private lateinit var bridge: ExtensionBridge
+    private lateinit var updater: AppUpdater
 
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
     private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -90,6 +91,7 @@ class MainActivity : ComponentActivity() {
         configure(webView)
         bridge.install(webView)
         if (BuildConfig.DEBUG) setUpDiagnostics()
+        updater = AppUpdater(this)
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(ligaMagicUrl(intent) ?: LigaMagic.HOME_URL)
@@ -109,6 +111,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         webView.onResume()
+        updater.checkIfDue()
     }
 
     override fun onPause() {
@@ -119,6 +122,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         bridge.close()
+        updater.close()
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.destroy()
         super.onDestroy()

@@ -62,7 +62,8 @@ instalar:
    - **Versões publicadas:** o `ligamagic-deckbuilder-enhancer-vX.Y.Z.apk`
      em [Releases](https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/latest),
      quando a release tiver um. Ele é assinado sempre com a mesma chave e
-     atualiza a versão instalada.
+     atualiza a versão instalada; instalado assim, o app se atualiza sozinho
+     (veja [Atualizações](#atualizações)).
    - **Último código:** na aba Actions, workflow **Android**, abra a última
      execução e baixe o artefato `deckbuilder-enhancer-debug-apk`. Cada APK
      de debug é assinado com uma chave diferente: para instalar outro por
@@ -74,6 +75,39 @@ instalar:
 
 Requer Android 8.0 ou mais novo, com o Android System WebView atualizado
 pela Play Store.
+
+## Atualizações
+
+O app instalado pelo APK das releases se atualiza sozinho
+(`AppUpdater.kt`). Cada vez que ele volta para a tela, no máximo a cada 12
+horas, pergunta ao GitHub pela última release
+(`api.github.com/repos/…/releases/latest`). Se ela for mais nova que a
+instalada e tiver um APK, o app:
+
+1. baixa o APK em segundo plano (algumas centenas de KB);
+2. confere que é este app, numa versão mais nova, assinado com a mesma chave
+   do instalado;
+3. pergunta se pode instalar: **Instalar**, **Agora não** (pergunta de novo em
+   12 horas) ou **Novidades** (abre a página da release). A instalação fecha
+   o app, por isso ele sempre pergunta: o deck pode ter alterações não salvas.
+
+Na primeira atualização, o Android pede para permitir que o Deckbuilder
+Enhancer instale apps ("Permitir desta fonte"). Do Android 12 em diante, o
+app pede para se atualizar sem outra confirmação; quando o Android ainda
+quer uma (e nas versões anteriores), ele mostra a sua tela de "Atualizar este
+app?". Depois, é só abrir o app de novo.
+
+O Android só aceita uma atualização assinada com a mesma chave do app
+instalado. Por isso:
+
+- só os APKs das releases, assinados pela chave dos secrets (veja
+  [APK assinado nas releases](#apk-assinado-nas-releases)), se atualizam;
+- um APK de debug (do Actions ou compilado na sua máquina) não procura
+  atualizações. Para passar a recebê-las, desinstale-o e instale o APK de uma
+  release;
+- se a chave dos secrets mudar, os apps instalados com a anterior não
+  conseguem se atualizar: o app avisa e aponta a página da versão, para
+  desinstalar e instalar de novo.
 
 ## Compilando
 
@@ -137,8 +171,11 @@ uma fixture em `extension/test/fixtures/` e ser reproduzida sem o celular.
 
 O workflow **Android** (`.github/workflows/android.yml`) gera o APK de debug a
 cada push que mexe em `android/` ou `extension/`. Quando uma release é
-publicada, ele gera o APK de release, assina e anexa à release, se estes
-secrets estiverem cadastrados em Settings → Secrets and variables → Actions:
+publicada (pelo workflow **Release**, que o chama em seguida, ou pela
+interface do GitHub), ele gera o APK de release, assina e anexa à release como
+`ligamagic-deckbuilder-enhancer-vX.Y.Z.apk`, o arquivo que os apps instalados
+baixam para se atualizar. Para isso, estes secrets precisam estar cadastrados
+em Settings → Secrets and variables → Actions:
 
 | Secret | Conteúdo |
 | --- | --- |
@@ -155,6 +192,10 @@ keytool -genkeypair -v -keystore release.jks -alias deckbuilder-enhancer \
   -keyalg RSA -keysize 4096 -validity 10000
 base64 -w0 release.jks          # o valor de ANDROID_KEYSTORE_BASE64
 ```
+
+Para anexar o APK a uma release que saiu sem ele (os secrets foram
+cadastrados depois, por exemplo), rode o workflow **Android** à mão, em
+Actions → Android → Run workflow, com a tag da release (`v0.2.0`).
 
 Para gerar o APK assinado localmente, exporte `ANDROID_KEYSTORE_FILE` (o
 caminho do `.jks`) e as três variáveis de senha e alias acima, e rode

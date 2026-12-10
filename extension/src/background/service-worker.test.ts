@@ -98,4 +98,61 @@ describe("background service worker (task 2.3)", () => {
 
     expect(response).toEqual({ type: "lookupDuelCategory", result: "banned-in-deck" });
   });
+
+  describe("checkForUpdate", () => {
+    function stubExtension(installType: string | undefined) {
+      const memory = new Map<string, unknown>();
+      vi.stubGlobal("chrome", {
+        runtime: { onMessage: undefined, getManifest: () => ({ version: "0.1.0" }) },
+        management: installType === undefined ? undefined : { getSelf: async () => ({ installType }) },
+        storage: {
+          local: {
+            get: async (key: string) => ({ [key]: memory.get(key) }),
+            set: async (obj: Record<string, unknown>) => {
+              for (const [k, v] of Object.entries(obj)) memory.set(k, v);
+            },
+          },
+        },
+      });
+      const fetchFn = vi.fn(async () =>
+        jsonResponse({
+          tag_name: "v0.2.0",
+          html_url: "https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/tag/v0.2.0",
+        }),
+      );
+      vi.stubGlobal("fetch", fetchFn);
+      return { memory, fetchFn };
+    }
+
+    it("asks GitHub for an install loaded unpacked, which doesn't update itself", async () => {
+      const { fetchFn } = stubExtension("development");
+      const { handleRequest } = await import("./service-worker");
+
+      expect(await handleRequest({ type: "checkForUpdate" })).toEqual({
+        type: "checkForUpdate",
+        result: {
+          version: "0.2.0",
+          url: "https://github.com/lucasfsanti/LigaMagic-Deckbuilder-Enhancer/releases/tag/v0.2.0",
+        },
+      });
+      expect(fetchFn).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves store installs and the Android app alone", async () => {
+      for (const installType of ["normal", undefined]) {
+        vi.resetModules();
+        const { fetchFn } = stubExtension(installType);
+        const { handleRequest } = await import("./service-worker");
+        expect(await handleRequest({ type: "checkForUpdate" })).toEqual({ type: "checkForUpdate", result: undefined });
+        expect(fetchFn).not.toHaveBeenCalled();
+      }
+    });
+
+    it("remembers a dismissed version", async () => {
+      stubExtension("development");
+      const { handleRequest } = await import("./service-worker");
+      await handleRequest({ type: "dismissUpdate", version: "0.2.0" });
+      expect(await handleRequest({ type: "checkForUpdate" })).toEqual({ type: "checkForUpdate", result: undefined });
+    });
+  });
 });

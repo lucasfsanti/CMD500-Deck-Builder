@@ -7,7 +7,9 @@ Para instalar sem a loja, baixe o pacote do seu navegador em **Assets**, logo ab
 | Arquivo | Navegador |
 | --- | --- |
 | `ligamagic-deckbuilder-enhancer-{{VERSION}}-chromium.zip` | Chrome, Edge, Opera, Opera GX e Brave |
-| `ligamagic-deckbuilder-enhancer-{{VERSION}}-firefox.zip` | Firefox 142 ou mais novo |
+| `ligamagic-deckbuilder-enhancer-{{VERSION}}-firefox.xpi` | Firefox 142 ou mais novo (anexado alguns minutos depois da release) |
+| `ligamagic-deckbuilder-enhancer-{{VERSION}}-firefox.zip` | Firefox, o pacote enviado ao Firefox Add-ons |
+| `ligamagic-deckbuilder-enhancer-v{{VERSION}}.apk` | App Android (anexado alguns minutos depois da release) |
 | `ligamagic-deckbuilder-enhancer-{{VERSION}}-source.zip` | Código-fonte (não é para instalar) |
 
 **Chrome, Edge, Opera, Opera GX e Brave**
@@ -17,14 +19,15 @@ Para instalar sem a loja, baixe o pacote do seu navegador em **Assets**, logo ab
 3. Ative o **Modo do desenvolvedor**.
 4. Clique em **Carregar sem compactação** e escolha a pasta extraída.
 
-Instalada assim, a extensão não se atualiza sozinha: para atualizar, baixe a nova versão, substitua o conteúdo da pasta e clique em recarregar (↻) no cartão da extensão.
+Instalada assim, a extensão não se atualiza sozinha. Quando sai uma versão nova, o rodapé do deckbuilder mostra **Nova versão**: baixe-a, substitua o conteúdo da pasta e clique em recarregar (↻) no cartão da extensão.
 
 **Firefox**
 
-Até a versão do Firefox Add-ons ser aprovada, o Firefox só aceita o pacote como extensão temporária, que some ao fechar o navegador:
+Baixe o `.xpi`, logo abaixo, e arraste-o para uma janela do Firefox (ou abra `about:addons`, clique na engrenagem e em **Instalar extensão de um arquivo…**). Clique em **Adicionar**. Ele é assinado pela Mozilla: a extensão fica instalada e se atualiza sozinha a cada versão nova.
 
-1. Abra `about:debugging#/runtime/this-firefox`.
-2. Clique em **Carregar extensão temporária…** e escolha o `.zip` do Firefox, sem extrair.
+**App Android**
+
+Abra o `.apk` no celular e permita a instalação de apps dessa origem quando o Android pedir. Instalado por este APK, o app se atualiza sozinho: quando sai uma versão nova, ele a baixa e pergunta se pode instalar.
 
 O passo a passo completo, com o uso, está em **[lm-deckenhancer.lucasfsanti.dev/instalar.html](https://lm-deckenhancer.lucasfsanti.dev/instalar.html)**.
 

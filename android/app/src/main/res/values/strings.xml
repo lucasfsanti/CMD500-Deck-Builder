@@ -14,4 +14,17 @@
     <string name="diagnostics_cancel">Cancelar</string>
     <string name="diagnostics_working">Gerando o diagnóstico…</string>
     <string name="diagnostics_share_title">Compartilhar diagnóstico</string>
+    <string name="update_title">Nova versão disponível</string>
+    <string name="update_message">A versão %1$s do Deckbuilder Enhancer está pronta para instalar (a sua é a %2$s). O app fecha durante a instalação: se o deck tiver alterações, salve antes. Depois é só abrir o app de novo.</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_later">Agora não</string>
+    <string name="update_notes">Novidades</string>
+    <string name="update_other_key">A versão %1$s saiu, mas este app não consegue se atualizar sozinho: ele foi instalado de um APK de teste, assinado com outra chave. Para receber as atualizações, desinstale este app e instale o APK da página da versão.</string>
+    <string name="update_open_page">Abrir a página</string>
+    <string name="update_allow_source">Permita que o Deckbuilder Enhancer instale apps e volte para continuar a atualização.</string>
+    <string name="update_permission_denied">Sem a permissão de instalar apps, a atualização não pode ser instalada.</string>
+    <string name="update_installing">Instalando a atualização… O app vai fechar; depois é só abrir de novo.</string>
+    <string name="update_failed">Não foi possível instalar a atualização (%1$s).</string>
+    <string name="update_failed_conflict">O Android recusou a atualização: o app instalado foi assinado com outra chave. Desinstale-o e instale o APK da última versão.</string>
+    <string name="update_failed_storage">Não há espaço livre para instalar a atualização.</string>
 </resources>

@@ -993,6 +993,57 @@ input[type="number"] {
 
 .lmde-footer__action {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* "Nova versão 0.2.0" (UpdateNotice), before "Ver página original": only for
+   an install from GitHub, which doesn't update itself. A quiet outlined pill,
+   so it never competes with the deck's numbers. */
+.lmde-update {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--lmde-primary-strong);
+  border-radius: 999px;
+  background: var(--lmde-bg);
+  white-space: nowrap;
+}
+
+.lmde-update__link {
+  padding: 7px 4px 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--lmde-primary-strong);
+  text-decoration: none;
+  border-radius: 999px 0 0 999px;
+}
+
+.lmde-update__link:hover {
+  text-decoration: underline;
+}
+
+.lmde-update__dismiss {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--lmde-text-soft);
+  background: none;
+  border: 0;
+  border-radius: 0 999px 999px 0;
+  padding: 7px 12px 7px 6px;
+  cursor: pointer;
+}
+
+.lmde-update__dismiss:hover {
+  color: var(--lmde-text);
+}
+
+.lmde-update__link:focus-visible,
+.lmde-update__dismiss:focus-visible {
+  outline: none;
+  box-shadow: var(--lmde-focus-ring);
 }
 
 /* "Ver página original": at the footer's right end, in the same spot and
