@@ -504,6 +504,37 @@ describe("useDeck save (ligamagic-deck-save)", () => {
     expect(hiddenSave).toHaveBeenCalledTimes(1);
   });
 
+  it("loads LigaMagic's editor right after the deck has loaded, when it can be saved, and saves through it", async () => {
+    const save = vi.fn((): Promise<HiddenSaveOutcome> => new Promise(() => {}));
+    const dispose = vi.fn();
+    const preloadEditor = vi.fn(() => ({ save, dispose }));
+    // One storage for every render: a new one each time re-runs the capture effect without end.
+    const storage = memoryStorage();
+    const hook = renderHook(() =>
+      // The deck counts as loaded soon even though this mock Scryfall never answers.
+      useDeck(captures, "42", { saveStorage: storage, canSave: true, preloadEditor, origin: "https://www.ligamagic.com.br", firstEnrichmentTimeoutMs: 50 }),
+    );
+    // Not while the deck loads: right after it has.
+    expect(preloadEditor).not.toHaveBeenCalled();
+    await waitFor(() => expect(hook.result.current.ready).toBe(true));
+    expect(preloadEditor).toHaveBeenCalledWith("https://www.ligamagic.com.br/?view=dks/editar&id=42");
+    act(() => {
+      hook.result.current.startSave();
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(preloadEditor).toHaveBeenCalledTimes(1);
+    hook.unmount();
+    expect(dispose).toHaveBeenCalled();
+  });
+
+  it("preloads no editor for a deck that can't be saved", async () => {
+    const preloadEditor = vi.fn();
+    const storage = memoryStorage();
+    const hook = renderHook(() => useDeck(captures, "42", { saveStorage: storage, preloadEditor, firstEnrichmentTimeoutMs: 50 }));
+    await waitFor(() => expect(hook.result.current.ready).toBe(true));
+    expect(preloadEditor).not.toHaveBeenCalled();
+  });
+
   it("once saved, hands the manual prices to the reloaded page and reloads it", async () => {
     const { result, storage, reload } = await renderDeck(memoryStorage(), vi.fn(), vi.fn(async (): Promise<HiddenSaveOutcome> => ({ kind: "saved" })));
     act(() => result.current.setPrice("c2", 3.5));
