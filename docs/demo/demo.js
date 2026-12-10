@@ -557,6 +557,43 @@ input[type="number"] {\r
   box-shadow: 0 0 0 2px var(--lmde-primary);\r
 }\r
 \r
+/*\r
+  With a mouse, the card under the pointer comes to the front and shows\r
+  whole. Each card's name bar keeps a clear strip on top of every card\r
+  (the last card: its whole face), so moving the pointer down the column\r
+  still goes card by card, though the raised card covers the ones below.\r
+  The raised card's own strip lets clicks through, to its "\u22EE".\r
+*/\r
+@media (hover: hover) {\r
+  .lmde-stack > .lmde-tile {\r
+    position: relative;\r
+  }\r
+\r
+  .lmde-stack > .lmde-tile::after {\r
+    content: "";\r
+    position: absolute;\r
+    top: 0;\r
+    left: 0;\r
+    right: 0;\r
+    height: var(--lmde-stack-strip);\r
+    z-index: 3;\r
+  }\r
+\r
+  .lmde-stack > .lmde-tile:last-child::after {\r
+    height: auto;\r
+    bottom: 0;\r
+  }\r
+\r
+  .lmde-stack > .lmde-tile:hover,\r
+  .lmde-stack > .lmde-tile:focus-within {\r
+    z-index: 2;\r
+  }\r
+\r
+  .lmde-stack > .lmde-tile:hover::after {\r
+    pointer-events: none;\r
+  }\r
+}\r
+\r
 /* A card's "\u22EE" would cover the mana cost on its name bar: with a mouse it\r
    shows on the card under the pointer (or focused); a touch screen keeps it. */\r
 @media (hover: hover) {\r

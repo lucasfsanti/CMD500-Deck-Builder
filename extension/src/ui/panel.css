@@ -546,6 +546,43 @@ input[type="number"] {
   box-shadow: 0 0 0 2px var(--lmde-primary);
 }
 
+/*
+  With a mouse, the card under the pointer comes to the front and shows
+  whole. Each card's name bar keeps a clear strip on top of every card
+  (the last card: its whole face), so moving the pointer down the column
+  still goes card by card, though the raised card covers the ones below.
+  The raised card's own strip lets clicks through, to its "⋮".
+*/
+@media (hover: hover) {
+  .lmde-stack > .lmde-tile {
+    position: relative;
+  }
+
+  .lmde-stack > .lmde-tile::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--lmde-stack-strip);
+    z-index: 3;
+  }
+
+  .lmde-stack > .lmde-tile:last-child::after {
+    height: auto;
+    bottom: 0;
+  }
+
+  .lmde-stack > .lmde-tile:hover,
+  .lmde-stack > .lmde-tile:focus-within {
+    z-index: 2;
+  }
+
+  .lmde-stack > .lmde-tile:hover::after {
+    pointer-events: none;
+  }
+}
+
 /* A card's "⋮" would cover the mana cost on its name bar: with a mouse it
    shows on the card under the pointer (or focused); a touch screen keeps it. */
 @media (hover: hover) {
