@@ -2641,8 +2641,7 @@ input[type="number"] {
 .lmde-search__input,
 .lmde-deckbar .lmde-tab__save,
 .lmde-filter__button,
-.lmde-toolbar select,
-.lmde-toolbar .lmde-tab__resync-sort {
+.lmde-toolbar select {
   box-sizing: border-box;
   height: var(--lmde-control-height);
   padding-top: 0;

@@ -862,26 +862,7 @@ describe("DeckbuilderRoot card names follow the page's language", () => {
 });
 
 describe("DeckbuilderRoot custom-group-order resync (custom-group-order spec)", () => {
-  it("shows the generalized resync button whenever any card has a custom order, even on a non-Name axis", async () => {
-    mockUseDeck.mockReturnValue({
-      cards: [
-        { ...card("a", "Sol Ring", "mainDeck"), customOrder: { axis: "type", groupKey: "Artifact", rank: 0 } },
-      ],
-      pageStatus: "ok",
-      zoneError: undefined,
-      moveCard: vi.fn(),
-      setQuantity: vi.fn(),
-      clearCustomOrder: vi.fn(),
-    });
-
-    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
-    render(<DeckbuilderRoot {...rootProps} />);
-
-    expect(screen.getByRole("button", { name: "Redefinir ordenação para o eixo ativo" })).toBeTruthy();
-  });
-
-  it("calls clearCustomOrder when the resync button is clicked", async () => {
-    const clearCustomOrder = vi.fn();
+  function withCustomOrder(clearCustomOrder = vi.fn()) {
     mockUseDeck.mockReturnValue({
       cards: [
         { ...card("a", "Sol Ring", "mainDeck"), customOrder: { axis: "type", groupKey: "Artifact", rank: 0 } },
@@ -892,12 +873,30 @@ describe("DeckbuilderRoot custom-group-order resync (custom-group-order spec)", 
       setQuantity: vi.fn(),
       clearCustomOrder,
     });
+    return clearCustomOrder;
+  }
 
+  it("has no resync button: 'Ordenar por' shows 'Ordem manual' while any card has a custom order", async () => {
+    withCustomOrder();
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Redefinir ordenação para o eixo ativo" }));
-    expect(clearCustomOrder).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Redefinir ordenação/ })).toBeNull();
+    expect(screen.queryByText("↻")).toBeNull();
+    const select = screen.getByLabelText("Ordenar por") as HTMLSelectElement;
+    expect(select.value).toBe("manual");
+    expect(select.selectedOptions[0]?.textContent).toBe("Ordem manual");
+    expect(select.selectedOptions[0]?.disabled).toBe(true);
+  });
+
+  it("reapplies the active sort when it is picked again, clearing the manual order", async () => {
+    const clearCustomOrder = withCustomOrder();
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    render(<DeckbuilderRoot {...rootProps} />);
+
+    // "cmc" is the default, active sort.
+    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "cmc" } });
+    expect(clearCustomOrder).toHaveBeenCalledTimes(1);
   });
 
   it("calls clearCustomOrder when a genuinely different sort axis is selected and a custom order exists", async () => {
