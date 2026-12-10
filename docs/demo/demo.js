@@ -9,3082 +9,3082 @@ Error generating stack: `+l.message+`
     To pick up a draggable item, press the space bar.
     While dragging, use the arrow keys to move the item.
     Press space again to drop the item in its new position, or press escape to cancel.
-  `},jb={onDragStart(e){let{active:t}=e;return"Picked up draggable item "+t.id+"."},onDragOver(e){let{active:t,over:a}=e;return a?"Draggable item "+t.id+" was moved over droppable area "+a.id+".":"Draggable item "+t.id+" is no longer over a droppable area."},onDragEnd(e){let{active:t,over:a}=e;return a?"Draggable item "+t.id+" was dropped over droppable area "+a.id:"Draggable item "+t.id+" was dropped."},onDragCancel(e){let{active:t}=e;return"Dragging was cancelled. Draggable item "+t.id+" was dropped."}};function Ob(e){let{announcements:t=jb,container:a,hiddenTextDescribedById:n,screenReaderInstructions:r=Ab}=e,{announce:l,announcement:o}=zp(),i=an("DndLiveRegion"),[s,d]=(0,w.useState)(!1);if((0,w.useEffect)(()=>{d(!0)},[]),pc((0,w.useMemo)(()=>({onDragStart(u){let{active:f}=u;l(t.onDragStart({active:f}))},onDragMove(u){let{active:f,over:h}=u;t.onDragMove&&l(t.onDragMove({active:f,over:h}))},onDragOver(u){let{active:f,over:h}=u;l(t.onDragOver({active:f,over:h}))},onDragEnd(u){let{active:f,over:h}=u;l(t.onDragEnd({active:f,over:h}))},onDragCancel(u){let{active:f,over:h}=u;l(t.onDragCancel({active:f,over:h}))}}),[l,t])),!s)return null;let m=w.default.createElement(w.default.Fragment,null,w.default.createElement(Np,{id:n,value:r.draggable}),w.default.createElement(Rp,{id:i,announcement:o}));return a?(0,ln.createPortal)(m,a):m}var fe;(function(e){e.DragStart="dragStart",e.DragMove="dragMove",e.DragEnd="dragEnd",e.DragCancel="dragCancel",e.DragOver="dragOver",e.RegisterDroppable="registerDroppable",e.SetDroppableDisabled="setDroppableDisabled",e.UnregisterDroppable="unregisterDroppable"})(fe||(fe={}));function li(){}function ii(e,t){return(0,w.useMemo)(()=>({sensor:e,options:t??{}}),[e,t])}function $p(){for(var e=arguments.length,t=new Array(e),a=0;a<e;a++)t[a]=arguments[a];return(0,w.useMemo)(()=>[...t].filter(n=>n!=null),[...t])}var Dt=Object.freeze({x:0,y:0});function Bb(e,t){return Math.sqrt(Math.pow(e.x-t.x,2)+Math.pow(e.y-t.y,2))}function Gb(e,t){let a=hl(e);if(!a)return"0 0";let n={x:(a.x-t.left)/t.width*100,y:(a.y-t.top)/t.height*100};return n.x+"% "+n.y+"%"}function Fb(e,t){let{data:{value:a}}=e,{data:{value:n}}=t;return a-n}function qb(e,t){let{data:{value:a}}=e,{data:{value:n}}=t;return n-a}function Vb(e){let{left:t,top:a,height:n,width:r}=e;return[{x:t,y:a},{x:t+r,y:a},{x:t,y:a+n},{x:t+r,y:a+n}]}function Hp(e,t){if(!e||e.length===0)return null;let[a]=e;return t?a[t]:a}function Wb(e,t){let a=Math.max(t.top,e.top),n=Math.max(t.left,e.left),r=Math.min(t.left+t.width,e.left+e.width),l=Math.min(t.top+t.height,e.top+e.height),o=r-n,i=l-a;if(n<r&&a<l){let s=t.width*t.height,d=e.width*e.height,m=o*i,u=m/(s+d-m);return Number(u.toFixed(4))}return 0}var $b=e=>{let{collisionRect:t,droppableRects:a,droppableContainers:n}=e,r=[];for(let l of n){let{id:o}=l,i=a.get(o);if(i){let s=Wb(i,t);s>0&&r.push({id:o,data:{droppableContainer:l,value:s}})}}return r.sort(qb)};function Hb(e,t){let{top:a,left:n,bottom:r,right:l}=t;return a<=e.y&&e.y<=r&&n<=e.x&&e.x<=l}var Zp=e=>{let{droppableContainers:t,droppableRects:a,pointerCoordinates:n}=e;if(!n)return[];let r=[];for(let l of t){let{id:o}=l,i=a.get(o);if(i&&Hb(n,i)){let d=Vb(i).reduce((u,f)=>u+Bb(n,f),0),m=Number((d/4).toFixed(4));r.push({id:o,data:{droppableContainer:l,value:m}})}}return r.sort(Fb)};function Zb(e,t,a){return{...e,scaleX:t&&a?t.width/a.width:1,scaleY:t&&a?t.height/a.height:1}}function Qp(e,t){return e&&t?{x:e.left-t.left,y:e.top-t.top}:Dt}function Qb(e){return function(a){for(var n=arguments.length,r=new Array(n>1?n-1:0),l=1;l<n;l++)r[l-1]=arguments[l];return r.reduce((o,i)=>({...o,top:o.top+e*i.y,bottom:o.bottom+e*i.y,left:o.left+e*i.x,right:o.right+e*i.x}),{...a})}}var Kb=Qb(1);function Kp(e){if(e.startsWith("matrix3d(")){let t=e.slice(9,-1).split(/, /);return{x:+t[12],y:+t[13],scaleX:+t[0],scaleY:+t[5]}}else if(e.startsWith("matrix(")){let t=e.slice(7,-1).split(/, /);return{x:+t[4],y:+t[5],scaleX:+t[0],scaleY:+t[3]}}return null}function Yb(e,t,a){let n=Kp(t);if(!n)return e;let{scaleX:r,scaleY:l,x:o,y:i}=n,s=e.left-o-(1-r)*parseFloat(a),d=e.top-i-(1-l)*parseFloat(a.slice(a.indexOf(" ")+1)),m=r?e.width/r:e.width,u=l?e.height/l:e.height;return{width:m,height:u,top:d,right:s+m,bottom:d+u,left:s}}var Xb={ignoreTransform:!1};function cn(e,t){t===void 0&&(t=Xb);let a=e.getBoundingClientRect();if(t.ignoreTransform){let{transform:d,transformOrigin:m}=Me(e).getComputedStyle(e);d&&(a=Yb(a,d,m))}let{top:n,left:r,width:l,height:o,bottom:i,right:s}=a;return{top:n,left:r,width:l,height:o,bottom:i,right:s}}function Mp(e){return cn(e,{ignoreTransform:!0})}function Jb(e){let t=e.innerWidth,a=e.innerHeight;return{top:0,left:0,right:t,bottom:a,width:t,height:a}}function e1(e,t){return t===void 0&&(t=Me(e).getComputedStyle(e)),t.position==="fixed"}function t1(e,t){t===void 0&&(t=Me(e).getComputedStyle(e));let a=/(auto|scroll|overlay)/;return["overflow","overflowX","overflowY"].some(r=>{let l=t[r];return typeof l=="string"?a.test(l):!1})}function si(e,t){let a=[];function n(r){if(t!=null&&a.length>=t||!r)return a;if(ni(r)&&r.scrollingElement!=null&&!a.includes(r.scrollingElement))return a.push(r.scrollingElement),a;if(!Xn(r)||oc(r)||a.includes(r))return a;let l=Me(e).getComputedStyle(r);return r!==e&&t1(r,l)&&a.push(r),e1(r,l)?a:n(r.parentNode)}return e?n(e):a}function Yp(e){let[t]=si(e,1);return t??null}function ic(e){return!ml||!e?null:en(e)?e:ai(e)?ni(e)||e===tn(e).scrollingElement?window:Xn(e)?e:null:null}function Xp(e){return en(e)?e.scrollX:e.scrollLeft}function Jp(e){return en(e)?e.scrollY:e.scrollTop}function cc(e){return{x:Xp(e),y:Jp(e)}}var be;(function(e){e[e.Forward=1]="Forward",e[e.Backward=-1]="Backward"})(be||(be={}));function ef(e){return!ml||!e?!1:e===document.scrollingElement}function tf(e){let t={x:0,y:0},a=ef(e)?{height:window.innerHeight,width:window.innerWidth}:{height:e.clientHeight,width:e.clientWidth},n={x:e.scrollWidth-a.width,y:e.scrollHeight-a.height},r=e.scrollTop<=t.y,l=e.scrollLeft<=t.x,o=e.scrollTop>=n.y,i=e.scrollLeft>=n.x;return{isTop:r,isLeft:l,isBottom:o,isRight:i,maxScroll:n,minScroll:t}}var a1={x:.2,y:.2};function n1(e,t,a,n,r){let{top:l,left:o,right:i,bottom:s}=a;n===void 0&&(n=10),r===void 0&&(r=a1);let{isTop:d,isBottom:m,isLeft:u,isRight:f}=tf(e),h={x:0,y:0},_={x:0,y:0},b={height:t.height*r.y,width:t.width*r.x};return!d&&l<=t.top+b.height?(h.y=be.Backward,_.y=n*Math.abs((t.top+b.height-l)/b.height)):!m&&s>=t.bottom-b.height&&(h.y=be.Forward,_.y=n*Math.abs((t.bottom-b.height-s)/b.height)),!f&&i>=t.right-b.width?(h.x=be.Forward,_.x=n*Math.abs((t.right-b.width-i)/b.width)):!u&&o<=t.left+b.width&&(h.x=be.Backward,_.x=n*Math.abs((t.left+b.width-o)/b.width)),{direction:h,speed:_}}function r1(e){if(e===document.scrollingElement){let{innerWidth:l,innerHeight:o}=window;return{top:0,left:0,right:l,bottom:o,width:l,height:o}}let{top:t,left:a,right:n,bottom:r}=e.getBoundingClientRect();return{top:t,left:a,right:n,bottom:r,width:e.clientWidth,height:e.clientHeight}}function af(e){return e.reduce((t,a)=>nn(t,cc(a)),Dt)}function l1(e){return e.reduce((t,a)=>t+Xp(a),0)}function o1(e){return e.reduce((t,a)=>t+Jp(a),0)}function nf(e,t){if(t===void 0&&(t=cn),!e)return;let{top:a,left:n,bottom:r,right:l}=t(e);Yp(e)&&(r<=0||l<=0||a>=window.innerHeight||n>=window.innerWidth)&&e.scrollIntoView({block:"center",inline:"center"})}var i1=[["x",["left","right"],l1],["y",["top","bottom"],o1]],bl=class{constructor(t,a){this.rect=void 0,this.width=void 0,this.height=void 0,this.top=void 0,this.bottom=void 0,this.right=void 0,this.left=void 0;let n=si(a),r=af(n);this.rect={...t},this.width=t.width,this.height=t.height;for(let[l,o,i]of i1)for(let s of o)Object.defineProperty(this,s,{get:()=>{let d=i(n),m=r[l]-d;return this.rect[s]+m},enumerable:!0});Object.defineProperty(this,"rect",{enumerable:!1})}},on=class{constructor(t){this.target=void 0,this.listeners=[],this.removeAll=()=>{this.listeners.forEach(a=>{var n;return(n=this.target)==null?void 0:n.removeEventListener(...a)})},this.target=t}add(t,a,n){var r;(r=this.target)==null||r.addEventListener(t,a,n),this.listeners.push([t,a,n])}};function s1(e){let{EventTarget:t}=Me(e);return e instanceof t?e:tn(e)}function sc(e,t){let a=Math.abs(e.x),n=Math.abs(e.y);return typeof t=="number"?Math.sqrt(a**2+n**2)>t:"x"in t&&"y"in t?a>t.x&&n>t.y:"x"in t?a>t.x:"y"in t?n>t.y:!1}var pt;(function(e){e.Click="click",e.DragStart="dragstart",e.Keydown="keydown",e.ContextMenu="contextmenu",e.Resize="resize",e.SelectionChange="selectionchange",e.VisibilityChange="visibilitychange"})(pt||(pt={}));function Up(e){e.preventDefault()}function d1(e){e.stopPropagation()}var j;(function(e){e.Space="Space",e.Down="ArrowDown",e.Right="ArrowRight",e.Left="ArrowLeft",e.Up="ArrowUp",e.Esc="Escape",e.Enter="Enter",e.Tab="Tab"})(j||(j={}));var rf={start:[j.Space,j.Enter],cancel:[j.Esc],end:[j.Space,j.Enter,j.Tab]},c1=(e,t)=>{let{currentCoordinates:a}=t;switch(e.code){case j.Right:return{...a,x:a.x+25};case j.Left:return{...a,x:a.x-25};case j.Down:return{...a,y:a.y+25};case j.Up:return{...a,y:a.y-25}}},nr=class{constructor(t){this.props=void 0,this.autoScrollEnabled=!1,this.referenceCoordinates=void 0,this.listeners=void 0,this.windowListeners=void 0,this.props=t;let{event:{target:a}}=t;this.props=t,this.listeners=new on(tn(a)),this.windowListeners=new on(Me(a)),this.handleKeyDown=this.handleKeyDown.bind(this),this.handleCancel=this.handleCancel.bind(this),this.attach()}attach(){this.handleStart(),this.windowListeners.add(pt.Resize,this.handleCancel),this.windowListeners.add(pt.VisibilityChange,this.handleCancel),setTimeout(()=>this.listeners.add(pt.Keydown,this.handleKeyDown))}handleStart(){let{activeNode:t,onStart:a}=this.props,n=t.node.current;n&&nf(n),a(Dt)}handleKeyDown(t){if(ar(t)){let{active:a,context:n,options:r}=this.props,{keyboardCodes:l=rf,coordinateGetter:o=c1,scrollBehavior:i="smooth"}=r,{code:s}=t;if(l.end.includes(s)){this.handleEnd(t);return}if(l.cancel.includes(s)){this.handleCancel(t);return}let{collisionRect:d}=n.current,m=d?{x:d.left,y:d.top}:Dt;this.referenceCoordinates||(this.referenceCoordinates=m);let u=o(t,{active:a,context:n.current,currentCoordinates:m});if(u){let f=tr(u,m),h={x:0,y:0},{scrollableAncestors:_}=n.current;for(let b of _){let S=t.code,{isTop:g,isRight:c,isLeft:p,isBottom:y,maxScroll:v,minScroll:x}=tf(b),C=r1(b),k={x:Math.min(S===j.Right?C.right-C.width/2:C.right,Math.max(S===j.Right?C.left:C.left+C.width/2,u.x)),y:Math.min(S===j.Down?C.bottom-C.height/2:C.bottom,Math.max(S===j.Down?C.top:C.top+C.height/2,u.y))},E=S===j.Right&&!c||S===j.Left&&!p,L=S===j.Down&&!y||S===j.Up&&!g;if(E&&k.x!==u.x){let P=b.scrollLeft+f.x,R=S===j.Right&&P<=v.x||S===j.Left&&P>=x.x;if(R&&!f.y){b.scrollTo({left:P,behavior:i});return}R?h.x=b.scrollLeft-P:h.x=S===j.Right?b.scrollLeft-v.x:b.scrollLeft-x.x,h.x&&b.scrollBy({left:-h.x,behavior:i});break}else if(L&&k.y!==u.y){let P=b.scrollTop+f.y,R=S===j.Down&&P<=v.y||S===j.Up&&P>=x.y;if(R&&!f.x){b.scrollTo({top:P,behavior:i});return}R?h.y=b.scrollTop-P:h.y=S===j.Down?b.scrollTop-v.y:b.scrollTop-x.y,h.y&&b.scrollBy({top:-h.y,behavior:i});break}}this.handleMove(t,nn(tr(u,this.referenceCoordinates),h))}}}handleMove(t,a){let{onMove:n}=this.props;t.preventDefault(),n(a)}handleEnd(t){let{onEnd:a}=this.props;t.preventDefault(),this.detach(),a()}handleCancel(t){let{onCancel:a}=this.props;t.preventDefault(),this.detach(),a()}detach(){this.listeners.removeAll(),this.windowListeners.removeAll()}};nr.activators=[{eventName:"onKeyDown",handler:(e,t,a)=>{let{keyboardCodes:n=rf,onActivation:r}=t,{active:l}=a,{code:o}=e.nativeEvent;if(n.start.includes(o)){let i=l.activatorNode.current;return i&&e.target!==i?!1:(e.preventDefault(),r?.({event:e.nativeEvent}),!0)}return!1}}];function Tp(e){return!!(e&&"distance"in e)}function Ap(e){return!!(e&&"delay"in e)}var vl=class{constructor(t,a,n){var r;n===void 0&&(n=s1(t.event.target)),this.props=void 0,this.events=void 0,this.autoScrollEnabled=!0,this.document=void 0,this.activated=!1,this.initialCoordinates=void 0,this.timeoutId=null,this.listeners=void 0,this.documentListeners=void 0,this.windowListeners=void 0,this.props=t,this.events=a;let{event:l}=t,{target:o}=l;this.props=t,this.events=a,this.document=tn(o),this.documentListeners=new on(this.document),this.listeners=new on(n),this.windowListeners=new on(Me(o)),this.initialCoordinates=(r=hl(l))!=null?r:Dt,this.handleStart=this.handleStart.bind(this),this.handleMove=this.handleMove.bind(this),this.handleEnd=this.handleEnd.bind(this),this.handleCancel=this.handleCancel.bind(this),this.handleKeydown=this.handleKeydown.bind(this),this.removeTextSelection=this.removeTextSelection.bind(this),this.attach()}attach(){let{events:t,props:{options:{activationConstraint:a,bypassActivationConstraint:n}}}=this;if(this.listeners.add(t.move.name,this.handleMove,{passive:!1}),this.listeners.add(t.end.name,this.handleEnd),t.cancel&&this.listeners.add(t.cancel.name,this.handleCancel),this.windowListeners.add(pt.Resize,this.handleCancel),this.windowListeners.add(pt.DragStart,Up),this.windowListeners.add(pt.VisibilityChange,this.handleCancel),this.windowListeners.add(pt.ContextMenu,Up),this.documentListeners.add(pt.Keydown,this.handleKeydown),a){if(n!=null&&n({event:this.props.event,activeNode:this.props.activeNode,options:this.props.options}))return this.handleStart();if(Ap(a)){this.timeoutId=setTimeout(this.handleStart,a.delay),this.handlePending(a);return}if(Tp(a)){this.handlePending(a);return}}this.handleStart()}detach(){this.listeners.removeAll(),this.windowListeners.removeAll(),setTimeout(this.documentListeners.removeAll,50),this.timeoutId!==null&&(clearTimeout(this.timeoutId),this.timeoutId=null)}handlePending(t,a){let{active:n,onPending:r}=this.props;r(n,t,this.initialCoordinates,a)}handleStart(){let{initialCoordinates:t}=this,{onStart:a}=this.props;t&&(this.activated=!0,this.documentListeners.add(pt.Click,d1,{capture:!0}),this.removeTextSelection(),this.documentListeners.add(pt.SelectionChange,this.removeTextSelection),a(t))}handleMove(t){var a;let{activated:n,initialCoordinates:r,props:l}=this,{onMove:o,options:{activationConstraint:i}}=l;if(!r)return;let s=(a=hl(t))!=null?a:Dt,d=tr(r,s);if(!n&&i){if(Tp(i)){if(i.tolerance!=null&&sc(d,i.tolerance))return this.handleCancel();if(sc(d,i.distance))return this.handleStart()}if(Ap(i)&&sc(d,i.tolerance))return this.handleCancel();this.handlePending(i,d);return}t.cancelable&&t.preventDefault(),o(s)}handleEnd(){let{onAbort:t,onEnd:a}=this.props;this.detach(),this.activated||t(this.props.active),a()}handleCancel(){let{onAbort:t,onCancel:a}=this.props;this.detach(),this.activated||t(this.props.active),a()}handleKeydown(t){t.code===j.Esc&&this.handleCancel()}removeTextSelection(){var t;(t=this.document.getSelection())==null||t.removeAllRanges()}},u1={cancel:{name:"pointercancel"},move:{name:"pointermove"},end:{name:"pointerup"}},dn=class extends vl{constructor(t){let{event:a}=t,n=tn(a.target);super(t,u1,n)}};dn.activators=[{eventName:"onPointerDown",handler:(e,t)=>{let{nativeEvent:a}=e,{onActivation:n}=t;return!a.isPrimary||a.button!==0?!1:(n?.({event:a}),!0)}}];var m1={move:{name:"mousemove"},end:{name:"mouseup"}},uc;(function(e){e[e.RightClick=2]="RightClick"})(uc||(uc={}));var mc=class extends vl{constructor(t){super(t,m1,tn(t.event.target))}};mc.activators=[{eventName:"onMouseDown",handler:(e,t)=>{let{nativeEvent:a}=e,{onActivation:n}=t;return a.button===uc.RightClick?!1:(n?.({event:a}),!0)}}];var dc={cancel:{name:"touchcancel"},move:{name:"touchmove"},end:{name:"touchend"}},rr=class extends vl{constructor(t){super(t,dc)}static setup(){return window.addEventListener(dc.move.name,t,{capture:!1,passive:!1}),function(){window.removeEventListener(dc.move.name,t)};function t(){}}};rr.activators=[{eventName:"onTouchStart",handler:(e,t)=>{let{nativeEvent:a}=e,{onActivation:n}=t,{touches:r}=a;return r.length>1?!1:(n?.({event:a}),!0)}}];var yl;(function(e){e[e.Pointer=0]="Pointer",e[e.DraggableRect=1]="DraggableRect"})(yl||(yl={}));var oi;(function(e){e[e.TreeOrder=0]="TreeOrder",e[e.ReversedTreeOrder=1]="ReversedTreeOrder"})(oi||(oi={}));function g1(e){let{acceleration:t,activator:a=yl.Pointer,canScroll:n,draggingRect:r,enabled:l,interval:o=5,order:i=oi.TreeOrder,pointerCoordinates:s,scrollableAncestors:d,scrollableAncestorRects:m,delta:u,threshold:f}=e,h=f1({delta:u,disabled:!l}),[_,b]=Dp(),S=(0,w.useRef)({x:0,y:0}),g=(0,w.useRef)({x:0,y:0}),c=(0,w.useMemo)(()=>{switch(a){case yl.Pointer:return s?{top:s.y,bottom:s.y,left:s.x,right:s.x}:null;case yl.DraggableRect:return r}},[a,r,s]),p=(0,w.useRef)(null),y=(0,w.useCallback)(()=>{let x=p.current;if(!x)return;let C=S.current.x*g.current.x,k=S.current.y*g.current.y;x.scrollBy(C,k)},[]),v=(0,w.useMemo)(()=>i===oi.TreeOrder?[...d].reverse():d,[i,d]);(0,w.useEffect)(()=>{if(!l||!d.length||!c){b();return}for(let x of v){if(n?.(x)===!1)continue;let C=d.indexOf(x),k=m[C];if(!k)continue;let{direction:E,speed:L}=n1(x,k,c,t,f);for(let P of["x","y"])h[P][E[P]]||(L[P]=0,E[P]=0);if(L.x>0||L.y>0){b(),p.current=x,_(y,o),S.current=L,g.current=E;return}}S.current={x:0,y:0},g.current={x:0,y:0},b()},[t,y,n,b,l,o,JSON.stringify(c),JSON.stringify(h),_,d,v,m,JSON.stringify(f)])}var p1={x:{[be.Backward]:!1,[be.Forward]:!1},y:{[be.Backward]:!1,[be.Forward]:!1}};function f1(e){let{delta:t,disabled:a}=e,n=fl(t);return er(r=>{if(a||!n||!r)return p1;let l={x:Math.sign(t.x-n.x),y:Math.sign(t.y-n.y)};return{x:{[be.Backward]:r.x[be.Backward]||l.x===-1,[be.Forward]:r.x[be.Forward]||l.x===1},y:{[be.Backward]:r.y[be.Backward]||l.y===-1,[be.Forward]:r.y[be.Forward]||l.y===1}}},[a,t,n])}function h1(e,t){let a=t!=null?e.get(t):void 0,n=a?a.node.current:null;return er(r=>{var l;return t==null?null:(l=n??r)!=null?l:null},[n,t])}function y1(e,t){return(0,w.useMemo)(()=>e.reduce((a,n)=>{let{sensor:r}=n,l=r.activators.map(o=>({eventName:o.eventName,handler:t(o.handler,n)}));return[...a,...l]},[]),[e,t])}var _l;(function(e){e[e.Always=0]="Always",e[e.BeforeDragging=1]="BeforeDragging",e[e.WhileDragging=2]="WhileDragging"})(_l||(_l={}));var gc;(function(e){e.Optimized="optimized"})(gc||(gc={}));var jp=new Map;function b1(e,t){let{dragging:a,dependencies:n,config:r}=t,[l,o]=(0,w.useState)(null),{frequency:i,measure:s,strategy:d}=r,m=(0,w.useRef)(e),u=S(),f=Jn(u),h=(0,w.useCallback)(function(g){g===void 0&&(g=[]),!f.current&&o(c=>c===null?g:c.concat(g.filter(p=>!c.includes(p))))},[f]),_=(0,w.useRef)(null),b=er(g=>{if(u&&!a)return jp;if(!g||g===jp||m.current!==e||l!=null){let c=new Map;for(let p of e){if(!p)continue;if(l&&l.length>0&&!l.includes(p.id)&&p.rect.current){c.set(p.id,p.rect.current);continue}let y=p.node.current,v=y?new bl(s(y),y):null;p.rect.current=v,v&&c.set(p.id,v)}return c}return g},[e,l,a,u,s]);return(0,w.useEffect)(()=>{m.current=e},[e]),(0,w.useEffect)(()=>{u||h()},[a,u]),(0,w.useEffect)(()=>{l&&l.length>0&&o(null)},[JSON.stringify(l)]),(0,w.useEffect)(()=>{u||typeof i!="number"||_.current!==null||(_.current=setTimeout(()=>{h(),_.current=null},i))},[i,u,h,...n]),{droppableRects:b,measureDroppableContainers:h,measuringScheduled:l!=null};function S(){switch(d){case _l.Always:return!1;case _l.BeforeDragging:return a;default:return!a}}}function fc(e,t){return er(a=>e?a||(typeof t=="function"?t(e):e):null,[t,e])}function v1(e,t){return fc(e,t)}function _1(e){let{callback:t,disabled:a}=e,n=gl(t),r=(0,w.useMemo)(()=>{if(a||typeof window>"u"||typeof window.MutationObserver>"u")return;let{MutationObserver:l}=window;return new l(n)},[n,a]);return(0,w.useEffect)(()=>()=>r?.disconnect(),[r]),r}function di(e){let{callback:t,disabled:a}=e,n=gl(t),r=(0,w.useMemo)(()=>{if(a||typeof window>"u"||typeof window.ResizeObserver>"u")return;let{ResizeObserver:l}=window;return new l(n)},[a]);return(0,w.useEffect)(()=>()=>r?.disconnect(),[r]),r}function w1(e){return new bl(cn(e),e)}function Op(e,t,a){t===void 0&&(t=w1);let[n,r]=(0,w.useState)(null);function l(){r(s=>{if(!e)return null;if(e.isConnected===!1){var d;return(d=s??a)!=null?d:null}let m=t(e);return JSON.stringify(s)===JSON.stringify(m)?s:m})}let o=_1({callback(s){if(e)for(let d of s){let{type:m,target:u}=d;if(m==="childList"&&u instanceof HTMLElement&&u.contains(e)){l();break}}}}),i=di({callback:l});return rt(()=>{l(),e?(i?.observe(e),o?.observe(document.body,{childList:!0,subtree:!0})):(i?.disconnect(),o?.disconnect())},[e]),n}function k1(e){let t=fc(e);return Qp(e,t)}var Bp=[];function x1(e){let t=(0,w.useRef)(e),a=er(n=>e?n&&n!==Bp&&e&&t.current&&e.parentNode===t.current.parentNode?n:si(e):Bp,[e]);return(0,w.useEffect)(()=>{t.current=e},[e]),a}function C1(e){let[t,a]=(0,w.useState)(null),n=(0,w.useRef)(e),r=(0,w.useCallback)(l=>{let o=ic(l.target);o&&a(i=>i?(i.set(o,cc(o)),new Map(i)):null)},[]);return(0,w.useEffect)(()=>{let l=n.current;if(e!==l){o(l);let i=e.map(s=>{let d=ic(s);return d?(d.addEventListener("scroll",r,{passive:!0}),[d,cc(d)]):null}).filter(s=>s!=null);a(i.length?new Map(i):null),n.current=e}return()=>{o(e),o(l)};function o(i){i.forEach(s=>{let d=ic(s);d?.removeEventListener("scroll",r)})}},[r,e]),(0,w.useMemo)(()=>e.length?t?Array.from(t.values()).reduce((l,o)=>nn(l,o),Dt):af(e):Dt,[e,t])}function Gp(e,t){t===void 0&&(t=[]);let a=(0,w.useRef)(null);return(0,w.useEffect)(()=>{a.current=null},t),(0,w.useEffect)(()=>{let n=e!==Dt;n&&!a.current&&(a.current=e),!n&&a.current&&(a.current=null)},[e]),a.current?tr(e,a.current):Dt}function S1(e){(0,w.useEffect)(()=>{if(!ml)return;let t=e.map(a=>{let{sensor:n}=a;return n.setup==null?void 0:n.setup()});return()=>{for(let a of t)a?.()}},e.map(t=>{let{sensor:a}=t;return a}))}function I1(e,t){return(0,w.useMemo)(()=>e.reduce((a,n)=>{let{eventName:r,handler:l}=n;return a[r]=o=>{l(o,t)},a},{}),[e,t])}function lf(e){return(0,w.useMemo)(()=>e?Jb(e):null,[e])}var Fp=[];function L1(e,t){t===void 0&&(t=cn);let[a]=e,n=lf(a?Me(a):null),[r,l]=(0,w.useState)(Fp);function o(){l(()=>e.length?e.map(s=>ef(s)?n:new bl(t(s),s)):Fp)}let i=di({callback:o});return rt(()=>{i?.disconnect(),o(),e.forEach(s=>i?.observe(s))},[e]),r}function of(e){if(!e)return null;if(e.children.length>1)return e;let t=e.children[0];return Xn(t)?t:e}function D1(e){let{measure:t}=e,[a,n]=(0,w.useState)(null),r=(0,w.useCallback)(d=>{for(let{target:m}of d)if(Xn(m)){n(u=>{let f=t(m);return u?{...u,width:f.width,height:f.height}:f});break}},[t]),l=di({callback:r}),o=(0,w.useCallback)(d=>{let m=of(d);l?.disconnect(),m&&l?.observe(m),n(m?t(m):null)},[t,l]),[i,s]=pl(o);return(0,w.useMemo)(()=>({nodeRef:i,rect:a,setRef:s}),[a,i,s])}var E1=[{sensor:dn,options:{}},{sensor:nr,options:{}}],P1={current:{}},ri={draggable:{measure:Mp},droppable:{measure:Mp,strategy:_l.WhileDragging,frequency:gc.Optimized},dragOverlay:{measure:cn}},sn=class extends Map{get(t){var a;return t!=null&&(a=super.get(t))!=null?a:void 0}toArray(){return Array.from(this.values())}getEnabled(){return this.toArray().filter(t=>{let{disabled:a}=t;return!a})}getNodeFor(t){var a,n;return(a=(n=this.get(t))==null?void 0:n.node.current)!=null?a:void 0}},N1={activatorEvent:null,active:null,activeNode:null,activeNodeRect:null,collisions:null,containerNodeRect:null,draggableNodes:new Map,droppableRects:new Map,droppableContainers:new sn,over:null,dragOverlay:{nodeRef:{current:null},rect:null,setRef:li},scrollableAncestors:[],scrollableAncestorRects:[],measuringConfiguration:ri,measureDroppableContainers:li,windowRect:null,measuringScheduled:!1},sf={activatorEvent:null,activators:[],active:null,activeNodeRect:null,ariaDescribedById:{draggable:""},dispatch:li,draggableNodes:new Map,over:null,measureDroppableContainers:li},wl=(0,w.createContext)(sf),df=(0,w.createContext)(N1);function R1(){return{draggable:{active:null,initialCoordinates:{x:0,y:0},nodes:new Map,translate:{x:0,y:0}},droppable:{containers:new sn}}}function z1(e,t){switch(t.type){case fe.DragStart:return{...e,draggable:{...e.draggable,initialCoordinates:t.initialCoordinates,active:t.active}};case fe.DragMove:return e.draggable.active==null?e:{...e,draggable:{...e.draggable,translate:{x:t.coordinates.x-e.draggable.initialCoordinates.x,y:t.coordinates.y-e.draggable.initialCoordinates.y}}};case fe.DragEnd:case fe.DragCancel:return{...e,draggable:{...e.draggable,active:null,initialCoordinates:{x:0,y:0},translate:{x:0,y:0}}};case fe.RegisterDroppable:{let{element:a}=t,{id:n}=a,r=new sn(e.droppable.containers);return r.set(n,a),{...e,droppable:{...e.droppable,containers:r}}}case fe.SetDroppableDisabled:{let{id:a,key:n,disabled:r}=t,l=e.droppable.containers.get(a);if(!l||n!==l.key)return e;let o=new sn(e.droppable.containers);return o.set(a,{...l,disabled:r}),{...e,droppable:{...e.droppable,containers:o}}}case fe.UnregisterDroppable:{let{id:a,key:n}=t,r=e.droppable.containers.get(a);if(!r||n!==r.key)return e;let l=new sn(e.droppable.containers);return l.delete(a),{...e,droppable:{...e.droppable,containers:l}}}default:return e}}function M1(e){let{disabled:t}=e,{active:a,activatorEvent:n,draggableNodes:r}=(0,w.useContext)(wl),l=fl(n),o=fl(a?.id);return(0,w.useEffect)(()=>{if(!t&&!n&&l&&o!=null){if(!ar(l)||document.activeElement===l.target)return;let i=r.get(o);if(!i)return;let{activatorNode:s,node:d}=i;if(!s.current&&!d.current)return;requestAnimationFrame(()=>{for(let m of[s.current,d.current]){if(!m)continue;let u=Pp(m);if(u){u.focus();break}}})}},[n,t,r,o,l]),null}function cf(e,t){let{transform:a,...n}=t;return e!=null&&e.length?e.reduce((r,l)=>l({transform:r,...n}),a):a}function U1(e){return(0,w.useMemo)(()=>({draggable:{...ri.draggable,...e?.draggable},droppable:{...ri.droppable,...e?.droppable},dragOverlay:{...ri.dragOverlay,...e?.dragOverlay}}),[e?.draggable,e?.droppable,e?.dragOverlay])}function T1(e){let{activeNode:t,measure:a,initialRect:n,config:r=!0}=e,l=(0,w.useRef)(!1),{x:o,y:i}=typeof r=="boolean"?{x:r,y:r}:r;rt(()=>{if(!o&&!i||!t){l.current=!1;return}if(l.current||!n)return;let d=t?.node.current;if(!d||d.isConnected===!1)return;let m=a(d),u=Qp(m,n);if(o||(u.x=0),i||(u.y=0),l.current=!0,Math.abs(u.x)>0||Math.abs(u.y)>0){let f=Yp(d);f&&f.scrollBy({top:u.y,left:u.x})}},[t,o,i,n,a])}var ci=(0,w.createContext)({...Dt,scaleX:1,scaleY:1}),Ua;(function(e){e[e.Uninitialized=0]="Uninitialized",e[e.Initializing=1]="Initializing",e[e.Initialized=2]="Initialized"})(Ua||(Ua={}));var uf=(0,w.memo)(function(t){var a,n,r,l;let{id:o,accessibility:i,autoScroll:s=!0,children:d,sensors:m=E1,collisionDetection:u=$b,measuring:f,modifiers:h,..._}=t,b=(0,w.useReducer)(z1,void 0,R1),[S,g]=b,[c,p]=Tb(),[y,v]=(0,w.useState)(Ua.Uninitialized),x=y===Ua.Initialized,{draggable:{active:C,nodes:k,translate:E},droppable:{containers:L}}=S,P=C!=null?k.get(C):null,R=(0,w.useRef)({initial:null,translated:null}),B=(0,w.useMemo)(()=>{var De;return C!=null?{id:C,data:(De=P?.data)!=null?De:P1,rect:R}:null},[C,P]),Le=(0,w.useRef)(null),[we,ia]=(0,w.useState)(null),[se,qt]=(0,w.useState)(null),Ae=Jn(_,Object.values(_)),F=an("DndDescribedBy",o),bt=(0,w.useMemo)(()=>L.getEnabled(),[L]),me=U1(f),{droppableRects:vt,measureDroppableContainers:K,measuringScheduled:W}=b1(bt,{dragging:x,dependencies:[E.x,E.y],config:me.droppable}),ke=h1(k,C),Pl=(0,w.useMemo)(()=>se?hl(se):null,[se]),sa=dy(),Vt=v1(ke,me.draggable.measure);T1({activeNode:C!=null?k.get(C):null,config:sa.layoutShiftCompensation,initialRect:Vt,measure:me.draggable.measure});let G=Op(ke,me.draggable.measure,Vt),fr=Op(ke?ke.parentElement:null),Nt=(0,w.useRef)({activatorEvent:null,active:null,activeNode:ke,collisionRect:null,collisions:null,droppableRects:vt,draggableNodes:k,draggingNode:null,draggingNodeRect:null,droppableContainers:L,over:null,scrollableAncestors:[],scrollAdjustedTranslate:null}),hn=L.getNodeFor((a=Nt.current.over)==null?void 0:a.id),Wt=D1({measure:me.dragOverlay.measure}),yn=(n=Wt.nodeRef.current)!=null?n:ke,bn=x?(r=Wt.rect)!=null?r:G:null,jc=!!(Wt.nodeRef.current&&Wt.rect),Oc=k1(jc?null:G),Ti=lf(yn?Me(yn):null),da=x1(x?hn??ke:null),Nl=L1(da),Rl=cf(h,{transform:{x:E.x-Oc.x,y:E.y-Oc.y,scaleX:1,scaleY:1},activatorEvent:se,active:B,activeNodeRect:G,containerNodeRect:fr,draggingNodeRect:bn,over:Nt.current.over,overlayNodeRect:Wt.rect,scrollableAncestors:da,scrollableAncestorRects:Nl,windowRect:Ti}),Bc=Pl?nn(Pl,E):null,Gc=C1(da),ay=Gp(Gc),ny=Gp(Gc,[G]),vn=nn(Rl,ay),_n=bn?Kb(bn,Rl):null,hr=B&&_n?u({active:B,collisionRect:_n,droppableRects:vt,droppableContainers:bt,pointerCoordinates:Bc}):null,Fc=Hp(hr,"id"),[ca,qc]=(0,w.useState)(null),ry=jc?Rl:nn(Rl,ny),ly=Zb(ry,(l=ca?.rect)!=null?l:null,G),Ai=(0,w.useRef)(null),Vc=(0,w.useCallback)((De,Ze)=>{let{sensor:Qe,options:ua}=Ze;if(Le.current==null)return;let ot=k.get(Le.current);if(!ot)return;let Ke=De.nativeEvent,Rt=new Qe({active:Le.current,activeNode:ot,event:Ke,options:ua,context:Nt,onAbort(xe){if(!k.get(xe))return;let{onDragAbort:zt}=Ae.current,$t={id:xe};zt?.($t),c({type:"onDragAbort",event:$t})},onPending(xe,ma,zt,$t){if(!k.get(xe))return;let{onDragPending:br}=Ae.current,ga={id:xe,constraint:ma,initialCoordinates:zt,offset:$t};br?.(ga),c({type:"onDragPending",event:ga})},onStart(xe){let ma=Le.current;if(ma==null)return;let zt=k.get(ma);if(!zt)return;let{onDragStart:$t}=Ae.current,yr={activatorEvent:Ke,active:{id:ma,data:zt.data,rect:R}};(0,ln.unstable_batchedUpdates)(()=>{$t?.(yr),v(Ua.Initializing),g({type:fe.DragStart,initialCoordinates:xe,active:ma}),c({type:"onDragStart",event:yr}),ia(Ai.current),qt(Ke)})},onMove(xe){g({type:fe.DragMove,coordinates:xe})},onEnd:wn(fe.DragEnd),onCancel:wn(fe.DragCancel)});Ai.current=Rt;function wn(xe){return async function(){let{active:zt,collisions:$t,over:yr,scrollAdjustedTranslate:br}=Nt.current,ga=null;if(zt&&br){let{cancelDrop:vr}=Ae.current;ga={activatorEvent:Ke,active:zt,collisions:$t,delta:br,over:yr},xe===fe.DragEnd&&typeof vr=="function"&&await Promise.resolve(vr(ga))&&(xe=fe.DragCancel)}Le.current=null,(0,ln.unstable_batchedUpdates)(()=>{g({type:xe}),v(Ua.Uninitialized),qc(null),ia(null),qt(null),Ai.current=null;let vr=xe===fe.DragEnd?"onDragEnd":"onDragCancel";if(ga){let ji=Ae.current[vr];ji?.(ga),c({type:vr,event:ga})}})}}},[k]),oy=(0,w.useCallback)((De,Ze)=>(Qe,ua)=>{let ot=Qe.nativeEvent,Ke=k.get(ua);if(Le.current!==null||!Ke||ot.dndKit||ot.defaultPrevented)return;let Rt={active:Ke};De(Qe,Ze.options,Rt)===!0&&(ot.dndKit={capturedBy:Ze.sensor},Le.current=ua,Vc(Qe,Ze))},[k,Vc]),Wc=y1(m,oy);S1(m),rt(()=>{G&&y===Ua.Initializing&&v(Ua.Initialized)},[G,y]),(0,w.useEffect)(()=>{let{onDragMove:De}=Ae.current,{active:Ze,activatorEvent:Qe,collisions:ua,over:ot}=Nt.current;if(!Ze||!Qe)return;let Ke={active:Ze,activatorEvent:Qe,collisions:ua,delta:{x:vn.x,y:vn.y},over:ot};(0,ln.unstable_batchedUpdates)(()=>{De?.(Ke),c({type:"onDragMove",event:Ke})})},[vn.x,vn.y]),(0,w.useEffect)(()=>{let{active:De,activatorEvent:Ze,collisions:Qe,droppableContainers:ua,scrollAdjustedTranslate:ot}=Nt.current;if(!De||Le.current==null||!Ze||!ot)return;let{onDragOver:Ke}=Ae.current,Rt=ua.get(Fc),wn=Rt&&Rt.rect.current?{id:Rt.id,rect:Rt.rect.current,data:Rt.data,disabled:Rt.disabled}:null,xe={active:De,activatorEvent:Ze,collisions:Qe,delta:{x:ot.x,y:ot.y},over:wn};(0,ln.unstable_batchedUpdates)(()=>{qc(wn),Ke?.(xe),c({type:"onDragOver",event:xe})})},[Fc]),rt(()=>{Nt.current={activatorEvent:se,active:B,activeNode:ke,collisionRect:_n,collisions:hr,droppableRects:vt,draggableNodes:k,draggingNode:yn,draggingNodeRect:bn,droppableContainers:L,over:ca,scrollableAncestors:da,scrollAdjustedTranslate:vn},R.current={initial:bn,translated:_n}},[B,ke,hr,_n,k,yn,bn,vt,L,ca,da,vn]),g1({...sa,delta:E,draggingRect:_n,pointerCoordinates:Bc,scrollableAncestors:da,scrollableAncestorRects:Nl});let iy=(0,w.useMemo)(()=>({active:B,activeNode:ke,activeNodeRect:G,activatorEvent:se,collisions:hr,containerNodeRect:fr,dragOverlay:Wt,draggableNodes:k,droppableContainers:L,droppableRects:vt,over:ca,measureDroppableContainers:K,scrollableAncestors:da,scrollableAncestorRects:Nl,measuringConfiguration:me,measuringScheduled:W,windowRect:Ti}),[B,ke,G,se,hr,fr,Wt,k,L,vt,ca,K,da,Nl,me,W,Ti]),sy=(0,w.useMemo)(()=>({activatorEvent:se,activators:Wc,active:B,activeNodeRect:G,ariaDescribedById:{draggable:F},dispatch:g,draggableNodes:k,over:ca,measureDroppableContainers:K}),[se,Wc,B,G,g,F,k,ca,K]);return w.default.createElement(Wp.Provider,{value:p},w.default.createElement(wl.Provider,{value:sy},w.default.createElement(df.Provider,{value:iy},w.default.createElement(ci.Provider,{value:ly},d)),w.default.createElement(M1,{disabled:i?.restoreFocus===!1})),w.default.createElement(Ob,{...i,hiddenTextDescribedById:F}));function dy(){let De=we?.autoScrollEnabled===!1,Ze=typeof s=="object"?s.enabled===!1:s===!1,Qe=x&&!De&&!Ze;return typeof s=="object"?{...s,enabled:Qe}:{enabled:Qe}}}),A1=(0,w.createContext)(null),qp="button",j1="Draggable";function mf(e){let{id:t,data:a,disabled:n=!1,attributes:r}=e,l=an(j1),{activators:o,activatorEvent:i,active:s,activeNodeRect:d,ariaDescribedById:m,draggableNodes:u,over:f}=(0,w.useContext)(wl),{role:h=qp,roleDescription:_="draggable",tabIndex:b=0}=r??{},S=s?.id===t,g=(0,w.useContext)(S?ci:A1),[c,p]=pl(),[y,v]=pl(),x=I1(o,t),C=Jn(a);rt(()=>(u.set(t,{id:t,key:l,node:c,activatorNode:y,data:C}),()=>{let E=u.get(t);E&&E.key===l&&u.delete(t)}),[u,t]);let k=(0,w.useMemo)(()=>({role:h,tabIndex:b,"aria-disabled":n,"aria-pressed":S&&h===qp?!0:void 0,"aria-roledescription":_,"aria-describedby":m.draggable}),[n,h,b,S,_,m.draggable]);return{active:s,activatorEvent:i,activeNodeRect:d,attributes:k,isDragging:S,listeners:n?void 0:x,node:c,over:f,setNodeRef:p,setActivatorNodeRef:v,transform:g}}function un(){return(0,w.useContext)(df)}var O1="Droppable",B1={timeout:25};function kl(e){let{data:t,disabled:a=!1,id:n,resizeObserverConfig:r}=e,l=an(O1),{active:o,dispatch:i,over:s,measureDroppableContainers:d}=(0,w.useContext)(wl),m=(0,w.useRef)({disabled:a}),u=(0,w.useRef)(!1),f=(0,w.useRef)(null),h=(0,w.useRef)(null),{disabled:_,updateMeasurementsFor:b,timeout:S}={...B1,...r},g=Jn(b??n),c=(0,w.useCallback)(()=>{if(!u.current){u.current=!0;return}h.current!=null&&clearTimeout(h.current),h.current=setTimeout(()=>{d(Array.isArray(g.current)?g.current:[g.current]),h.current=null},S)},[S]),p=di({callback:c,disabled:_||!o}),y=(0,w.useCallback)((k,E)=>{p&&(E&&(p.unobserve(E),u.current=!1),k&&p.observe(k))},[p]),[v,x]=pl(y),C=Jn(t);return(0,w.useEffect)(()=>{!p||!v.current||(p.disconnect(),u.current=!1,p.observe(v.current))},[v,p]),(0,w.useEffect)(()=>(i({type:fe.RegisterDroppable,element:{id:n,key:l,disabled:a,node:v,rect:f,data:C}}),()=>i({type:fe.UnregisterDroppable,key:l,id:n})),[n]),(0,w.useEffect)(()=>{a!==m.current.disabled&&(i({type:fe.SetDroppableDisabled,id:n,key:l,disabled:a}),m.current.disabled=a)},[n,l,a,i]),{active:o,rect:f,isOver:s?.id===n,node:v,over:s,setNodeRef:x}}function G1(e){let{animation:t,children:a}=e,[n,r]=(0,w.useState)(null),[l,o]=(0,w.useState)(null),i=fl(a);return!a&&!n&&i&&r(i),rt(()=>{if(!l)return;let s=n?.key,d=n?.props.id;if(s==null||d==null){r(null);return}Promise.resolve(t(d,l)).then(()=>{r(null)})},[t,n,l]),w.default.createElement(w.default.Fragment,null,a,n?(0,w.cloneElement)(n,{ref:o}):null)}var F1={x:0,y:0,scaleX:1,scaleY:1};function q1(e){let{children:t}=e;return w.default.createElement(wl.Provider,{value:sf},w.default.createElement(ci.Provider,{value:F1},t))}var V1={position:"fixed",touchAction:"none"},W1=e=>ar(e)?"transform 250ms ease":void 0,$1=(0,w.forwardRef)((e,t)=>{let{as:a,activatorEvent:n,adjustScale:r,children:l,className:o,rect:i,style:s,transform:d,transition:m=W1}=e;if(!i)return null;let u=r?d:{...d,scaleX:1,scaleY:1},f={...V1,width:i.width,height:i.height,top:i.top,left:i.left,transform:nt.Transform.toString(u),transformOrigin:r&&n?Gb(n,i):void 0,transition:typeof m=="function"?m(n):m,...s};return w.default.createElement(a,{className:o,style:f,ref:t},l)}),H1=e=>t=>{let{active:a,dragOverlay:n}=t,r={},{styles:l,className:o}=e;if(l!=null&&l.active)for(let[i,s]of Object.entries(l.active))s!==void 0&&(r[i]=a.node.style.getPropertyValue(i),a.node.style.setProperty(i,s));if(l!=null&&l.dragOverlay)for(let[i,s]of Object.entries(l.dragOverlay))s!==void 0&&n.node.style.setProperty(i,s);return o!=null&&o.active&&a.node.classList.add(o.active),o!=null&&o.dragOverlay&&n.node.classList.add(o.dragOverlay),function(){for(let[s,d]of Object.entries(r))a.node.style.setProperty(s,d);o!=null&&o.active&&a.node.classList.remove(o.active)}},Z1=e=>{let{transform:{initial:t,final:a}}=e;return[{transform:nt.Transform.toString(t)},{transform:nt.Transform.toString(a)}]},Q1={duration:250,easing:"ease",keyframes:Z1,sideEffects:H1({styles:{active:{opacity:"0"}}})};function K1(e){let{config:t,draggableNodes:a,droppableContainers:n,measuringConfiguration:r}=e;return gl((l,o)=>{if(t===null)return;let i=a.get(l);if(!i)return;let s=i.node.current;if(!s)return;let d=of(o);if(!d)return;let{transform:m}=Me(o).getComputedStyle(o),u=Kp(m);if(!u)return;let f=typeof t=="function"?t:Y1(t);return nf(s,r.draggable.measure),f({active:{id:l,data:i.data,node:s,rect:r.draggable.measure(s)},draggableNodes:a,dragOverlay:{node:o,rect:r.dragOverlay.measure(d)},droppableContainers:n,measuringConfiguration:r,transform:u})})}function Y1(e){let{duration:t,easing:a,sideEffects:n,keyframes:r}={...Q1,...e};return l=>{let{active:o,dragOverlay:i,transform:s,...d}=l;if(!t)return;let m={x:i.rect.left-o.rect.left,y:i.rect.top-o.rect.top},u={scaleX:s.scaleX!==1?o.rect.width*s.scaleX/i.rect.width:1,scaleY:s.scaleY!==1?o.rect.height*s.scaleY/i.rect.height:1},f={x:s.x-m.x,y:s.y-m.y,...u},h=r({...d,active:o,dragOverlay:i,transform:{initial:s,final:f}}),[_]=h,b=h[h.length-1];if(JSON.stringify(_)===JSON.stringify(b))return;let S=n?.({active:o,dragOverlay:i,...d}),g=i.node.animate(h,{duration:t,easing:a,fill:"forwards"});return new Promise(c=>{g.onfinish=()=>{S?.(),c()}})}}var Vp=0;function X1(e){return(0,w.useMemo)(()=>{if(e!=null)return Vp++,Vp},[e])}var gf=w.default.memo(e=>{let{adjustScale:t=!1,children:a,dropAnimation:n,style:r,transition:l,modifiers:o,wrapperElement:i="div",className:s,zIndex:d=999}=e,{activatorEvent:m,active:u,activeNodeRect:f,containerNodeRect:h,draggableNodes:_,droppableContainers:b,dragOverlay:S,over:g,measuringConfiguration:c,scrollableAncestors:p,scrollableAncestorRects:y,windowRect:v}=un(),x=(0,w.useContext)(ci),C=X1(u?.id),k=cf(o,{activatorEvent:m,active:u,activeNodeRect:f,containerNodeRect:h,draggingNodeRect:S.rect,over:g,overlayNodeRect:S.rect,scrollableAncestors:p,scrollableAncestorRects:y,transform:x,windowRect:v}),E=fc(f),L=K1({config:n,draggableNodes:_,droppableContainers:b,measuringConfiguration:c}),P=E?S.setRef:void 0;return w.default.createElement(q1,null,w.default.createElement(G1,{animation:L},u&&C?w.default.createElement($1,{key:C,id:u.id,ref:P,as:i,activatorEvent:m,adjustScale:t,className:s,transition:l,rect:E,style:{zIndex:d,...r},transform:k},a):null))});var pf=e=>{let t=Zp(e);if(t.length<2)return t;let a=r=>{let l=e.droppableRects.get(r);return l?l.width*l.height:1/0},n=r=>e.droppableRects.get(r)?.top??-1/0;return[...t].sort((r,l)=>{let o=a(r.id),i=a(l.id);return Math.abs(o-i)>Math.max(o,i)*.01?o-i:n(l.id)-n(r.id)})};var ff=N($(),1);function hf(){let{active:e,measureDroppableContainers:t}=un(),a=e!=null;return(0,ff.useEffect)(()=>{if(!a)return;let n=0,r=()=>{n||(n=requestAnimationFrame(()=>{n=0,t([])}))};return window.addEventListener("scroll",r,{capture:!0,passive:!0}),()=>{window.removeEventListener("scroll",r,{capture:!0}),n&&cancelAnimationFrame(n)}},[a,t]),null}var J1={delay:250,tolerance:8},ev={distance:4},tv="button, input, select, textarea, a",[yf]=dn.activators,[bf]=rr.activators,hc=class extends dn{static activators=[{eventName:yf.eventName,handler:(...t)=>{let[a]=t;return a.nativeEvent.pointerType==="touch"?!1:yf.handler(...t)}}]},yc=class extends rr{static activators=[{eventName:bf.eventName,handler:(...t)=>{let a=t[0].nativeEvent.target;return a instanceof Element&&a.closest(tv)?!1:bf.handler(...t)}}]};function vf(){return $p(ii(hc,{activationConstraint:ev}),ii(yc,{activationConstraint:J1}),ii(nr))}var oe=N($());function gi(e,t,a){let n=e.slice();return n.splice(a<0?n.length+a:a,0,n.splice(t,1)[0]),n}function av(e,t){return e.reduce((a,n,r)=>{let l=t.get(n);return l&&(a[r]=l),a},Array(e.length))}function ui(e){return e!==null&&e>=0}function nv(e,t){if(e===t)return!0;if(e.length!==t.length)return!1;for(let a=0;a<e.length;a++)if(e[a]!==t[a])return!1;return!0}function rv(e){return typeof e=="boolean"?{draggable:e,droppable:e}:e}var xl=e=>{let{rects:t,activeIndex:a,overIndex:n,index:r}=e,l=gi(t,n,a),o=t[r],i=l[r];return!i||!o?null:{x:i.left-o.left,y:i.top-o.top,scaleX:i.width/o.width,scaleY:i.height/o.height}};var mi={scaleX:1,scaleY:1},_f=e=>{var t;let{activeIndex:a,activeNodeRect:n,index:r,rects:l,overIndex:o}=e,i=(t=l[a])!=null?t:n;if(!i)return null;if(r===a){let d=l[o];return d?{x:0,y:a<o?d.top+d.height-(i.top+i.height):d.top-i.top,...mi}:null}let s=lv(l,r,a);return r>a&&r<=o?{x:0,y:-i.height-s,...mi}:r<a&&r>=o?{x:0,y:i.height+s,...mi}:{x:0,y:0,...mi}};function lv(e,t,a){let n=e[t],r=e[t-1],l=e[t+1];return n?a<t?r?n.top-(r.top+r.height):l?l.top-(n.top+n.height):0:l?l.top-(n.top+n.height):r?n.top-(r.top+r.height):0:0}var wf="Sortable",kf=oe.default.createContext({activeIndex:-1,containerId:wf,disableTransforms:!1,items:[],overIndex:-1,useDragOverlay:!1,sortedRects:[],strategy:xl,disabled:{draggable:!1,droppable:!1}});function xf(e){let{children:t,id:a,items:n,strategy:r=xl,disabled:l=!1}=e,{active:o,dragOverlay:i,droppableRects:s,over:d,measureDroppableContainers:m}=un(),u=an(wf,a),f=i.rect!==null,h=(0,oe.useMemo)(()=>n.map(x=>typeof x=="object"&&"id"in x?x.id:x),[n]),_=o!=null,b=o?h.indexOf(o.id):-1,S=d?h.indexOf(d.id):-1,g=(0,oe.useRef)(h),c=!nv(h,g.current),p=S!==-1&&b===-1||c,y=rv(l);rt(()=>{c&&_&&m(h)},[c,h,_,m]),(0,oe.useEffect)(()=>{g.current=h},[h]);let v=(0,oe.useMemo)(()=>({activeIndex:b,containerId:u,disabled:y,disableTransforms:p,items:h,overIndex:S,useDragOverlay:f,sortedRects:av(h,s),strategy:r}),[b,u,y.draggable,y.droppable,p,h,S,s,f,r]);return oe.default.createElement(kf.Provider,{value:v},t)}var ov=e=>{let{id:t,items:a,activeIndex:n,overIndex:r}=e;return gi(a,n,r).indexOf(t)},iv=e=>{let{containerId:t,isSorting:a,wasDragging:n,index:r,items:l,newIndex:o,previousItems:i,previousContainerId:s,transition:d}=e;return!d||!n||i!==l&&r===o?!1:a?!0:o!==r&&t===s},sv={duration:200,easing:"ease"},Cf="transform",dv=nt.Transition.toString({property:Cf,duration:0,easing:"linear"}),cv={roleDescription:"sortable"};function uv(e){let{disabled:t,index:a,node:n,rect:r}=e,[l,o]=(0,oe.useState)(null),i=(0,oe.useRef)(a);return rt(()=>{if(!t&&a!==i.current&&n.current){let s=r.current;if(s){let d=cn(n.current,{ignoreTransform:!0}),m={x:s.left-d.left,y:s.top-d.top,scaleX:s.width/d.width,scaleY:s.height/d.height};(m.x||m.y)&&o(m)}}a!==i.current&&(i.current=a)},[t,a,n,r]),(0,oe.useEffect)(()=>{l&&o(null)},[l]),l}function pi(e){let{animateLayoutChanges:t=iv,attributes:a,disabled:n,data:r,getNewIndex:l=ov,id:o,strategy:i,resizeObserverConfig:s,transition:d=sv}=e,{items:m,containerId:u,activeIndex:f,disabled:h,disableTransforms:_,sortedRects:b,overIndex:S,useDragOverlay:g,strategy:c}=(0,oe.useContext)(kf),p=mv(n,h),y=m.indexOf(o),v=(0,oe.useMemo)(()=>({sortable:{containerId:u,index:y,items:m},...r}),[u,r,y,m]),x=(0,oe.useMemo)(()=>m.slice(m.indexOf(o)),[m,o]),{rect:C,node:k,isOver:E,setNodeRef:L}=kl({id:o,data:v,disabled:p.droppable,resizeObserverConfig:{updateMeasurementsFor:x,...s}}),{active:P,activatorEvent:R,activeNodeRect:B,attributes:Le,setNodeRef:we,listeners:ia,isDragging:se,over:qt,setActivatorNodeRef:Ae,transform:F}=mf({id:o,data:v,attributes:{...cv,...a},disabled:p.draggable}),bt=Lp(L,we),me=!!P,vt=me&&!_&&ui(f)&&ui(S),K=!g&&se,W=K&&vt?F:null,Pl=vt?W??(i??c)({rects:b,activeNodeRect:B,activeIndex:f,overIndex:S,index:y}):null,sa=ui(f)&&ui(S)?l({id:o,items:m,activeIndex:f,overIndex:S}):y,Vt=P?.id,G=(0,oe.useRef)({activeId:Vt,items:m,newIndex:sa,containerId:u}),fr=m!==G.current.items,Nt=t({active:P,containerId:u,isDragging:se,isSorting:me,id:o,index:y,items:m,newIndex:G.current.newIndex,previousItems:G.current.items,previousContainerId:G.current.containerId,transition:d,wasDragging:G.current.activeId!=null}),hn=uv({disabled:!Nt,index:y,node:k,rect:C});return(0,oe.useEffect)(()=>{me&&G.current.newIndex!==sa&&(G.current.newIndex=sa),u!==G.current.containerId&&(G.current.containerId=u),m!==G.current.items&&(G.current.items=m)},[me,sa,u,m]),(0,oe.useEffect)(()=>{if(Vt===G.current.activeId)return;if(Vt&&!G.current.activeId){G.current.activeId=Vt;return}let yn=setTimeout(()=>{G.current.activeId=Vt},50);return()=>clearTimeout(yn)},[Vt]),{active:P,activeIndex:f,attributes:Le,data:v,rect:C,index:y,newIndex:sa,items:m,isOver:E,isSorting:me,isDragging:se,listeners:ia,node:k,overIndex:S,over:qt,setNodeRef:bt,setActivatorNodeRef:Ae,setDroppableNodeRef:L,setDraggableNodeRef:we,transform:hn??Pl,transition:Wt()};function Wt(){if(hn||fr&&G.current.newIndex===y)return dv;if(!(K&&!ar(R)||!d)&&(me||Nt))return nt.Transition.toString({...d,property:Cf})}}function mv(e,t){var a,n;return typeof e=="boolean"?{draggable:e,droppable:!1}:{draggable:(a=e?.draggable)!=null?a:t.draggable,droppable:(n=e?.droppable)!=null?n:t.droppable}}var w4=[j.Down,j.Right,j.Up,j.Left];var mn=["comandante","comandanteParceiro","mainDeck","sideboard","maybeboard"];function lr(e){return e==="comandante"||e==="comandanteParceiro"}function Ta(e){return new Set(["Plains","Island","Swamp","Mountain","Forest","Wastes"]).has(e.trim())}function Ue(e,t){return t==="pt"?e.pageNamePt??e.name:e.name}var or=["Creature","Planeswalker","Instant","Sorcery","Artifact","Enchantment","Battle","Land","Other"],gv=["W","U","B","R","G"],pv={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green"},Lf={Creature:"Criatura",Planeswalker:"Planeswalker",Instant:"M\xE1gica Instant\xE2nea",Sorcery:"Feiti\xE7o",Artifact:"Artefato",Enchantment:"Encantamento",Battle:"Batalha",Land:"Terreno",Other:"Outro"},hi={Creature:"Criaturas",Planeswalker:"Planeswalkers",Instant:"M\xE1gicas Instant\xE2neas",Sorcery:"Feiti\xE7os",Artifact:"Artefatos",Enchantment:"Encantamentos",Battle:"Batalhas",Land:"Terrenos",Other:"Outros"},yi={Colorless:"Incolor",White:"Branco",Blue:"Azul",Black:"Preto",Red:"Vermelho",Green:"Verde",Multicolor:"Multicolor"};function gn(e){if(!e)return"Other";for(let t of or)if(e.includes(t))return t;return"Other"}function Sf(e){if(!e||e.length===0)return"0-colorless";if(e.length>1)return"9-multi";let t=gv.indexOf(e[0]);return`1-${t===-1?9:t}`}function bi(e){return!e||e.length===0?"Colorless":e.length>1?"Multicolor":pv[e[0]]??"Colorless"}function Df(e){return gn(e.enrichment?.typeLine)}function ra(e,t){return t==="color"?bi(e.enrichment?.colorIdentity):t==="cmc"?e.enrichment?.cmc!==void 0?String(e.enrichment.cmc):"?":Df(e)}function If(e){return e.enrichment?.cmc??0}function fv(e,t){return Sf(e.enrichment?.colorIdentity).localeCompare(Sf(t.enrichment?.colorIdentity))}function Ef(e,t,a){let n=a==="pt"?"pt-BR":void 0;return Ue(e,a).localeCompare(Ue(t,a),n)}function hv(e,t){return e.pageLowestPrice===void 0&&t.pageLowestPrice===void 0?0:e.pageLowestPrice===void 0?1:t.pageLowestPrice===void 0?-1:t.pageLowestPrice-e.pageLowestPrice}function yv(e,t){switch(e){case"name":return(a,n)=>Ef(a,n,t);case"color":return fv;case"price":return hv;case"cmc":return(a,n)=>If(a)-If(n)}}function bc(e,t,a,n,r){let l=d=>d.customOrder?.axis===t&&d.customOrder?.groupKey===a,o=e.filter(l).sort((d,m)=>d.customOrder.rank-m.customOrder.rank),i=yv(n,r),s=e.filter(d=>!l(d)).sort((d,m)=>i(d,m)||Ef(d,m,"en"));return[...o,...s]}function bv(e,t,a){let n=new Map;for(let l of e){let o=Df(l),i=n.get(o)??[];i.push(l),n.set(o,i)}let r=[];for(let l of or){let o=n.get(l);!o||o.length===0||r.push({type:l,cards:bc(o,"type",l,t,a)})}return r}var vv=["Colorless","White","Blue","Black","Red","Green","Multicolor"];function _v(e,t,a){let n=new Map;for(let l of e){let o=bi(l.enrichment?.colorIdentity),i=n.get(o)??[];i.push(l),n.set(o,i)}let r=[];for(let l of vv){let o=n.get(l);!o||o.length===0||r.push({type:l,cards:bc(o,"color",l,t,a)})}return r}var fi="unknown";function wv(e,t,a){let n=new Map;for(let i of e){let s=i.enrichment?.cmc??fi,d=n.get(s)??[];d.push(i),n.set(s,d)}let r=[...n.keys()].filter(i=>typeof i=="number").sort((i,s)=>i-s),l=n.has(fi)?[...r,fi]:r,o=[];for(let i of l){let s=n.get(i);if(!s||s.length===0)continue;let d=i===fi?"?":String(i);o.push({type:d,cards:bc(s,"cmc",d,t,a)})}return o}function Cl(e,t="type",a="cmc",n="en"){return t==="color"?_v(e,a,n):t==="cmc"?wv(e,a,n):bv(e,a,n)}function vc(e){let t={comandante:[],comandanteParceiro:[],mainDeck:[],sideboard:[],maybeboard:[]};for(let a of e)t[a.zone].push(a);return t}var kv=new Set(mn);function xv(e){return typeof e=="string"&&kv.has(e)}function Cv(e){let t=e.over?.id;return xv(t)?t:void 0}function Pf(e,t,a,n,r,l=!1){let o=e.active.id,i=Cv(e);if(i)return{kind:"move",cardId:o,toZone:i};let s=e.over?.id;if(s===void 0)return{kind:"noop"};let d=t.find(c=>c.id===o),m=t.find(c=>c.id===s);if(!d||!m||d.id===m.id)return{kind:"noop"};if(d.zone!==m.zone){let c=Sv(d,m,t,a,n,r,l);return{kind:"move",cardId:o,toZone:m.zone,...c&&{place:c}}}let u=ra(d,a),f=ra(m,a);if(u!==f)return{kind:"noop"};let h=t.filter(c=>c.zone===d.zone),_=Cl(h,a,n,r).find(c=>c.type===u);if(!_)return{kind:"noop"};let b=_.cards.map(c=>c.id),S=b.indexOf(d.id),g=b.indexOf(m.id);return S===-1||g===-1?{kind:"noop"}:{kind:"reorder",groupingAxis:a,groupKey:u,orderedCardIds:gi(b,S,g)}}function Nf(e,t,a,n=!1){if(!e||!t||e.id===t.id)return{kind:"none"};if(e.zone!==t.zone)return!Rf(t.zone)&&ra(e,a)===ra(t,a)?{kind:"move",toZone:t.zone,gap:{cardId:t.id,after:n}}:{kind:"move",toZone:t.zone};let r=ra(t,a);return ra(e,a)!==r?{kind:"blocked",zone:t.zone,groupKey:r}:{kind:"none"}}function Rf(e){return e==="comandante"||e==="comandanteParceiro"}function Sv(e,t,a,n,r,l,o){if(Rf(t.zone))return;let i=ra(t,n);if(ra(e,n)!==i)return;let s=Cl(a.filter(u=>u.zone===t.zone),n,r,l).find(u=>u.type===i);if(!s)return;let d=s.cards.map(u=>u.id),m=d.indexOf(t.id);if(m!==-1)return d.splice(m+(o?1:0),0,e.id),{groupingAxis:n,groupKey:i,orderedCardIds:d}}function Sl(e,t,a){return!e||!t?!1:a?e.left+e.width/2>t.left+t.width/2:e.top+e.height/2>t.top+t.height/2}var Iv=500,Lv=new Set(["mainDeck","comandanteParceiro","sideboard"]);function _c(e){return Lv.has(e.zone)&&!Ta(e.name)}function zf(e,t=Iv){let a=0,n=[];for(let l of e)if(_c(l)){if(l.pageLowestPrice===void 0){n.push(l);continue}a+=l.pageLowestPrice*l.quantity}let r=a>t;return{cap:t,total:a,isOverCap:r,overAmount:r?a-t:0,isComplete:n.length===0,cardsMissingPrice:n}}var Dv=new Set(["comandante","comandanteParceiro","mainDeck","sideboard"]);function Mf(e){let t=0,a=[];for(let n of e)if(Dv.has(n.zone)){if(n.pageLowestPrice===void 0){a.push(n);continue}t+=n.pageLowestPrice*n.quantity}return{total:t,isComplete:a.length===0,cardsMissingPrice:a}}var Ev=new Set(["mainDeck","comandanteParceiro"]);function Pv(e){return Ev.has(e.zone)}function Uf(e,t=99){let a=0;for(let r of e)Pv(r)&&(a+=r.quantity);let n=a>t;return{cap:t,total:a,isOverCap:n,overAmount:n?a-t:0}}var Nv=new Set(["comandante","comandanteParceiro","mainDeck"]);function Tf(e){let t=0;for(let a of e)Nv.has(a.zone)&&(t+=a.quantity);return t}var Af={asOf:"2026-07-27",source:"https://www.duelcommander.org/banlist/",bannedAsCompanion:["Lutri, the Spellchaser"],bannedAsCommander:["Ajani, Nacatl Pariah // Ajani, Nacatl Avenger","Arahbo, Roar of the World","Derevi, Empyrial Tactician","Dihada, Binder of Wills","Edgar Markov","Edric, Spymaster of Trest","Eris, Roar of the Storm","Ezio Auditore da Firenze","Geist of Saint Traft","Hogaak, Arisen Necropolis","Inalla, Archmage Ritualist","Krark, the Thumbless","Lumra, Bellow of the Woods","Minsc & Boo, Timeless Heroes","Old Stickfingers","Oloro, Ageless Ascetic","Omnath, Locus of Creation","Prime Speaker Vannifar","Raffine, Scheming Seer","Rograkh, Son of Rohgahh","Shorikai, Genesis Engine","Spider-Man 2099","Tamiyo, Inquisitive Student","The Fantasticar","Urza, Lord High Artificer","Vial Smasher the Fierce","Yuriko, the Tiger's Shadow"],bannedInDeck:["Ancestral Recall","Ancient Tomb","Back to Basics","Balance","Bazaar of Baghdad","Black Lotus","Blood Moon","Capture of Jingzhou","Cavern of Souls","Channel","Chrome Mox","Comet, Stellar Pup","Dark Ritual","Deadly Rollick","Deflecting Swat","Dig Through Time","Emrakul, the Aeons Torn","Entomb","Fastbond","Field of the Dead","Fierce Guardianship","Flawless Maneuver","Food Chain","Force of Will","Gaea's Cradle","Genesis Storm","Gifts Ungiven","Grim Monolith","Hermit Druid","Humility","Imperial Seal","Invert Polarity","Jeweled Lotus","Karakas","Library of Alexandria","Lion's Eye Diamond","Lotus Petal","Maddening Hex","Mana Crypt","Mana Drain","Mana Vault","Mishra's Workshop","Mox Amber","Mox Diamond","Mox Emerald","Mox Jet","Mox Opal","Mox Pearl","Mox Ruby","Mox Sapphire","Mystical Tutor","Nadu, Winged Wisdom","Natural Order","Oath of Druids","Price of Progress","Protean Hulk","Ragavan, Nimble Pilferer","Rain of Filth","Reanimate","Scapeshift","Sensei's Divining Top","Serra's Sanctum","Sol Ring","Strip Mine","Temporal Manipulation","Thassa's Oracle","The One Ring","The Tabernacle at Pendrell Vale","Time Vault","Time Walk","Time Warp","Timetwister","Tinker","Tolarian Academy","Treasure Cruise","Underworld Breach","Uro, Titan of Nature's Wrath","Vampiric Tutor","Wasteland","White Plume Adventurer"],bannedForOffensiveContent:["Cleanse","Crusade","Imprison","Invoke Prejudice","Jihad","Pradesh Gypsies","Stone-Throwing Devils"]};var zv=new RegExp("[\u0300-\u036F]","g");function wc(e){let a=e.normalize("NFD").replace(zv,"").replace(/\s+/g," ").trim();return(a.split(/\s*\/\/\s*/)[0]??a).trim()}var ir=Af;function kc(e){return new Set(e.map(t=>wc(t).toLowerCase()))}var Mv=kc(ir.bannedAsCompanion),Uv=kc(ir.bannedAsCommander),Tv=kc([...ir.bannedInDeck,...ir.bannedForOffensiveContent]),jf=ir.asOf,j4=ir.source;function Of(e){let t=wc(e).toLowerCase();return Mv.has(t)?"banned-as-companion":Tv.has(t)?"banned-in-deck":Uv.has(t)?"banned-as-commander":"unrestricted"}var Av=new Set(["comandante","comandanteParceiro"]),jv=new Set(["legal","restricted"]);function Ov(e,t){let a=e.enrichment,n=a.legalities?.[t];return n===void 0?t==="commander"?!a.legalInCommander:!1:!jv.has(n)}function Bv(e,t){let a=new Set,n=!1;for(let r of e){if(r.enrichmentStatus==="pending"||r.enrichmentStatus==="unavailable"){n=!0;continue}r.enrichment&&Ov(r,t)&&a.add(r.id)}return{status:n?"unknown":"ok",illegalCardIds:a}}function Gv(e){let t=new Set;for(let a of e){let n=Of(a.name),r=Av.has(a.zone);(n==="banned-in-deck"||n==="banned-as-companion"||n==="banned-as-commander"&&r)&&t.add(a.id)}return{status:"ok",illegalCardIds:t}}function Bf(e,t){switch(t.legality.kind){case"scryfall":return Bv(e,t.legality.key);case"duel500-banlist":return Gv(e);case"none":return{status:"unchecked",illegalCardIds:new Set}}}function Gf(e,t){return{...t.budgetCap!==void 0?{budget:zf(e,t.budgetCap)}:{value:Mf(e)},...t.cardCountCap!==void 0?{cardCount:Uf(e,t.cardCountCap)}:{deckCards:Tf(e)},legality:Bf(e,t)}}var eh=N($(),1);var Yf=N($(),1);var Il=N($(),1),$4=(0,Il.createContext)(!0);var Fv=new Set,qv=(0,Il.createContext)(Fv);function vi(e){return(0,Il.useContext)(qv).has(e)}function sr(e){let t=e.pageImageUrl??e.enrichment?.imageUrl,a=!t&&(e.enrichmentStatus==="unavailable"||e.enrichmentStatus==="not-found");return{imageUrl:t,unresolved:a}}var cr=N($(),1),dr=N(z(),1),Kv="https://www.ligamagic.com.br/arquivos/img/mtg/symb",xc=(0,cr.createContext)(Kv);function pn({symbols:e,symbolGroups:t}){let a=(0,cr.useContext)(xc),n=t??(e?[e]:[]);return n.length===0?null:(0,dr.jsx)("span",{className:"lmde-mana-cost",children:n.map((r,l)=>(0,dr.jsxs)(cr.Fragment,{children:[l>0&&(0,dr.jsx)("span",{className:"lmde-mana-cost__divider",children:"//"}),r.map((o,i)=>(0,dr.jsx)("img",{className:"lmde-mana-cost__icon",src:`${a}/${encodeURIComponent(o)}.svg`,alt:o},`${o}-${i}`))]},l))})}var Cc=N($(),1),Sc=N(z(),1);function Yv(e){return e===void 0?"\u2014":`R$${e.toFixed(2).replace(".",",")}`}function wi({card:e,name:t,overBudget:a,className:n,as:r="span",title:l,onPriceChange:o}){let[i,s]=(0,Cc.useState)(!1),[d,m]=(0,Cc.useState)(""),u=e.pageLowestPrice===void 0,f=`${n}${u?" lmde-card__price--unknown":""}${a?" lmde-card__price--over-budget":""}`;function h(){o&&(m(e.pageLowestPrice!==void 0?String(e.pageLowestPrice):""),s(!0))}function _(){let g=Number.parseFloat(d.replace(",","."));!Number.isNaN(g)&&g>=0&&o?.(e.id,g),s(!1)}function b(g){g.key==="Enter"?_():g.key==="Escape"&&s(!1)}return i?(0,Sc.jsx)("input",{type:"number",min:0,step:"0.01",className:"lmde-price-input",value:d,autoFocus:!0,onClick:g=>g.stopPropagation(),onPointerDown:g=>g.stopPropagation(),onChange:g=>m(g.target.value),onBlur:_,onKeyDown:b,"aria-label":`editar pre\xE7o de ${t}`}):(0,Sc.jsx)(r,{className:f,title:l,onClick:g=>{g.stopPropagation(),h()},onPointerDown:g=>g.stopPropagation(),children:Yv(e.pageLowestPrice)})}var ur=N($(),1),Ic=N(z(),1),ki=1,xi=99;function Ci({card:e,name:t,onQuantityChange:a}){let[n,r]=(0,ur.useState)(String(e.quantity));(0,ur.useEffect)(()=>r(String(e.quantity)),[e.quantity]);let l=(0,ur.useRef)(!1);function o(){if(l.current){l.current=!1,r(String(e.quantity));return}let s=Number.parseInt(n,10);if(Number.isNaN(s)){r(String(e.quantity));return}let d=Math.min(xi,Math.max(ki,s));r(String(d)),d!==e.quantity&&a?.(e.id,d)}function i(s){s.stopPropagation()}return a?(0,Ic.jsx)("input",{type:"text",inputMode:"numeric",className:"lmde-qty",value:n,size:2,maxLength:2,title:`Quantidade entre ${ki} e ${xi}`,"aria-label":`quantidade de ${t}`,onPointerDown:i,onClick:i,onChange:s=>r(s.target.value.replace(/\D/g,"")),onBlur:o,onKeyDown:s=>{s.stopPropagation(),s.key==="Enter"?s.currentTarget.blur():s.key==="Escape"&&(l.current=!0,s.currentTarget.blur())}}):(0,Ic.jsx)("span",{className:"lmde-qty lmde-qty--static","aria-label":`quantidade de ${t}`,children:e.quantity})}var Et=N($(),1);function Wf(e){return`https://www.ligamagic.com.br/?view=cards/card&card=${encodeURIComponent(e.name).replace(/%20/g,"+")}`}function $f(e){return`https://scryfall.com/search?q=${encodeURIComponent(`!"${e.name}"`)}`}function Xv(e){navigator.clipboard?.writeText(e)}function Jv(e){window.open(e,"_blank","noopener,noreferrer")}function Hf(e,t){let{nameLanguage:a="en",onMove:n,onRemove:r,onQuantityChange:l,copyText:o=Xv,openPage:i=Jv}=t,s=Ue(e,a);return{quantity:l!==void 0&&!lr(e.zone)?[{label:"Aumentar quantidade",run:()=>l(e.id,e.quantity+1),disabled:e.quantity>=xi},{label:"Diminuir quantidade",run:()=>l(e.id,e.quantity-1),disabled:e.quantity<=ki}]:[],move:mn.filter(m=>m!==e.zone).map(m=>({label:`Mover para ${He[m]}`,run:()=>n(e.id,m)})),links:[{label:"Copiar nome",run:()=>o(s)},{label:"Ver na LigaMagic",run:()=>i(Wf(e))},{label:"Ver no Scryfall",run:()=>i($f(e))}],remove:[{label:"Excluir",run:()=>r(e.id),danger:!0}]}}var Bt=N(z(),1),Si=8;function Ii({name:e,className:t,onOpen:a}){return(0,Bt.jsx)("button",{type:"button",className:t,"aria-label":`A\xE7\xF5es para ${e}`,"aria-haspopup":"menu",title:"A\xE7\xF5es da carta",onPointerDown:n=>n.stopPropagation(),onClick:n=>{n.stopPropagation();let r=n.currentTarget.getBoundingClientRect();a(r.left,r.bottom+4)},children:"\u22EE"})}var e_="button, input, select, textarea, a, label";function Li(e){let t=e.target;if(!(t instanceof Element))return!1;let a=t.closest(e_);return a===null||!e.currentTarget.contains(a)}function Di(e){if(e.clientX!==0||e.clientY!==0)return{x:e.clientX,y:e.clientY};let t=e.currentTarget.getBoundingClientRect();return{x:t.left+16,y:t.top+t.height/2}}function Zf({card:e,x:t,y:a,nameLanguage:n="en",onMove:r,onRemove:l,onQuantityChange:o,copyText:i,openPage:s,onClose:d}){let m=(0,Et.useRef)(null),[u,f]=(0,Et.useState)({left:t,top:a});(0,Et.useLayoutEffect)(()=>{let c=m.current;if(!c)return;let p=c.getBoundingClientRect(),y=window.innerWidth-p.width-Si,v=window.innerHeight-p.height-Si;f({left:Math.max(Si,Math.min(t,y)),top:Math.max(Si,Math.min(a,v))})},[t,a]),(0,Et.useEffect)(()=>{m.current?.querySelector("[role='menuitem']:not(:disabled)")?.focus()},[]),(0,Et.useEffect)(()=>{function c(p){let y=m.current;y&&p.composedPath().includes(y)||d()}return window.addEventListener("pointerdown",c,!0),window.addEventListener("scroll",d,!0),window.addEventListener("resize",d),window.addEventListener("blur",d),()=>{window.removeEventListener("pointerdown",c,!0),window.removeEventListener("scroll",d,!0),window.removeEventListener("resize",d),window.removeEventListener("blur",d)}},[d]);function h(c){let p=Array.from(m.current?.querySelectorAll("[role='menuitem']:not(:disabled)")??[]),y=p.indexOf(c.target);c.key==="Escape"||c.key==="Tab"?(c.preventDefault(),d()):c.key==="ArrowDown"?(c.preventDefault(),p[(y+1)%p.length]?.focus()):c.key==="ArrowUp"?(c.preventDefault(),p[(y-1+p.length)%p.length]?.focus()):c.key==="Home"?(c.preventDefault(),p[0]?.focus()):c.key==="End"&&(c.preventDefault(),p[p.length-1]?.focus())}let _=Ue(e,n),b=Hf(e,{nameLanguage:n,onMove:r,onRemove:l,onQuantityChange:o,copyText:i,openPage:s}),S=[b.quantity,b.move,b.links,b.remove].filter(c=>c.length>0);function g(c){c.run(),d()}return(0,Bt.jsxs)("div",{ref:m,className:"lmde-context-menu",role:"menu","aria-label":`A\xE7\xF5es para ${_}`,style:{left:u.left,top:u.top},onKeyDown:h,onContextMenu:c=>c.preventDefault(),children:[(0,Bt.jsx)("div",{className:"lmde-context-menu__title","aria-hidden":"true",children:_}),S.map((c,p)=>(0,Bt.jsxs)(Et.Fragment,{children:[p>0&&(0,Bt.jsx)(a_,{}),c.map(y=>(0,Bt.jsx)(t_,{danger:y.danger,disabled:y.disabled,onClick:()=>g(y),children:y.label},y.label))]},p))]})}function t_({children:e,onClick:t,disabled:a,danger:n}){return(0,Bt.jsx)("button",{type:"button",role:"menuitem",className:`lmde-context-menu__item${n?" lmde-context-menu__item--danger":""}`,disabled:a,onClick:t,children:e})}function a_(){return(0,Bt.jsx)("div",{className:"lmde-context-menu__separator",role:"separator"})}var ie=N(z(),1),Qf="O LigaMagic n\xE3o reconheceu esta linha";function Kf({card:e,illegal:t,overBudget:a,nameLanguage:n="en",onQuantityChange:r,onRemove:l,onPriceChange:o,onOpenMenu:i}){let s=Ue(e,n),d=Ta(e.name),m=vi(e.id);return(0,ie.jsxs)(ie.Fragment,{children:[(0,ie.jsx)(Ci,{card:e,name:s,onQuantityChange:lr(e.zone)?void 0:r}),t&&(0,ie.jsx)("span",{className:"lmde-card__badge lmde-card__badge--illegal",title:"Ilegal neste formato"}),m&&(0,ie.jsx)("span",{className:"lmde-card__flag",role:"img",title:Qf,"aria-label":Qf,children:"!"}),(0,ie.jsx)("span",{className:"lmde-card__name",title:s,children:s}),e.enrichment?.faceManaCosts?(0,ie.jsx)(pn,{symbolGroups:e.enrichment.faceManaCosts}):(0,ie.jsx)(pn,{symbols:e.pageManaCostSymbols??e.enrichment?.manaCost}),!d&&(0,ie.jsx)(wi,{card:e,name:s,overBudget:a,className:"lmde-card__price",title:a?"Conta para o deck estar acima do limite de or\xE7amento":void 0,onPriceChange:o}),i&&(0,ie.jsx)(Ii,{name:s,className:"lmde-card__menu",onOpen:i})]})}function n_({card:e,x:t,y:a,nameLanguage:n="en"}){let{imageUrl:r,unresolved:l}=sr(e),o=Ue(e,n);return(0,ie.jsx)("div",{className:"lmde-hover-preview",style:{left:t,top:a},children:r?(0,ie.jsx)("img",{src:r,alt:o,className:"lmde-tile__img"}):(0,ie.jsx)("div",{className:`lmde-tile__placeholder${l?" lmde-tile__placeholder--unresolved":""}`,children:o})})}function Ei({card:e,illegal:t,overBudget:a,nameLanguage:n="en",onQuantityChange:r,onRemove:l,onPriceChange:o,className:i,onContextMenu:s,onTap:d,onHover:m,dragOverlay:u}){let[f,h]=(0,Yf.useState)(null);if(u)return(0,ie.jsx)("div",{className:`lmde-card${i?` ${i}`:""}`,children:(0,ie.jsx)(Kf,{card:e,illegal:t,overBudget:a,nameLanguage:n})});let{attributes:_,listeners:b,setNodeRef:S,isDragging:g,transform:c,transition:p}=pi({id:e.id,data:{card:e}}),y={transform:nt.Transform.toString(c),transition:p};return(0,ie.jsxs)("div",{ref:S,className:`lmde-card${g?" lmde-card--dragging":""}${i?` ${i}`:""}`,style:y,...b,..._,onClick:d?v=>Li(v)&&d(e):void 0,onContextMenu:s?v=>{v.preventDefault();let{x,y:C}=Di(v);s(e,x,C)}:void 0,onPointerEnter:v=>m?m(e):h({x:v.clientX,y:v.clientY}),onPointerMove:m?void 0:v=>h({x:v.clientX,y:v.clientY}),onPointerLeave:m?void 0:()=>h(null),children:[(0,ie.jsx)(Kf,{card:e,illegal:t,overBudget:a,nameLanguage:n,onQuantityChange:r,onRemove:l,onPriceChange:o,onOpenMenu:s?(v,x)=>s(e,v,x):void 0}),f&&!g&&(0,ie.jsx)(n_,{card:e,x:f.x,y:f.y,nameLanguage:n})]})}var ce=N(z(),1),Xf="O LigaMagic n\xE3o reconheceu esta linha";function Jf({card:e,variant:t,illegal:a,overBudget:n,nameLanguage:r="en",onQuantityChange:l,onRemove:o,onPriceChange:i,onOpenMenu:s}){let{imageUrl:d,unresolved:m}=sr(e),u=Ue(e,r),f=Ta(e.name),h=vi(e.id);return(0,ce.jsxs)(ce.Fragment,{children:[(0,ce.jsxs)("div",{className:"lmde-tile__art",children:[d?(0,ce.jsx)("img",{src:d,alt:u,className:"lmde-tile__img"}):(0,ce.jsx)("div",{className:`lmde-tile__placeholder${m?" lmde-tile__placeholder--unresolved":""}`,children:u}),t==="compact"&&e.quantity>1&&(0,ce.jsxs)("span",{className:"lmde-tile__qty-badge","aria-label":`${e.quantity} c\xF3pias`,children:[e.quantity,"x"]}),a&&(0,ce.jsx)("span",{className:"lmde-card__badge lmde-card__badge--illegal",title:"Ilegal neste formato"}),h&&(0,ce.jsx)("span",{className:"lmde-card__flag",role:"img",title:Xf,"aria-label":Xf,children:"!"}),s&&(0,ce.jsx)(Ii,{name:u,className:"lmde-tile__menu",onOpen:s})]}),t==="stack"&&(0,ce.jsx)("span",{className:`lmde-tile__qty-badge lmde-tile__qty-badge--side${e.quantity===1?" lmde-tile__qty-badge--single":""}`,"aria-label":`${e.quantity} ${e.quantity===1?"c\xF3pia":"c\xF3pias"}`,children:e.quantity}),t==="full"&&(0,ce.jsxs)("div",{className:"lmde-tile__footer",children:[(0,ce.jsx)(Ci,{card:e,name:u,onQuantityChange:lr(e.zone)?void 0:l}),!f&&(0,ce.jsx)(wi,{card:e,name:u,overBudget:n,className:"lmde-tile__price",as:"div",onPriceChange:i})]})]})}function Pi({card:e,variant:t="full",illegal:a,overBudget:n,nameLanguage:r="en",onQuantityChange:l,onRemove:o,onPriceChange:i,className:s,onContextMenu:d,onTap:m,dragOverlay:u,onHover:f,pinned:h,onPin:_}){let b=`${t!=="full"?` lmde-tile--${t}`:""}${a&&t!=="full"?" lmde-tile--illegal":""}`;if(u)return(0,ce.jsx)("div",{className:`lmde-tile${b}${s?` ${s}`:""}`,children:(0,ce.jsx)(Jf,{card:e,variant:t,illegal:a,overBudget:n,nameLanguage:r})});let{attributes:S,listeners:g,setNodeRef:c,isDragging:p,transform:y,transition:v}=pi({id:e.id,data:{card:e}}),x={transform:nt.Transform.toString(y),transition:v};return(0,ce.jsx)("div",{ref:c,className:`lmde-tile${b}${h?" lmde-tile--pinned":""}${p?" lmde-tile--dragging":""}${s?` ${s}`:""}`,style:x,onPointerEnter:f?()=>f(e):void 0,...g,...S,onClick:m||_?C=>{Li(C)&&(m?.(e),_?.(e))}:void 0,onContextMenu:d?C=>{C.preventDefault();let{x:k,y:E}=Di(C);d(e,k,E)}:void 0,children:(0,ce.jsx)(Jf,{card:e,variant:t,illegal:a,overBudget:n,nameLanguage:r,onQuantityChange:l,onRemove:o,onPriceChange:i,onOpenMenu:d?(C,k)=>d(e,C,k):void 0})})}var T=N(z(),1);function r_(e,t){return e==="type"?hi[t]??t:e==="color"?yi[t]??t:t}function l_({collapsed:e}){return(0,T.jsx)("svg",{width:"12",height:"12",viewBox:"0 0 10 10","aria-hidden":"true",className:`lmde-zone__chevron-icon${e?" lmde-zone__chevron-icon--collapsed":""}`,children:(0,T.jsx)("path",{d:"M1 3 L5 7 L9 3",stroke:"currentColor",strokeWidth:"1.5",fill:"none",strokeLinecap:"round",strokeLinejoin:"round"})})}function Lc(e){return e==="visual"||e==="compact"}function Dc(e){return e==="stacks"?"stack":e==="compact"?"compact":"full"}var o_=()=>null,i_={list:_f,visual:xl,stacks:o_,compact:xl},s_={list:"lmde-group__cards",visual:"lmde-tile-grid",stacks:"lmde-stack",compact:"lmde-tile-grid lmde-tile-grid--compact"},d_={list:"lmde-zone__dropzone--columns",visual:"lmde-zone__dropzone--visual",stacks:"lmde-zone__dropzone--stacks",compact:"lmde-zone__dropzone--visual"},He={comandante:"Comandante",comandanteParceiro:"Comandante Parceiro",mainDeck:"Main Deck",sideboard:"Sideboard",maybeboard:"Maybeboard"};function th({label:e,cards:t,blocked:a,gap:n,...r}){let l=r.viewMode!=="list",o=r.viewMode==="stacks";return(0,T.jsxs)(T.Fragment,{children:[(0,T.jsxs)("div",{className:"lmde-group__label",children:[e,(0,T.jsxs)("span",{className:"lmde-group__count",children:["(",t.reduce((i,s)=>i+s.quantity,0),")"]}),a&&(0,T.jsx)("span",{className:"lmde-group__hint",role:"status",children:"n\xE3o muda de grupo"})]}),(0,T.jsx)(xf,{items:t.map(i=>i.id),strategy:i_[r.viewMode],children:(0,T.jsx)("div",{className:s_[r.viewMode],children:t.map(i=>{let s={card:i,illegal:r.illegalCardIds?.has(i.id),overBudget:!!r.isDeckOverBudget&&_c(i),nameLanguage:r.nameLanguage,onQuantityChange:r.onQuantityChange,onRemove:r.onRemoveCard,onPriceChange:r.onPriceChange,onContextMenu:r.onCardContextMenu,onTap:r.onCardTap,onHover:r.onCardHover},d=n?.cardId===i.id?`lmde-insert-mark lmde-insert-mark--${n.after?"after":"before"}`:void 0;return l?(0,T.jsx)(Pi,{...s,variant:Dc(r.viewMode),pinned:o&&r.pinnedCardId===i.id,onPin:o?r.onCardPin:void 0,className:d},i.id):(0,T.jsx)(Ei,{...s,className:d},i.id)})})})]})}function c_({group:e,feedback:t,...a}){let{setNodeRef:n,isOver:r}=kl({id:e.zone}),l=r||t.kind==="move"&&t.toZone===e.zone;return(0,T.jsxs)("div",{ref:n,className:`lmde-group lmde-group--lead${l?" lmde-group--active":""}`,"data-zone":e.zone,children:[(0,T.jsx)(th,{...a,label:He[e.zone],cards:e.cards}),e.cards.length===0&&(0,T.jsxs)("p",{className:"lmde-group__empty",children:['Arraste uma carta para c\xE1 ou use "Mover para ',He[e.zone],'".']}),e.error&&(0,T.jsx)("div",{className:"lmde-zone__error",children:e.error})]})}function ah({zone:e,cards:t,error:a,illegalCardIds:n,isDeckOverBudget:r,viewMode:l="list",groupingAxis:o="type",sortAxis:i="cmc",nameLanguage:s="en",sortNameLanguage:d="en",onQuantityChange:m,onRemoveCard:u,onPriceChange:f,onCardContextMenu:h,onCardTap:_,onCardHover:b,pinnedCardId:S,onCardPin:g,leadGroups:c=[],collapsed:p=!1,onToggleCollapse:y}){let{setNodeRef:v,isOver:x}=kl({id:e}),{active:C,over:k}=un(),E=Lc(l),[,L]=(0,eh.useState)(!1),P=F=>L(Sl(F.active.rect.current.translated,F.over?.rect,E));pc({onDragMove:P,onDragOver:P});let R=Nf(C?.data.current?.card,k?.data.current?.card,o,Sl(C?.rect?.current?.translated,k?.rect,E)),B=R.kind==="move"&&R.toZone===e?R.gap:void 0,Le=x||R.kind==="move"&&R.toZone===e,we=Cl(t,o,i,d),ia=t.reduce((F,bt)=>F+bt.quantity,0),se={illegalCardIds:n,isDeckOverBudget:r,viewMode:l,nameLanguage:s,onQuantityChange:m,onRemoveCard:u,onPriceChange:f,onCardContextMenu:h,onCardTap:_,onCardHover:b,pinnedCardId:S,onCardPin:g},qt=c.filter(F=>F.cards.length>0||F.showWhenEmpty),Ae=(0,T.jsxs)("span",{className:"lmde-zone__title",children:[He[e],(0,T.jsxs)("span",{className:"lmde-zone__count",children:["(",ia,")"]})]});return(0,T.jsxs)("section",{ref:p?v:void 0,className:`lmde-zone${p?" lmde-zone--collapsed":""}${p&&Le?" lmde-zone--drop-active":""}`,"data-zone":e,children:[y?(0,T.jsxs)("button",{type:"button",className:"lmde-zone__header lmde-zone__header--toggle","aria-expanded":!p,"aria-label":p?`expandir ${He[e]}`:`recolher ${He[e]}`,title:p?`Expandir ${He[e]}`:`Recolher ${He[e]}`,onClick:y,children:[Ae,(0,T.jsx)("span",{className:"lmde-zone__toggle","aria-hidden":"true",children:(0,T.jsx)("span",{className:"lmde-zone__chevron",children:(0,T.jsx)(l_,{collapsed:p})})})]}):(0,T.jsx)("div",{className:"lmde-zone__header",children:Ae}),a&&(0,T.jsx)("div",{className:"lmde-zone__error",children:a}),!p&&(0,T.jsxs)("div",{ref:v,className:`lmde-zone__dropzone${Le?" lmde-zone__dropzone--active":""} ${d_[l]}`,children:[we.length===0&&qt.length===0&&(0,T.jsxs)("p",{className:"lmde-zone__empty",children:["Nenhuma carta nesta zona.",(0,T.jsx)("span",{className:"lmde-zone__empty-hint",children:"Arraste cartas para c\xE1 ou adicione pela busca."})]}),qt.map(F=>(0,T.jsx)(c_,{group:F,feedback:R,...se},F.zone)),we.map(F=>{let bt=R.kind==="blocked"&&R.zone===e&&R.groupKey===F.type;return(0,T.jsx)("div",{className:`lmde-group${bt?" lmde-group--blocked":""}`,children:(0,T.jsx)(th,{...se,label:r_(o,F.type),cards:F.cards,blocked:bt,gap:B&&F.cards.some(me=>me.id===B.cardId)?B:void 0})},F.type)})]})]})}var Dl=N($(),1);var Ll=7,mr={name:"",colors:[],cmc:[],types:[],priceMin:"",priceMax:""};function Ni(e){let t=e.replace(/R\$/i,"").trim().replace(",",".");if(!t)return;let a=Number(t);return Number.isFinite(a)&&a>=0?a:void 0}function u_(e,t){let a=t.trim().toLowerCase();return a?e.name.toLowerCase().includes(a)||(e.pageNamePt?.toLowerCase().includes(a)??!1):!0}function Ec(e){return[e.name.trim()!=="",e.colors.length>0,e.cmc.length>0,e.types.length>0,Ni(e.priceMin)!==void 0||Ni(e.priceMax)!==void 0].filter(Boolean).length}function nh(e){return Ec(e)>0}function m_(e,t){if(t.length===0)return!0;let a=e.enrichment?.colorIdentity;return a?a.length===0?t.includes("C"):a.some(n=>t.includes(n)):!1}function g_(e,t){if(t.length===0)return!0;let a=e.enrichment?.cmc;if(a===void 0)return!1;let n=Math.min(Math.floor(a),Ll);return t.includes(n)}function p_(e,t){if(t.length===0)return!0;let a=e.enrichment?.typeLine;return a?t.some(n=>n==="Other"?gn(a)==="Other":a.includes(n)):!1}function f_(e,t,a){let n=Ni(t),r=Ni(a);if(n===void 0&&r===void 0)return!0;let l=e.pageLowestPrice;return l===void 0?!1:(n===void 0||l>=n)&&(r===void 0||l<=r)}function rh(e,t){return u_(e,t.name)&&m_(e,t.colors)&&g_(e,t.cmc)&&p_(e,t.types)&&f_(e,t.priceMin,t.priceMax)}var gr=N(z(),1);function lh({card:e,nameLanguage:t="en"}){if(!e)return(0,gr.jsx)("figure",{className:"lmde-preview","aria-label":"Pr\xE9-visualiza\xE7\xE3o da carta",children:(0,gr.jsx)("div",{className:"lmde-preview__placeholder",children:"Passe o mouse sobre uma carta para v\xEA-la aqui."})});let{imageUrl:a,unresolved:n}=sr(e),r=Ue(e,t);return(0,gr.jsx)("figure",{className:"lmde-preview","aria-label":"Pr\xE9-visualiza\xE7\xE3o da carta","data-card-id":e.id,children:a?(0,gr.jsx)("img",{src:a,alt:r,className:"lmde-preview__img"}):(0,gr.jsx)("div",{className:`lmde-preview__placeholder${n?" lmde-preview__placeholder--unresolved":""}`,children:r})})}var h_={Colorless:"var(--lmde-mana-c)",White:"var(--lmde-mana-w)",Blue:"var(--lmde-mana-u)",Black:"var(--lmde-mana-b)",Red:"var(--lmde-mana-r)",Green:"var(--lmde-mana-g)",Multicolor:"var(--lmde-mana-gold)"},y_="var(--lmde-line)";function oh(e){return h_[e]??y_}function Pc(e){return e.filter(t=>t.zone==="mainDeck")}function ih(e){let t=new Map;for(let a of Pc(e)){let n=a.enrichment?.cmc;n!==void 0&&gn(a.enrichment?.typeLine)!=="Land"&&t.set(n,(t.get(n)??0)+a.quantity)}return[...t.entries()].sort(([a],[n])=>a-n).map(([a,n])=>({label:String(a),count:n}))}var Ri="Land",b_="Terrenos";function sh(e){let t=new Map;for(let n of Pc(e)){if(!n.enrichment)continue;let r=gn(n.enrichment.typeLine)==="Land"?Ri:bi(n.enrichment.colorIdentity);t.set(r,(t.get(r)??0)+n.quantity)}return["Colorless","White","Blue","Black","Red","Green","Multicolor",Ri].filter(n=>t.has(n)).map(n=>({label:n===Ri?b_:yi[n]??n,count:t.get(n),color:n===Ri?"var(--lmde-mana-land)":oh(n)}))}function dh(e){let t=new Map;for(let a of Pc(e)){if(!a.enrichment)continue;let n=gn(a.enrichment.typeLine);t.set(n,(t.get(n)??0)+a.quantity)}return or.filter(a=>t.has(a)).map(a=>({label:Lf[a],count:t.get(a)}))}var Pt=N(z(),1);function zi({title:e,buckets:t}){let a=Math.max(1,...t.map(n=>n.count));return(0,Pt.jsxs)("div",{className:"lmde-chart",children:[(0,Pt.jsx)("div",{className:"lmde-chart__title",children:e}),t.length===0?(0,Pt.jsx)("p",{className:"lmde-chart__empty",children:"Ainda sem cartas no Main Deck"}):(0,Pt.jsx)("div",{className:"lmde-chart__rows",role:"table","aria-label":e,children:t.map(n=>(0,Pt.jsxs)("div",{className:"lmde-chart__row",role:"row",children:[(0,Pt.jsx)("span",{className:"lmde-chart__label",role:"cell",children:n.label}),(0,Pt.jsx)("div",{className:"lmde-chart__track",role:"cell",children:(0,Pt.jsx)("div",{className:"lmde-chart__bar",style:{width:`${n.count/a*100}%`,backgroundColor:n.color}})}),(0,Pt.jsx)("span",{className:"lmde-chart__count",role:"cell",children:n.count})]},n.label))})]})}var pr=N(z(),1);function ch({cards:e}){return(0,pr.jsxs)("section",{className:"lmde-charts","aria-label":"Gr\xE1ficos do Main Deck",children:[(0,pr.jsx)(zi,{title:"Curva de Mana",buckets:ih(e)}),(0,pr.jsx)(zi,{title:"Cor",buckets:sh(e)}),(0,pr.jsx)(zi,{title:"Tipo",buckets:dh(e)})]})}var Aa=N(z(),1);function uh({cards:e,zoneError:t,illegalCardIds:a,isDeckOverBudget:n,viewMode:r,groupingAxis:l,sortAxis:o,sortNameLanguage:i,nameLanguage:s,filter:d=mr,collapsedZones:m,onToggleCollapse:u,hasCommander:f=!1,onQuantityChange:h,onRemoveCard:_,onPriceChange:b,onCardContextMenu:S,onCardTap:g}){let[c,p]=(0,Dl.useState)(),[y,v]=(0,Dl.useState)();(0,Dl.useEffect)(()=>{if(y===void 0)return;let P=B=>{B.composedPath().some(we=>we instanceof Element&&(we.classList.contains("lmde-tile--pinned")||we.getAttribute("role")==="menu"))||v(void 0)},R=B=>{B.key==="Escape"&&v(void 0)};return document.addEventListener("pointerdown",P,!0),document.addEventListener("keydown",R),()=>{document.removeEventListener("pointerdown",P,!0),document.removeEventListener("keydown",R)}},[y]);let x=vc(e),C=vc(e.filter(P=>rh(P,d))),k=e.find(P=>P.id===c)??x.comandante[0]??x.comandanteParceiro[0]??x.mainDeck[0],E=P=>t?.zone===P?t.message:void 0;function L(P,R){return(0,Aa.jsx)(ah,{zone:P,cards:C[P],error:E(P),illegalCardIds:a,isDeckOverBudget:n,viewMode:r,groupingAxis:l,sortAxis:o,sortNameLanguage:i,nameLanguage:s,onQuantityChange:h,onRemoveCard:_,onPriceChange:b,onCardContextMenu:S,onCardTap:g,onCardHover:B=>p(B.id),pinnedCardId:r==="stacks"?y:void 0,onCardPin:B=>{v(B.id),p(B.id)},collapsed:m.has(P),onToggleCollapse:()=>u(P),...R})}return(0,Aa.jsxs)("div",{className:"lmde-tab__main-row",children:[(0,Aa.jsxs)("aside",{className:"lmde-tab__side",children:[(0,Aa.jsx)(lh,{card:k,nameLanguage:s}),(0,Aa.jsx)(ch,{cards:e})]}),(0,Aa.jsxs)("div",{className:"lmde-tab__deck-list",children:[L("mainDeck",{leadGroups:[{zone:"comandante",cards:C.comandante,error:E("comandante"),showWhenEmpty:f&&!nh(d)},{zone:"comandanteParceiro",cards:C.comandanteParceiro,error:E("comandanteParceiro")}]}),L("sideboard",{}),L("maybeboard",{})]})]})}var Gt=N($(),1);var A=N(z(),1),v_=[{color:"W",label:"Branco"},{color:"U",label:"Azul"},{color:"B",label:"Preto"},{color:"R",label:"Vermelho"},{color:"G",label:"Verde"},{color:"C",label:"Incolor"}],__=Array.from({length:Ll+1},(e,t)=>t);function w_(){return(0,A.jsx)("svg",{width:"14",height:"14",viewBox:"0 0 14 14","aria-hidden":"true",children:(0,A.jsx)("path",{d:"M1 2h12L8.5 7.5V12l-3 1.2V7.5z",fill:"currentColor"})})}function Nc(e,t){return e.includes(t)?e.filter(a=>a!==t):[...e,t]}function mh({filter:e,onFilterChange:t}){let[a,n]=(0,Gt.useState)(!1),r=(0,Gt.useRef)(null),l=(0,Gt.useRef)(null),o=(0,Gt.useRef)(null),i=(0,Gt.useId)(),s=Ec(e),d=u=>t({...e,...u});(0,Gt.useEffect)(()=>{if(!a)return;o.current?.focus();function u(f){let h=r.current;h&&f.composedPath().includes(h)||n(!1)}return window.addEventListener("pointerdown",u,!0),()=>window.removeEventListener("pointerdown",u,!0)},[a]);function m(u){u.key==="Escape"&&(u.preventDefault(),n(!1),l.current?.focus())}return(0,A.jsxs)("div",{className:"lmde-filter",ref:r,onKeyDown:a?m:void 0,children:[(0,A.jsxs)("button",{ref:l,type:"button",className:`lmde-filter__button${s>0?" lmde-filter__button--active":""}`,"aria-expanded":a,"aria-controls":a?i:void 0,"aria-label":s>0?`Filtros (${s} em uso)`:"Filtros",onClick:()=>n(u=>!u),children:[(0,A.jsx)(w_,{}),"Filtros",s>0&&(0,A.jsx)("span",{className:"lmde-filter__count","aria-hidden":"true",children:s})]}),a&&(0,A.jsxs)("div",{className:"lmde-filter__panel",id:i,role:"dialog","aria-label":"Filtrar cartas do deck",children:[(0,A.jsxs)("label",{className:"lmde-filter__section",children:[(0,A.jsx)("span",{className:"lmde-filter__heading",children:"Nome"}),(0,A.jsx)("input",{ref:o,type:"search",className:"lmde-filter__text",placeholder:"Parte do nome, em ingl\xEAs ou portugu\xEAs","aria-label":"Filtrar cartas do deck por nome",value:e.name,onChange:u=>d({name:u.target.value})})]}),(0,A.jsxs)("fieldset",{className:"lmde-filter__section",children:[(0,A.jsx)("legend",{className:"lmde-filter__heading",children:"Cor"}),(0,A.jsx)("div",{className:"lmde-filter__chips",children:v_.map(({color:u,label:f})=>(0,A.jsx)("button",{type:"button",className:"lmde-filter__chip lmde-filter__chip--mana","aria-pressed":e.colors.includes(u),"aria-label":f,title:f,onClick:()=>d({colors:Nc(e.colors,u)}),children:(0,A.jsx)(pn,{symbols:[u]})},u))})]}),(0,A.jsxs)("fieldset",{className:"lmde-filter__section",children:[(0,A.jsx)("legend",{className:"lmde-filter__heading",children:"Custo de mana"}),(0,A.jsx)("div",{className:"lmde-filter__chips",children:__.map(u=>(0,A.jsx)("button",{type:"button",className:"lmde-filter__chip","aria-pressed":e.cmc.includes(u),"aria-label":u===Ll?`Custo ${u} ou mais`:`Custo ${u}`,onClick:()=>d({cmc:Nc(e.cmc,u)}),children:u===Ll?`${u}+`:u},u))})]}),(0,A.jsxs)("fieldset",{className:"lmde-filter__section",children:[(0,A.jsx)("legend",{className:"lmde-filter__heading",children:"Tipo"}),(0,A.jsx)("div",{className:"lmde-filter__chips",children:or.map(u=>(0,A.jsx)("button",{type:"button",className:"lmde-filter__chip","aria-pressed":e.types.includes(u),onClick:()=>d({types:Nc(e.types,u)}),children:hi[u]},u))})]}),(0,A.jsxs)("fieldset",{className:"lmde-filter__section",children:[(0,A.jsx)("legend",{className:"lmde-filter__heading",children:"Valor (R$)"}),(0,A.jsxs)("div",{className:"lmde-filter__range",children:[(0,A.jsx)("input",{type:"text",inputMode:"decimal",className:"lmde-filter__text",placeholder:"m\xEDn.","aria-label":"Valor m\xEDnimo, em reais",value:e.priceMin,onChange:u=>d({priceMin:u.target.value})}),(0,A.jsx)("span",{"aria-hidden":"true",children:"at\xE9"}),(0,A.jsx)("input",{type:"text",inputMode:"decimal",className:"lmde-filter__text",placeholder:"m\xE1x.","aria-label":"Valor m\xE1ximo, em reais",value:e.priceMax,onChange:u=>d({priceMax:u.target.value})})]})]}),(0,A.jsx)("div",{className:"lmde-filter__footer",children:(0,A.jsx)("button",{type:"button",className:"lmde-filter__clear",disabled:s===0,onClick:()=>t(mr),children:"Limpar filtros"})})]})]})}var ve=N(z(),1),k_={type:"Tipo",color:"Cor",cmc:"Custo de Mana"},x_={cmc:"Custo de Mana",name:"Nome",color:"Cor",price:"Valor (R$)"},C_={list:"Texto",stacks:"Pilhas",visual:"Grade",compact:"Grade Compacta"};function gh(e){return(0,ve.jsxs)("div",{className:"lmde-toolbar",children:[(0,ve.jsx)(mh,{filter:e.filter,onFilterChange:e.onFilterChange}),(0,ve.jsxs)("label",{className:"lmde-tab__grouping",children:[(0,ve.jsx)("span",{className:"lmde-tab__grouping-text",children:"Visualiza\xE7\xE3o"}),(0,ve.jsx)("select",{value:e.viewMode,onChange:t=>e.onViewModeChange(t.target.value),children:Object.entries(C_).map(([t,a])=>(0,ve.jsx)("option",{value:t,children:a},t))})]}),(0,ve.jsxs)("label",{className:"lmde-tab__grouping",children:[(0,ve.jsx)("span",{className:"lmde-tab__grouping-text",children:"Agrupar por"}),(0,ve.jsx)("select",{value:e.groupingAxis,onChange:t=>e.onGroupingAxisChange(t.target.value),children:Object.entries(k_).map(([t,a])=>(0,ve.jsx)("option",{value:t,children:a},t))})]}),(0,ve.jsxs)("label",{className:"lmde-tab__grouping",children:[(0,ve.jsx)("span",{className:"lmde-tab__grouping-text",children:"Ordenar por"}),(0,ve.jsx)("select",{value:e.sortAxis,onChange:t=>e.onSortAxisChange(t.target.value),children:Object.entries(x_).map(([t,a])=>(0,ve.jsx)("option",{value:t,children:a},t))})]}),e.showResync&&(0,ve.jsx)("button",{type:"button",className:"lmde-tab__resync-sort",title:"Redefine a ordena\xE7\xE3o para o eixo ativo, descartando a ordem manual","aria-label":"Redefinir ordena\xE7\xE3o para o eixo ativo",onClick:e.onResync,children:"\u21BB"}),e.search&&(0,ve.jsx)("div",{className:"lmde-toolbar__end",children:e.search})]})}var la=N($(),1);var ft=N(z(),1);function S_(e){if(e.status==="unchecked")return{state:"unchecked",short:"N\xE3o verificada",full:"Legalidade n\xE3o verificada neste formato"};if(e.status==="unknown")return{state:"unknown",short:"Indispon\xEDvel",full:"N\xE3o foi poss\xEDvel verificar a legalidade \u2014 o Scryfall est\xE1 inacess\xEDvel"};let t=e.illegalCardIds.size;if(t===0)return{state:"ok",short:"Legal",full:"Nenhuma carta ilegal"};let a=t===1?"carta ilegal":"cartas ilegais";return{state:"illegal",short:`${t} ${t===1?"ilegal":"ilegais"}`,full:`${t} ${a}`}}function ph({legality:e,format:t,cards:a,nameLanguage:n}){let[r,l]=(0,la.useState)(!1),o=(0,la.useRef)(null),i=(0,la.useRef)(null),s=(0,la.useId)(),d=S_(e),m=t.legality.kind==="duel500-banlist"&&(d.state==="ok"||d.state==="illegal"),u=a.filter(h=>e.illegalCardIds.has(h.id));(0,la.useEffect)(()=>{if(!r)return;function h(_){let b=o.current;b&&_.composedPath().includes(b)||l(!1)}return window.addEventListener("pointerdown",h,!0),()=>window.removeEventListener("pointerdown",h,!0)},[r]);function f(h){h.key==="Escape"&&(h.preventDefault(),l(!1),i.current?.focus())}return(0,ft.jsxs)("div",{className:"lmde-legality",ref:o,onKeyDown:r?f:void 0,children:[(0,ft.jsxs)("button",{ref:i,type:"button",className:`lmde-legality__chip lmde-legality--${d.state}`,"aria-expanded":r,"aria-controls":r?s:void 0,"aria-label":`Legalidade: ${d.full}`,title:d.full,onClick:()=>l(h=>!h),children:[(0,ft.jsx)("span",{className:"lmde-legality__dot","aria-hidden":"true"}),(0,ft.jsx)("span",{className:"lmde-legality__short",children:d.short})]}),r&&(0,ft.jsxs)("div",{className:"lmde-legality__panel",id:s,role:"dialog","aria-label":"Legalidade do deck",children:[(0,ft.jsx)("span",{className:"lmde-legality__verdict",children:d.full}),u.length>0&&(0,ft.jsx)("ul",{className:"lmde-legality__cards",children:u.map(h=>(0,ft.jsx)("li",{children:Ue(h,n)},h.id))}),(0,ft.jsxs)("span",{className:"lmde-legality__format",children:["Formato: ",t.label]}),m&&(0,ft.jsxs)("span",{className:"lmde-legality__as-of",children:["Lista de banidos do Duel atualizada em ",jf]})]})]})}var yh=N($(),1),oa=N(z(),1);function ja(e){return`R$${e.toFixed(2).replace(".",",")}`}function I_(e,t){return`${Math.round(e/t*100)}%`}function fh(e){if(e!==0)return`${e} ${e===1?"carta sem pre\xE7o":"cartas sem pre\xE7o"}`}function hh({amount:e,state:t,details:a,label:n,className:r}){let l=(0,yh.useId)(),o=a.filter(i=>!!i);return(0,oa.jsxs)("div",{className:`lmde-total lmde-total--${t} ${r}`,tabIndex:0,"aria-label":n,"aria-describedby":l,children:[(0,oa.jsx)("span",{className:"lmde-total__amount",children:e}),(0,oa.jsx)("span",{className:"lmde-total__tip",role:"tooltip",id:l,children:o.map(i=>(0,oa.jsx)("span",{className:"lmde-total__tip-line",children:i},i))})]})}function bh({budget:e,value:t}){return(0,oa.jsxs)("div",{className:"lmde-totals",children:[e&&(0,oa.jsx)(hh,{className:"lmde-total--value",amount:ja(e.total),state:e.isOverCap?"over":"ok",label:`Valor total: ${ja(e.total)} de ${ja(e.cap)}`,details:[`${I_(e.total,e.cap)} do limite de ${ja(e.cap)}`,e.isOverCap?`${ja(e.overAmount)} acima do limite`:`${ja(e.cap-e.total)} restantes`,fh(e.cardsMissingPrice.length)]}),t&&(0,oa.jsx)(hh,{className:"lmde-total--value",amount:ja(t.total),state:"neutral",label:`Valor total: ${ja(t.total)}`,details:["Valor total do deck","Este formato n\xE3o tem limite de valor",fh(t.cardsMissingPrice.length)]})]})}var Mi=N($(),1),Te=N(z(),1),L_=3e3;function D_(){return(0,Te.jsxs)("svg",{width:"18",height:"18",viewBox:"0 0 18 18","aria-hidden":"true",focusable:"false",children:[(0,Te.jsx)("path",{d:"M3 2h9.5L16 5.5V15a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinejoin:"round"}),(0,Te.jsx)("path",{d:"M5.5 2v4h6V2",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinejoin:"round"}),(0,Te.jsx)("rect",{x:"5",y:"10",width:"8",height:"6",rx:"0.5",fill:"currentColor"})]})}function E_(){return(0,Te.jsx)("svg",{width:"18",height:"18",viewBox:"0 0 18 18","aria-hidden":"true",focusable:"false",children:(0,Te.jsx)("path",{d:"M3.5 9.5 7.5 13.5 14.5 5",fill:"none",stroke:"currentColor",strokeWidth:"2.2",strokeLinecap:"round",strokeLinejoin:"round"})})}function vh({saving:e,savedMessage:t,title:a,onSave:n}){let r=t!==void 0,[l,o]=(0,Mi.useState)(r);(0,Mi.useEffect)(()=>{if(!r){o(!1);return}o(!0);let d=setTimeout(()=>o(!1),L_);return()=>clearTimeout(d)},[r]);let i=e?"saving":l?"saved":"idle",s=i==="saving"?"Salvando\u2026":i==="saved"?"Salvo":"Salvar";return(0,Te.jsxs)(Te.Fragment,{children:[(0,Te.jsx)("button",{type:"button",className:`lmde-tab__save lmde-tab__save--${i}`,disabled:e,"aria-label":s,title:i==="idle"?a:s,onClick:n,children:i==="saving"?(0,Te.jsx)("span",{className:"lmde-tab__save-spinner","aria-hidden":"true"}):i==="saved"?(0,Te.jsx)(E_,{}):(0,Te.jsx)(D_,{})}),(0,Te.jsx)("span",{className:"lmde-visually-hidden",role:"status",children:i==="saved"?t:""})]})}var ht=N($(),1);var _e=N($(),1);var kh="https://www.clubedaliga.com.br/api/cardsearch",P_=new Set([403,429,503]),N_=/captcha|cf-chl|challenge-platform|verify you are human|verifique que você é humano/i,R_=/^marketplace:cards:tcg1:(\d+)_\d+$/;function fn(e){return e.trim().toLowerCase()}function z_(e){let t=new URLSearchParams({tcg:"1",maxQuantity:"8",maintype:"1",query:fn(e)});return`${kh}?${t.toString()}`}async function xh(e,{signal:t,fetchImpl:a=fetch}={}){let n;try{n=await a(z_(e),{method:"GET",credentials:"omit",signal:t})}catch(l){if(wh(l))throw l;return{kind:"error"}}if(P_.has(n.status))return{kind:"challenge"};if(!n.ok)return{kind:"error"};if(n.redirected&&!n.url.startsWith(kh))return{kind:"challenge"};let r;try{r=await n.text()}catch(l){if(wh(l))throw l;return{kind:"error"}}return M_(r)}function M_(e){let t;try{t=JSON.parse(e)}catch{return N_.test(e)?{kind:"challenge"}:{kind:"unrecognized"}}if(!Ch(t)||!Array.isArray(t.data))return{kind:"unrecognized"};let a=[];for(let n of t.data){let r=A_(n);r&&a.push(r)}return{kind:"ok",results:a}}var U_={amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "};function T_(e){return e.includes("&")?typeof DOMParser<"u"?new DOMParser().parseFromString(`<!doctype html><body>${e.replace(/</g,"&lt;")}`,"text/html").body.textContent??e:e.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(t,a)=>{if(a[0]==="#"){let n=a[1]==="x"||a[1]==="X"?Number.parseInt(a.slice(2),16):Number(a.slice(1));return Number.isFinite(n)?String.fromCodePoint(n):t}return U_[a.toLowerCase()]??t}):e}function _h(e){return typeof e=="string"?T_(e).trim():""}function A_(e){if(!Ch(e)||e.optionFormat!==1||typeof e.__key!="string")return;let t=R_.exec(e.__key),a=_h(e.sNomeIdiomaPrincipal);if(!t||!a)return;let n=_h(e.sNomeIdiomaSecundario);if(!(/\(Art Card/i.test(n)||/\(Art Card/i.test(a)))return{cardId:Number(t[1]),namePrimary:a,...n&&n!==a?{nameSecondary:n}:{}}}function Ch(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function wh(e){return typeof e=="object"&&e!==null&&e.name==="AbortError"}function Sh(){let e="open",t=new Set,a=n=>{if(n!==e){e=n;for(let r of t)r(e)}};return{state:()=>e,isBlocked:()=>e==="blocked",block:()=>a("blocked"),release:()=>{e==="blocked"&&a("released")},resume:()=>(e==="released"&&a("open"),e==="open"),subscribe(n){return t.add(n),()=>t.delete(n)}}}var Rc=3,j_=250;function Ih(e=xh,t){let[a,n]=(0,_e.useState)(""),[r,l]=(0,_e.useState)({status:"idle"}),o=(0,_e.useRef)(new Map),i=(0,_e.useRef)(void 0),s=(0,_e.useRef)(void 0),[d]=(0,_e.useState)(Sh),m=t??d,u=(0,_e.useRef)(m);u.current=m;let f=(0,_e.useRef)(e);f.current=e;let h=(0,_e.useCallback)(()=>{s.current!==void 0&&clearTimeout(s.current),s.current=void 0,i.current?.abort(),i.current=void 0},[]);(0,_e.useEffect)(()=>h,[h]),(0,_e.useEffect)(()=>m.subscribe(g=>{g==="blocked"&&(h(),l({status:"blocked"}))}),[m,h]);let _=(0,_e.useCallback)(async g=>{i.current?.abort();let c=new AbortController;i.current=c,l({status:"loading"});let p;try{p=await f.current(g,{signal:c.signal})}catch{if(c.signal.aborted)return;p={kind:"error"}}if(i.current===c)switch(i.current=void 0,p.kind){case"ok":o.current.set(g,p.results),l({status:"results",results:p.results});break;case"challenge":case"error":l({status:"blocked"}),u.current.block();break;case"unrecognized":l({status:"unavailable"});break}},[]),b=(0,_e.useCallback)(g=>{if(n(g),!u.current.resume())return;h();let c=fn(g);if(c.length<Rc){l({status:"idle"});return}let p=o.current.get(c);if(p){l({status:"results",results:p});return}s.current=setTimeout(()=>{s.current=void 0,_(c)},j_)},[h,_]),S=(0,_e.useCallback)(()=>u.current.release(),[]);return{query:a,state:r,setQuery:b,releaseBlock:S}}var Q=N(z(),1);function Lh(e){return(e.nameSecondary??e.namePrimary).replace(/\s*\([^)]*\)\s*$/,"").trim()}function O_(e){if(e?.status!=="ok")return;let t=e.card;return t.faceManaCosts??(t.manaCost?[t.manaCost]:void 0)}var zc=(e,t)=>e!==void 0&&t!==void 0&&e.trim().toLowerCase()===t.trim().toLowerCase();function B_(e,t){let a=e.nameSecondary??e.namePrimary,n=t.filter(r=>zc(r.name,a)||zc(r.name,e.namePrimary)||zc(r.pageNamePt,e.namePrimary));return mn.map(r=>({zone:r,quantity:n.filter(l=>l.zone===r).reduce((l,o)=>l+o.quantity,0)})).filter(r=>r.quantity>0)}var G_={added:(e,t)=>`${e} adicionada em ${He[t]}.`,duplicate:e=>`${e} j\xE1 est\xE1 no deck.`,rejected:(e,t)=>`${He[t]} j\xE1 est\xE1 ocupado.`};function Dh({onShowOriginal:e,onAdd:t,gate:a,search:n,deckCards:r=[],lookupCards:l}){let{query:o,state:i,setQuery:s,releaseBlock:d}=Ih(n,a),m=(0,ht.useId)(),[u,f]=(0,ht.useState)({}),[h,_]=(0,ht.useState)(),[b,S]=(0,ht.useState)(!0),g=(0,ht.useRef)(null),c=i.status==="blocked"||fn(o).length>=Rc,p=b&&c,[y,v]=(0,ht.useState)({}),x=i.status==="results"?i.results:void 0;(0,ht.useEffect)(()=>{if(!l||!x||x.length===0)return;let k=[...new Set(x.map(Lh))].filter(L=>!(L in y));if(k.length===0)return;let E=!0;return l(k).then(L=>{E&&v(P=>({...P,...L}))}).catch(()=>{}),()=>{E=!1}},[x,l]),(0,ht.useEffect)(()=>{if(!p)return;function k(E){let L=g.current;L&&E.composedPath().includes(L)||S(!1)}return window.addEventListener("pointerdown",k,!0),()=>window.removeEventListener("pointerdown",k,!0)},[p]);function C(k){if(!t)return;let E=u[k.cardId]??"mainDeck",L=t(k,E);_({kind:L,text:G_[L](k.nameSecondary??k.namePrimary,E)})}return(0,Q.jsxs)("div",{className:"lmde-search",role:"search",ref:g,children:[(0,Q.jsx)("input",{type:"search",className:"lmde-search__input","aria-label":"Procure e adicione cartas ao deck",placeholder:"Procure e adicione cartas ao deck",autoComplete:"off",spellCheck:!1,value:o,"aria-controls":p?m:void 0,"aria-expanded":c?p:void 0,onFocus:()=>S(!0),onPointerDown:()=>S(!0),onChange:k=>{S(!0),_(void 0),s(k.target.value)}}),p&&(0,Q.jsxs)("div",{className:"lmde-search__panel",id:m,"aria-live":"polite",children:[i.status==="loading"&&(0,Q.jsx)("p",{className:"lmde-search__message",children:"Buscando\u2026"}),i.status==="unavailable"&&(0,Q.jsx)("p",{className:"lmde-search__message lmde-search__message--warning",children:"busca indispon\xEDvel"}),i.status==="blocked"&&(0,Q.jsxs)("div",{className:"lmde-search__message lmde-search__message--warning",children:[(0,Q.jsx)("p",{children:"O LigaMagic interrompeu a busca ou pediu uma verifica\xE7\xE3o. Resolva na p\xE1gina original e digite de novo para voltar a buscar."}),(0,Q.jsx)("button",{type:"button",className:"lmde-search__show-original",onClick:()=>{d(),e()},children:"Ver p\xE1gina original"})]}),i.status==="results"&&i.results.length===0&&(0,Q.jsx)("p",{className:"lmde-search__message",children:"nenhuma carta encontrada"}),i.status==="results"&&i.results.length>0&&(0,Q.jsx)("ul",{className:"lmde-search__results","aria-label":"Resultados da busca",children:i.results.map(k=>{let E=k.nameSecondary??k.namePrimary,L=B_(k,r),P=O_(y[Lh(k)]);return(0,Q.jsxs)("li",{className:"lmde-search__result",children:[(0,Q.jsxs)("span",{className:"lmde-search__names",children:[(0,Q.jsxs)("span",{className:"lmde-search__title",children:[(0,Q.jsx)("span",{className:"lmde-search__name",children:k.namePrimary}),P&&(0,Q.jsx)(pn,{symbolGroups:P})]}),k.nameSecondary&&(0,Q.jsx)("span",{className:"lmde-search__name-secondary",children:k.nameSecondary}),L.length>0&&(0,Q.jsx)("span",{className:"lmde-search__presence",children:L.map(R=>(0,Q.jsxs)("span",{className:"lmde-search__in-deck",children:[R.quantity,"\xD7 no ",He[R.zone]]},R.zone))})]}),t&&(0,Q.jsxs)("span",{className:"lmde-search__add",children:[(0,Q.jsx)("select",{className:"lmde-search__zone","aria-label":`Zona para ${E}`,value:u[k.cardId]??"mainDeck",onChange:R=>f(B=>({...B,[k.cardId]:R.target.value})),children:mn.map(R=>(0,Q.jsx)("option",{value:R,children:He[R]},R))}),(0,Q.jsx)("button",{type:"button",className:"lmde-search__add-button","aria-label":`Adicionar ${E}`,onClick:()=>C(k),children:"Adicionar"})]})]},k.cardId)})}),h&&(0,Q.jsx)("p",{className:`lmde-search__feedback lmde-search__feedback--${h.kind}`,role:"status",children:h.text})]})]})}var Ft=N($(),1);var Mc=new Set(["comandante","comandanteParceiro"]),F_={comandante:"Comandante",comandanteParceiro:"Comandante Parceiro"};function Ph(e){return`${F_[e]} j\xE1 tem um comandante. Apenas um comandante parceiro pode ser adicionado, e somente no slot Comandante Parceiro.`}var Eh=(e,t)=>e.trim().toLowerCase()===t.trim().toLowerCase();function Nh(e,t,a,n=!0){if(Ta(t.name)||!n&&!Mc.has(a)){let r=e.find(l=>l.zone===a&&Eh(l.name,t.name));if(r)return{kind:"added",cards:e.map(l=>l.id===r.id?{...l,quantity:l.quantity+1}:l),cardId:r.id}}else if(n&&e.some(r=>Eh(r.name,t.name)))return{kind:"duplicate",cards:e,message:`${t.name} j\xE1 est\xE1 no deck.`};return Mc.has(a)&&e.some(r=>r.zone===a)?{kind:"rejected",cards:e,message:Ph(a)}:{kind:"added",cards:[...e,{...t,zone:a,quantity:1}],cardId:t.id}}function Rh(e,t,a){let n=e.find(r=>r.id===t);return n?n.zone===a?{cards:e}:Mc.has(a)&&e.find(l=>l.zone===a&&l.id!==t)?{cards:e,error:Ph(a)}:{cards:e.map(r=>r.id===t?{...r,zone:a}:r)}:{cards:e,error:"Carta n\xE3o encontrada."}}function zh(e,t,a){let n=Math.max(0,Math.floor(a));return e.map(r=>r.id===t?{...r,quantity:n}:r)}function Mh(e,t,a){return a!==void 0&&(Number.isNaN(a)||a<0)?e:e.map(n=>{if(n.id!==t)return n;let{manualPrice:r,...l}=n;return a===void 0?{...l,pageLowestPrice:void 0}:{...l,pageLowestPrice:a,manualPrice:!0}})}function Uh(e,t){return e.filter(a=>a.id!==t)}function Th(e,t,a,n){let r=new Map(n.map((l,o)=>[l,o]));return e.map(l=>{let o=r.get(l.id);return o===void 0?l:{...l,customOrder:{axis:t,groupKey:a,rank:o}}})}function Ah(e){return e.map(t=>{if(t.customOrder===void 0)return t;let{customOrder:a,...n}=t;return n})}var ue=e=>({kind:"scryfall",key:e}),El={kind:"none"};function lt(e,t,a,n,r){return{ligamagicId:e,label:t,legality:a,singleton:!0,cardCountCap:n,...r?{budgetCap:r}:{}}}function ae(e,t,a=El,n=!1){return{ligamagicId:e,label:t,legality:a,singleton:n}}var jh=[ae("1","Standard",ue("standard")),ae("3","Modern",ue("modern")),ae("4","Legacy",ue("legacy")),ae("5","Vintage",ue("vintage")),lt("6","Brawl",ue("standardbrawl"),59),ae("7","Block"),ae("8","Canadian Highlander",El,!0),lt("9","Commander",ue("commander"),99),lt("10","Duel Commander",ue("duel"),99),ae("11","Extended"),ae("12","Frontier"),ae("13","Highlander",El,!0),ae("14","Limited"),ae("15","Pauper",ue("pauper")),ae("16","Peasant"),ae("17","Silverblack"),ae("18","THG"),lt("19","Tiny Leaders",El,49),ae("20","Premodern",ue("premodern")),ae("21","Pioneer",ue("pioneer")),ae("22","Livre (Sem formato definido)"),ae("23","Historic",ue("historic")),ae("24","Conquest"),lt("25","Brawl Historic",ue("brawl"),99),lt("26","Leviathan Commander",ue("commander"),99),ae("27","Alchemy",ue("alchemy")),ae("28","Explorer"),lt("29","Oathbreaker",ue("oathbreaker"),59),lt("30","Commander 250",ue("commander"),99,250),lt("31","Duel Commander 500",{kind:"duel500-banlist"},99,500),ae("32","Atemporal",ue("timeless")),ae("33","Sacola 50"),lt("34","Commander 300",ue("commander"),99,300),lt("35","Commander 500",ue("commander"),99,500),lt("36","Competitive Brawl",El,99),lt("37","Commander 10",ue("commander"),99,10)],Uc=new Map(jh.map(e=>[e.ligamagicId,e])),q_=e=>e.trim().toLowerCase().replace(/\s+/g," "),Oh=new Map(jh.map(e=>[q_(e.label),e]));Oh.set("commander 500 duel",Uc.get("31"));Oh.set("livre",Uc.get("22"));var Bh=Uc.get("35");var Gh=[{name:"Plains",typeLine:"Basic Land \u2014 Plains",colorIdentity:["W"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"09ac862f-0a51-44dd-b86f-9412b8218b13",imageUrl:"https://cards.scryfall.io/normal/front/0/9/09ac862f-0a51-44dd-b86f-9412b8218b13.jpg?1791578423"},{name:"Mountain",typeLine:"Basic Land \u2014 Mountain",colorIdentity:["R"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"85177bd7-6c50-48da-b692-ae5fe7bd357c",imageUrl:"https://cards.scryfall.io/normal/front/8/5/85177bd7-6c50-48da-b692-ae5fe7bd357c.jpg?1791578439"},{name:"Wastes",typeLine:"Basic Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"baf8f4f2-9f25-4cd2-8d78-1041e134aeac",imageUrl:"https://cards.scryfall.io/normal/front/b/a/baf8f4f2-9f25-4cd2-8d78-1041e134aeac.jpg?1783906001"},{name:"Exotic Orchard",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"0a4a51a3-fb8b-4611-8f94-fbcab547423c",imageUrl:"https://cards.scryfall.io/normal/front/0/a/0a4a51a3-fb8b-4611-8f94-fbcab547423c.jpg?1793021293"},{name:"Reliquary Tower",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"13caa07e-3b72-4ee2-92c6-f119d02341f9",imageUrl:"https://cards.scryfall.io/normal/front/1/3/13caa07e-3b72-4ee2-92c6-f119d02341f9.jpg?1793112056"},{name:"Terramorphic Expanse",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"58ebd718-982d-4370-b4af-ef49b978d97d",imageUrl:"https://cards.scryfall.io/normal/front/5/8/58ebd718-982d-4370-b4af-ef49b978d97d.jpg?1793021389"},{name:"Myriad Landscape",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"a0e2098f-1d94-491a-a7e9-a45a9f69e3a8",imageUrl:"https://cards.scryfall.io/normal/front/a/0/a0e2098f-1d94-491a-a7e9-a45a9f69e3a8.jpg?1783906009"},{name:"Ash Barrens",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"e8510205-4baa-4f1c-bf64-5d931e2ddf48",imageUrl:"https://cards.scryfall.io/normal/front/e/8/e8510205-4baa-4f1c-bf64-5d931e2ddf48.jpg?1783904155"},{name:"Bojuka Bog",typeLine:"Land",colorIdentity:["B"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"55b5b094-9d2d-4d96-b90c-78fecdae725a",imageUrl:"https://cards.scryfall.io/normal/front/5/5/55b5b094-9d2d-4d96-b90c-78fecdae725a.jpg?1783903734"},{name:"Thriving Grove",typeLine:"Land",colorIdentity:["G"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"eef65ebc-12d6-4438-a908-2a0c28329124",imageUrl:"https://cards.scryfall.io/normal/front/e/e/eef65ebc-12d6-4438-a908-2a0c28329124.jpg?1783903090"},{name:"Opulent Palace",typeLine:"Land",colorIdentity:["B","G","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"f0001153-dbcb-44e5-99be-2c186c9b10b0",imageUrl:"https://cards.scryfall.io/normal/front/f/0/f0001153-dbcb-44e5-99be-2c186c9b10b0.jpg?1783904523"},{name:"Jungle Hollow",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"ea13440b-3f7b-4182-9541-27c1fa3121e5",imageUrl:"https://cards.scryfall.io/normal/front/e/a/ea13440b-3f7b-4182-9541-27c1fa3121e5.jpg?1783907280"},{name:"Dismal Backwater",typeLine:"Land",colorIdentity:["B","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"082b52c9-c46e-44d3-b723-546ba528e07b",imageUrl:"https://cards.scryfall.io/normal/front/0/8/082b52c9-c46e-44d3-b723-546ba528e07b.jpg?1783907280"},{name:"Simic Growth Chamber",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"212d97c5-c144-483b-b42e-00623477e928",imageUrl:"https://cards.scryfall.io/normal/front/2/1/212d97c5-c144-483b-b42e-00623477e928.jpg?1783909568"},{name:"Golgari Rot Farm",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"42486edd-24b7-4299-84fa-50559917b2a8",imageUrl:"https://cards.scryfall.io/normal/front/4/2/42486edd-24b7-4299-84fa-50559917b2a8.jpg?1783904527"},{name:"Dimir Aqueduct",typeLine:"Land",colorIdentity:["B","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"84bf9d60-64b8-4209-acfe-e07eefc6bf1f",imageUrl:"https://cards.scryfall.io/normal/front/8/4/84bf9d60-64b8-4209-acfe-e07eefc6bf1f.jpg?1783909578"},{name:"Temple of Malady",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"1ca36218-db87-4e44-8606-2a516504ed20",imageUrl:"https://cards.scryfall.io/normal/front/1/c/1ca36218-db87-4e44-8606-2a516504ed20.jpg?1783903717"},{name:"Temple of Deceit",typeLine:"Land",colorIdentity:["B","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"e18748ce-e52e-4cd1-89d4-cd2578a0d574",imageUrl:"https://cards.scryfall.io/normal/front/e/1/e18748ce-e52e-4cd1-89d4-cd2578a0d574.jpg?1783908897"},{name:"Sunken Hollow",typeLine:"Land \u2014 Island Swamp",colorIdentity:["B","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"af0eb74d-c203-42ea-a24f-c70429b3e4c3",imageUrl:"https://cards.scryfall.io/normal/front/a/f/af0eb74d-c203-42ea-a24f-c70429b3e4c3.jpg?1793021388"},{name:"Command Beacon",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"e537cbf9-1e27-48bf-bb52-97daf3e5b41d",imageUrl:"https://cards.scryfall.io/normal/front/e/5/e537cbf9-1e27-48bf-bb52-97daf3e5b41d.jpg?1793111989"},{name:"Mind Stone",typeLine:"Artifact",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"091600ae-6578-4353-8e0f-d170f555bcd0",imageUrl:"https://cards.scryfall.io/normal/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.jpg?1793965409",manaCost:["2"]},{name:"Fellwar Stone",typeLine:"Artifact",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"3ef87948-0ad9-4757-a692-2262c8e24367",imageUrl:"https://cards.scryfall.io/normal/front/3/e/3ef87948-0ad9-4757-a692-2262c8e24367.jpg?1785759354",manaCost:["2"]},{name:"Thought Vessel",typeLine:"Artifact",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"df44b703-e025-480d-9c7b-55873407bdf4",imageUrl:"https://cards.scryfall.io/normal/front/d/f/df44b703-e025-480d-9c7b-55873407bdf4.jpg?1793111967",manaCost:["2"]},{name:"Wayfarer's Bauble",typeLine:"Artifact",colorIdentity:[],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"7ccf086d-6ea2-4222-a7c1-325c22587ed6",imageUrl:"https://cards.scryfall.io/normal/front/7/c/7ccf086d-6ea2-4222-a7c1-325c22587ed6.jpg?1793021232",manaCost:["1"]},{name:"Commander's Sphere",typeLine:"Artifact",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"a145fe99-1cca-45c6-aa7e-ec5d8a7bcd13",imageUrl:"https://cards.scryfall.io/normal/front/a/1/a145fe99-1cca-45c6-aa7e-ec5d8a7bcd13.jpg?1793021131",manaCost:["3"]},{name:"Simic Signet",typeLine:"Artifact",colorIdentity:["G","U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"bf222c78-f12e-4857-93da-fade99c740b8",imageUrl:"https://cards.scryfall.io/normal/front/b/f/bf222c78-f12e-4857-93da-fade99c740b8.jpg?1783909583",manaCost:["2"]},{name:"Golgari Signet",typeLine:"Artifact",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"95103b4c-d0c0-40fa-9ddd-c7416455ca0c",imageUrl:"https://cards.scryfall.io/normal/front/9/5/95103b4c-d0c0-40fa-9ddd-c7416455ca0c.jpg?1783909585",manaCost:["2"]},{name:"Dimir Signet",typeLine:"Artifact",colorIdentity:["B","U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"0862060d-3198-4eeb-af8c-efeb27f42a99",imageUrl:"https://cards.scryfall.io/normal/front/0/8/0862060d-3198-4eeb-af8c-efeb27f42a99.jpg?1789599833",manaCost:["2"]},{name:"Skullclamp",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"banned",legacy:"banned",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"banned"},scryfallId:"e1da8b79-249b-439a-a0ad-c8784bd716df",imageUrl:"https://cards.scryfall.io/normal/front/e/1/e1da8b79-249b-439a-a0ad-c8784bd716df.jpg?1793021175",manaCost:["1"]},{name:"Solemn Simulacrum",typeLine:"Artifact Creature \u2014 Golem",colorIdentity:[],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"not_legal"},scryfallId:"daafd816-f7c1-4630-9e5c-a1e5db570a35",imageUrl:"https://cards.scryfall.io/normal/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.jpg?1783903212",manaCost:["4"]},{name:"Burnished Hart",typeLine:"Artifact Creature \u2014 Elk",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"65ebbff0-fbe6-4310-a33f-e00bb2534979",imageUrl:"https://cards.scryfall.io/normal/front/6/5/65ebbff0-fbe6-4310-a33f-e00bb2534979.jpg?1783909049",manaCost:["3"]},{name:"Darksteel Ingot",typeLine:"Artifact",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"f279fcf1-e4f5-4873-9d73-8d62e0343b81",imageUrl:"https://cards.scryfall.io/normal/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.jpg?1783911890",manaCost:["3"]},{name:"Whispersilk Cloak",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"a3f31ac4-09ca-4712-a311-50d28824bfad",imageUrl:"https://cards.scryfall.io/normal/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",manaCost:["3"]},{name:"Mithril Coat",typeLine:"Legendary Artifact \u2014 Equipment",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"0fd1fc09-a09d-45e6-8a07-3a8a83b4e6ec",imageUrl:"https://cards.scryfall.io/normal/front/0/f/0fd1fc09-a09d-45e6-8a07-3a8a83b4e6ec.jpg?1783916237",manaCost:["3"]},{name:"Birds of Paradise",typeLine:"Creature \u2014 Bird",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"492c2f9a-51e7-4e0f-9899-23bf43ea988b",imageUrl:"https://cards.scryfall.io/normal/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",manaCost:["G"]},{name:"Craterhoof Behemoth",typeLine:"Creature \u2014 Beast",colorIdentity:["G"],cmc:8,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"276f5cee-a501-4658-bd4d-7a044bf1ccbc",imageUrl:"https://cards.scryfall.io/normal/front/2/7/276f5cee-a501-4658-bd4d-7a044bf1ccbc.jpg?1783907345",manaCost:["5","G","G","G"]},{name:"Cultivate",typeLine:"Sorcery",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba",imageUrl:"https://cards.scryfall.io/normal/front/a/7/a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba.jpg?1793281380",manaCost:["2","G"]},{name:"Kodama's Reach",typeLine:"Sorcery \u2014 Arcane",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"90c423cc-1264-4067-9c50-e7c88c68ef2d",imageUrl:"https://cards.scryfall.io/normal/front/9/0/90c423cc-1264-4067-9c50-e7c88c68ef2d.jpg?1783904544",manaCost:["2","G"]},{name:"Rampant Growth",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"099c081d-06ae-4ca5-ab3b-f70d01509258",imageUrl:"https://cards.scryfall.io/normal/front/0/9/099c081d-06ae-4ca5-ab3b-f70d01509258.jpg?1793281421",manaCost:["1","G"]},{name:"Farseek",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"dde15e36-ad2d-4438-9b51-78a04bc80779",imageUrl:"https://cards.scryfall.io/normal/front/d/d/dde15e36-ad2d-4438-9b51-78a04bc80779.jpg?1793281387",manaCost:["1","G"]},{name:"Nature's Lore",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"6a55cafa-cb5c-482c-b3c9-1b1f4f0c698d",imageUrl:"https://cards.scryfall.io/normal/front/6/a/6a55cafa-cb5c-482c-b3c9-1b1f4f0c698d.jpg?1793281413",manaCost:["1","G"]},{name:"Three Visits",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"99bf792f-963e-4509-8d3c-7db129c6a77f",imageUrl:"https://cards.scryfall.io/normal/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227",manaCost:["1","G"]},{name:"Harmonize",typeLine:"Sorcery",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"not_legal"},scryfallId:"4e9c9e24-7f41-402c-b346-e553cee90c58",imageUrl:"https://cards.scryfall.io/normal/front/4/e/4e9c9e24-7f41-402c-b346-e553cee90c58.jpg?1793281397",manaCost:["2","G","G"]},{name:"Eternal Witness",typeLine:"Creature \u2014 Human Shaman",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"39704000-65d3-4d39-849e-a3b617376bbc",imageUrl:"https://cards.scryfall.io/normal/front/3/9/39704000-65d3-4d39-849e-a3b617376bbc.jpg?1783915632",manaCost:["1","G","G"]},{name:"Elvish Visionary",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"6d2f4a37-453f-4a2c-bfba-2d1227394c90",imageUrl:"https://cards.scryfall.io/normal/front/6/d/6d2f4a37-453f-4a2c-bfba-2d1227394c90.jpg?1785497604",manaCost:["1","G"]},{name:"Wood Elves",typeLine:"Creature \u2014 Elf Scout",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"2476e42b-b209-4207-8ed9-cb668f89b218",imageUrl:"https://cards.scryfall.io/normal/front/2/4/2476e42b-b209-4207-8ed9-cb668f89b218.jpg?1783902784",manaCost:["2","G"]},{name:"Sakura-Tribe Elder",typeLine:"Creature \u2014 Snake Shaman",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"7a8b1c49-8594-426d-b585-41140235bb0e",imageUrl:"https://cards.scryfall.io/normal/front/7/a/7a8b1c49-8594-426d-b585-41140235bb0e.jpg?1783903761",manaCost:["1","G"]},{name:"Beast Whisperer",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"daf4bcd2-3ae4-4803-9ea1-3bcc3de5ca59",imageUrl:"https://cards.scryfall.io/normal/front/d/a/daf4bcd2-3ae4-4803-9ea1-3bcc3de5ca59.jpg?1783912531",manaCost:["2","G","G"]},{name:"Guardian Project",typeLine:"Enchantment",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"5e45740f-a38a-4c73-9f81-0741aa98767b",imageUrl:"https://cards.scryfall.io/normal/front/5/e/5e45740f-a38a-4c73-9f81-0741aa98767b.jpg?1793281390",manaCost:["3","G"]},{name:"Return of the Wildspeaker",typeLine:"Instant",colorIdentity:["G"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"2fa1dac5-51ba-403e-b48b-d2c0d23a8146",imageUrl:"https://cards.scryfall.io/normal/front/2/f/2fa1dac5-51ba-403e-b48b-d2c0d23a8146.jpg?1783904544",manaCost:["4","G"]},{name:"Heroic Intervention",typeLine:"Instant",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"2ed6abbe-3ec0-48a9-94ad-e62660a63de0",imageUrl:"https://cards.scryfall.io/normal/front/2/e/2ed6abbe-3ec0-48a9-94ad-e62660a63de0.jpg?1793281401",manaCost:["1","G"]},{name:"Krosan Grip",typeLine:"Instant",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"d3571dee-7b90-4c0c-abc7-59b515ffa129",imageUrl:"https://cards.scryfall.io/normal/front/d/3/d3571dee-7b90-4c0c-abc7-59b515ffa129.jpg?1783927533",manaCost:["2","G"]},{name:"Nature's Claim",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"d24b6640-ef2f-4c92-beb3-afdf78f9c2d5",imageUrl:"https://cards.scryfall.io/normal/front/d/2/d24b6640-ef2f-4c92-beb3-afdf78f9c2d5.jpg?1783935517",manaCost:["G"]},{name:"Regrowth",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"d771fc5d-b9a1-4637-8241-3f54616b64af",imageUrl:"https://cards.scryfall.io/normal/front/d/7/d771fc5d-b9a1-4637-8241-3f54616b64af.jpg?1783933093",manaCost:["1","G"]},{name:"Sylvan Library",typeLine:"Enchantment",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"6ada256f-2e55-4c1f-b4d3-d7b10b498956",imageUrl:"https://cards.scryfall.io/normal/front/6/a/6ada256f-2e55-4c1f-b4d3-d7b10b498956.jpg?1783918436",manaCost:["1","G"]},{name:"Elvish Champion",typeLine:"Creature \u2014 Elf",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"ad42a3fd-21ae-49cf-b11d-3700835f2f96",imageUrl:"https://cards.scryfall.io/normal/front/a/d/ad42a3fd-21ae-49cf-b11d-3700835f2f96.jpg?1783943003",manaCost:["1","G","G"]},{name:"Elvish Warmaster",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"58da074a-a776-4e3f-be04-9e7f18320ae1",imageUrl:"https://cards.scryfall.io/normal/front/5/8/58da074a-a776-4e3f-be04-9e7f18320ae1.jpg?1783928215",manaCost:["1","G"]},{name:"Heritage Druid",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"57948c65-4324-42bc-97ae-7cc700eb3817",imageUrl:"https://cards.scryfall.io/normal/front/5/7/57948c65-4324-42bc-97ae-7cc700eb3817.jpg?1783937566",manaCost:["G"]},{name:"Nettle Sentinel",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"3f290ed2-d1a8-4a90-a3a7-8240652dc109",imageUrl:"https://cards.scryfall.io/normal/front/3/f/3f290ed2-d1a8-4a90-a3a7-8240652dc109.jpg?1783935125",manaCost:["G"]},{name:"Wellwisher",typeLine:"Creature \u2014 Elf",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"19dbbecb-b4d0-49d2-b36e-58279e051c5c",imageUrl:"https://cards.scryfall.io/normal/front/1/9/19dbbecb-b4d0-49d2-b36e-58279e051c5c.jpg?1783936238",manaCost:["1","G"]},{name:"Elvish Piper",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"1a8e47b9-6735-4e46-b3fd-ac69edc39745",imageUrl:"https://cards.scryfall.io/normal/front/1/a/1a8e47b9-6735-4e46-b3fd-ac69edc39745.jpg?1783935132",manaCost:["3","G"]},{name:"Joraga Treespeaker",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"leveler",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"1132218d-56cd-441e-9006-df3c50344491",imageUrl:"https://cards.scryfall.io/normal/front/1/1/1132218d-56cd-441e-9006-df3c50344491.jpg?1783941963",manaCost:["G"]},{name:"Llanowar Tribe",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"407c1b95-dc0c-4154-a441-fe25537df45c",imageUrl:"https://cards.scryfall.io/normal/front/4/0/407c1b95-dc0c-4154-a441-fe25537df45c.jpg?1783928313",manaCost:["G","G","G"]},{name:"Ezuri's Predation",typeLine:"Sorcery",colorIdentity:["G"],cmc:8,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"9a6cd6f6-ae6e-4a77-95ca-64c6882357d5",imageUrl:"https://cards.scryfall.io/normal/front/9/a/9a6cd6f6-ae6e-4a77-95ca-64c6882357d5.jpg?1783909607",manaCost:["5","G","G","G"]},{name:"Pathbreaker Ibex",typeLine:"Creature \u2014 Goat",colorIdentity:["G"],cmc:6,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"4608ea44-e1b2-42de-a0a2-e6d6d24d89d0",imageUrl:"https://cards.scryfall.io/normal/front/4/6/4608ea44-e1b2-42de-a0a2-e6d6d24d89d0.jpg?1783936252",manaCost:["4","G","G"]},{name:"Overrun",typeLine:"Sorcery",colorIdentity:["G"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"1d8e9cbb-8bf4-4a48-a58e-79deb3abdf7f",imageUrl:"https://cards.scryfall.io/normal/front/1/d/1d8e9cbb-8bf4-4a48-a58e-79deb3abdf7f.jpg?1783909056",manaCost:["2","G","G","G"]},{name:"Tamiyo's Safekeeping",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"fd4b7ee2-de65-4288-872d-486065a4f226",imageUrl:"https://cards.scryfall.io/normal/front/f/d/fd4b7ee2-de65-4288-872d-486065a4f226.jpg?1783923839",manaCost:["G"]},{name:"Brainstorm",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"restricted",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"banned",predh:"legal",tlr:"legal"},scryfallId:"1ede3080-8c47-48a0-b757-92c3fa91fac0",imageUrl:"https://cards.scryfall.io/normal/front/1/e/1ede3080-8c47-48a0-b757-92c3fa91fac0.jpg?1793281332",manaCost:["U"]},{name:"Ponder",typeLine:"Sorcery",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"banned",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"0cb673af-dae0-478c-a5d3-b697338f6c0e",imageUrl:"https://cards.scryfall.io/normal/front/0/c/0cb673af-dae0-478c-a5d3-b697338f6c0e.jpg?1793281344",manaCost:["U"]},{name:"Preordain",typeLine:"Sorcery",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"dd29a0e5-c1de-4e8a-8866-715e9f9cde1f",imageUrl:"https://cards.scryfall.io/normal/front/d/d/dd29a0e5-c1de-4e8a-8866-715e9f9cde1f.jpg?1783907099",manaCost:["U"]},{name:"Opt",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"bbc99a51-1501-4525-a3cc-f48249b64bed",imageUrl:"https://cards.scryfall.io/normal/front/b/b/bbc99a51-1501-4525-a3cc-f48249b64bed.jpg?1783907102",manaCost:["U"]},{name:"Rhystic Study",typeLine:"Enchantment",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"banned",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"9f37c5b6-a59c-45cd-9a99-e9357fe9ea1b",imageUrl:"https://cards.scryfall.io/normal/front/9/f/9f37c5b6-a59c-45cd-9a99-e9357fe9ea1b.jpg?1783919146",manaCost:["2","U"]},{name:"Mystic Remora",typeLine:"Enchantment",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"banned",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"40140991-cffa-4b52-9a25-37e9a8aa9ddd",imageUrl:"https://cards.scryfall.io/normal/front/4/0/40140991-cffa-4b52-9a25-37e9a8aa9ddd.jpg?1783918491",manaCost:["U"]},{name:"Swan Song",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"83d0b761-d694-4232-9f40-5bd8c82a05f1",imageUrl:"https://cards.scryfall.io/normal/front/8/3/83d0b761-d694-4232-9f40-5bd8c82a05f1.jpg?1783906053",manaCost:["U"]},{name:"Pongify",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"299aa687-97a4-4fdd-8e73-2069e20fae43",imageUrl:"https://cards.scryfall.io/normal/front/2/9/299aa687-97a4-4fdd-8e73-2069e20fae43.jpg?1793111884",manaCost:["U"]},{name:"Rapid Hybridization",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"ccda5bda-5afd-4548-bd48-12c780bfa68b",imageUrl:"https://cards.scryfall.io/normal/front/c/c/ccda5bda-5afd-4548-bd48-12c780bfa68b.jpg?1783903791",manaCost:["U"]},{name:"Cyclonic Rift",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"dfb7c4b9-f2f4-4d4e-baf2-86551c8150fe",imageUrl:"https://cards.scryfall.io/normal/front/d/f/dfb7c4b9-f2f4-4d4e-baf2-86551c8150fe.jpg?1783913339",manaCost:["1","U"]},{name:"Mulldrifter",typeLine:"Creature \u2014 Elemental",colorIdentity:["U"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"not_legal"},scryfallId:"3de308cc-14ac-407e-99e7-568572ecd0e7",imageUrl:"https://cards.scryfall.io/normal/front/3/d/3de308cc-14ac-407e-99e7-568572ecd0e7.jpg?1783904564",manaCost:["4","U"]},{name:"Talrand, Sky Summoner",typeLine:"Legendary Creature \u2014 Merfolk Wizard",colorIdentity:["U"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"1be3ed47-072e-481a-b3d9-dc232ac4b24f",imageUrl:"https://cards.scryfall.io/normal/front/1/b/1be3ed47-072e-481a-b3d9-dc232ac4b24f.jpg?1783911937",manaCost:["2","U","U"]},{name:"Reconnaissance Mission",typeLine:"Enchantment",colorIdentity:["U"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"9fdd83d4-b473-498f-b45e-174f025e1259",imageUrl:"https://cards.scryfall.io/normal/front/9/f/9fdd83d4-b473-498f-b45e-174f025e1259.jpg?1783903238",manaCost:["2","U","U"]},{name:"Fierce Guardianship",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"banned",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"banned",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"banned"},scryfallId:"f7f3dd95-bd14-4e0f-a388-444f9cf1b0dc",imageUrl:"https://cards.scryfall.io/normal/front/f/7/f7f3dd95-bd14-4e0f-a388-444f9cf1b0dc.jpg?1783915698",manaCost:["2","U"]},{name:"Memory Lapse",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"30202613-d05f-4f47-af97-d0b75ccac293",imageUrl:"https://cards.scryfall.io/normal/front/3/0/30202613-d05f-4f47-af97-d0b75ccac293.jpg?1783937610",manaCost:["1","U"]},{name:"Impulse",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"3ec50625-5e14-4fd0-9a96-86f195342695",imageUrl:"https://cards.scryfall.io/normal/front/3/e/3ec50625-5e14-4fd0-9a96-86f195342695.jpg?1783918491",manaCost:["1","U"]},{name:"Demonic Tutor",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"restricted",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"banned",pauper:"not_legal",vintage:"restricted",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"banned",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"banned"},scryfallId:"a24b4cb6-cebb-428b-8654-74347a6a8d63",imageUrl:"https://cards.scryfall.io/normal/front/a/2/a24b4cb6-cebb-428b-8654-74347a6a8d63.jpg?1783915679",manaCost:["1","B"]},{name:"Vampiric Tutor",typeLine:"Instant",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"restricted",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"banned",pauper:"not_legal",vintage:"restricted",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"banned",oldschool:"not_legal",premodern:"banned",predh:"legal",tlr:"banned"},scryfallId:"34a0203f-9cce-43a4-9cb7-8ce6647895cd",imageUrl:"https://cards.scryfall.io/normal/front/3/4/34a0203f-9cce-43a4-9cb7-8ce6647895cd.jpg?1796038383",manaCost:["B"]},{name:"Phyrexian Arena",typeLine:"Enchantment",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"0784b6f0-9ebf-43d2-ba0f-a6bc93ba0c48",imageUrl:"https://cards.scryfall.io/normal/front/0/7/0784b6f0-9ebf-43d2-ba0f-a6bc93ba0c48.jpg?1783909072",manaCost:["1","B","B"]},{name:"Night's Whisper",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"8c8f954b-0da2-412c-ad7a-86225bb330ea",imageUrl:"https://cards.scryfall.io/normal/front/8/c/8c8f954b-0da2-412c-ad7a-86225bb330ea.jpg?1793197480",manaCost:["1","B"]},{name:"Sign in Blood",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"b89d9372-8682-4a61-a003-8bccfbb6cbb4",imageUrl:"https://cards.scryfall.io/normal/front/b/8/b89d9372-8682-4a61-a003-8bccfbb6cbb4.jpg?1783909613",manaCost:["B","B"]},{name:"Read the Bones",typeLine:"Sorcery",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"f411a143-2580-4358-b46e-d390cdba965f",imageUrl:"https://cards.scryfall.io/normal/front/f/4/f411a143-2580-4358-b46e-d390cdba965f.jpg?1783908713",manaCost:["2","B"]},{name:"Toxic Deluge",typeLine:"Sorcery",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"1df2c2a6-94a9-4365-9bd5-dd5f2854c562",imageUrl:"https://cards.scryfall.io/normal/front/1/d/1df2c2a6-94a9-4365-9bd5-dd5f2854c562.jpg?1793023039",manaCost:["2","B"]},{name:"Feed the Swarm",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"2246c098-1071-4cc3-a60a-802406e2827b",imageUrl:"https://cards.scryfall.io/normal/front/2/2/2246c098-1071-4cc3-a60a-802406e2827b.jpg?1783904770",manaCost:["1","B"]},{name:"Deadly Rollick",typeLine:"Instant",colorIdentity:["B"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"banned",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"banned",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"0e13f735-54fa-42b6-aea4-ced33811d7d4",imageUrl:"https://cards.scryfall.io/normal/front/0/e/0e13f735-54fa-42b6-aea4-ced33811d7d4.jpg?1783915679",manaCost:["3","B"]},{name:"Viscera Seer",typeLine:"Creature \u2014 Vampire Wizard",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"f511830b-1c1f-4d30-aa5d-4314726d142e",imageUrl:"https://cards.scryfall.io/normal/front/f/5/f511830b-1c1f-4d30-aa5d-4314726d142e.jpg?1783903780",manaCost:["B"]},{name:"Village Rites",typeLine:"Instant",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"42ed35e9-51cd-468a-86a9-9412553cf50d",imageUrl:"https://cards.scryfall.io/normal/front/4/2/42ed35e9-51cd-468a-86a9-9412553cf50d.jpg?1783908135",manaCost:["B"]},{name:"Grave Pact",typeLine:"Enchantment",colorIdentity:["B"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"f5a4970b-2ba6-4c91-a301-369369cdf360",imageUrl:"https://cards.scryfall.io/normal/front/f/5/f5a4970b-2ba6-4c91-a301-369369cdf360.jpg?1783915673",manaCost:["1","B","B","B"]},{name:"Animate Dead",typeLine:"Enchantment \u2014 Aura",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"cc0c2bab-4392-4e7b-9d14-2901f4ffbae8",imageUrl:"https://cards.scryfall.io/normal/front/c/c/cc0c2bab-4392-4e7b-9d14-2901f4ffbae8.jpg?1783903787",manaCost:["1","B"]},{name:"Reanimate",typeLine:"Sorcery",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"banned",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"banned",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"368b6903-5fc4-43e7-bd44-46b8107c8bb4",imageUrl:"https://cards.scryfall.io/normal/front/3/6/368b6903-5fc4-43e7-bd44-46b8107c8bb4.jpg?1783909614",manaCost:["B"]},{name:"Gray Merchant of Asphodel",typeLine:"Creature \u2014 Zombie",colorIdentity:["B"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"00d001d0-fd29-4b7c-9d0e-9131b995f910",imageUrl:"https://cards.scryfall.io/normal/front/0/0/00d001d0-fd29-4b7c-9d0e-9131b995f910.jpg?1783909617",manaCost:["3","B","B"]},{name:"Bloodline Pretender",typeLine:"Artifact Creature \u2014 Shapeshifter",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"73f2d0bb-f6d6-4073-8959-31643f3b2bb6",imageUrl:"https://cards.scryfall.io/normal/front/7/3/73f2d0bb-f6d6-4073-8959-31643f3b2bb6.jpg?1783917119",manaCost:["3"]},{name:"Swords to Plowshares",typeLine:"Instant",colorIdentity:["W"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"4645eebf-c9fc-4ee7-b646-61dc1205b4b0",imageUrl:"https://cards.scryfall.io/normal/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861",manaCost:["W"]},{name:"Path to Exile",typeLine:"Instant",colorIdentity:["W"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"cba7cf86-a9e7-4022-bb46-d9b0f136f3ca",imageUrl:"https://cards.scryfall.io/normal/front/c/b/cba7cf86-a9e7-4022-bb46-d9b0f136f3ca.jpg?1793197463",manaCost:["W"]},{name:"Wrath of God",typeLine:"Sorcery",colorIdentity:["W"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"1eac116d-bc78-4585-8b97-2775c3d0bdb4",imageUrl:"https://cards.scryfall.io/normal/front/1/e/1eac116d-bc78-4585-8b97-2775c3d0bdb4.jpg?1793281330",manaCost:["2","W","W"]},{name:"Smothering Tithe",typeLine:"Enchantment",colorIdentity:["W"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"861b5889-0183-4bee-afeb-a4b2aa700a8e",imageUrl:"https://cards.scryfall.io/normal/front/8/6/861b5889-0183-4bee-afeb-a4b2aa700a8e.jpg?1783915712",manaCost:["3","W"]},{name:"Esper Sentinel",typeLine:"Artifact Creature \u2014 Human Soldier",colorIdentity:["W"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"f3537373-ef54-4578-9d05-6216420ee349",imageUrl:"https://cards.scryfall.io/normal/front/f/3/f3537373-ef54-4578-9d05-6216420ee349.jpg?1783926893",manaCost:["W"]},{name:"Generous Gift",typeLine:"Instant",colorIdentity:["W"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"c3f9b454-97e9-4c77-b37a-e974221ae385",imageUrl:"https://cards.scryfall.io/normal/front/c/3/c3f9b454-97e9-4c77-b37a-e974221ae385.jpg?1783903247",manaCost:["2","W"]},{name:"Enlightened Tutor",typeLine:"Instant",colorIdentity:["W"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"1c9675fb-1a89-420f-aea8-50e0642f549c",imageUrl:"https://cards.scryfall.io/normal/front/1/c/1c9675fb-1a89-420f-aea8-50e0642f549c.jpg?1783918516",manaCost:["W"]},{name:"Teferi's Protection",typeLine:"Instant",colorIdentity:["W"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"483fa1cb-1e35-44f2-a143-98c0f107f5ca",imageUrl:"https://cards.scryfall.io/normal/front/4/8/483fa1cb-1e35-44f2-a143-98c0f107f5ca.jpg?1783921926",manaCost:["2","W"]},{name:"Lightning Bolt",typeLine:"Instant",colorIdentity:["R"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"7673784e-db4b-43a1-8d55-1bb9fc1e284f",imageUrl:"https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008",manaCost:["R"]},{name:"Chaos Warp",typeLine:"Instant",colorIdentity:["R"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"fb8d8106-b9bd-405c-886e-72fc301c65e1",imageUrl:"https://cards.scryfall.io/normal/front/f/b/fb8d8106-b9bd-405c-886e-72fc301c65e1.jpg?1787743253",manaCost:["2","R"]},{name:"Blasphemous Act",typeLine:"Sorcery",colorIdentity:["R"],cmc:9,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"7d4b1d44-126e-4987-9a9f-f0f9627a09cb",imageUrl:"https://cards.scryfall.io/normal/front/7/d/7d4b1d44-126e-4987-9a9f-f0f9627a09cb.jpg?1783903234",manaCost:["8","R"]},{name:"Jeska's Will",typeLine:"Sorcery",colorIdentity:["R"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"99e0c371-1024-4432-9fd9-3bc29c8d38e4",imageUrl:"https://cards.scryfall.io/normal/front/9/9/99e0c371-1024-4432-9fd9-3bc29c8d38e4.jpg?1783912996",manaCost:["2","R"]},{name:"Dockside Extortionist",typeLine:"Creature \u2014 Goblin Pirate",colorIdentity:["R"],cmc:2,layout:"normal",legalInCommander:!1,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"banned",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"9e2e3efb-75cb-430f-b9f4-cb58f3aeb91b",imageUrl:"https://cards.scryfall.io/normal/front/9/e/9e2e3efb-75cb-430f-b9f4-cb58f3aeb91b.jpg?1783921889",manaCost:["1","R"]},{name:"Faithless Looting",typeLine:"Sorcery",colorIdentity:["R"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"fc019ffa-4461-4f3d-ab8d-e4d20e77ca0c",imageUrl:"https://cards.scryfall.io/normal/front/f/c/fc019ffa-4461-4f3d-ab8d-e4d20e77ca0c.jpg?1783903774",manaCost:["R"]},{name:"Growth Spiral",typeLine:"Instant",colorIdentity:["G","U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"4e518ba7-371d-4996-bebb-9f618e02db63",imageUrl:"https://cards.scryfall.io/normal/front/4/e/4e518ba7-371d-4996-bebb-9f618e02db63.jpg?1793281444",manaCost:["G","U"]},{name:"Mystic Snake",typeLine:"Creature \u2014 Snake",colorIdentity:["G","U"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"2d4bacd1-b602-4bcc-9aea-1229949a7d20",imageUrl:"https://cards.scryfall.io/normal/front/2/d/2d4bacd1-b602-4bcc-9aea-1229949a7d20.jpg?1783935114",manaCost:["1","G","U","U"]},{name:"Kruphix, God of Horizons",typeLine:"Legendary Enchantment Creature \u2014 God",colorIdentity:["G","U"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"27427233-da58-45af-ade8-e0727929efaa",imageUrl:"https://cards.scryfall.io/normal/front/2/7/27427233-da58-45af-ade8-e0727929efaa.jpg?1783939404",manaCost:["3","G","U"]},{name:"Tatyova, Benthic Druid",typeLine:"Legendary Creature \u2014 Merfolk Druid",colorIdentity:["G","U"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"eabc978a-0666-472d-bdc6-d4b29d29eca4",imageUrl:"https://cards.scryfall.io/normal/front/e/a/eabc978a-0666-472d-bdc6-d4b29d29eca4.jpg?1783909051",manaCost:["3","G","U"]},{name:"Pest Infestation",typeLine:"Sorcery",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"c9b8626d-d3d8-4460-9adf-112f48f173f6",imageUrl:"https://cards.scryfall.io/normal/front/c/9/c9b8626d-d3d8-4460-9adf-112f48f173f6.jpg?1783903762",manaCost:["X","X","G"]},{name:"Deathrite Shaman",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["B","G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"banned",legacy:"banned",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"cfdb1c47-14be-491f-88b3-bed03489dbc5",imageUrl:"https://cards.scryfall.io/normal/front/c/f/cfdb1c47-14be-491f-88b3-bed03489dbc5.jpg?1783913292",manaCost:["BG"]},{name:"Grim Flayer",typeLine:"Creature \u2014 Human Warrior",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"b29e5af4-feb6-485a-a631-bfc42fa1b13a",imageUrl:"https://cards.scryfall.io/normal/front/b/2/b29e5af4-feb6-485a-a631-bfc42fa1b13a.jpg?1783909593",manaCost:["B","G"]},{name:"Meren of Clan Nel Toth",typeLine:"Legendary Creature \u2014 Human Shaman",colorIdentity:["B","G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"508b1442-bf2c-4ad6-9bcf-bd894e081ab6",imageUrl:"https://cards.scryfall.io/normal/front/5/0/508b1442-bf2c-4ad6-9bcf-bd894e081ab6.jpg?1783907026",manaCost:["2","B","G"]},{name:"Glissa, the Traitor",typeLine:"Legendary Creature \u2014 Phyrexian Zombie Elf",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"755e0fbf-4f00-4b05-a535-27e78e96d6b6",imageUrl:"https://cards.scryfall.io/normal/front/7/5/755e0fbf-4f00-4b05-a535-27e78e96d6b6.jpg?1783941371",manaCost:["B","G","G"]},{name:"Baleful Strix",typeLine:"Artifact Creature \u2014 Bird",colorIdentity:["B","U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"be8439e6-f779-49f0-806a-b04995697a6a",imageUrl:"https://cards.scryfall.io/normal/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.jpg?1783911902",manaCost:["U","B"]},{name:"Notion Thief",typeLine:"Creature \u2014 Human Rogue",colorIdentity:["B","U"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"f675f509-4343-4568-96dd-265626cb6c2b",imageUrl:"https://cards.scryfall.io/normal/front/f/6/f675f509-4343-4568-96dd-265626cb6c2b.jpg?1783929456",manaCost:["2","U","B"]},{name:"Tasigur, the Golden Fang",typeLine:"Legendary Creature \u2014 Human Shaman",colorIdentity:["B","G","U"],cmc:6,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"175ad810-3cdd-43c7-99a9-8a2e8ad6dbae",imageUrl:"https://cards.scryfall.io/normal/front/1/7/175ad810-3cdd-43c7-99a9-8a2e8ad6dbae.jpg?1783907079",manaCost:["5","B"]},{name:"Muldrotha, the Gravetide",typeLine:"Legendary Creature \u2014 Elemental Avatar",colorIdentity:["B","G","U"],cmc:6,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"705b4d97-2f50-47f7-9053-d748f4337553",imageUrl:"https://cards.scryfall.io/normal/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.jpg?1783904538",manaCost:["3","B","G","U"]},{name:"Sultai Charm",typeLine:"Instant",colorIdentity:["B","G","U"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"72af6c1f-33a0-4e02-95b7-74ecaa6a6d87",imageUrl:"https://cards.scryfall.io/normal/front/7/2/72af6c1f-33a0-4e02-95b7-74ecaa6a6d87.jpg?1783921405",manaCost:["B","G","U"]},{name:"Kaya's Guile",typeLine:"Instant",colorIdentity:["B","W"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"179bd74b-c458-49d6-90ac-6075454e43dd",imageUrl:"https://cards.scryfall.io/normal/front/1/7/179bd74b-c458-49d6-90ac-6075454e43dd.jpg?1783933081",manaCost:["1","W","B"]}];var Fh="symbols";function Ui(e){return`cards/${e.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.jpg`}var qh=Gh.map(e=>({...e,imageUrl:Ui(e.name)})),W_=8,$_=150,Vh=async e=>{await new Promise(a=>setTimeout(a,$_));let t=fn(e);return{kind:"ok",results:qh.filter(a=>a.name.toLowerCase().includes(t)).slice(0,W_).map((a,n)=>({cardId:n+1,namePrimary:a.name}))}};function Tc(e){let t=qh.find(a=>a.name===e);return t?{status:"ok",card:t}:{status:"not-found"}}async function Wh(e){return Object.fromEntries(e.map(t=>[t,Tc(t)]))}var $h=[{id:"demo-card-1",name:"Thranduil, the Elvenking",quantity:1,zone:"comandante",pageLowestPrice:0,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a5e6ce576a18-nahbe-14lpz-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageManaCostSymbols:["2","B","G","U"],pageNamePt:"Thranduil, the Elvenking",enrichment:{name:"Thranduil, the Elvenking",typeLine:"Legendary Creature \u2014 Elf Noble",colorIdentity:["B","G","U"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"fe2fe8fa-3b99-44c1-bab9-922e5c864952",imageUrl:"https://cards.scryfall.io/normal/front/f/e/fe2fe8fa-3b99-44c1-bab9-922e5c864952.jpg?1784377043"},enrichmentStatus:"ok"},{id:"demo-card-2",name:"Dawnhand Dissident",quantity:1,zone:"mainDeck",pageLowestPrice:2.35,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/695c3178a824f-n5dg4-34lc6-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["B"],pageNamePt:"Dawnhand Dissident",enrichment:{name:"Dawnhand Dissident",typeLine:"Creature \u2014 Elf Warlock",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"6ac1f765-f348-4813-88dc-26376e0f3f33",imageUrl:"https://cards.scryfall.io/normal/front/6/a/6ac1f765-f348-4813-88dc-26376e0f3f33.jpg?1783904467"},enrichmentStatus:"ok"},{id:"demo-card-3",name:"Fyndhorn Elves",quantity:1,zone:"mainDeck",pageLowestPrice:12.72,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db19d576c5-pa1v2-m1asz-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["G"],pageNamePt:"Elfos de Fyndhorn",enrichment:{name:"Fyndhorn Elves",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"450744cf-7eba-491b-97b0-ca80c6368bbb",imageUrl:"https://cards.scryfall.io/normal/front/4/5/450744cf-7eba-491b-97b0-ca80c6368bbb.jpg?1783928794"},enrichmentStatus:"ok"},{id:"demo-card-4",name:"Llanowar Elves",quantity:1,zone:"mainDeck",pageLowestPrice:.96,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480610/672176b3c7234-84n3j-mgl3x-e37e6557e459e605f8d4672dda00b16d.jpg",pageManaCostSymbols:["G"],pageNamePt:"Elfos de Llanowar",enrichment:{name:"Llanowar Elves",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"6a0b230b-d391-4998-a3f7-7b158a0ec2cd",imageUrl:"https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057"},enrichmentStatus:"ok"},{id:"demo-card-5",name:"Elvish Mystic",quantity:1,zone:"mainDeck",pageLowestPrice:1.83,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd91dc56523-83j79-rz270-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["G"],pageNamePt:"M\xEDstico \xC9lfico",enrichment:{name:"Elvish Mystic",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"08b9a296-3b76-4f8f-9d71-7c9af92bb3b4",imageUrl:"https://cards.scryfall.io/normal/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413"},enrichmentStatus:"ok"},{id:"demo-card-6",name:"Quirion Ranger",quantity:1,zone:"mainDeck",pageLowestPrice:6.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db2488f455-d0zf6-umfa2-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["G"],pageNamePt:"Patrulheiro Quirion",enrichment:{name:"Quirion Ranger",typeLine:"Creature \u2014 Elf Ranger",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"320fdf89-e158-41c5-b0bf-fee9dec36a75",imageUrl:"https://cards.scryfall.io/normal/front/3/2/320fdf89-e158-41c5-b0bf-fee9dec36a75.jpg?1783926781"},enrichmentStatus:"ok"},{id:"demo-card-7",name:"Devoted Druid",quantity:1,zone:"mainDeck",pageLowestPrice:5.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480887/695d68bbac398-9cnpj-a0etr-325f23ee93bb1a428747f64e96c26bd0.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Druida Devotado",enrichment:{name:"Devoted Druid",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"22589a81-3ea8-4e78-98c9-c015e7539cf9",imageUrl:"https://cards.scryfall.io/normal/front/2/2/22589a81-3ea8-4e78-98c9-c015e7539cf9.jpg?1783904550"},enrichmentStatus:"ok"},{id:"demo-card-8",name:"Incubation Druid",quantity:1,zone:"mainDeck",pageLowestPrice:3.38,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480715/6823d23566f82-63k1j-tmajh-c330b688aa6ead9ce06d5c2d17830024.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Druida da Incuba\xE7\xE3o",enrichment:{name:"Incubation Druid",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"b3d8c95e-09b9-46d6-80e9-95adb2c2ea9d",imageUrl:"https://cards.scryfall.io/normal/front/b/3/b3d8c95e-09b9-46d6-80e9-95adb2c2ea9d.jpg?1783917139"},enrichmentStatus:"ok"},{id:"demo-card-9",name:"Iron-Shield Elf",quantity:1,zone:"mainDeck",pageLowestPrice:.14,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/695c317e2fabd-d5821-xyzr0-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["1","B"],pageNamePt:"Iron-Shield Elf",enrichment:{name:"Iron-Shield Elf",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"9e0140b2-0185-4adb-b365-2611ce89a0e2",imageUrl:"https://cards.scryfall.io/normal/front/9/e/9e0140b2-0185-4adb-b365-2611ce89a0e2.jpg?1783904461"},enrichmentStatus:"ok"},{id:"demo-card-10",name:"Muse Seeker",quantity:1,zone:"mainDeck",pageLowestPrice:.14,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480933/69d3f32a50749-v0ear-b7k3v-a15acc587a78ceec248d261d66bfbcfc.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Muse Seeker",enrichment:{name:"Muse Seeker",typeLine:"Creature \u2014 Elf Wizard",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"71cb4a6b-b500-4b28-bcdb-ec4188242f39",imageUrl:"https://cards.scryfall.io/normal/front/7/1/71cb4a6b-b500-4b28-bcdb-ec4188242f39.jpg?1783903688"},enrichmentStatus:"ok"},{id:"demo-card-11",name:"Priest of Titania",quantity:1,zone:"mainDeck",pageLowestPrice:4.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/66312e3d6622b-kmot7-16n0h-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Sacerdote de Tit\xE2nia",enrichment:{name:"Priest of Titania",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"eb11921b-1b28-483f-a707-4de21a6daa31",imageUrl:"https://cards.scryfall.io/normal/front/e/b/eb11921b-1b28-483f-a707-4de21a6daa31.jpg?1783911212"},enrichmentStatus:"ok"},{id:"demo-card-12",name:"Woodland Weavemaster",quantity:1,zone:"mainDeck",pageLowestPrice:.28,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6910417af8f-283uy-i6q58-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Woodland Weavemaster",enrichment:{name:"Woodland Weavemaster",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"fe2b4bcf-56de-44d3-83af-aeb27f82c25e",imageUrl:"https://cards.scryfall.io/normal/front/f/e/fe2b4bcf-56de-44d3-83af-aeb27f82c25e.jpg?1785237990"},enrichmentStatus:"ok"},{id:"demo-card-13",name:"Elvish Harbinger",quantity:1,zone:"mainDeck",pageLowestPrice:8.45,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db167564a9-tkw4f-5px6g-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Anunciadora \xC9lfica",enrichment:{name:"Elvish Harbinger",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"78db70ff-f68c-474a-9785-12a71be4f699",imageUrl:"https://cards.scryfall.io/normal/front/7/8/78db70ff-f68c-474a-9785-12a71be4f699.jpg?1783938774"},enrichmentStatus:"ok"},{id:"demo-card-14",name:"Elvish Archdruid",quantity:1,zone:"mainDeck",pageLowestPrice:3.2,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480610/6721757b8e260-zeb93-wyxj2-e37e6557e459e605f8d4672dda00b16d.jpg",pageManaCostSymbols:["1","G","G"],pageNamePt:"Arqueodruida Elfo",enrichment:{name:"Elvish Archdruid",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"006ff5a3-355b-4a7d-b402-bb3c8d32a585",imageUrl:"https://cards.scryfall.io/normal/front/0/0/006ff5a3-355b-4a7d-b402-bb3c8d32a585.jpg?1785497593"},enrichmentStatus:"ok"},{id:"demo-card-15",name:"Timberwatch Elf",quantity:1,zone:"mainDeck",pageLowestPrice:11.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479837/600ff139e7086-r75oz-qlb4o-2041509598600ff139e70e5.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Elfo Vigia dos Pinheiros",enrichment:{name:"Timberwatch Elf",typeLine:"Creature \u2014 Elf",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"38807f17-1cf2-4736-ad10-df6c8b1a9f55",imageUrl:"https://cards.scryfall.io/normal/front/3/8/38807f17-1cf2-4736-ad10-df6c8b1a9f55.jpg?1783928309"},enrichmentStatus:"ok"},{id:"demo-card-16",name:"Ezuri, Renegade Leader",quantity:1,zone:"mainDeck",pageLowestPrice:29.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/179141/5f42440dc788f-xocme8-50v8tr-a3c65c2974270fd093ee8a9bf8ae7d0b.jpg",pageManaCostSymbols:["1","G","G"],pageNamePt:"Ezuri, L\xEDder Renegado",enrichment:{name:"Ezuri, Renegade Leader",typeLine:"Legendary Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"8a448dbf-08a1-4145-a4b2-0265cc9f2e53",imageUrl:"https://cards.scryfall.io/normal/front/8/a/8a448dbf-08a1-4145-a4b2-0265cc9f2e53.jpg?1783935094"},enrichmentStatus:"ok"},{id:"demo-card-17",name:"Glissa Sunslayer",quantity:1,zone:"mainDeck",pageLowestPrice:5.74,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480887/695d68dbcdef8-pwxiz-xae2c-325f23ee93bb1a428747f64e96c26bd0.jpg",pageManaCostSymbols:["1","B","G"],pageNamePt:"Glissa, Matadora do Sol",enrichment:{name:"Glissa Sunslayer",typeLine:"Legendary Creature \u2014 Phyrexian Zombie Elf",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"682b1b62-338a-49d1-9d4e-2d8ee2e6fc76",imageUrl:"https://cards.scryfall.io/normal/front/6/8/682b1b62-338a-49d1-9d4e-2d8ee2e6fc76.jpg?1783904544"},enrichmentStatus:"ok"},{id:"demo-card-18",name:"Marwyn, the Nurturer",quantity:1,zone:"mainDeck",pageLowestPrice:22.19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480610/672176d57b0e4-w7jr0-6ylq1-e37e6557e459e605f8d4672dda00b16d.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Marwyn, a Nutriz",enrichment:{name:"Marwyn, the Nurturer",typeLine:"Legendary Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"aad61d99-5c8e-47b7-ab1a-e70905f59205",imageUrl:"https://cards.scryfall.io/normal/front/a/a/aad61d99-5c8e-47b7-ab1a-e70905f59205.jpg?1783928311"},enrichmentStatus:"ok"},{id:"demo-card-19",name:"Imperious Perfect",quantity:1,zone:"mainDeck",pageLowestPrice:1.02,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480138/637d14286ecf8-dj1ca-g2mfk-876114171637d14286ed45.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Perfeita Imperiosa",enrichment:{name:"Imperious Perfect",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"83b4a09f-ea53-42b4-a41a-4299192a6fd3",imageUrl:"https://cards.scryfall.io/normal/front/8/3/83b4a09f-ea53-42b4-a41a-4299192a6fd3.jpg?1783908890"},enrichmentStatus:"ok"},{id:"demo-card-20",name:"Reclamation Sage",quantity:1,zone:"mainDeck",pageLowestPrice:.2,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480601/672545fc08375-5l0gb-sfnym-f470ea843f79786b646179a35f39cf66.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"S\xE1bio da Reivindica\xE7\xE3o",enrichment:{name:"Reclamation Sage",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"1918ea65-ab7f-4d40-97fd-a656c892a2a1",imageUrl:"https://cards.scryfall.io/normal/front/1/9/1918ea65-ab7f-4d40-97fd-a656c892a2a1.jpg?1783909055"},enrichmentStatus:"ok"},{id:"demo-card-21",name:"Greenhilt Trainee",quantity:1,zone:"mainDeck",pageLowestPrice:.08,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/176/626c500404cb0-wxy8r-xjk69-62069934626c500404cfa.jpg",pageManaCostSymbols:["3","G"],pageNamePt:"Aprendiz de Punho Verde",enrichment:{name:"Greenhilt Trainee",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"370f8ef5-c809-43cc-903a-077fad33cd30",imageUrl:"https://cards.scryfall.io/normal/front/3/7/370f8ef5-c809-43cc-903a-077fad33cd30.jpg?1783941301"},enrichmentStatus:"ok"},{id:"demo-card-22",name:"Jarad, Golgari Lich Lord",quantity:1,zone:"mainDeck",pageLowestPrice:2.51,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480679/67ddcc3d4d988-vq1kh-dof0e-e0248501cd708d1a01014ef6b176798c.jpg",pageManaCostSymbols:["B","B","G","G"],pageNamePt:"Jarad, Senhor Lich dos Golgari",enrichment:{name:"Jarad, Golgari Lich Lord",typeLine:"Legendary Creature \u2014 Zombie Elf",colorIdentity:["B","G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"6870b355-e53d-4fa2-887b-0f0445bcd9c5",imageUrl:"https://cards.scryfall.io/normal/front/6/8/6870b355-e53d-4fa2-887b-0f0445bcd9c5.jpg?1783907026"},enrichmentStatus:"ok"},{id:"demo-card-23",name:"Lathril, Blade of the Elves",quantity:1,zone:"mainDeck",pageLowestPrice:6,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480601/672545c2ef3bb-a8jns-iu4rq-f470ea843f79786b646179a35f39cf66.jpg",pageManaCostSymbols:["2","B","G"],pageNamePt:"Lathril, Espada dos Elfos",enrichment:{name:"Lathril, Blade of the Elves",typeLine:"Legendary Creature \u2014 Elf Noble",colorIdentity:["B","G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"8d4e5480-a287-4a25-b855-a26dae555b1c",imageUrl:"https://cards.scryfall.io/normal/front/8/d/8d4e5480-a287-4a25-b855-a26dae555b1c.jpg?1783909053"},enrichmentStatus:"ok"},{id:"demo-card-24",name:"Immaculate Magistrate",quantity:1,zone:"mainDeck",pageLowestPrice:2.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479823/5f9aded88f53c-awem6-uf89w-5669286755f9aded88f583.jpg",pageManaCostSymbols:["3","G"],pageNamePt:"Magistrado Imaculado",enrichment:{name:"Immaculate Magistrate",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"d9208db8-1ba5-4f9c-90a4-03e377ae6f86",imageUrl:"https://cards.scryfall.io/normal/front/d/9/d9208db8-1ba5-4f9c-90a4-03e377ae6f86.jpg?1783928793"},enrichmentStatus:"ok"},{id:"demo-card-25",name:"Shadowheart, Dark Justiciar",quantity:1,zone:"mainDeck",pageLowestPrice:1.4,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479911/6287b7f6f048f-qz01e-jz6pw-18795836056287b7f6f04e1.jpg",pageManaCostSymbols:["3","B"],pageNamePt:"Sombralma, Justiciar Sombria",enrichment:{name:"Shadowheart, Dark Justiciar",typeLine:"Legendary Creature \u2014 Human Elf Cleric",colorIdentity:["B"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"13a0913d-776b-4ef8-adef-8861349df2b5",imageUrl:"https://cards.scryfall.io/normal/front/1/3/13a0913d-776b-4ef8-adef-8861349df2b5.jpg?1783922752"},enrichmentStatus:"ok"},{id:"demo-card-26",name:"Yeva, Nature's Herald",quantity:1,zone:"mainDeck",pageLowestPrice:3.8,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480402/6578ede2d4034-5lgtr-5wd30-9acbf35a50f4c1ad14351c9f25b1e71c.jpg",pageManaCostSymbols:["2","G","G"],pageNamePt:"Yeva, Arauto da Natureza",enrichment:{name:"Yeva, Nature's Herald",typeLine:"Legendary Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"67ff9ba3-cd2b-4970-b4da-22104b10a4a4",imageUrl:"https://cards.scryfall.io/normal/front/6/7/67ff9ba3-cd2b-4970-b4da-22104b10a4a4.jpg?1783913297"},enrichmentStatus:"ok"},{id:"demo-card-27",name:"Underrealm Lich",quantity:1,zone:"mainDeck",pageLowestPrice:12.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480400/65b043858c8e4-vj8a3-go1q7-bfea4236c6d6078eec442ec802605fc9.jpg",pageManaCostSymbols:["3","B","G"],pageNamePt:"Lich do Reino Subterr\xE2neo",enrichment:{name:"Underrealm Lich",typeLine:"Creature \u2014 Zombie Elf Shaman",colorIdentity:["B","G"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"30c94b1b-35be-4c98-b279-80d95b28201e",imageUrl:"https://cards.scryfall.io/normal/front/3/0/30c94b1b-35be-4c98-b279-80d95b28201e.jpg?1783912513"},enrichmentStatus:"ok"},{id:"demo-card-28",name:"Maralen, Fae Ascendant",quantity:1,zone:"mainDeck",pageLowestPrice:1.49,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/696007ac0366e-69j2v-s063z-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["2","B","G","U"],pageNamePt:"Maralen, Fae Ascendant",enrichment:{name:"Maralen, Fae Ascendant",typeLine:"Legendary Creature \u2014 Elf Faerie Noble",colorIdentity:["B","G","U"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"c50f5408-5b5c-41dc-807e-136233403a09",imageUrl:"https://cards.scryfall.io/normal/front/c/5/c50f5408-5b5c-41dc-807e-136233403a09.jpg?1783904406"},enrichmentStatus:"ok"},{id:"demo-card-29",name:"Selfless Safewright",quantity:1,zone:"mainDeck",pageLowestPrice:.75,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480890/695d7295dcea9-rvxkh-yi75r-a11868f4201cd17b201353021e7db78f.jpg",pageManaCostSymbols:["3","G","G"],pageNamePt:"Selfless Safewright",enrichment:{name:"Selfless Safewright",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"ac95b1c3-9eb2-4f80-bb32-72b36817d622",imageUrl:"https://cards.scryfall.io/normal/front/a/c/ac95b1c3-9eb2-4f80-bb32-72b36817d622.jpg?1783904421"},enrichmentStatus:"ok"},{id:"demo-card-30",name:"Disciple of Freyalise",quantity:1,zone:"mainDeck",pageLowestPrice:10.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/664e55891239a-s6ueb-fpbyx-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["3","G","G","G"],pageNamePt:"Disc\xEDpula de Freyalise",enrichment:{name:"Disciple of Freyalise // Garden of Freyalise",typeLine:"Creature \u2014 Elf Druid // Land",colorIdentity:["G"],cmc:6,layout:"modal_dfc",legalInCommander:!0,scryfallId:"a8e9ea5a-5e10-4b77-baef-0352ff035483",imageUrl:"https://cards.scryfall.io/normal/front/a/8/a8e9ea5a-5e10-4b77-baef-0352ff035483.jpg?1783911228"},enrichmentStatus:"ok"},{id:"demo-card-31",name:"Thranduil, Sindarin Liege // Silvan Rally",quantity:1,zone:"mainDeck",pageLowestPrice:.66,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6bc1b255414-57fxh-jhilr-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageManaCostSymbols:["2","GU","GU","1","GU","GU"],pageNamePt:"Thranduil, Sindarin Liege // Silvan Rally",enrichment:{name:"Thranduil, Sindarin Liege // Silvan Rally",typeLine:"Legendary Creature \u2014 Elf Noble // Sorcery \u2014 Adventure",colorIdentity:["G","U"],cmc:4,layout:"adventure",legalInCommander:!0,scryfallId:"481870ee-d1f7-421b-86e1-570ea933bbbc",imageUrl:"https://cards.scryfall.io/normal/front/4/8/481870ee-d1f7-421b-86e1-570ea933bbbc.jpg?1785412747"},enrichmentStatus:"ok"},{id:"demo-card-32",name:"Tyvar, Jubilant Brawler",quantity:1,zone:"mainDeck",pageLowestPrice:12.2,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480158/63d3ad9f1ff41-vsiet-datmu-95760902263d3ad9f1ff8c.jpg",pageManaCostSymbols:["1","B","G"],pageNamePt:"Tyvar, Lutador Jubiloso",enrichment:{name:"Tyvar, Jubilant Brawler",typeLine:"Legendary Planeswalker \u2014 Tyvar",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"66605fe1-9a20-4c95-b53e-1249cedb978b",imageUrl:"https://cards.scryfall.io/normal/front/6/6/66605fe1-9a20-4c95-b53e-1249cedb978b.jpg?1783917995"},enrichmentStatus:"ok"},{id:"demo-card-33",name:"Louisoix's Sacrifice",quantity:1,zone:"mainDeck",pageLowestPrice:1.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480676/683601d96fff3-7lkvi-3mvya-4367d22280db62c2ddd45a0a84121d3e.jpg",pageManaCostSymbols:["U"],pageNamePt:"Louisoix's Sacrifice",enrichment:{name:"Louisoix's Sacrifice",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"4a6976f2-0bd5-449a-8fcf-f5a732ce22c1",imageUrl:"https://cards.scryfall.io/normal/front/4/a/4a6976f2-0bd5-449a-8fcf-f5a732ce22c1.jpg?1783906634"},enrichmentStatus:"ok"},{id:"demo-card-34",name:"Revitalizing Repast",quantity:1,zone:"mainDeck",pageLowestPrice:1.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/664f9468cadea-r9h3z-t42cp-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["BG"],pageNamePt:"Refei\xE7\xE3o Revitalizante",enrichment:{name:"Revitalizing Repast // Old-Growth Grove",typeLine:"Instant // Land",colorIdentity:["B","G"],cmc:1,layout:"modal_dfc",legalInCommander:!0,scryfallId:"03522b6b-31ec-4126-8885-5dbb2248688b",imageUrl:"https://cards.scryfall.io/normal/front/0/3/03522b6b-31ec-4126-8885-5dbb2248688b.jpg?1783911227"},enrichmentStatus:"ok"},{id:"demo-card-35",name:"Reclaim",quantity:1,zone:"mainDeck",pageLowestPrice:.09,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/44411/6307ce500bd0b-o8c2g-i0x5w-9060405716307ce500bd52.jpg",pageManaCostSymbols:["G"],pageNamePt:"Restituir",enrichment:{name:"Reclaim",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"88f3c600-66f1-4a5e-ba4f-61e9f7f7a1d9",imageUrl:"https://cards.scryfall.io/normal/front/8/8/88f3c600-66f1-4a5e-ba4f-61e9f7f7a1d9.jpg?1783938318"},enrichmentStatus:"ok"},{id:"demo-card-36",name:"Golgari Charm",quantity:1,zone:"mainDeck",pageLowestPrice:.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db323c213d-kmw70-hpi54-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["B","G"],pageNamePt:"Amuleto Golgari",enrichment:{name:"Golgari Charm",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"9d467e61-bbec-4cea-bd5d-f10555910c9d",imageUrl:"https://cards.scryfall.io/normal/front/9/d/9d467e61-bbec-4cea-bd5d-f10555910c9d.jpg?1783933777"},enrichmentStatus:"ok"},{id:"demo-card-37",name:"Arcane Denial",quantity:1,zone:"mainDeck",pageLowestPrice:9.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b115af25b3-rl2h5-cqist-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Contradi\xE7\xE3o Arcana",enrichment:{name:"Arcane Denial",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"5eb843ef-b223-40d0-a461-54b16d188d0e",imageUrl:"https://cards.scryfall.io/normal/front/5/e/5eb843ef-b223-40d0-a461-54b16d188d0e.jpg?1783903242"},enrichmentStatus:"ok"},{id:"demo-card-38",name:"Counterspell",quantity:1,zone:"mainDeck",pageLowestPrice:8.81,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480575/66df474525acc-6ejt7-ag1t9-ca65a4a3e1f73cfbe1a6ad85493969f1.jpg",pageManaCostSymbols:["U","U"],pageNamePt:"Contram\xE1gica",enrichment:{name:"Counterspell",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"4f616706-ec97-4923-bb1e-11a69fbaa1f8",imageUrl:"https://cards.scryfall.io/normal/front/4/f/4f616706-ec97-4923-bb1e-11a69fbaa1f8.jpg?1783909630"},enrichmentStatus:"ok"},{id:"demo-card-39",name:"Abrupt Decay",quantity:1,zone:"mainDeck",pageLowestPrice:6.49,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480450/660c491e03d24-q04s9-h7xc8-eb39f987dd81dad7a11eb7db0dd02d75.jpg",pageManaCostSymbols:["B","G"],pageNamePt:"Degenera\xE7\xE3o Abrupta",enrichment:{name:"Abrupt Decay",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"a8e328c6-3a84-49cf-a1a3-1d1e5373d274",imageUrl:"https://cards.scryfall.io/normal/front/a/8/a8e328c6-3a84-49cf-a1a3-1d1e5373d274.jpg?1783936626"},enrichmentStatus:"ok"},{id:"demo-card-40",name:"Exsanguinate",quantity:1,zone:"mainDeck",pageLowestPrice:3.44,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480715/6823d1f67b855-974zb-2oxwc-c330b688aa6ead9ce06d5c2d17830024.jpg",pageManaCostSymbols:["X","B","B"],pageNamePt:"Dessangrar",enrichment:{name:"Exsanguinate",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"f11d7311-4066-4a5d-ba28-9857fa707a0b",imageUrl:"https://cards.scryfall.io/normal/front/f/1/f11d7311-4066-4a5d-ba28-9857fa707a0b.jpg?1783909073"},enrichmentStatus:"ok"},{id:"demo-card-41",name:"Mana Leak",quantity:1,zone:"mainDeck",pageLowestPrice:.49,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479945/62b5d71e7bc14-stxrd-r2w9s-198835229162b5d71e7bc5b.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Fuga de Mana",enrichment:{name:"Mana Leak",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"179236d9-6fe2-4db6-bdfb-f851e8d531a2",imageUrl:"https://cards.scryfall.io/normal/front/1/7/179236d9-6fe2-4db6-bdfb-f851e8d531a2.jpg?1783921915"},enrichmentStatus:"ok"},{id:"demo-card-42",name:"Midnight Tilling",quantity:1,zone:"mainDeck",pageLowestPrice:.1,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/695eabd973a33-6rsg3-te8vf-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Midnight Tilling",enrichment:{name:"Midnight Tilling",typeLine:"Instant",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"c5112bbf-752c-41e7-9c61-4c81e6a77463",imageUrl:"https://cards.scryfall.io/normal/front/c/5/c5112bbf-752c-41e7-9c61-4c81e6a77463.jpg?1783904434"},enrichmentStatus:"ok"},{id:"demo-card-43",name:"Negate",quantity:1,zone:"mainDeck",pageLowestPrice:.05,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480900/69962818158ac-trmja-qbvey-80df8cb6bc679d01878360ae57f00e66.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Negar",enrichment:{name:"Negate",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"52d58fe4-6070-4022-9cd7-c35a11b44525",imageUrl:"https://cards.scryfall.io/normal/front/5/2/52d58fe4-6070-4022-9cd7-c35a11b44525.jpg?1783904112"},enrichmentStatus:"ok"},{id:"demo-card-44",name:"Lose Focus",quantity:1,zone:"mainDeck",pageLowestPrice:1.74,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479849/60b68ab209ecd-lcr49-j0mzw-210258255160b68ab209f24.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Perder o Foco",enrichment:{name:"Lose Focus",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"985bdb0c-ce6c-4506-8163-76f3b2fdf5fb",imageUrl:"https://cards.scryfall.io/normal/front/9/8/985bdb0c-ce6c-4506-8163-76f3b2fdf5fb.jpg?1783926877"},enrichmentStatus:"ok"},{id:"demo-card-45",name:"Tear Asunder",quantity:1,zone:"mainDeck",pageLowestPrice:2.03,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480784/686ec36d82091-dhybx-va6le-785a38bd45ce1afce3437167387b001b.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Rasgar em Dois",enrichment:{name:"Tear Asunder",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"e408c673-4a1f-45db-827a-75c501e1b3d6",imageUrl:"https://cards.scryfall.io/normal/front/e/4/e408c673-4a1f-45db-827a-75c501e1b3d6.jpg?1783906030"},enrichmentStatus:"ok"},{id:"demo-card-46",name:"Grisly Salvage",quantity:1,zone:"mainDeck",pageLowestPrice:.17,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480679/67ddcc26a8e66-fknqr-gwvd4-e0248501cd708d1a01014ef6b176798c.jpg",pageManaCostSymbols:["B","G"],pageNamePt:"Salvamento Macabro",enrichment:{name:"Grisly Salvage",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"12a90f7a-28df-4017-b221-0e9234ff74a7",imageUrl:"https://cards.scryfall.io/normal/front/1/2/12a90f7a-28df-4017-b221-0e9234ff74a7.jpg?1783907026"},enrichmentStatus:"ok"},{id:"demo-card-47",name:"Spider-Sense",quantity:1,zone:"mainDeck",pageLowestPrice:5.85,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480791/68b895ff98723-g7pvb-y8crs-3d26f9e7d29eaf5309e20e3f9fb4ce8d.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Spider-Sense",enrichment:{name:"Spider-Sense",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"4499a25b-f4a5-4f2c-9ebd-bc68c7840b39",imageUrl:"https://cards.scryfall.io/normal/front/4/4/4499a25b-f4a5-4f2c-9ebd-bc68c7840b39.jpg?1783905348"},enrichmentStatus:"ok"},{id:"demo-card-48",name:"Assassin's Trophy",quantity:1,zone:"mainDeck",pageLowestPrice:3.75,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd9209b4d71-awurs-urlp8-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["B","G"],pageNamePt:"Trof\xE9u do Assassino",enrichment:{name:"Assassin's Trophy",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"aaf258fc-3ba4-4b83-bdbf-10a07e0b6c03",imageUrl:"https://cards.scryfall.io/normal/front/a/a/aaf258fc-3ba4-4b83-bdbf-10a07e0b6c03.jpg?1783903757"},enrichmentStatus:"ok"},{id:"demo-card-49",name:"Dihada's Ploy",quantity:1,zone:"mainDeck",pageLowestPrice:.17,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479849/60b79e105afdd-tj2x0-98eo0-35850437960b79e105b036.jpg",pageManaCostSymbols:["1","U","B"],pageNamePt:"Ardil de Dihada",enrichment:{name:"Dihada's Ploy",typeLine:"Instant",colorIdentity:["B","U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"9091e8dc-b546-4b74-9dc9-aef55f60d13a",imageUrl:"https://cards.scryfall.io/normal/front/9/0/9091e8dc-b546-4b74-9dc9-aef55f60d13a.jpg?1783926818"},enrichmentStatus:"ok"},{id:"demo-card-50",name:"Frantic Search",quantity:1,zone:"mainDeck",pageLowestPrice:8,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480850/690bc549c5d2b-a6gsn-ajns2-fe263100baf80c78de94db91c0de5646.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Busca Fren\xE9tica",enrichment:{name:"Frantic Search",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"d8c5e52d-57ae-464b-8860-7dd39ebfef64",imageUrl:"https://cards.scryfall.io/normal/front/d/8/d8c5e52d-57ae-464b-8860-7dd39ebfef64.jpg?1783904806"},enrichmentStatus:"ok"},{id:"demo-card-51",name:"Confusticate and Bebother",quantity:1,zone:"mainDeck",pageLowestPrice:.25,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6ce655afc1b-ckrh0-y3841-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Confusticate and Bebother",enrichment:{name:"Confusticate and Bebother",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"9de48690-e5ae-495a-addf-305f1db7ec21",imageUrl:"https://cards.scryfall.io/normal/front/9/d/9de48690-e5ae-495a-addf-305f1db7ec21.jpg?1785496428"},enrichmentStatus:"ok"},{id:"demo-card-52",name:"Unwind",quantity:1,zone:"mainDeck",pageLowestPrice:3,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/425127/5f42441739526-o9vz0f-qd1vfm-32bb90e8976aab5298d5da10fe66f21d.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Desenrolar",enrichment:{name:"Unwind",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"97da6607-9131-4f8b-8af3-63439a59b78b",imageUrl:"https://cards.scryfall.io/normal/front/9/7/97da6607-9131-4f8b-8af3-63439a59b78b.jpg?1783935018"},enrichmentStatus:"ok"},{id:"demo-card-53",name:"Dina's Guidance",quantity:1,zone:"mainDeck",pageLowestPrice:5.59,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480933/69d9428ee68d6-zdky5-thf8z-a15acc587a78ceec248d261d66bfbcfc.jpg",pageManaCostSymbols:["1","B","G"],pageNamePt:"Dina's Guidance",enrichment:{name:"Dina's Guidance",typeLine:"Instant",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"775c1e50-08a4-413f-ab0f-f1c2a79cfe94",imageUrl:"https://cards.scryfall.io/normal/front/7/7/775c1e50-08a4-413f-ab0f-f1c2a79cfe94.jpg?1783903646"},enrichmentStatus:"ok"},{id:"demo-card-54",name:"Buried Alive",quantity:1,zone:"mainDeck",pageLowestPrice:5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670dacc66011e-e3y9j-mwlj2-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["2","B"],pageNamePt:"Enterrado Vivo",enrichment:{name:"Buried Alive",typeLine:"Sorcery",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"76878b19-2916-4f3f-bee5-20846bc9e2db",imageUrl:"https://cards.scryfall.io/normal/front/7/6/76878b19-2916-4f3f-bee5-20846bc9e2db.jpg?1783911216"},enrichmentStatus:"ok"},{id:"demo-card-55",name:"Eldritch Evolution",quantity:1,zone:"mainDeck",pageLowestPrice:13.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480623/67802efc09f3a-jg2x9-2w3xr-09935ff09e9040d2364f5de8eec7de52.jpg",pageManaCostSymbols:["1","G","G"],pageNamePt:"Evolu\xE7\xE3o Arcana",enrichment:{name:"Eldritch Evolution",typeLine:"Sorcery",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"606caf13-c0d3-4a61-9a1a-32f13b6448ab",imageUrl:"https://cards.scryfall.io/normal/front/6/0/606caf13-c0d3-4a61-9a1a-32f13b6448ab.jpg?1783908101"},enrichmentStatus:"ok"},{id:"demo-card-56",name:"Beast Within",quantity:1,zone:"mainDeck",pageLowestPrice:5.24,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b5128bc0b4-0c49l-8x2y7-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Fera Interior",enrichment:{name:"Beast Within",typeLine:"Instant",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"400b43aa-c1d2-4435-b863-061f43889422",imageUrl:"https://cards.scryfall.io/normal/front/4/0/400b43aa-c1d2-4435-b863-061f43889422.jpg?1783903232"},enrichmentStatus:"ok"},{id:"demo-card-57",name:"Putrefy",quantity:1,zone:"mainDeck",pageLowestPrice:.14,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480887/695d68eb51314-l06ko-rcapj-325f23ee93bb1a428747f64e96c26bd0.jpg",pageManaCostSymbols:["1","B","G"],pageNamePt:"Putrificar",enrichment:{name:"Putrefy",typeLine:"Instant",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"ad6ed9f1-2014-49e2-91c6-2b55c8d60cdc",imageUrl:"https://cards.scryfall.io/normal/front/a/d/ad6ed9f1-2014-49e2-91c6-2b55c8d60cdc.jpg?1783904538"},enrichmentStatus:"ok"},{id:"demo-card-58",name:"Thirst for Discovery",quantity:1,zone:"mainDeck",pageLowestPrice:.39,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479876/6182cfc54c821-estij-s1h82-20362979276182cfc54c865.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Sede de Descoberta",enrichment:{name:"Thirst for Discovery",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"1ea179e9-9c0d-46c1-9ee8-60be68e1f79c",imageUrl:"https://cards.scryfall.io/normal/front/1/e/1ea179e9-9c0d-46c1-9ee8-60be68e1f79c.jpg?1783924880"},enrichmentStatus:"ok"},{id:"demo-card-59",name:"Windfall",quantity:1,zone:"mainDeck",pageLowestPrice:19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670dac7cc5a3a-rbmz6-zxb2r-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Sorte Inesperada",enrichment:{name:"Windfall",typeLine:"Sorcery",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"9ce7113b-08f7-4584-b65f-a7b5caa90c2f",imageUrl:"https://cards.scryfall.io/normal/front/9/c/9ce7113b-08f7-4584-b65f-a7b5caa90c2f.jpg?1783911933"},enrichmentStatus:"ok"},{id:"demo-card-60",name:"Thirst for Identity",quantity:1,zone:"mainDeck",pageLowestPrice:.13,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/696142e0663fe-4xvnb-crev4-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Thirst for Identity",enrichment:{name:"Thirst for Identity",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"c3949f8c-d1c5-45c2-80ed-a57f4f9af86e",imageUrl:"https://cards.scryfall.io/normal/front/c/3/c3949f8c-d1c5-45c2-80ed-a57f4f9af86e.jpg?1783904479"},enrichmentStatus:"ok"},{id:"demo-card-61",name:"Fact or Fiction",quantity:1,zone:"mainDeck",pageLowestPrice:.35,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480300/64e7a240d6b2b-jzy5w-e6z3g-185354827564e7a240d6b6a.jpg",pageManaCostSymbols:["3","U"],pageNamePt:"Fato ou Fic\xE7\xE3o",enrichment:{name:"Fact or Fiction",typeLine:"Instant",colorIdentity:["U"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"04588d2f-9e90-4f83-b85e-67e4bc222a62",imageUrl:"https://cards.scryfall.io/normal/front/0/4/04588d2f-9e90-4f83-b85e-67e4bc222a62.jpg?1783915701"},enrichmentStatus:"ok"},{id:"demo-card-62",name:"Jarad's Orders",quantity:1,zone:"mainDeck",pageLowestPrice:1.28,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/326/62714f6edb704-50djm-yns81-145543165562714f6edb74b.jpg",pageManaCostSymbols:["2","B","G"],pageNamePt:"Ordens de Jarad",enrichment:{name:"Jarad's Orders",typeLine:"Sorcery",colorIdentity:["B","G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"c59171ce-7dc6-4dd9-a124-3c2c3028d93d",imageUrl:"https://cards.scryfall.io/normal/front/c/5/c59171ce-7dc6-4dd9-a124-3c2c3028d93d.jpg?1783940337"},enrichmentStatus:"ok"},{id:"demo-card-63",name:"Diabolic Tutor",quantity:1,zone:"mainDeck",pageLowestPrice:2.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670dad026d2e6-nxh97-dplxg-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["2","B","B"],pageNamePt:"Tutor Diab\xF3lico",enrichment:{name:"Diabolic Tutor",typeLine:"Sorcery",colorIdentity:["B"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"d650dd8c-edd8-44e4-ae95-aaaf84557a72",imageUrl:"https://cards.scryfall.io/normal/front/d/6/d650dd8c-edd8-44e4-ae95-aaaf84557a72.jpg?1783936288"},enrichmentStatus:"ok"},{id:"demo-card-64",name:"Harmonized Crescendo",quantity:1,zone:"mainDeck",pageLowestPrice:1,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480890/695d729101702-1mxdo-4rlqb-a11868f4201cd17b201353021e7db78f.jpg",pageManaCostSymbols:["4","U","U"],pageNamePt:"Harmonized Crescendo",enrichment:{name:"Harmonized Crescendo",typeLine:"Instant",colorIdentity:["U"],cmc:6,layout:"normal",legalInCommander:!0,scryfallId:"2715e0c0-9913-4bea-9a42-ad1164f6130a",imageUrl:"https://cards.scryfall.io/normal/front/2/7/2715e0c0-9913-4bea-9a42-ad1164f6130a.jpg?1783904488"},enrichmentStatus:"ok"},{id:"demo-card-65",name:"Kindred Dominance",quantity:1,zone:"mainDeck",pageLowestPrice:19.35,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b1168ee48e-295zn-wvrj7-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["5","B","B"],pageNamePt:"Domin\xE2ncia da Estirpe",enrichment:{name:"Kindred Dominance",typeLine:"Sorcery",colorIdentity:["B"],cmc:7,layout:"normal",legalInCommander:!0,scryfallId:"f6cd7c08-f5d4-4bdc-a254-809d900b0fc3",imageUrl:"https://cards.scryfall.io/normal/front/f/6/f6cd7c08-f5d4-4bdc-a254-809d900b0fc3.jpg?1783903243"},enrichmentStatus:"ok"},{id:"demo-card-66",name:"Dig Through Time",quantity:1,zone:"mainDeck",pageLowestPrice:.25,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd914f13066-l309u-s5bk7-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["6","U","U"],pageNamePt:"Revirar o Tempo",enrichment:{name:"Dig Through Time",typeLine:"Instant",colorIdentity:["U"],cmc:8,layout:"normal",legalInCommander:!0,scryfallId:"020939d6-72f0-4aa0-9ac2-d16cc896cd7f",imageUrl:"https://cards.scryfall.io/normal/front/0/2/020939d6-72f0-4aa0-9ac2-d16cc896cd7f.jpg?1783903792"},enrichmentStatus:"ok"},{id:"demo-card-67",name:"Sol Ring",quantity:1,zone:"mainDeck",pageLowestPrice:7.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd90e060f84-sencv-to1e9-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["1"],pageNamePt:"Anel Solar",enrichment:{name:"Sol Ring",typeLine:"Artifact",colorIdentity:[],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"91fdb56b-54d5-4272-8319-505ff987fe9b",imageUrl:"https://cards.scryfall.io/normal/front/9/1/91fdb56b-54d5-4272-8319-505ff987fe9b.jpg?1783903215"},enrichmentStatus:"ok"},{id:"demo-card-68",name:"Swiftfoot Boots",quantity:1,zone:"mainDeck",pageLowestPrice:11.19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b128467b04-qug4s-1u5do-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["2"],pageNamePt:"Botas P\xE9-ligeiro",enrichment:{name:"Swiftfoot Boots",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"03f7e9fc-8e59-45c1-90fc-1d04d929b292",imageUrl:"https://cards.scryfall.io/normal/front/0/3/03f7e9fc-8e59-45c1-90fc-1d04d929b292.jpg?1785759388"},enrichmentStatus:"ok"},{id:"demo-card-69",name:"Lightning Greaves",quantity:1,zone:"mainDeck",pageLowestPrice:24.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b1273828fb-g2zxj-6ln8s-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["2"],pageNamePt:"Grevas Faiscantes",enrichment:{name:"Lightning Greaves",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"b61634ae-05be-4b56-8ebb-9d4ade902e42",imageUrl:"https://cards.scryfall.io/normal/front/b/6/b61634ae-05be-4b56-8ebb-9d4ade902e42.jpg?1783903217"},enrichmentStatus:"ok"},{id:"demo-card-70",name:"Arcane Signet",quantity:1,zone:"mainDeck",pageLowestPrice:4.15,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd90dea71cc-zfsq6-2lsrw-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["2"],pageNamePt:"Sinete Arcano",enrichment:{name:"Arcane Signet",typeLine:"Artifact",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"1cad1bd2-7c56-4ce0-99a6-b2a49c1288dd",imageUrl:"https://cards.scryfall.io/normal/front/1/c/1cad1bd2-7c56-4ce0-99a6-b2a49c1288dd.jpg?1783903222"},enrichmentStatus:"ok"},{id:"demo-card-71",name:"Umbral Mantle",quantity:1,zone:"mainDeck",pageLowestPrice:36.79,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/186/5f424339d123d-3o9md4-r6cyk9-eda80a3d5b344bc40f3bc04f65b7a357.jpg",pageManaCostSymbols:["3"],pageNamePt:"Manto Umbral",enrichment:{name:"Umbral Mantle",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"10e35711-aec9-4024-a2a6-9efff8c71df2",imageUrl:"https://cards.scryfall.io/normal/front/1/0/10e35711-aec9-4024-a2a6-9efff8c71df2.jpg?1783942708"},enrichmentStatus:"ok"},{id:"demo-card-72",name:"Wirewood Lodge",quantity:1,zone:"mainDeck",pageLowestPrice:15,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/205/5f424345c959f-c06b39-6bl8fz-6faa8040da20ef399b63a72d0e4ab575.jpg",pageNamePt:"Cabana de Wirewood",enrichment:{name:"Wirewood Lodge",typeLine:"Land",colorIdentity:["G"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"15a92571-1409-40c3-84c3-da01d6f1b104",imageUrl:"https://cards.scryfall.io/normal/front/1/5/15a92571-1409-40c3-84c3-da01d6f1b104.jpg?1783938770"},enrichmentStatus:"ok"},{id:"demo-card-73",name:"Path of Ancestry",quantity:1,zone:"mainDeck",pageLowestPrice:.48,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b1362955f3-kbwmc-hl2wv-3246d690edcb0d9a18099e37d07ede11.jpg",pageNamePt:"Caminho da Ascend\xEAncia",enrichment:{name:"Path of Ancestry",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"b1aaa7b0-1cac-4a92-b880-7ef1ac00618f",imageUrl:"https://cards.scryfall.io/normal/front/b/1/b1aaa7b0-1cac-4a92-b880-7ef1ac00618f.jpg?1785759407"},enrichmentStatus:"ok"},{id:"demo-card-74",name:"Woodland Cemetery",quantity:1,zone:"mainDeck",pageLowestPrice:4.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92dece4c0-3wv0a-lfc7u-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Cemit\xE9rio da Floresta",enrichment:{name:"Woodland Cemetery",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"4d6f6c96-f813-4864-b4e1-b2a0aa8be1e8",imageUrl:"https://cards.scryfall.io/normal/front/4/d/4d6f6c96-f813-4864-b4e1-b2a0aa8be1e8.jpg?1783903713"},enrichmentStatus:"ok"},{id:"demo-card-75",name:"Yavimaya Coast",quantity:1,zone:"mainDeck",pageLowestPrice:3.75,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92e070809-6jy71-rz7kp-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Costa de Yavimaya",enrichment:{name:"Yavimaya Coast",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"f4c1500b-1f4c-4d33-810c-25e3bb0a4666",imageUrl:"https://cards.scryfall.io/normal/front/f/4/f4c1500b-1f4c-4d33-810c-25e3bb0a4666.jpg?1783903712"},enrichmentStatus:"ok"},{id:"demo-card-76",name:"Elven Passage",quantity:1,zone:"mainDeck",pageLowestPrice:8.45,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6a4db14f602-olw7t-sv758-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageNamePt:"Elven Passage",enrichment:{name:"Elven Passage",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"dd1fd2ab-2565-4798-a832-fc849df82f74",imageUrl:"https://cards.scryfall.io/normal/front/d/d/dd1fd2ab-2565-4798-a832-fc849df82f74.jpg?1785323319"},enrichmentStatus:"ok"},{id:"demo-card-77",name:"Elvenking's Halls",quantity:1,zone:"mainDeck",pageLowestPrice:.14,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6a4db2ceca0-es14d-peqbd-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageNamePt:"Elvenking's Halls",enrichment:{name:"Elvenking's Halls",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"cd477096-41b1-4907-9cb3-852cb22c9ba2",imageUrl:"https://cards.scryfall.io/normal/front/c/d/cd477096-41b1-4907-9cb3-852cb22c9ba2.jpg?1785323590"},enrichmentStatus:"ok"},{id:"demo-card-78",name:"Forest",quantity:6,zone:"mainDeck",pageLowestPrice:0,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479772/5f4244313d7fe-tbduo7-zfwcpv-cee631121c2ec9232f3a2f028ad5c89b.jpg",pageNamePt:"Floresta",enrichment:{name:"Forest",typeLine:"Basic Land \u2014 Forest",colorIdentity:["G"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"dce15387-4114-4b3e-91aa-5b42b45c44ac",imageUrl:"https://cards.scryfall.io/normal/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675"},enrichmentStatus:"ok"},{id:"demo-card-79",name:"Island",quantity:5,zone:"mainDeck",pageLowestPrice:0,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479772/5f424431e5c5b-5xrhej-hu0a89-5b69b9cb83065d403869739ae7f0995e.jpg",pageNamePt:"Ilha",enrichment:{name:"Island",typeLine:"Basic Land \u2014 Island",colorIdentity:["U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"f3cc07cd-cc79-4745-b0b7-eade60175cc3",imageUrl:"https://cards.scryfall.io/normal/front/f/3/f3cc07cd-cc79-4745-b0b7-eade60175cc3.jpg?1785981645"},enrichmentStatus:"ok"},{id:"demo-card-80",name:"Tangled Islet",quantity:1,zone:"mainDeck",pageLowestPrice:.75,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92c999a0a-ur17g-01gcz-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Ilhota Emaranhada",enrichment:{name:"Tangled Islet",typeLine:"Land \u2014 Forest Island",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"bb1920f1-aab3-4066-8be9-029102886d03",imageUrl:"https://cards.scryfall.io/normal/front/b/b/bb1920f1-aab3-4066-8be9-029102886d03.jpg?1783903717"},enrichmentStatus:"ok"},{id:"demo-card-81",name:"Vineglimmer Snarl",quantity:1,zone:"mainDeck",pageLowestPrice:1.54,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92d82bc0a-g40zm-0ugkh-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Liame da Luminovinha",enrichment:{name:"Vineglimmer Snarl",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"445bd162-b523-45f4-83d0-ffc702fc1fac",imageUrl:"https://cards.scryfall.io/normal/front/4/4/445bd162-b523-45f4-83d0-ffc702fc1fac.jpg?1783903715"},enrichmentStatus:"ok"},{id:"demo-card-82",name:"Swamp",quantity:4,zone:"mainDeck",pageLowestPrice:0,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479772/5f424436a658a-0okjn9-47a69p-b337e84de8752b27eda3a12363109e80.jpg",pageNamePt:"P\xE2ntano",enrichment:{name:"Swamp",typeLine:"Basic Land \u2014 Swamp",colorIdentity:["B"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"b7387103-1df1-4fd0-9e91-1544509792c7",imageUrl:"https://cards.scryfall.io/normal/front/b/7/b7387103-1df1-4fd0-9e91-1544509792c7.jpg?1785981659"},enrichmentStatus:"ok"},{id:"demo-card-83",name:"Rogue's Passage",quantity:1,zone:"mainDeck",pageLowestPrice:1.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92b762dc2-jq4au-7jl3p-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Passagem do Ladino",enrichment:{name:"Rogue's Passage",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"4493b62b-f354-47ff-9dcf-cc6e29de77c6",imageUrl:"https://cards.scryfall.io/normal/front/4/4/4493b62b-f354-47ff-9dcf-cc6e29de77c6.jpg?1785497634"},enrichmentStatus:"ok"},{id:"demo-card-84",name:"Hinterland Harbor",quantity:1,zone:"mainDeck",pageLowestPrice:3.25,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b135c63659-7h1ny-xhcqa-3246d690edcb0d9a18099e37d07ede11.jpg",pageNamePt:"Porto do Interior",enrichment:{name:"Hinterland Harbor",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"892451a1-5527-4857-84f8-62028d147489",imageUrl:"https://cards.scryfall.io/normal/front/8/9/892451a1-5527-4857-84f8-62028d147489.jpg?1783903199"},enrichmentStatus:"ok"},{id:"demo-card-85",name:"Llanowar Wastes",quantity:1,zone:"mainDeck",pageLowestPrice:6.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd929bbb94b-a4dil-ofsw3-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Regi\xF5es Agrestes de Llanowar",enrichment:{name:"Llanowar Wastes",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"266316d3-3bbc-4283-aab8-69629855909f",imageUrl:"https://cards.scryfall.io/normal/front/2/6/266316d3-3bbc-4283-aab8-69629855909f.jpg?1783903726"},enrichmentStatus:"ok"},{id:"demo-card-86",name:"Temple of Mystery",quantity:1,zone:"mainDeck",pageLowestPrice:.47,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92ce8451f-x25ms-6qwf5-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Templo do Mist\xE9rio",enrichment:{name:"Temple of Mystery",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"258077cf-edef-40fe-ab46-03c965ebe990",imageUrl:"https://cards.scryfall.io/normal/front/2/5/258077cf-edef-40fe-ab46-03c965ebe990.jpg?1783903715"},enrichmentStatus:"ok"},{id:"demo-card-87",name:"Evolving Wilds",quantity:1,zone:"mainDeck",pageLowestPrice:.06,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b134dd0286-9az3v-w5ybi-3246d690edcb0d9a18099e37d07ede11.jpg",pageNamePt:"Terras em Desenvolvimento",enrichment:{name:"Evolving Wilds",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"c0318a48-30e4-4ef7-be3d-5e561c5ce428",imageUrl:"https://cards.scryfall.io/normal/front/c/0/c0318a48-30e4-4ef7-be3d-5e561c5ce428.jpg?1783903203"},enrichmentStatus:"ok"},{id:"demo-card-88",name:"Command Tower",quantity:1,zone:"mainDeck",pageLowestPrice:1.57,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd90e1ecee6-mqrtn-i3tse-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Torre de Comando",enrichment:{name:"Command Tower",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"0548fb60-c843-4f8f-a029-6f10efc63a41",imageUrl:"https://cards.scryfall.io/normal/front/0/5/0548fb60-c843-4f8f-a029-6f10efc63a41.jpg?1783903206"},enrichmentStatus:"ok"},{id:"demo-card-89",name:"Analyze the Pollen",quantity:1,zone:"maybeboard",pageLowestPrice:2.52,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480392/65a6ec043713c-l2pxs-gwyih-c30f2eb234aa0038a1a2f2d3f9ea5c9c.jpg",pageManaCostSymbols:["G"],pageNamePt:"Analisar o P\xF3len",enrichment:{name:"Analyze the Pollen",typeLine:"Sorcery",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"5563967f-09fd-4ccf-8892-4dd0c2544c98",imageUrl:"https://cards.scryfall.io/normal/front/5/5/5563967f-09fd-4ccf-8892-4dd0c2544c98.jpg?1783912872"},enrichmentStatus:"ok"},{id:"demo-card-90",name:"Elves of Deep Shadow",quantity:1,zone:"maybeboard",pageLowestPrice:19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/225/5f424367c7f30-lytngh-aeksl5-87f5dbd386107733b6e9c28afac2fd25.jpg",pageManaCostSymbols:["G"],pageNamePt:"Elfos das Sombras Profundas",enrichment:{name:"Elves of Deep Shadow",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["B","G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"6040ba5e-7042-4095-9000-89bcb8ce1ea6",imageUrl:"https://cards.scryfall.io/normal/front/6/0/6040ba5e-7042-4095-9000-89bcb8ce1ea6.jpg?1783940403"},enrichmentStatus:"ok"},{id:"demo-card-91",name:"Turn the Earth",quantity:1,zone:"maybeboard",pageLowestPrice:.3,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479864/61378f0a0d10b-v8o5g-7rsa5-14673340061378f0a0d14a.jpg",pageManaCostSymbols:["G"],pageNamePt:"Revirar a Terra",enrichment:{name:"Turn the Earth",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"34076a93-9e8f-45d4-a1d7-31f40210a5b6",imageUrl:"https://cards.scryfall.io/normal/front/3/4/34076a93-9e8f-45d4-a1d7-31f40210a5b6.jpg?1783925569"},enrichmentStatus:"ok"},{id:"demo-card-92",name:"Autumn's Veil",quantity:1,zone:"maybeboard",pageLowestPrice:2.7,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/230/5f42436b49df5-o2ftwz-8vg0li-82aa4b0af34c2313a562076992e50aa3.jpg",pageManaCostSymbols:["G"],pageNamePt:"V\xE9u do Outono",enrichment:{name:"Autumn's Veil",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"b911fee0-c30b-4d68-a9e2-61c40ece68b0",imageUrl:"https://cards.scryfall.io/normal/front/b/9/b911fee0-c30b-4d68-a9e2-61c40ece68b0.jpg?1783941063"},enrichmentStatus:"ok"},{id:"demo-card-93",name:"Auroral Procession",quantity:1,zone:"maybeboard",pageLowestPrice:.4,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480677/67dc631e7718c-e3mgl-vid1f-a9023aa77338fee36e1df9aa24ccc360.jpg",pageManaCostSymbols:["G","U"],pageNamePt:"Auroral Procession",enrichment:{name:"Auroral Procession",typeLine:"Instant",colorIdentity:["G","U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"672f94ad-65d6-4c7d-925d-165ef264626f",imageUrl:"https://cards.scryfall.io/normal/front/6/7/672f94ad-65d6-4c7d-925d-165ef264626f.jpg?1783907327"},enrichmentStatus:"ok"},{id:"demo-card-94",name:"Urborg Elf",quantity:1,zone:"maybeboard",pageLowestPrice:.2,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/209/5f42435d76b8d-g7sy0w-gwry02-8613985ec49eb8f757ae6439e879bb2a.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Elfo de Urborg",enrichment:{name:"Urborg Elf",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["B","G","U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"1d8521bf-d026-4d26-831e-a2f253307c93",imageUrl:"https://cards.scryfall.io/normal/front/1/d/1d8521bf-d026-4d26-831e-a2f253307c93.jpg?1783945338"},enrichmentStatus:"ok"},{id:"demo-card-95",name:"Marvin, Murderous Mimic",quantity:1,zone:"maybeboard",pageLowestPrice:18.95,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480556/66e0798cc0f0c-by5mx-wh481-09903de95ca8edf872f080cad8185917.jpg",pageManaCostSymbols:["2"],pageNamePt:"Marvin, Murderous Mimic",enrichment:{name:"Marvin, Murderous Mimic",typeLine:"Legendary Artifact Creature \u2014 Toy",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"66898970-b99b-48f2-9240-68c301c95500",imageUrl:"https://cards.scryfall.io/normal/front/6/6/66898970-b99b-48f2-9240-68c301c95500.jpg?1783909431"},enrichmentStatus:"ok"},{id:"demo-card-96",name:"Lively Dirge",quantity:1,zone:"maybeboard",pageLowestPrice:16.71,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480447/6605ba84c92b4-x2dsq-ikoyx-8b7348065e7b65eeacb807363ff9592c.jpg",pageManaCostSymbols:["1","B"],pageNamePt:"N\xEAnia Animada",enrichment:{name:"Lively Dirge",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"0c35a0d3-12f7-46f3-a6b3-02a490d45ca0",imageUrl:"https://cards.scryfall.io/normal/front/0/c/0c35a0d3-12f7-46f3-a6b3-02a490d45ca0.jpg?1783911831"},enrichmentStatus:"ok"},{id:"demo-card-97",name:"Ripples of Undeath",quantity:1,zone:"maybeboard",pageLowestPrice:34.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/66563cc94ae74-pj6na-swgxa-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["1","B"],pageNamePt:"Ondula\xE7\xF5es de Morte-Vida",enrichment:{name:"Ripples of Undeath",typeLine:"Enchantment",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"a201d1bc-e3fe-4f59-bd48-3683996ac308",imageUrl:"https://cards.scryfall.io/normal/front/a/2/a201d1bc-e3fe-4f59-bd48-3683996ac308.jpg?1783911276"},enrichmentStatus:"ok"},{id:"demo-card-98",name:"Likeness Looter",quantity:1,zone:"maybeboard",pageLowestPrice:9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480293/64dfb3635755b-oi3ef-2x0i9-60163185064dfb363575a6.jpg",pageManaCostSymbols:["U","B"],pageNamePt:"Saqueador de Semblantes",enrichment:{name:"Likeness Looter",typeLine:"Creature \u2014 Faerie Shapeshifter",colorIdentity:["B","U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"2957472a-825e-4904-b7e8-62bef1cb432d",imageUrl:"https://cards.scryfall.io/normal/front/2/9/2957472a-825e-4904-b7e8-62bef1cb432d.jpg?1783915070"},enrichmentStatus:"ok"},{id:"demo-card-99",name:"Fauna Shaman",quantity:1,zone:"maybeboard",pageLowestPrice:13.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480040/63656666720b6-6nsm9-bv5at-105385685163656666720fa.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Xam\xE3 da Fauna",enrichment:{name:"Fauna Shaman",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"b8b906eb-3223-474c-9b74-eda2c280f9c5",imageUrl:"https://cards.scryfall.io/normal/front/b/8/b8b906eb-3223-474c-9b74-eda2c280f9c5.jpg?1783920047"},enrichmentStatus:"ok"},{id:"demo-card-100",name:"Bridgeworks Battle",quantity:1,zone:"maybeboard",pageLowestPrice:3.95,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/6650e0e290066-b7v4m-l21n5-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Batalha na Ponte Suspensa",enrichment:{name:"Bridgeworks Battle // Tanglespan Bridgeworks",typeLine:"Sorcery // Land",colorIdentity:["G"],cmc:3,layout:"modal_dfc",legalInCommander:!0,scryfallId:"ebef3db0-2b58-4581-a79c-fbca9a059e63",imageUrl:"https://cards.scryfall.io/normal/front/e/b/ebef3db0-2b58-4581-a79c-fbca9a059e63.jpg?1783911228"},enrichmentStatus:"ok"},{id:"demo-card-101",name:"Confounding Riddle",quantity:1,zone:"maybeboard",pageLowestPrice:.15,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480326/653c004cb47c8-6mxya-91zwm-e3bebab5af4cf841773e957a08c286d6.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Charada Confusa",enrichment:{name:"Confounding Riddle",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"f2ae23db-c391-402c-9568-65447cada66e",imageUrl:"https://cards.scryfall.io/normal/front/f/2/f2ae23db-c391-402c-9568-65447cada66e.jpg?1783913798"},enrichmentStatus:"ok"},{id:"demo-card-102",name:"Thirst for Meaning",quantity:1,zone:"maybeboard",pageLowestPrice:.03,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480575/66e09c28c2f1b-6mvea-dojfr-ca65a4a3e1f73cfbe1a6ad85493969f1.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Sede de Significado",enrichment:{name:"Thirst for Meaning",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"b91bd773-b36b-4a7a-a9e4-3a07cff90646",imageUrl:"https://cards.scryfall.io/normal/front/b/9/b91bd773-b36b-4a7a-a9e4-3a07cff90646.jpg?1783909622"},enrichmentStatus:"ok"},{id:"demo-card-103",name:"Dark Tutelage",quantity:1,zone:"maybeboard",pageLowestPrice:.25,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/230/5f42436b35eee-ym4etd-5u6plq-8613985ec49eb8f757ae6439e879bb2a.jpg",pageManaCostSymbols:["2","B"],pageNamePt:"Tutela Sombria",enrichment:{name:"Dark Tutelage",typeLine:"Enchantment",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"9ec3dd9f-3969-4fd7-97f7-e9868eb19a64",imageUrl:"https://cards.scryfall.io/normal/front/9/e/9ec3dd9f-3969-4fd7-97f7-e9868eb19a64.jpg?1783941817"},enrichmentStatus:"ok"},{id:"demo-card-104",name:"Silundi Vision",quantity:1,zone:"maybeboard",pageLowestPrice:4,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479816/5f5657febce7f-l9whf-janc5-17443137605f5657febcec8.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Vis\xE3o de Silundi",enrichment:{name:"Silundi Vision // Silundi Isle",typeLine:"Instant // Land",colorIdentity:["U"],cmc:3,layout:"modal_dfc",legalInCommander:!0,scryfallId:"11568cdf-6148-494c-8b98-f5ca5797d775",imageUrl:"https://cards.scryfall.io/normal/front/1/1/11568cdf-6148-494c-8b98-f5ca5797d775.jpg?1783929393"},enrichmentStatus:"ok"},{id:"demo-card-105",name:"Oakhame Adversary",quantity:1,zone:"maybeboard",pageLowestPrice:.19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db21d9eefa-fq71c-r8ct3-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["3","G"],pageNamePt:"Advers\xE1rio de Carvalh\xE2ndia",enrichment:{name:"Oakhame Adversary",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"9fb4e77f-e189-4ad3-9fca-8da04289e396",imageUrl:"https://cards.scryfall.io/normal/front/9/f/9fb4e77f-e189-4ad3-9fca-8da04289e396.jpg?1783932606"},enrichmentStatus:"ok"},{id:"demo-card-106",name:"Gifts Ungiven",quantity:1,zone:"maybeboard",pageLowestPrice:20,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479945/62b1dfdcd6b95-4y1vu-q24yo-213157069562b1dfdcd6bde.jpg",pageManaCostSymbols:["3","U"],pageNamePt:"D\xE1diva Retirada",enrichment:{name:"Gifts Ungiven",typeLine:"Instant",colorIdentity:["U"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"cc950b6c-0346-4939-b36b-9f10a75f7a32",imageUrl:"https://cards.scryfall.io/normal/front/c/c/cc950b6c-0346-4939-b36b-9f10a75f7a32.jpg?1783921916"},enrichmentStatus:"ok"},{id:"demo-card-107",name:"Final Parting",quantity:1,zone:"maybeboard",pageLowestPrice:5.19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480263/64bac362d6605-5ugzv-gurhi-134797155264bac362d664f.jpg",pageManaCostSymbols:["3","B","B"],pageNamePt:"Despedida Final",enrichment:{name:"Final Parting",typeLine:"Sorcery",colorIdentity:["B"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"94f24b7c-4952-4abc-aaba-22a529012468",imageUrl:"https://cards.scryfall.io/normal/front/9/4/94f24b7c-4952-4abc-aaba-22a529012468.jpg?1783915675"},enrichmentStatus:"ok"},{id:"demo-card-108",name:"Izoni, Thousand-Eyed",quantity:1,zone:"maybeboard",pageLowestPrice:.48,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480483/665a046b70729-iyz5a-ldofe-2d207dccf740160b346964cd929616a2.jpg",pageManaCostSymbols:["2","B","B","G","G"],pageNamePt:"Izoni dos Mil Olhos",enrichment:{name:"Izoni, Thousand-Eyed",typeLine:"Legendary Creature \u2014 Elf Shaman",colorIdentity:["B","G"],cmc:6,layout:"normal",legalInCommander:!0,scryfallId:"75955b0e-12d6-40ba-aab5-b7b7e2bde121",imageUrl:"https://cards.scryfall.io/normal/front/7/5/75955b0e-12d6-40ba-aab5-b7b7e2bde121.jpg?1783934132"},enrichmentStatus:"ok"}];function Hh(){return $h.map(e=>{let t=Ui(e.name);return{...e,pageImageUrl:t,enrichment:e.enrichment&&{...e.enrichment,imageUrl:t}}})}var Z_=600;function Zh(){let[e,t]=(0,Ft.useState)(()=>Hh()),a=Bh,[n,r]=(0,Ft.useState)(),[l,o]=(0,Ft.useState)(!1),[i,s]=(0,Ft.useState)(),d=(0,Ft.useRef)(0),m=(0,Ft.useRef)();(0,Ft.useEffect)(()=>()=>clearTimeout(m.current),[]);function u(){s(void 0)}function f(y,v){let x=Rh(e,y,v);if(x.error){r({zone:v,message:x.error});return}r(void 0),u(),t(x.cards)}function h(y,v){u(),t(x=>zh(x,y,v))}function _(y,v){u(),t(x=>Mh(x,y,v))}function b(y){u(),t(v=>Uh(v,y))}function S(y,v,x){u(),t(C=>Th(C,y,v,x))}function g(){u(),t(y=>Ah(y))}function c(y,v){d.current+=1;let x={id:`added-${Date.now()}-${d.current}`,name:y.nameSecondary??y.namePrimary,quantity:1,zone:"mainDeck",pageLowestPrice:void 0,pageImageUrl:void 0,pageManaCostSymbols:void 0,pageNamePt:void 0,enrichment:void 0,enrichmentStatus:"not-found"},C=Tc(x.name);C.status==="ok"&&(x.enrichment=C.card,x.enrichmentStatus="ok",x.pageManaCostSymbols=C.card.manaCost);let k=Nh(e,x,v,a.singleton);return k.kind!=="added"?(r({zone:v,message:k.message}),k.kind):(u(),r(void 0),t(k.cards),k.kind)}function p(){s(void 0),o(!0),m.current=setTimeout(()=>{o(!1),s("Deck salvo (simula\xE7\xE3o)")},Z_)}return{cards:e,pageStatus:"ok",format:a,zoneError:n,saving:l,saveNotice:i,moveCard:f,setQuantity:h,setPrice:_,removeCard:b,reorderWithinGroup:S,clearCustomOrder:g,addCard:c,save:p}}var Qh=N($(),1);function Q_(e){return e==="comandante"||e==="comandanteParceiro"?"mainDeck":e}var K_=["sideboard","maybeboard"];function Kh(){let[e,t]=(0,Qh.useState)(()=>new Set(K_));function a(r){t(l=>{let o=new Set(l);return o.has(r)?o.delete(r):o.add(r),o})}function n(r){let l=Q_(r);t(o=>{if(!o.has(l))return o;let i=new Set(o);return i.delete(l),i})}return{collapsedZones:e,toggleZoneCollapsed:a,expandZoneOf:n}}var X=N(z(),1);function Yh(){let{cards:e,format:t,zoneError:a,moveCard:n,setQuantity:r,setPrice:l,removeCard:o,reorderWithinGroup:i,clearCustomOrder:s,addCard:d,saving:m,saveNotice:u,save:f}=Zh(),h="en",[_,b]=(0,yt.useState)("list"),[S,g]=(0,yt.useState)("type"),[c,p]=(0,yt.useState)("cmc"),[y,v]=(0,yt.useState)(mr),[x,C]=(0,yt.useState)(),{collapsedZones:k,toggleZoneCollapsed:E,expandZoneOf:L}=Kh(),[P,R]=(0,yt.useState)(),B=(0,yt.useCallback)(()=>R(void 0),[]),Le=vf(),we=(0,yt.useRef)(!1),ia=(0,yt.useCallback)((K,W,ke)=>{we.current||R({card:K,x:W,y:ke})},[]),se=Gf(e,t),{budget:qt,legality:Ae}=se,F=e.some(K=>K.customOrder!==void 0);function bt(K){we.current=!0,C(K.active.data.current?.card)}function me(K,W){n(K,W),L(W)}function vt(K){we.current=!1,C(void 0);let W=Pf(K,e,S,c,h,Sl(K.active.rect?.current?.translated,K.over?.rect,Lc(_)));W.kind==="move"?(me(W.cardId,W.toZone),W.place&&i(W.place.groupingAxis,W.place.groupKey,W.place.orderedCardIds)):W.kind==="reorder"&&i(W.groupingAxis,W.groupKey,W.orderedCardIds)}return(0,X.jsxs)("div",{className:"lmde-tab",children:[(0,X.jsxs)("header",{className:"lmde-tab__header",children:[(0,X.jsx)("h1",{className:"lmde-tab__wordmark",children:"Deckbuilder Enhancer"}),(0,X.jsx)("span",{className:"lmde-demo__badge",children:"Live Demo"})]}),(0,X.jsxs)("div",{className:"lmde-deckbar",children:[(0,X.jsxs)("div",{className:"lmde-deckbar__title",children:[(0,X.jsx)("span",{className:"lmde-deckbar__name",children:"Deck de demonstra\xE7\xE3o"}),(0,X.jsx)("span",{className:"lmde-deckbar__format",children:t.label})]}),(0,X.jsxs)("div",{className:"lmde-deckbar__checks",children:[(0,X.jsx)(bh,{budget:se.budget,value:se.value}),(0,X.jsx)(ph,{legality:Ae,format:t,cards:e,nameLanguage:h})]}),(0,X.jsx)(vh,{saving:m,savedMessage:u,title:"Simula salvar este deck (a demonstra\xE7\xE3o n\xE3o grava nada)",onSave:f})]}),(0,X.jsxs)("div",{className:"lmde-tab__body",children:[(0,X.jsx)(gh,{filter:y,onFilterChange:v,viewMode:_,onViewModeChange:b,groupingAxis:S,onGroupingAxisChange:g,sortAxis:c,onSortAxisChange:K=>{K!==c&&F&&s(),p(K)},showResync:F,onResync:()=>{F&&s()},search:(0,X.jsx)(Dh,{onShowOriginal:()=>{},onAdd:(K,W)=>{let ke=d(K,W);return ke==="added"&&L(W),ke},search:Vh,deckCards:e,lookupCards:Wh})}),(0,X.jsxs)(uf,{sensors:Le,collisionDetection:pf,onDragStart:bt,onDragEnd:vt,onDragCancel:()=>{we.current=!1,C(void 0)},children:[(0,X.jsx)(uh,{cards:e,zoneError:a,illegalCardIds:Ae.illegalCardIds,isDeckOverBudget:qt?.isOverCap??!1,viewMode:_,groupingAxis:S,sortAxis:c,sortNameLanguage:h,nameLanguage:h,filter:y,collapsedZones:k,hasCommander:t.cardCountCap!==void 0,onToggleCollapse:E,onQuantityChange:r,onRemoveCard:o,onPriceChange:l,onCardContextMenu:ia}),(0,X.jsx)(hf,{}),(0,X.jsx)(gf,{dropAnimation:null,children:x&&(_!=="list"?(0,X.jsx)(Pi,{card:x,nameLanguage:h,variant:Dc(_),dragOverlay:!0,className:"lmde-drag-overlay"}):(0,X.jsx)(Ei,{card:x,nameLanguage:h,dragOverlay:!0,className:"lmde-drag-overlay"}))})]})]}),P&&(0,X.jsx)(Zf,{card:P.card,x:P.x,y:P.y,nameLanguage:h,onMove:me,onRemove:o,onQuantityChange:r,onClose:B})]})}var Xh=`/*
-  Design system for the Commander 500 deckbuilder.
-
-  Concept: native to LigaMagic, branded LigaMagic Deckbuilder Enhancer (ligamagic-visual-identity).
-  The deckbuilder renders on LigaMagic's own deck page and hands off to its
-  editor to save, so it speaks the site's visual language: a white canvas,
-  light gray surfaces and hairlines, near-black text, LigaMagic's orange as
-  the primary accent, its green for positive status and its red for errors,
-  in Open Sans. Only values are matched (colors, the font family name,
-  radii, sizes); no LigaMagic stylesheet, logo or icon is used, and the
-  header carries LigaMagic Deckbuilder Enhancer's own name and mark.
-
-  Two signature elements carry over from the earlier "Night Ledger"
-  identity: the ledger tape (budget, count and legality, now fused into the
-  deck bar with the deck's name and the view controls) and a colored left-edge rail on every card carrying its
-  color identity. Mana colors are now their own hues, decoupled from the
-  status colors, so a red or green rail never reads as a warning.
-
-  Contrast floor (tested by src/ui/contrast.test.ts): text 4.5:1 against
-  every surface it sits on; large text and non-text marks 3:1. LigaMagic's
-  exact orange (#ff5a00) is 3.13:1 against white, so it is used for the
-  header bar, large text and non-text accents, and a darker shade of the
-  same hue (--lmde-primary-strong) for small text and small-label buttons.
-*/
-
-:host,
-:root,
-* {
-  box-sizing: border-box;
-}
-
-:host,
-:root {
-  --lmde-text: #212529;
-  /* LigaMagic's #6c757d, darkened slightly so it holds 4.5:1 on --lmde-bg-raised. */
-  --lmde-text-soft: #5f666d;
-  --lmde-bg: #ffffff;
-  --lmde-bg-raised: #f7f7f7;
-  --lmde-bg-hover: #f0f0f0;
-  --lmde-line: #dee2e6;
-  /* Input and secondary-button borders, as on LigaMagic's own forms. */
-  --lmde-line-strong: #ced4da;
-  /* First-load placeholders (DeckSkeleton) and the shine that sweeps them. */
-  --lmde-skeleton: #eceef0;
-  --lmde-skeleton-shine: #f8f9fa;
-
-  /* LigaMagic orange. --lmde-primary is the exact site color (header bar,
-     focus rings, active indicators); --lmde-primary-strong and its hover
-     carry small white labels at >=4.5:1. */
-  --lmde-primary: #ff5a00;
-  --lmde-primary-strong: #c74600;
-  --lmde-primary-hover: #b84100;
-  --lmde-focus-ring: 0 0 0 0.2rem rgba(255, 90, 0, 0.35);
-
-  /* Status: LigaMagic's green and red. Text uses the darker green; the
-     brighter green (LigaMagic's #22b14c, nudged darker to reach 3:1 on white) is for non-text fills such as gauge arcs and dots. Red is
-     Bootstrap's darker danger shade so it holds 4.5:1 on --lmde-bg-raised. */
-  --lmde-status-good: #137430;
-  --lmde-status-good-fill: #1a9641;
-  --lmde-status-bad: #c82333;
-  --lmde-status-warn: #b07800;
-  --lmde-status-good-soft: rgba(34, 177, 76, 0.12);
-  --lmde-status-bad-soft: rgba(220, 53, 69, 0.1);
-
-  /*
-    Mana-identity colors for rails and the "Cor" chart, tuned for a white
-    canvas and validated with the dataviz skill's palette validator in chart
-    order (C, W, U, B, R, G, multicolor, lands): every hue >=3:1 against
-    white, adjacent pairs >=15 \u0394E for normal vision and >=8 under color-
-    vision deficiencies. Colorless is a deliberate gray (it means "no
-    color"); the chart's text labels carry its identity.
-  */
-  --lmde-mana-c: #6c707a;
-  --lmde-mana-w: #b2843a;
-  --lmde-mana-u: #3383d8;
-  --lmde-mana-b: #66417e;
-  --lmde-mana-r: #c33b27;
-  --lmde-mana-g: #16907f;
-  --lmde-mana-gold: #9c8400;
-  /* Terrenos (deck-analytics's dedicated land bucket). */
-  --lmde-mana-land: #924a18;
-
-  /* Card prices: near-black like LigaMagic's own price columns, so the
-     orange stays reserved for actions and the over-budget red stands out. */
-  --lmde-price: #212529;
-
-  --lmde-radius: 0.25rem;
-  --lmde-radius-card: 8px;
-  --lmde-shadow-menu: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-
-  /* LigaMagic's typeface. The page already loads it; @font-face rules from
-     the document apply inside the shadow tree, so the extension never
-     fetches it. The system stack is the fallback. */
-  --lmde-font-body: "Open Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-
-  /* Approximate rendered height of the sticky deck bar (.lmde-deckbar),
-     used to offset the sticky side column so it clears the bar. */
-  --lmde-bar-height: 64px;
-  /* One height for every control in the deck bar and toolbar: search,
-     filter, selects, toggles and "Salvar". */
-  --lmde-control-height: 32px;
-
-  color-scheme: light;
-}
-
-/* ---------- Card rows (deck-organizer / card-visual-view, List mode) ---------- */
-
-.lmde-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: 0;
-  background: var(--lmde-bg);
-  margin-bottom: 0;
-  cursor: grab;
-  border: none;
-  border-bottom: 1px solid var(--lmde-bg-hover);
-  font-size: 14px;
-  /* Without these, a pointer-down-and-move on the row starts the browser's
-     native text/drag selection instead of dnd-kit's drag gesture. A finger
-     still scrolls the page from on top of a card (touch-action), and lifts
-     it only after a long press (ui/dnd-sensors.ts), without the browser's
-     own long-press callout. */
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: manipulation;
-}
-
-.lmde-card:hover {
-  background: var(--lmde-bg-raised);
-}
-
-/*
-  Fully hidden rather than faded (zone-header-and-reorder-preview): the
-  floating DragOverlay ghost is now the only visible representation of a
-  card being carried, so the original doesn't linger as a second copy while
-  its neighbors shift to open a gap at its current hover position. Kept in
-  the layout (not display: none) so those neighbors' shift is measured
-  against a stable set of item sizes.
-*/
-.lmde-card--dragging {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/*
-  The DragOverlay clone (deck-organizer's drag visual feedback): a
-  semi-transparent card that follows the pointer, reading as "lifted" off
-  the list via a slight scale-up and shadow, distinct from the dimmed
-  in-place original (.lmde-card--dragging) it floats above.
-*/
-.lmde-drag-overlay {
-  opacity: 0.85;
-  cursor: grabbing;
-  box-shadow: var(--lmde-shadow-menu);
-  border: 1px solid var(--lmde-line);
-  transform: scale(1.03);
-}
-
-/*
-  The card's quantity, left of its name (Moxfield-style): plain text until
-  the row is hovered or the field focused, when it shows as a box to type in.
-*/
-.lmde-qty {
-  box-sizing: border-box;
-  width: 2.4em;
-  height: 24px;
-  flex-shrink: 0;
-  padding: 0 4px;
-  border: 1px solid transparent;
-  border-radius: var(--lmde-radius);
-  background: transparent;
-  color: var(--lmde-text);
-  font-family: var(--lmde-font-body);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  cursor: text;
-  transition: border-color 0.1s ease, background 0.1s ease;
-}
-
-.lmde-qty--static {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  cursor: inherit;
-}
-
-.lmde-card:hover .lmde-qty:not(.lmde-qty--static),
-.lmde-tile:hover .lmde-qty:not(.lmde-qty--static),
-.lmde-qty:hover:not(.lmde-qty--static) {
-  border-color: var(--lmde-line-strong);
-  background: var(--lmde-bg);
-}
-
-.lmde-tab .lmde-qty:focus-visible,
-.lmde-tab .lmde-qty:focus {
-  outline: none;
-  border-color: var(--lmde-primary);
-  background: var(--lmde-bg);
-  box-shadow: var(--lmde-focus-ring);
-}
-
-.lmde-card__name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-}
-
-.lmde-mana-cost {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.lmde-mana-cost__icon {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-}
-
-/* Separates per-face cost groups (double-faced/split/adventure cards) \u2014 the
-   same "//" LigaMagic's and Scryfall's own names for these cards already use. */
-.lmde-mana-cost__divider {
-  font-family: var(--lmde-font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-card__price {
-  font-family: var(--lmde-font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  color: var(--lmde-price);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.lmde-price-input {
-  font-family: var(--lmde-font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  width: 4.6em;
-  padding: 2px 4px;
-  text-align: right;
-  color: var(--lmde-text);
-  background: var(--lmde-bg);
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  cursor: text;
-  flex-shrink: 0;
-}
-
-/*
-  Every number input in the deck view (quantity stepper, price editor) uses
-  its own +/- buttons or typing, not the browser's native spin arrows \u2014 those
-  arrows also silently ate into each field's fixed width, which is why a
-  basic land's 2-digit-or-more quantity used to clip.
-*/
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.lmde-card__price--unknown {
-  color: var(--lmde-status-bad);
-  font-style: italic;
-}
-
-.lmde-card__price--over-budget {
-  color: var(--lmde-status-bad);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-underline-offset: 2px;
-}
-
-.lmde-card__badge {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.lmde-card__badge--illegal {
-  background: var(--lmde-status-bad);
-}
-
-/*
-  Card menu button "\u22EE" (deck-organizer): always visible on every row and
-  tile, at the row's right end; it opens the same menu as a right-click. It
-  stops pointerdown itself, so pressing it never starts a drag.
-*/
-.lmde-card__menu {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--lmde-text-soft);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 0.1s ease, color 0.1s ease;
-}
-
-.lmde-card__menu:hover,
-.lmde-card__menu:focus-visible {
-  background: var(--lmde-bg-hover);
-  color: var(--lmde-text);
-}
-
-/*
-  List-mode artwork hover preview (card-visual-view): a floating artwork
-  card near the pointer, offset right and vertically centered on it so it
-  never sits directly under the cursor. Reuses the tile art's own
-  img/placeholder classes for a consistent look with Visual view.
-*/
-.lmde-hover-preview {
-  position: fixed;
-  width: 312px;
-  height: 445px;
-  transform: translate(16px, -50%);
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid var(--lmde-line);
-  background: var(--lmde-bg);
-  box-shadow: var(--lmde-shadow-menu);
-  pointer-events: none;
-  z-index: 2000;
-}
-
-/* ---------- Visual view (card-visual-view) ---------- */
-
-.lmde-tile {
-  display: flex;
-  flex-direction: column;
-  width: 210px;
-  border-radius: 8px;
-  cursor: grab;
-  /* See .lmde-card: scrolls under a finger, lifts on a long press. */
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: manipulation;
-}
-
-/* See .lmde-card--dragging's comment \u2014 same reasoning, List/Visual parity. */
-.lmde-tile--dragging {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.lmde-tile__art {
-  position: relative;
-  width: 210px;
-  height: 294px;
-  border-radius: var(--lmde-radius-card);
-  overflow: hidden;
-  border: 1px solid var(--lmde-line);
-  background: var(--lmde-bg-raised);
-}
-
-.lmde-tile__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.lmde-tile__placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 10px;
-  font-size: 14px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-tile__placeholder--unresolved {
-  font-style: italic;
-  color: var(--lmde-status-bad);
-}
-
-.lmde-tile__menu {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--lmde-text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 0.1s ease, color 0.1s ease;
-}
-
-.lmde-tile__menu:hover,
-.lmde-tile__menu:focus-visible {
-  background: #ffffff;
-}
-
-.lmde-tile__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 2px 2px 0;
-}
-
-.lmde-tile__price {
-  font-family: var(--lmde-font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  color: var(--lmde-price);
-  cursor: pointer;
-}
-
-.lmde-tile-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 4px 2px;
-}
-
-/* ---------- Stacks and compact grid (Moxfield's views) ---------- */
-
-/*
-  The artwork of a stacked or compact card: a card's proportions (63:88)
-  at the view's width, with no quantity or price footer below it.
-*/
-.lmde-tile--compact {
-  --lmde-tile-w: 126px;
-}
-
-.lmde-tile--stack {
-  --lmde-tile-w: 170px;
-}
-
-.lmde-tile--stack,
-.lmde-tile--compact {
-  width: var(--lmde-tile-w);
-}
-
-.lmde-tile--stack .lmde-tile__art,
-.lmde-tile--compact .lmde-tile__art {
-  width: var(--lmde-tile-w);
-  height: calc(var(--lmde-tile-w) * 88 / 63);
-}
-
-.lmde-tile-grid--compact {
-  gap: 6px;
-}
-
-/* Their quantity, on the artwork's top-left corner (the menu is top-right). */
-.lmde-tile__qty-badge {
-  position: absolute;
-  top: 5px;
-  left: 5px;
-  z-index: 1;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(33, 37, 41, 0.85);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 18px;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-/* Illegal in the deck's format: a red frame (there is no row to mark). */
-.lmde-tile--illegal .lmde-tile__art {
-  border: 2px solid var(--lmde-status-bad);
-}
-
-.lmde-tile--stack .lmde-card__badge--illegal,
-.lmde-tile--compact .lmde-card__badge--illegal {
-  display: none;
-}
-
-/*
-  Stacks: each group is a column whose cards overlap, so only each card's
-  name bar shows, and the last card shows whole. The pointer on a card
-  frames it, and the side column's preview shows it.
-*/
-.lmde-zone__dropzone--stacks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px 14px;
-}
-
-.lmde-zone__dropzone--stacks .lmde-group {
-  width: 170px;
-}
-
-.lmde-zone__dropzone--stacks .lmde-group__label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lmde-stack {
-  /* The part of each card left in view: its name bar. */
-  --lmde-stack-strip: 30px;
-  display: flex;
-  flex-direction: column;
-  padding: 4px 0;
-}
-
-.lmde-stack > .lmde-tile + .lmde-tile {
-  margin-top: calc(var(--lmde-stack-strip) - var(--lmde-tile-w) * 88 / 63);
-}
-
-.lmde-stack > .lmde-tile:hover .lmde-tile__art {
-  box-shadow: 0 0 0 2px var(--lmde-primary);
-}
-
-/*
-  A click on a stacked card brings it to the front, whole; a press anywhere
-  else sends it back (DeckColumns). The pointer on a card only frames it and
-  shows it in the side column's preview.
-*/
-.lmde-stack > .lmde-tile {
-  position: relative;
-}
-
-.lmde-stack > .lmde-tile--pinned {
-  z-index: 2;
-}
-
-.lmde-stack > .lmde-tile--pinned .lmde-tile__art {
-  box-shadow: 0 0 0 2px var(--lmde-primary);
-}
-
-/* The quantity, on the name bar's left edge, half outside the card. A
-   single copy's shows only on the card under the pointer or in front. */
-.lmde-tile__qty-badge--side {
-  top: 5px;
-  left: -7px;
-  min-width: 20px;
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: #212529;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
-  text-align: center;
-  box-sizing: border-box;
-}
-
-.lmde-tile--stack .lmde-tile__qty-badge--single {
-  display: none;
-}
-
-.lmde-tile--stack:hover .lmde-tile__qty-badge--single,
-.lmde-tile--stack.lmde-tile--pinned .lmde-tile__qty-badge--single {
-  display: block;
-}
-
-/* A card's "\u22EE" would cover the mana cost on its name bar: with a mouse it
-   shows on the card under the pointer or in front (or focused); a touch
-   screen keeps it. */
-@media (hover: hover) {
-  .lmde-tile--stack .lmde-tile__menu {
-    opacity: 0;
-  }
-
-  .lmde-tile--stack:hover .lmde-tile__menu,
-  .lmde-tile--stack.lmde-tile--pinned .lmde-tile__menu,
-  .lmde-tile--stack .lmde-tile__menu:focus-visible {
-    opacity: 1;
-  }
-}
-
-/* ---------- Zones (deck-organizer) ---------- */
-
-.lmde-zone {
-  border-bottom: 1px solid var(--lmde-line);
-}
-
-/*
-  Three fixed regions (zone-header-and-reorder-preview), the same in every
-  zone regardless of which controls it has: title+count on the left, the
-  name filter centered (empty track for zones without one), and the
-  collapse toggle anchored to the right \u2014 via explicit grid-column
-  assignment on each region below, not DOM order, so a zone with no filter
-  still puts the toggle in exactly the same corner as one that has it.
-*/
-.lmde-zone__header {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px 8px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--lmde-line);
-  font-family: var(--lmde-font-body);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--lmde-text);
-}
-
-.lmde-zone__title {
-  grid-column: 1;
-  grid-row: 1;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-}
-
-.lmde-zone__count {
-  font-family: var(--lmde-font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  color: var(--lmde-text-soft);
-  font-weight: 400;
-}
-
-/*
-  The whole header is the collapse toggle (a <button>): it reads as one
-  control, with a faint hover tint, a pointer, and on the right a chevron
-  in a ring that turns orange on hover.
-*/
-.lmde-zone__header--toggle {
-  width: 100%;
-  margin: 0 0 4px;
-  border: none;
-  border-bottom: 1px solid var(--lmde-line);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.lmde-zone__header--toggle:hover {
-  background: var(--lmde-bg-raised);
-}
-
-.lmde-tab .lmde-zone__header--toggle:focus-visible {
-  outline: none;
-  box-shadow: inset var(--lmde-focus-ring);
-}
-
-.lmde-zone__toggle {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-zone__chevron {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: 50%;
-  background: var(--lmde-bg);
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.lmde-zone__chevron-icon {
-  transition: transform 0.2s ease;
-}
-
-.lmde-zone__chevron-icon--collapsed {
-  transform: rotate(-90deg);
-}
-
-.lmde-zone__header--toggle:hover .lmde-zone__toggle,
-.lmde-zone__header--toggle:focus-visible .lmde-zone__toggle {
-  color: var(--lmde-primary-strong);
-}
-
-.lmde-zone__header--toggle:hover .lmde-zone__chevron,
-.lmde-zone__header--toggle:focus-visible .lmde-zone__chevron {
-  border-color: var(--lmde-primary-strong);
-}
-
-/* Collapsed: just the header, without the rule that separates it from cards. */
-.lmde-zone--collapsed .lmde-zone__header--toggle,
-.lmde-zone--collapsed > .lmde-zone__header {
-  margin-bottom: 0;
-  border-bottom-color: transparent;
-}
-
-/* A card dragged over a collapsed zone: the whole card lights up, as a drop there moves the card in. */
-.lmde-zone--drop-active .lmde-zone__header--toggle {
-  background: rgba(255, 90, 0, 0.08);
-}
-
-.lmde-tab__deck-list .lmde-zone--drop-active {
-  border-color: var(--lmde-primary);
-}
-
-.lmde-zone__dropzone {
-  min-height: 28px;
-  padding: 0 8px 8px;
-  border-radius: var(--lmde-radius);
-  transition: background 0.15s ease;
-}
-
-.lmde-zone__dropzone--active {
-  background: rgba(255, 90, 0, 0.08);
-}
-
-/* Shown inside an open zone that holds no cards. */
-.lmde-zone__empty {
-  column-span: all;
-  margin: 4px 0 0;
-  padding: 16px 12px;
-  border: 1px dashed var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  color: var(--lmde-text-soft);
-  font-size: 13px;
-  text-align: center;
-}
-
-.lmde-zone__empty-hint {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  opacity: 0.8;
-}
-
-/*
-  List view (Moxfield-style): the groups flow through as many ~300px
-  columns as the card is wide, balanced, so the whole width is used. A
-  long group continues into the next column rather than leaving the rest
-  of the card empty; a group title never ends a column, and a row is never
-  split.
-*/
-.lmde-zone__dropzone--columns {
-  column-width: 300px;
-  column-gap: 24px;
-  column-fill: balance;
-}
-
-.lmde-zone__dropzone--columns .lmde-group {
-  margin-bottom: 12px;
-}
-
-.lmde-zone__dropzone--columns .lmde-group__label {
-  break-after: avoid-column;
-  break-inside: avoid-column;
-}
-
-.lmde-zone__dropzone--columns .lmde-card {
-  break-inside: avoid-column;
-}
-
-/* Comandante or Comandante Parceiro as a group inside Main Deck: its own drop target. */
-.lmde-group--lead {
-  border-radius: var(--lmde-radius);
-  transition: background 0.15s ease;
-}
-
-/* An empty Comandante slot in a commander format. */
-.lmde-group__empty {
-  margin: 4px 0 8px;
-  padding: 10px 12px;
-  border: 1px dashed var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  color: var(--lmde-text-soft);
-  font-size: 13px;
-  text-align: center;
-}
-
-.lmde-group--active {
-  background: rgba(255, 90, 0, 0.08);
-}
-
-/* Mid-drag, the pointer is on a card of another group in the dragged card's
-   own zone: a drop there changes nothing (a card's group comes from the
-   card), so the group is greyed with a note beside its title. */
-.lmde-group--blocked {
-  background: var(--lmde-bg-raised);
-  outline: 1px dashed var(--lmde-line-strong);
-  outline-offset: -1px;
-}
-
-.lmde-group--blocked .lmde-group__cards,
-.lmde-group--blocked .lmde-tile-grid {
-  opacity: 0.55;
-}
-
-/* The slot a card from another zone opens in its own group there, where
-   the drop will put it: the same empty space a reorder within a group
-   leaves, one row (or one tile) tall. */
-/*
-  Where a card dragged in from another zone will land: an orange line on the
-  edge of the card under the pointer (above or below a row, left or right
-  of a tile). Drawn over the card, without moving anything, so the card
-  stays under the pointer.
-*/
-.lmde-insert-mark {
-  position: relative;
-}
-
-.lmde-insert-mark::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  border-radius: 2px;
-  background: var(--lmde-primary);
-  pointer-events: none;
-}
-
-.lmde-card.lmde-insert-mark::before {
-  left: 0;
-  right: 0;
-  height: 3px;
-}
-
-.lmde-card.lmde-insert-mark--before::before {
-  top: -2px;
-}
-
-.lmde-card.lmde-insert-mark--after::before {
-  bottom: -2px;
-}
-
-.lmde-tile.lmde-insert-mark::before {
-  top: 0;
-  bottom: 0;
-  width: 3px;
-}
-
-.lmde-tile.lmde-insert-mark--before::before {
-  left: -6px;
-}
-
-.lmde-tile.lmde-insert-mark--after::before {
-  right: -6px;
-}
-
-/* In a stack, a line across the column: above the card's name bar, or
-   where the next card's name bar starts (under the last card, below it). */
-.lmde-stack > .lmde-tile.lmde-insert-mark::before {
-  left: 0;
-  right: 0;
-  width: auto;
-  height: 3px;
-  bottom: auto;
-}
-
-.lmde-stack > .lmde-tile.lmde-insert-mark--before::before {
-  top: -3px;
-}
-
-.lmde-stack > .lmde-tile.lmde-insert-mark--after::before {
-  top: calc(var(--lmde-stack-strip) - 1px);
-}
-
-.lmde-stack > .lmde-tile:last-child.lmde-insert-mark--after::before {
-  top: auto;
-  bottom: -4px;
-}
-
-.lmde-group__hint {
-  margin-left: 8px;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-zone__dropzone--visual .lmde-group {
-  margin-bottom: 8px;
-}
-
-.lmde-zone__error {
-  margin: 0 14px 8px;
-  padding: 6px 8px;
-  border-radius: var(--lmde-radius);
-  background: var(--lmde-status-bad-soft);
-  color: var(--lmde-status-bad);
-  font-size: 12px;
-}
-
-/* A group's title, with a rule below it as on Moxfield. */
-.lmde-group__label {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--lmde-text);
-  padding: 8px 8px 4px;
-  border-bottom: 1px solid var(--lmde-line-strong);
-}
-
-.lmde-group__count {
-  font-family: var(--lmde-font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--lmde-text-soft);
-}
-
-/* ---------- Charts (deck-analytics) ---------- */
-
-/* The three charts share one compact card (DeckCharts), so the side
-   column fits in the viewport. A standalone chart keeps its own card. */
-.lmde-chart {
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius-card);
-  background: var(--lmde-bg);
-  padding: 12px 14px;
-}
-
-.lmde-chart__title {
-  font-family: var(--lmde-font-body);
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--lmde-line);
-}
-
-.lmde-charts {
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius-card);
-  background: var(--lmde-bg);
-  padding: 8px 12px;
-}
-
-.lmde-charts .lmde-chart {
-  border: none;
-  border-radius: 0;
-  padding: 0;
-}
-
-.lmde-charts .lmde-chart + .lmde-chart {
-  margin-top: 8px;
-}
-
-.lmde-charts .lmde-chart__title {
-  font-size: 12px;
-  margin-bottom: 4px;
-  padding-bottom: 2px;
-}
-
-.lmde-charts .lmde-chart__rows {
-  gap: 1px;
-}
-
-.lmde-charts .lmde-chart__label,
-.lmde-charts .lmde-chart__count {
-  font-size: 11px;
-  line-height: 15px;
-}
-
-.lmde-charts .lmde-chart__track {
-  height: 8px;
-}
-
-.lmde-chart__empty {
-  font-size: 13px;
-  color: var(--lmde-text-soft);
-  font-style: italic;
-  margin: 0;
-}
-
-.lmde-chart__rows {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.lmde-chart__row {
-  display: grid;
-  grid-template-columns: 64px 1fr 24px;
-  align-items: center;
-  gap: 8px;
-}
-
-.lmde-chart__label {
-  font-size: 12px;
-  color: var(--lmde-text-soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lmde-chart__track {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-chart__bar {
-  height: 100%;
-  min-width: 4px;
-  border-radius: 5px;
-  /* Curva/Tipo buckets carry no color-identity meaning, so they fall back to
-     this neutral hue; Cor buckets set their own color inline (see BarChart). */
-  background: var(--lmde-text-soft);
-  transition: width 0.2s ease, background 0.2s ease;
-}
-
-.lmde-chart__count {
-  font-family: var(--lmde-font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  color: var(--lmde-text-soft);
-  text-align: right;
-}
-
-/* ==========================================================================
-   Full-tab view (deck-tab-view). The only surface this design system still
-   serves \u2014 the floating in-page overlay it originally also styled was
-   removed by a prior change (content-script.ts mounts no UI); there is no
-   compact/overlay variant to maintain here anymore.
-   ========================================================================== */
-
-.lmde-tab {
-  min-height: 100vh;
-  /* Room for "Ver p\xE1gina original" in the bottom-right corner, so the
-     deck's last rows aren't under it. */
-  padding-bottom: 72px;
-  font-family: var(--lmde-font-body);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--lmde-text);
-  background: var(--lmde-bg);
-}
-
-/* Controls never pick up a UA font; focus looks like LigaMagic's inputs. */
-.lmde-tab button,
-.lmde-tab input,
-.lmde-tab select {
-  font-family: var(--lmde-font-body);
-}
-
-.lmde-tab input:focus,
-.lmde-tab select:focus,
-.lmde-tab button:focus-visible {
-  outline: none;
-  border-color: var(--lmde-primary);
-  box-shadow: var(--lmde-focus-ring);
-}
-
-.lmde-tab__header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 24px;
-  background: var(--lmde-primary);
-  color: #ffffff;
-}
-
-/* On the orange bar the focus ring needs a white edge to show. */
-.lmde-tab__header input:focus,
-.lmde-tab__header select:focus,
-.lmde-tab__header button:focus-visible {
-  border-color: #ffffff;
-  box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.6);
-}
-
-/* The header's title (h1): white bold, large text (>=18.66px bold, so 3:1
-   on --lmde-primary is enough). */
-.lmde-tab__wordmark {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-.lmde-tab__title {
-  font-family: var(--lmde-font-body);
-  font-size: 21px;
-  font-weight: 700;
-  margin: 0;
-  letter-spacing: -0.01em;
-}
-
-/* Standard sr-only clip pattern: stays in the accessibility tree (unlike
-   display: none / visibility: hidden, which would remove it) but renders
-   nothing visible. Used to keep an element's accessible name without
-   showing its text on screen. */
-.lmde-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* The demo page's "Live Demo" badge (src/demo/DemoRoot.tsx). */
-.lmde-demo__badge {
-  margin-left: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--lmde-primary-strong);
-  background: var(--lmde-bg);
-  border-radius: var(--lmde-radius);
-  padding: 2px 8px;
-}
-
-/* The bottom-right corner (ligamagic-native-chrome): "Ver p\xE1gina original",
-   in the spot of the page's "Deckbuilder Enhancer" button
-   (content/open-button.ts), so the two read as one toggle; "Nova vers\xE3o"
-   before it. Fixed inside the host's own stacking context, so LigaMagic's
-   dialogs still open over it. */
-.lmde-corner {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--lmde-font-body);
-}
-
-/* "Nova vers\xE3o 0.2.0" (UpdateNotice), before "Ver p\xE1gina original": only for
-   an install from GitHub, which doesn't update itself. A quiet outlined pill. */
-.lmde-update {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--lmde-primary-strong);
-  border-radius: 999px;
-  background: var(--lmde-bg);
-  white-space: nowrap;
-}
-
-.lmde-update__link {
-  padding: 7px 4px 7px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--lmde-primary-strong);
-  text-decoration: none;
-  border-radius: 999px 0 0 999px;
-}
-
-.lmde-update__link:hover {
-  text-decoration: underline;
-}
-
-.lmde-update__dismiss {
-  font: inherit;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--lmde-text-soft);
-  background: none;
-  border: 0;
-  border-radius: 0 999px 999px 0;
-  padding: 7px 12px 7px 6px;
-  cursor: pointer;
-}
-
-.lmde-update__dismiss:hover {
-  color: var(--lmde-text);
-}
-
-.lmde-update__link:focus-visible,
-.lmde-update__dismiss:focus-visible {
-  outline: none;
-  box-shadow: var(--lmde-focus-ring);
-}
-
-/* "Ver p\xE1gina original" (ShowOriginalButton): a round "\u2715" that widens on
-   hover or focus to show its label. White on --lmde-primary-strong (4.88:1). */
-.lmde-floating-action {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  color: #ffffff;
-  background: var(--lmde-primary-strong);
-  border: 1px solid var(--lmde-primary-strong);
-  border-radius: 999px;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  transition: background 0.15s ease;
-}
-
-.lmde-floating-action__label {
-  max-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  transition: max-width 0.2s ease, padding 0.2s ease;
-}
-
-.lmde-floating-action__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  font-size: 16px;
-}
-
-.lmde-floating-action:hover,
-.lmde-floating-action:focus-visible {
-  background: var(--lmde-primary-hover);
-  border-color: var(--lmde-primary-hover);
-}
-
-.lmde-floating-action:hover .lmde-floating-action__label,
-.lmde-floating-action:focus-visible .lmde-floating-action__label {
-  max-width: 200px;
-  padding-left: 16px;
-}
-
-.lmde-floating-action:focus-visible {
-  outline: none;
-  box-shadow: var(--lmde-focus-ring), 0 2px 8px rgba(0, 0, 0, 0.25);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lmde-floating-action__label {
-    transition: none;
-  }
-}
-
-/* Right-click menu on a card (CardContextMenu): move to another zone or
-   remove. Above the hover preview (z-index 2000). */
-.lmde-context-menu {
-  position: fixed;
-  z-index: 2100;
-  min-width: 200px;
-  max-width: 280px;
-  padding: 4px 0;
-  background: var(--lmde-bg);
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius);
-  box-shadow: var(--lmde-shadow-menu);
-  font-size: 13px;
-}
-
-.lmde-context-menu__title {
-  padding: 6px 12px 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--lmde-text-soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lmde-context-menu__item {
-  display: block;
-  width: 100%;
-  font: inherit;
-  text-align: left;
-  color: var(--lmde-text);
-  background: none;
-  border: 0;
-  padding: 6px 12px;
-  cursor: pointer;
-}
-
-.lmde-context-menu__item:disabled {
-  color: var(--lmde-line-strong);
-  cursor: default;
-}
-
-.lmde-context-menu__item:hover:not(:disabled),
-.lmde-context-menu__item:focus-visible {
-  outline: none;
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-context-menu__item--danger {
-  color: var(--lmde-status-bad);
-}
-
-.lmde-context-menu__separator {
-  height: 1px;
-  margin: 4px 0;
-  background: var(--lmde-line);
-}
-
-/* ---------- Card sheet (CardSheet): small screens ---------- */
-
-/*
-  Where the side preview is hidden (max-width: 900px), a tap on a card opens
-  this sheet from the bottom of the screen: the card's image, its quantity
-  and the same actions as its right-click menu, as large touch targets.
-  Above the deck bar, the footer and the context menu.
-*/
-/* The modal <dialog> the sheet opens in (in the top layer): only a full-screen frame. */
-.lmde-sheet-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 2200;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  overflow: hidden;
-}
-
-.lmde-sheet-layer::backdrop {
-  background: transparent;
-}
-
-.lmde-sheet-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 2200;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  /* --lmde-sheet-shade fades the shade as the sheet is pulled down (use-swipe-to-close.ts). */
-  background: rgba(33, 37, 41, calc(0.45 * var(--lmde-sheet-shade, 1)));
-  overscroll-behavior: contain;
-  animation: lmde-fade-in 0.15s ease-out;
-  transition: background-color 0.18s ease-out;
-}
-
-.lmde-sheet {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 480px;
-  max-height: calc(100% - 24px);
-  background: var(--lmde-bg);
-  border-radius: 14px 14px 0 0;
-  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.18);
-  font-family: var(--lmde-font-body);
-  color: var(--lmde-text);
-  animation: lmde-sheet-in 0.2s ease-out;
-  /* Back up, or away, when a pull ends. */
-  transition: transform 0.18s ease-out;
-}
-
-/* While a finger pulls it down, the sheet follows it at once. */
-.lmde-sheet--pulling,
-.lmde-sheet-backdrop:has(.lmde-sheet--pulling) {
-  transition: none;
-}
-
-/* The grab handle: the sheet can be pulled down to close. */
-.lmde-sheet__handle {
-  flex: none;
-  width: 36px;
-  height: 4px;
-  margin: 8px auto 0;
-  border-radius: 2px;
-  background: var(--lmde-line-strong);
-}
-
-.lmde-sheet__header {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 6px 12px 10px 16px;
-  border-bottom: 1px solid var(--lmde-line);
-}
-
-.lmde-sheet__heading {
-  flex: 1;
-  min-width: 0;
-}
-
-.lmde-sheet__title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.lmde-sheet__subtitle {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--lmde-text-soft);
-  overflow-wrap: anywhere;
-}
-
-.lmde-sheet__close {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin: -4px 0 0;
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: 50%;
-  background: var(--lmde-bg);
-  color: var(--lmde-text-soft);
-  cursor: pointer;
-}
-
-.lmde-sheet__close:hover {
-  color: var(--lmde-primary-strong);
-  border-color: var(--lmde-primary);
-}
-
-.lmde-sheet__body {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-}
-
-/* The card at a size its text can be read at, with its own corner radius. */
-.lmde-sheet__art {
-  width: min(72vw, 300px);
-  aspect-ratio: 488 / 680;
-  margin: 0 auto;
-  border-radius: 4.75% / 3.5%;
-  overflow: hidden;
-  background: var(--lmde-bg-raised);
-}
-
-.lmde-sheet__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.lmde-sheet__placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding: 16px;
-  border: 1px dashed var(--lmde-line-strong);
-  border-radius: inherit;
-  text-align: center;
-  font-size: 14px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-sheet__placeholder--unresolved {
-  font-style: italic;
-  color: var(--lmde-status-bad);
-}
-
-.lmde-sheet__meta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-top: 10px;
-  font-size: 13px;
-  color: var(--lmde-text-soft);
-  text-align: center;
-}
-
-.lmde-sheet__quantity {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
-  padding: 8px 0;
-  border-top: 1px solid var(--lmde-line);
-  border-bottom: 1px solid var(--lmde-line);
-}
-
-.lmde-sheet__quantity-label {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.lmde-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.lmde-stepper__button {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  background: var(--lmde-bg);
-  color: var(--lmde-text);
-  font: inherit;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.lmde-stepper__button:hover:not(:disabled) {
-  border-color: var(--lmde-primary);
-  color: var(--lmde-primary-strong);
-}
-
-.lmde-stepper__button:disabled {
-  color: var(--lmde-text-soft);
-  opacity: 0.45;
-  cursor: default;
-}
-
-.lmde-stepper__value {
-  min-width: 36px;
-  text-align: center;
-  font-size: 17px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.lmde-sheet__actions {
-  list-style: none;
-  margin: 0;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--lmde-line);
-}
-
-.lmde-sheet__actions:last-child {
-  border-bottom: 0;
-}
-
-.lmde-sheet__action {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 4px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 15px;
-  text-align: left;
-  color: var(--lmde-text);
-  cursor: pointer;
-}
-
-.lmde-sheet__action:hover:not(:disabled) {
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-sheet__action--danger {
-  color: var(--lmde-status-bad);
-}
-
-.lmde-tab .lmde-sheet__close:focus-visible,
-.lmde-tab .lmde-stepper__button:focus-visible,
-.lmde-tab .lmde-sheet__action:focus-visible {
-  outline: none;
-  box-shadow: var(--lmde-focus-ring);
-}
-
-@keyframes lmde-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes lmde-sheet-in {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lmde-sheet-backdrop,
-  .lmde-sheet {
-    animation: none;
-    transition: none;
-  }
-}
-
-/* A tap on a card opens its sheet. */
-@media (max-width: 900px) {
-  .lmde-card,
-  .lmde-tile {
-    cursor: pointer;
-  }
-
-  /* The sheet has every action a stacked card's "\u22EE" would open, and the
-     "\u22EE" would cover the card's name bar. */
-  .lmde-tile--stack .lmde-tile__menu {
-    display: none;
-  }
-}
-
-/* "Salvar" (ligamagic-deck-save, SaveButton.tsx): a floppy-disk icon that
-   spins while saving and turns green with a check once saved. */
-.lmde-tab__save {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: var(--lmde-control-height);
-  font: inherit;
-  padding: 0;
-  border-radius: var(--lmde-radius);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background: var(--lmde-primary-strong);
-  color: #ffffff;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.lmde-tab__save:hover:not(:disabled) {
-  background: var(--lmde-primary-hover);
-}
-
-.lmde-tab__save:focus-visible {
-  outline: none;
-  box-shadow: var(--lmde-focus-ring);
-}
-
-.lmde-deckbar .lmde-tab__save--saved,
-.lmde-deckbar .lmde-tab__save--saved:hover:not(:disabled) {
-  background: var(--lmde-status-good-fill);
-  border-color: var(--lmde-status-good-fill);
-}
-
-.lmde-tab__save-spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  border-top-color: #ffffff;
-  border-radius: 50%;
-  animation: lmde-spin 0.8s linear infinite;
-}
-
-@keyframes lmde-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Disabled: a muted white chip rather than a faded orange one, so the
-   label keeps its contrast. */
-.lmde-tab__save:disabled {
-  cursor: default;
-  background: rgba(255, 255, 255, 0.85);
-  border-color: transparent;
-  color: var(--lmde-text-soft);
-}
-
-/* The deck bar (ligamagic-native-chrome): replaces the orange header inside
-   the extension, since LigaMagic's own orange header now sits right above
-   the deckbuilder. White, like LigaMagic's deck header: its "\u2630" menu, the
-   deck's name in bold and the saved format below it, then the controls.
-   The demo keeps the orange .lmde-tab__header, having no LigaMagic header. */
-.lmde-deckbar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  /* One line at any width: the deck's name gives way (ellipsis). */
-  flex-wrap: nowrap;
-  padding: 10px 24px;
-  border-bottom: 1px solid var(--lmde-line);
-  background: var(--lmde-bg);
-  /* One bar for the deck and its numbers: it stays visible while the deck
-     list (routinely ~90-100 rows) scrolls past. Opaque, so nothing shows
-     through. */
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.lmde-deckbar > * {
-  flex-shrink: 0;
-}
-
-.lmde-deckbar__title {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.lmde-deckbar__name {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--lmde-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lmde-deckbar__format {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--lmde-text-soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* On the white bar, fields get a border instead of sitting on orange. */
-.lmde-toolbar .lmde-search__input {
-  border: 1px solid var(--lmde-line-strong);
-}
-
-.lmde-deckbar .lmde-tab__save {
-  border-color: var(--lmde-primary-strong);
-}
-
-/* "Salvar" stays orange while it saves; the spinner says it is busy. */
-.lmde-deckbar .lmde-tab__save:disabled {
-  background: var(--lmde-primary-strong);
-  border-color: var(--lmde-primary-strong);
-  color: #ffffff;
-}
-
-/* LigaMagic's deck menu, mirrored (DeckMenu.tsx). */
-.lmde-deck-menu {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.lmde-deck-menu__button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--lmde-radius);
-  background: none;
-  color: var(--lmde-text-soft);
-  cursor: pointer;
-}
-
-.lmde-deck-menu__button:hover,
-.lmde-deck-menu__button[aria-expanded="true"] {
-  background: var(--lmde-bg-hover);
-  color: var(--lmde-text);
-}
-
-.lmde-deck-menu__list {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 30;
-  min-width: 240px;
-  padding: 0;
-  background: var(--lmde-bg-raised);
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius);
-  box-shadow: var(--lmde-shadow-menu);
-}
-
-.lmde-deck-menu__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: left;
-  color: var(--lmde-text);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--lmde-line);
-  padding: 9px 14px;
-  cursor: pointer;
-}
-
-.lmde-deck-menu__item:hover,
-.lmde-deck-menu__item:focus-visible {
-  outline: none;
-  box-shadow: none;
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-deck-menu__group:last-child > .lmde-deck-menu__item,
-.lmde-deck-menu__list > .lmde-deck-menu__item:last-child {
-  border-bottom: 0;
-}
-
-.lmde-deck-menu__sub {
-  background: var(--lmde-bg);
-  border-bottom: 1px solid var(--lmde-line);
-}
-
-.lmde-deck-menu__sub .lmde-deck-menu__item {
-  padding-left: 28px;
-  font-weight: 400;
-}
-
-.lmde-deck-menu__arrow {
-  color: var(--lmde-text-soft);
-}
-
-.lmde-deck-menu__empty {
-  padding: 9px 14px;
-  font-size: 13px;
-  color: var(--lmde-text-soft);
-}
-
-/* Card search (card-search spec): only on decks the user can edit. The
-   results panel drops below the field, over the deck. */
-.lmde-search {
-  position: relative;
-  flex: 1 1 360px;
-  max-width: 560px;
-}
-
-.lmde-search__input {
-  box-sizing: border-box;
-  width: 100%;
-  font: inherit;
-  font-size: 14px;
-  padding: 8px 12px;
-  color: var(--lmde-text);
-  background: var(--lmde-bg);
-  border: 1px solid transparent;
-  border-radius: var(--lmde-radius);
-}
-
-.lmde-search__panel {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 20;
-  max-height: 60vh;
-  overflow-y: auto;
-  background: var(--lmde-bg);
-  color: var(--lmde-text);
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius);
-  box-shadow: var(--lmde-shadow-menu);
-}
-
-.lmde-search__results {
-  list-style: none;
-  margin: 0;
-  padding: 4px 0;
-}
-
-.lmde-search__result {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  font-size: 13px;
-}
-
-.lmde-search__names {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-/* The result's name with its mana cost beside it, as in the deck's rows. */
-.lmde-search__title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.lmde-search__add {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.lmde-search__zone,
-.lmde-search__add-button {
-  font: inherit;
-  font-size: 12px;
-  padding: 2px 6px;
-  color: var(--lmde-text);
-  background: var(--lmde-bg);
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-}
-
-/* Adding a card is the positive action here: LigaMagic's green. */
-.lmde-search__add-button {
-  cursor: pointer;
-  font-weight: 600;
-  color: #ffffff;
-  background: var(--lmde-status-good);
-  border-color: var(--lmde-status-good);
-}
-
-.lmde-search__add-button:hover {
-  background: #0f5f27;
-}
-
-.lmde-search__feedback {
-  margin: 0;
-  padding: 6px 10px;
-  font-size: 12px;
-  border-top: 1px solid var(--lmde-line);
-  color: var(--lmde-text-soft);
-}
-
-.lmde-search__feedback--duplicate,
-.lmde-search__feedback--rejected {
-  color: var(--lmde-text);
-  background: var(--lmde-status-bad-soft);
-}
-
-.lmde-search__result + .lmde-search__result {
-  border-top: 1px solid var(--lmde-line);
-}
-
-.lmde-search__name-secondary {
-  font-size: 12px;
-  color: var(--lmde-text-soft);
-}
-
-/* Where a result already is in the deck, and how many. */
-.lmde-search__presence {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 2px;
-}
-
-.lmde-search__in-deck {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--lmde-status-good);
-  background: var(--lmde-status-good-soft);
-  border-radius: var(--lmde-radius);
-  padding: 0 6px;
-}
-
-.lmde-search__message {
-  margin: 0;
-  padding: 8px 10px;
-  font-size: 13px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-search__message p {
-  margin: 0 0 6px;
-}
-
-.lmde-search__message--warning {
-  color: var(--lmde-text);
-  background: var(--lmde-status-bad-soft);
-}
-
-.lmde-search__show-original {
-  font: inherit;
-  font-size: 12px;
-  padding: 3px 8px;
-  color: var(--lmde-text);
-  background: var(--lmde-bg);
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  cursor: pointer;
-}
-
-.lmde-tab__status {
-  padding: 40px 24px;
-  color: var(--lmde-text-soft);
-  font-size: 16px;
-}
-
-/* ---------- First load (DeckSkeleton) ---------- */
-
-/*
-  Until the cards have their Scryfall data, placeholders in the deck's own
-  shape stand in for it: the toolbar, the card preview, the charts and the
-  zones, with a soft shine sweeping across them.
-*/
-.lmde-skeleton {
-  display: block;
-  border-radius: 4px;
-  background: linear-gradient(
-    100deg,
-    var(--lmde-skeleton) 40%,
-    var(--lmde-skeleton-shine) 50%,
-    var(--lmde-skeleton) 60%
-  );
-  background-size: 300% 100%;
-  background-attachment: fixed;
-  animation: lmde-shine 1.6s ease-in-out infinite;
-}
-
-@keyframes lmde-shine {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
-
-.lmde-skeleton__filter {
-  flex: 0 1 320px;
-  min-width: 200px;
-  height: var(--lmde-control-height);
-  border-radius: var(--lmde-radius);
-}
-
-.lmde-skeleton__controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-left: auto;
-}
-
-.lmde-skeleton__control {
-  width: 130px;
-  height: var(--lmde-control-height);
-  border-radius: var(--lmde-radius);
-}
-
-.lmde-skeleton__control--square {
-  width: var(--lmde-control-height);
-}
-
-/* The preview keeps the card's own corner radius (.lmde-preview). */
-.lmde-preview.lmde-skeleton {
-  border-radius: 4.75% / 3.5%;
-}
-
-.lmde-skeleton__chart + .lmde-skeleton__chart {
-  margin-top: 12px;
-}
-
-.lmde-skeleton__chart-title {
-  width: 96px;
-  height: 11px;
-  margin: 2px 0 8px;
-}
-
-.lmde-skeleton__chart-row {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  height: 16px;
-}
-
-.lmde-skeleton__chart-label {
-  height: 8px;
-}
-
-.lmde-skeleton__chart-track {
-  height: 8px;
-}
-
-.lmde-skeleton__count {
-  width: 22px;
-  height: 11px;
-  align-self: center;
-}
-
-.lmde-skeleton__chevron {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-}
-
-.lmde-skeleton__group-title {
-  height: 13px;
-  margin: 2px 0;
-}
-
-/* A card row's shape (.lmde-card): quantity, name, mana cost and price. */
-.lmde-skeleton__row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 37px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--lmde-bg-hover);
-  break-inside: avoid-column;
-}
-
-.lmde-skeleton__qty {
-  flex: none;
-  width: 10px;
-  height: 12px;
-}
-
-.lmde-skeleton__name {
-  flex: 0 1 auto;
-  min-width: 40px;
-  max-width: 55%;
-  height: 12px;
-}
-
-.lmde-skeleton__pips {
-  display: flex;
-  gap: 3px;
-  margin-left: auto;
-}
-
-.lmde-skeleton__pip {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-}
-
-.lmde-skeleton__price {
-  flex: none;
-  width: 48px;
-  height: 12px;
-}
-
-/* "Carregando as cartas\u2026", where Main Deck's collapse toggle will be. */
-.lmde-skeleton__status {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--lmde-text-soft);
-  white-space: nowrap;
-}
-
-.lmde-spinner {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border: 3px solid var(--lmde-line);
-  border-top-color: var(--lmde-primary);
-  border-radius: 50%;
-  animation: lmde-spin 0.8s linear infinite;
-}
-
-.lmde-spinner--small {
-  width: 16px;
-  height: 16px;
-  border-width: 2px;
-}
-
-@keyframes lmde-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lmde-skeleton {
-    animation: none;
-  }
-
-  .lmde-spinner {
-    animation-duration: 2.4s;
-  }
-}
-
-.lmde-tab__body,
-.lmde-tab__skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px 12px 16px;
-  max-width: 1680px;
-  margin: 0 auto;
-}
-
-/* The deck's checks, beside "Salvar": its value (DeckTotals) and legality. */
-.lmde-deckbar__checks {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* The deck's value (DeckTotals): green within the budget, red above it,
-   plain in a format with no budget. The share of the budget shows in a
-   tooltip on hover or focus. */
-.lmde-totals {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.lmde-total {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  box-sizing: border-box;
-  height: var(--lmde-control-height);
-  padding: 0 10px;
-  line-height: var(--lmde-control-height);
-  border-radius: var(--lmde-radius);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  cursor: default;
-}
-
-.lmde-total:focus-visible {
-  outline: none;
-  box-shadow: var(--lmde-focus-ring);
-}
-
-.lmde-total__amount {
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.lmde-total--ok {
-  color: var(--lmde-status-good);
-  background: var(--lmde-status-good-soft);
-}
-
-.lmde-total--over {
-  color: var(--lmde-status-bad);
-  background: var(--lmde-status-bad-soft);
-}
-
-.lmde-total--neutral {
-  color: var(--lmde-text);
-  background: var(--lmde-bg-raised);
-}
-
-.lmde-total__tip {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 30;
-  display: none;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 10px;
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius);
-  background: var(--lmde-bg);
-  box-shadow: var(--lmde-shadow-menu);
-  color: var(--lmde-text);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.4;
-  text-align: left;
-}
-
-.lmde-total:hover .lmde-total__tip,
-.lmde-total:focus .lmde-total__tip {
-  display: flex;
-}
-
-.lmde-total__tip-line:first-child {
-  font-weight: 700;
-}
-
-/* The deck's legality (LegalitySummary): a short chip whose details (the
-   full verdict and the illegal cards) open on a click. */
-.lmde-legality {
-  position: relative;
-}
-
-.lmde-legality__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-sizing: border-box;
-  height: var(--lmde-control-height);
-  padding: 0 10px;
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  background: var(--lmde-bg);
-  color: var(--lmde-text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.lmde-legality__chip:hover {
-  background: var(--lmde-bg-raised);
-}
-
-.lmde-legality__chip:focus-visible {
-  outline: none;
-  box-shadow: var(--lmde-focus-ring);
-}
-
-.lmde-legality__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lmde-status-good-fill);
-  flex-shrink: 0;
-}
-
-.lmde-legality--illegal {
-  color: var(--lmde-status-bad);
-}
-
-.lmde-legality--illegal .lmde-legality__dot {
-  background: var(--lmde-status-bad);
-}
-
-.lmde-legality--unknown .lmde-legality__dot {
-  background: var(--lmde-status-warn);
-}
-
-/* A format with no legality data (all-ligamagic-formats): neutral, not "all legal". */
-.lmde-legality--unchecked {
-  color: var(--lmde-text-soft);
-}
-
-.lmde-legality--unchecked .lmde-legality__dot {
-  background: var(--lmde-text-soft);
-}
-
-.lmde-legality__panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 30;
-  box-sizing: border-box;
-  width: max-content;
-  min-width: 220px;
-  /* Anchored at the chip's right edge, left of "Salvar": kept clear of the screen's left edge. */
-  max-width: min(320px, calc(100vw - 80px));
-  max-height: 60vh;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius);
-  background: var(--lmde-bg);
-  box-shadow: var(--lmde-shadow-menu);
-  color: var(--lmde-text);
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: left;
-}
-
-.lmde-legality__verdict {
-  font-weight: 700;
-}
-
-.lmde-legality__cards {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--lmde-status-bad);
-}
-
-.lmde-legality__format,
-.lmde-legality__as-of {
-  font-size: 12px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-tab__grouping {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-tab__grouping select {
-  font-family: var(--lmde-font-body);
-  font-size: 13px;
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  background: var(--lmde-bg);
-  color: var(--lmde-text);
-  padding: 4px 8px;
-}
-
-/* ---------- Toolbar: filter and view controls (scrolls away) ---------- */
-
-/* The row under the deck bar: "Filtros", view, grouping and sort on the
-   left; card search at the right end. Scrolls away with the page. */
-.lmde-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
-}
-
-.lmde-toolbar__end {
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px 12px;
-  margin-left: auto;
-  min-width: 0;
-}
-
-.lmde-toolbar__end .lmde-search {
-  flex: 0 1 340px;
-  min-width: 220px;
-}
-
-/* "Filtros" and its menu (FilterMenu.tsx). */
-.lmde-filter {
-  position: relative;
-}
-
-.lmde-filter__button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 0 12px;
-  color: var(--lmde-text);
-  background: var(--lmde-bg);
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  cursor: pointer;
-}
-
-.lmde-filter__button:hover,
-.lmde-filter__button[aria-expanded="true"] {
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-filter__button--active {
-  border-color: var(--lmde-primary-strong);
-  color: var(--lmde-primary-strong);
-}
-
-.lmde-filter__count {
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  box-sizing: border-box;
-  border-radius: 9px;
-  background: var(--lmde-primary-strong);
-  color: #ffffff;
-  font-size: 11px;
-  line-height: 18px;
-  text-align: center;
-}
-
-.lmde-filter__panel {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 30;
-  box-sizing: border-box;
-  width: 340px;
-  max-width: calc(100vw - 24px);
-  max-height: 70vh;
-  overflow-y: auto;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: var(--lmde-bg);
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius);
-  box-shadow: var(--lmde-shadow-menu);
-  color: var(--lmde-text);
-}
-
-.lmde-filter__section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.lmde-filter__heading {
-  padding: 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-filter__text {
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--lmde-control-height);
-  font: inherit;
-  font-size: 13px;
-  padding: 0 10px;
-  color: var(--lmde-text);
-  background: var(--lmde-bg);
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-}
-
-.lmde-filter__text::placeholder {
-  color: var(--lmde-text-soft);
-}
-
-.lmde-filter__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.lmde-filter__chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  height: 28px;
-  padding: 0 9px;
-  font: inherit;
-  font-size: 12px;
-  color: var(--lmde-text);
-  background: var(--lmde-bg);
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: 14px;
-  cursor: pointer;
-}
-
-.lmde-filter__chip:hover {
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-filter__chip[aria-pressed="true"] {
-  background: var(--lmde-primary-strong);
-  border-color: var(--lmde-primary-strong);
-  color: #ffffff;
-}
-
-.lmde-filter__chip--mana {
-  padding: 0 5px;
-}
-
-.lmde-filter__chip--mana[aria-pressed="true"] {
-  background: var(--lmde-bg);
-  box-shadow: 0 0 0 2px var(--lmde-primary-strong);
-}
-
-.lmde-filter__range {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-filter__footer {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.lmde-filter__clear {
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 6px 12px;
-  color: var(--lmde-primary-strong);
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--lmde-radius);
-  cursor: pointer;
-}
-
-.lmde-filter__clear:hover:not(:disabled) {
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-filter__clear:disabled {
-  color: var(--lmde-text-soft);
-  cursor: default;
-}
-
-/* Deck bar and toolbar controls share one height, so the two text fields
-   don't stand taller than the buttons beside them. */
-.lmde-search__input,
-.lmde-deckbar .lmde-tab__save,
-.lmde-filter__button,
-.lmde-toolbar select,
-.lmde-toolbar .lmde-tab__resync-sort {
-  box-sizing: border-box;
-  height: var(--lmde-control-height);
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-.lmde-search__input {
-  font-size: 13px;
-}
-
-/* ---------- Main content row (Moxfield's deck view) ---------- */
-
-/*
-  A side column with the card under the pointer and the charts beneath it,
-  beside the deck list (Comandante and Comandante Parceiro on top, then Main Deck,
-  then Maybeboard). The side column is Moxfield's: 251px for the card image
-  plus a 21px gutter.
-*/
-.lmde-tab__main-row {
-  display: grid;
-  grid-template-columns: 251px minmax(0, 1fr);
-  gap: 21px;
-  align-items: start;
-}
-
-/* Narrow (a phone, a tablet upright, a narrow window): one column, the
-   deck list first and the charts below it. The card preview goes: with no
-   side column beside the list, it would sit a whole deck away from the card
-   it shows. The Visual view shows each card's art instead. */
-@media (max-width: 900px) {
-  .lmde-tab__main-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lmde-tab__side {
-    order: 1;
-  }
-
-  .lmde-tab__side .lmde-preview {
-    display: none;
-  }
-}
-
-.lmde-tab__side {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* Sticky beside the long deck list, just under the sticky deck bar. The
-   preview and the compact charts card fit between the bar and the footer. */
-@media (min-width: 901px) {
-  .lmde-tab__side {
-    position: sticky;
-    top: calc(var(--lmde-bar-height) + 16px);
-  }
-}
-
-/* Moxfield's preview: 251\xD7350, a card's corner radius. */
-.lmde-preview {
-  margin: 0;
-  width: 251px;
-  height: 350px;
-  border-radius: 4.75% / 3.5%;
-  overflow: hidden;
-  background: var(--lmde-bg-raised);
-}
-
-.lmde-preview__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.lmde-preview__placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding: 16px;
-  border: 1px dashed var(--lmde-line-strong);
-  border-radius: inherit;
-  text-align: center;
-  font-size: 14px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-preview__placeholder--unresolved {
-  font-style: italic;
-  color: var(--lmde-status-bad);
-}
-
-.lmde-tab__analytics {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.lmde-tab__deck-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
-.lmde-tab__deck-list .lmde-zone {
-  border: 1px solid var(--lmde-line);
-  border-radius: var(--lmde-radius-card);
-  background: var(--lmde-bg);
-  overflow: hidden;
-}
-
-/*
-  Save error panel: under the deck
-  bar, LigaMagic's own message and the lines it flagged, with the fallback to
-  LigaMagic's editor page. The flagged cards get the "!" mark below.
-*/
-.lmde-save-error {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin: 8px 12px 0;
-  padding: 10px 14px;
-  border: 1px solid var(--lmde-status-bad);
-  border-left-width: 4px;
-  border-radius: var(--lmde-radius);
-  background: var(--lmde-bg);
-  color: var(--lmde-text);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.lmde-save-error__body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.lmde-save-error__title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--lmde-status-bad);
-}
-
-.lmde-save-error__message {
-  margin: 0;
-}
-
-.lmde-save-error__message strong,
-.lmde-save-error__line {
-  display: block;
-}
-
-.lmde-save-error__flagged ul {
-  margin: 2px 0 0;
-  padding-left: 18px;
-}
-
-.lmde-save-error__zone {
-  color: var(--lmde-text-soft);
-  font-weight: 600;
-}
-
-.lmde-save-error__hint {
-  margin: 2px 0 0;
-  color: var(--lmde-text-soft);
-  font-size: 12px;
-}
-
-.lmde-save-error__actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.lmde-save-error__open,
-.lmde-save-error__close {
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: var(--lmde-radius);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.lmde-save-error__open {
-  border: 1px solid var(--lmde-primary-strong);
-  background: var(--lmde-bg);
-  color: var(--lmde-primary-strong);
-}
-
-.lmde-save-error__open:hover {
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-save-error__close {
-  border: 1px solid var(--lmde-line-strong);
-  background: var(--lmde-bg);
-  color: var(--lmde-text);
-}
-
-.lmde-save-error__close:hover {
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-card__flag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--lmde-status-bad);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.lmde-tile__art .lmde-card__flag {
-  position: absolute;
-  left: 6px;
-  bottom: 6px;
-  box-shadow: 0 0 0 2px #ffffff;
-}
-
-/* ==========================================================================
-   Touch screens and phones (issue #20).
-   ========================================================================== */
-
-/*
-  No hover on a touch screen: the quantity always shows as a box to tap
-  into, and the card's "\u22EE" grows to a fingertip's size. Text fields get
-  16px text so iOS doesn't zoom the page when one takes focus.
-*/
-@media (hover: none) {
-  .lmde-qty:not(.lmde-qty--static) {
-    border-color: var(--lmde-line-strong);
-    background: var(--lmde-bg);
-  }
-
-  .lmde-card__menu {
-    width: 32px;
-    height: 32px;
-    margin: -6px -4px -6px 0;
-  }
-
-  .lmde-tile__menu {
-    width: 28px;
-    height: 28px;
-  }
-
-  .lmde-tab input,
-  .lmde-tab select,
-  .lmde-search__input,
-  .lmde-filter__text {
-    font-size: 16px;
-  }
-}
-
-/* Phones. */
-@media (max-width: 640px) {
-  :host,
-  :root {
-    --lmde-control-height: 36px;
-  }
-
-  /* Deck bar: still one line, tighter; the deck's name gives way. */
-  .lmde-deckbar,
-  .lmde-tab__header {
-    padding: 8px 12px;
-    gap: 8px;
-  }
-
-  .lmde-deckbar__name {
-    font-size: 16px;
-  }
-
-  .lmde-deckbar__checks {
-    gap: 6px;
-  }
-
-  .lmde-legality__chip {
-    padding: 0 8px;
-    font-size: 12px;
-  }
-
-  .lmde-toolbar__end {
-    flex: 1 1 100%;
-    margin-left: 0;
-  }
-
-  .lmde-toolbar__end .lmde-search {
-    flex: 1 1 auto;
-    min-width: 0;
-    max-width: none;
-  }
-
-  .lmde-total {
-    padding: 0 8px;
-  }
-
-  .lmde-total__amount {
-    font-size: 14px;
-  }
-
-  /* Search results: the zone and "Adicionar" go under the card's name. */
-  .lmde-search__panel {
-    max-height: 55vh;
-  }
-
-  .lmde-search__result {
-    flex-wrap: wrap;
-    padding: 8px 10px;
-  }
-
-  .lmde-search__add {
-    margin-left: auto;
-  }
-
-  .lmde-search__zone,
-  .lmde-search__add-button {
-    padding: 6px 10px;
-  }
-
-  .lmde-tab__body,
-  .lmde-tab__skeleton {
-    padding: 8px 8px 12px;
-    gap: 8px;
-  }
-
-  .lmde-toolbar {
-    gap: 8px 12px;
-  }
-
-  .lmde-skeleton__filter {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-
-  .lmde-skeleton__controls {
-    margin-left: 0;
-  }
-
-  /* "Visualiza\xE7\xE3o", "Agrupar por" and "Ordenar por" stay for screen
-     readers only, so the selects take less room. */
-  .lmde-tab__grouping-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .lmde-toolbar {
-    gap: 8px;
-  }
-
-  /* Beside "Filtros", then wrapping to the next row. */
-  .lmde-toolbar .lmde-tab__grouping {
-    flex: 1 1 0;
-    min-width: 130px;
-  }
-
-  .lmde-toolbar .lmde-tab__grouping select {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .lmde-zone__header {
-    padding: 8px 10px 6px;
-  }
-
-  .lmde-zone__dropzone {
-    padding: 0 4px 6px;
-  }
-
-  /* Rows a finger can hit. */
-  .lmde-card {
-    padding: 8px 6px;
-  }
-
-  /* Visual view: two or more tiles a row, each scaled to the width. */
-  .lmde-tile-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 8px;
-  }
-
-  .lmde-tile {
-    width: auto;
-    min-width: 0;
-  }
-
-  .lmde-tile__art {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 210 / 294;
-  }
-
-  /* Compact grid: smaller tiles, three or more a row. */
-  .lmde-tile-grid--compact {
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: 6px;
-  }
-
-  .lmde-tile--compact .lmde-tile__art {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 63 / 88;
-  }
-
-  /* Stacks: two columns side by side. */
-  .lmde-tile--stack {
-    --lmde-tile-w: 150px;
-  }
-
-  .lmde-zone__dropzone--stacks {
-    gap: 14px 10px;
-  }
-
-  .lmde-zone__dropzone--stacks .lmde-group {
-    width: 150px;
-  }
-
-  .lmde-tile.lmde-insert-mark--before::before {
-    left: -5px;
-  }
-
-  .lmde-tile.lmde-insert-mark--after::before {
-    right: -5px;
-  }
-
-  .lmde-corner {
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-  }
-
-
-  /* Save error: the actions go under the message. */
-  .lmde-save-error {
-    flex-direction: column;
-    margin: 8px 8px 0;
-  }
-
-  .lmde-save-error__actions {
-    flex-wrap: wrap;
-  }
-}
+  `},jb={onDragStart(e){let{active:t}=e;return"Picked up draggable item "+t.id+"."},onDragOver(e){let{active:t,over:a}=e;return a?"Draggable item "+t.id+" was moved over droppable area "+a.id+".":"Draggable item "+t.id+" is no longer over a droppable area."},onDragEnd(e){let{active:t,over:a}=e;return a?"Draggable item "+t.id+" was dropped over droppable area "+a.id:"Draggable item "+t.id+" was dropped."},onDragCancel(e){let{active:t}=e;return"Dragging was cancelled. Draggable item "+t.id+" was dropped."}};function Ob(e){let{announcements:t=jb,container:a,hiddenTextDescribedById:n,screenReaderInstructions:r=Ab}=e,{announce:l,announcement:o}=zp(),i=an("DndLiveRegion"),[s,d]=(0,w.useState)(!1);if((0,w.useEffect)(()=>{d(!0)},[]),pc((0,w.useMemo)(()=>({onDragStart(u){let{active:f}=u;l(t.onDragStart({active:f}))},onDragMove(u){let{active:f,over:h}=u;t.onDragMove&&l(t.onDragMove({active:f,over:h}))},onDragOver(u){let{active:f,over:h}=u;l(t.onDragOver({active:f,over:h}))},onDragEnd(u){let{active:f,over:h}=u;l(t.onDragEnd({active:f,over:h}))},onDragCancel(u){let{active:f,over:h}=u;l(t.onDragCancel({active:f,over:h}))}}),[l,t])),!s)return null;let m=w.default.createElement(w.default.Fragment,null,w.default.createElement(Np,{id:n,value:r.draggable}),w.default.createElement(Rp,{id:i,announcement:o}));return a?(0,ln.createPortal)(m,a):m}var fe;(function(e){e.DragStart="dragStart",e.DragMove="dragMove",e.DragEnd="dragEnd",e.DragCancel="dragCancel",e.DragOver="dragOver",e.RegisterDroppable="registerDroppable",e.SetDroppableDisabled="setDroppableDisabled",e.UnregisterDroppable="unregisterDroppable"})(fe||(fe={}));function li(){}function ii(e,t){return(0,w.useMemo)(()=>({sensor:e,options:t??{}}),[e,t])}function $p(){for(var e=arguments.length,t=new Array(e),a=0;a<e;a++)t[a]=arguments[a];return(0,w.useMemo)(()=>[...t].filter(n=>n!=null),[...t])}var Dt=Object.freeze({x:0,y:0});function Bb(e,t){return Math.sqrt(Math.pow(e.x-t.x,2)+Math.pow(e.y-t.y,2))}function Gb(e,t){let a=hl(e);if(!a)return"0 0";let n={x:(a.x-t.left)/t.width*100,y:(a.y-t.top)/t.height*100};return n.x+"% "+n.y+"%"}function Fb(e,t){let{data:{value:a}}=e,{data:{value:n}}=t;return a-n}function qb(e,t){let{data:{value:a}}=e,{data:{value:n}}=t;return n-a}function Vb(e){let{left:t,top:a,height:n,width:r}=e;return[{x:t,y:a},{x:t+r,y:a},{x:t,y:a+n},{x:t+r,y:a+n}]}function Hp(e,t){if(!e||e.length===0)return null;let[a]=e;return t?a[t]:a}function Wb(e,t){let a=Math.max(t.top,e.top),n=Math.max(t.left,e.left),r=Math.min(t.left+t.width,e.left+e.width),l=Math.min(t.top+t.height,e.top+e.height),o=r-n,i=l-a;if(n<r&&a<l){let s=t.width*t.height,d=e.width*e.height,m=o*i,u=m/(s+d-m);return Number(u.toFixed(4))}return 0}var $b=e=>{let{collisionRect:t,droppableRects:a,droppableContainers:n}=e,r=[];for(let l of n){let{id:o}=l,i=a.get(o);if(i){let s=Wb(i,t);s>0&&r.push({id:o,data:{droppableContainer:l,value:s}})}}return r.sort(qb)};function Hb(e,t){let{top:a,left:n,bottom:r,right:l}=t;return a<=e.y&&e.y<=r&&n<=e.x&&e.x<=l}var Zp=e=>{let{droppableContainers:t,droppableRects:a,pointerCoordinates:n}=e;if(!n)return[];let r=[];for(let l of t){let{id:o}=l,i=a.get(o);if(i&&Hb(n,i)){let d=Vb(i).reduce((u,f)=>u+Bb(n,f),0),m=Number((d/4).toFixed(4));r.push({id:o,data:{droppableContainer:l,value:m}})}}return r.sort(Fb)};function Zb(e,t,a){return{...e,scaleX:t&&a?t.width/a.width:1,scaleY:t&&a?t.height/a.height:1}}function Qp(e,t){return e&&t?{x:e.left-t.left,y:e.top-t.top}:Dt}function Qb(e){return function(a){for(var n=arguments.length,r=new Array(n>1?n-1:0),l=1;l<n;l++)r[l-1]=arguments[l];return r.reduce((o,i)=>({...o,top:o.top+e*i.y,bottom:o.bottom+e*i.y,left:o.left+e*i.x,right:o.right+e*i.x}),{...a})}}var Kb=Qb(1);function Kp(e){if(e.startsWith("matrix3d(")){let t=e.slice(9,-1).split(/, /);return{x:+t[12],y:+t[13],scaleX:+t[0],scaleY:+t[5]}}else if(e.startsWith("matrix(")){let t=e.slice(7,-1).split(/, /);return{x:+t[4],y:+t[5],scaleX:+t[0],scaleY:+t[3]}}return null}function Yb(e,t,a){let n=Kp(t);if(!n)return e;let{scaleX:r,scaleY:l,x:o,y:i}=n,s=e.left-o-(1-r)*parseFloat(a),d=e.top-i-(1-l)*parseFloat(a.slice(a.indexOf(" ")+1)),m=r?e.width/r:e.width,u=l?e.height/l:e.height;return{width:m,height:u,top:d,right:s+m,bottom:d+u,left:s}}var Xb={ignoreTransform:!1};function cn(e,t){t===void 0&&(t=Xb);let a=e.getBoundingClientRect();if(t.ignoreTransform){let{transform:d,transformOrigin:m}=Me(e).getComputedStyle(e);d&&(a=Yb(a,d,m))}let{top:n,left:r,width:l,height:o,bottom:i,right:s}=a;return{top:n,left:r,width:l,height:o,bottom:i,right:s}}function Mp(e){return cn(e,{ignoreTransform:!0})}function Jb(e){let t=e.innerWidth,a=e.innerHeight;return{top:0,left:0,right:t,bottom:a,width:t,height:a}}function e1(e,t){return t===void 0&&(t=Me(e).getComputedStyle(e)),t.position==="fixed"}function t1(e,t){t===void 0&&(t=Me(e).getComputedStyle(e));let a=/(auto|scroll|overlay)/;return["overflow","overflowX","overflowY"].some(r=>{let l=t[r];return typeof l=="string"?a.test(l):!1})}function si(e,t){let a=[];function n(r){if(t!=null&&a.length>=t||!r)return a;if(ni(r)&&r.scrollingElement!=null&&!a.includes(r.scrollingElement))return a.push(r.scrollingElement),a;if(!Xn(r)||oc(r)||a.includes(r))return a;let l=Me(e).getComputedStyle(r);return r!==e&&t1(r,l)&&a.push(r),e1(r,l)?a:n(r.parentNode)}return e?n(e):a}function Yp(e){let[t]=si(e,1);return t??null}function ic(e){return!ml||!e?null:en(e)?e:ai(e)?ni(e)||e===tn(e).scrollingElement?window:Xn(e)?e:null:null}function Xp(e){return en(e)?e.scrollX:e.scrollLeft}function Jp(e){return en(e)?e.scrollY:e.scrollTop}function cc(e){return{x:Xp(e),y:Jp(e)}}var be;(function(e){e[e.Forward=1]="Forward",e[e.Backward=-1]="Backward"})(be||(be={}));function ef(e){return!ml||!e?!1:e===document.scrollingElement}function tf(e){let t={x:0,y:0},a=ef(e)?{height:window.innerHeight,width:window.innerWidth}:{height:e.clientHeight,width:e.clientWidth},n={x:e.scrollWidth-a.width,y:e.scrollHeight-a.height},r=e.scrollTop<=t.y,l=e.scrollLeft<=t.x,o=e.scrollTop>=n.y,i=e.scrollLeft>=n.x;return{isTop:r,isLeft:l,isBottom:o,isRight:i,maxScroll:n,minScroll:t}}var a1={x:.2,y:.2};function n1(e,t,a,n,r){let{top:l,left:o,right:i,bottom:s}=a;n===void 0&&(n=10),r===void 0&&(r=a1);let{isTop:d,isBottom:m,isLeft:u,isRight:f}=tf(e),h={x:0,y:0},_={x:0,y:0},b={height:t.height*r.y,width:t.width*r.x};return!d&&l<=t.top+b.height?(h.y=be.Backward,_.y=n*Math.abs((t.top+b.height-l)/b.height)):!m&&s>=t.bottom-b.height&&(h.y=be.Forward,_.y=n*Math.abs((t.bottom-b.height-s)/b.height)),!f&&i>=t.right-b.width?(h.x=be.Forward,_.x=n*Math.abs((t.right-b.width-i)/b.width)):!u&&o<=t.left+b.width&&(h.x=be.Backward,_.x=n*Math.abs((t.left+b.width-o)/b.width)),{direction:h,speed:_}}function r1(e){if(e===document.scrollingElement){let{innerWidth:l,innerHeight:o}=window;return{top:0,left:0,right:l,bottom:o,width:l,height:o}}let{top:t,left:a,right:n,bottom:r}=e.getBoundingClientRect();return{top:t,left:a,right:n,bottom:r,width:e.clientWidth,height:e.clientHeight}}function af(e){return e.reduce((t,a)=>nn(t,cc(a)),Dt)}function l1(e){return e.reduce((t,a)=>t+Xp(a),0)}function o1(e){return e.reduce((t,a)=>t+Jp(a),0)}function nf(e,t){if(t===void 0&&(t=cn),!e)return;let{top:a,left:n,bottom:r,right:l}=t(e);Yp(e)&&(r<=0||l<=0||a>=window.innerHeight||n>=window.innerWidth)&&e.scrollIntoView({block:"center",inline:"center"})}var i1=[["x",["left","right"],l1],["y",["top","bottom"],o1]],bl=class{constructor(t,a){this.rect=void 0,this.width=void 0,this.height=void 0,this.top=void 0,this.bottom=void 0,this.right=void 0,this.left=void 0;let n=si(a),r=af(n);this.rect={...t},this.width=t.width,this.height=t.height;for(let[l,o,i]of i1)for(let s of o)Object.defineProperty(this,s,{get:()=>{let d=i(n),m=r[l]-d;return this.rect[s]+m},enumerable:!0});Object.defineProperty(this,"rect",{enumerable:!1})}},on=class{constructor(t){this.target=void 0,this.listeners=[],this.removeAll=()=>{this.listeners.forEach(a=>{var n;return(n=this.target)==null?void 0:n.removeEventListener(...a)})},this.target=t}add(t,a,n){var r;(r=this.target)==null||r.addEventListener(t,a,n),this.listeners.push([t,a,n])}};function s1(e){let{EventTarget:t}=Me(e);return e instanceof t?e:tn(e)}function sc(e,t){let a=Math.abs(e.x),n=Math.abs(e.y);return typeof t=="number"?Math.sqrt(a**2+n**2)>t:"x"in t&&"y"in t?a>t.x&&n>t.y:"x"in t?a>t.x:"y"in t?n>t.y:!1}var pt;(function(e){e.Click="click",e.DragStart="dragstart",e.Keydown="keydown",e.ContextMenu="contextmenu",e.Resize="resize",e.SelectionChange="selectionchange",e.VisibilityChange="visibilitychange"})(pt||(pt={}));function Up(e){e.preventDefault()}function d1(e){e.stopPropagation()}var j;(function(e){e.Space="Space",e.Down="ArrowDown",e.Right="ArrowRight",e.Left="ArrowLeft",e.Up="ArrowUp",e.Esc="Escape",e.Enter="Enter",e.Tab="Tab"})(j||(j={}));var rf={start:[j.Space,j.Enter],cancel:[j.Esc],end:[j.Space,j.Enter,j.Tab]},c1=(e,t)=>{let{currentCoordinates:a}=t;switch(e.code){case j.Right:return{...a,x:a.x+25};case j.Left:return{...a,x:a.x-25};case j.Down:return{...a,y:a.y+25};case j.Up:return{...a,y:a.y-25}}},nr=class{constructor(t){this.props=void 0,this.autoScrollEnabled=!1,this.referenceCoordinates=void 0,this.listeners=void 0,this.windowListeners=void 0,this.props=t;let{event:{target:a}}=t;this.props=t,this.listeners=new on(tn(a)),this.windowListeners=new on(Me(a)),this.handleKeyDown=this.handleKeyDown.bind(this),this.handleCancel=this.handleCancel.bind(this),this.attach()}attach(){this.handleStart(),this.windowListeners.add(pt.Resize,this.handleCancel),this.windowListeners.add(pt.VisibilityChange,this.handleCancel),setTimeout(()=>this.listeners.add(pt.Keydown,this.handleKeyDown))}handleStart(){let{activeNode:t,onStart:a}=this.props,n=t.node.current;n&&nf(n),a(Dt)}handleKeyDown(t){if(ar(t)){let{active:a,context:n,options:r}=this.props,{keyboardCodes:l=rf,coordinateGetter:o=c1,scrollBehavior:i="smooth"}=r,{code:s}=t;if(l.end.includes(s)){this.handleEnd(t);return}if(l.cancel.includes(s)){this.handleCancel(t);return}let{collisionRect:d}=n.current,m=d?{x:d.left,y:d.top}:Dt;this.referenceCoordinates||(this.referenceCoordinates=m);let u=o(t,{active:a,context:n.current,currentCoordinates:m});if(u){let f=tr(u,m),h={x:0,y:0},{scrollableAncestors:_}=n.current;for(let b of _){let S=t.code,{isTop:g,isRight:c,isLeft:p,isBottom:y,maxScroll:v,minScroll:x}=tf(b),C=r1(b),k={x:Math.min(S===j.Right?C.right-C.width/2:C.right,Math.max(S===j.Right?C.left:C.left+C.width/2,u.x)),y:Math.min(S===j.Down?C.bottom-C.height/2:C.bottom,Math.max(S===j.Down?C.top:C.top+C.height/2,u.y))},E=S===j.Right&&!c||S===j.Left&&!p,L=S===j.Down&&!y||S===j.Up&&!g;if(E&&k.x!==u.x){let P=b.scrollLeft+f.x,R=S===j.Right&&P<=v.x||S===j.Left&&P>=x.x;if(R&&!f.y){b.scrollTo({left:P,behavior:i});return}R?h.x=b.scrollLeft-P:h.x=S===j.Right?b.scrollLeft-v.x:b.scrollLeft-x.x,h.x&&b.scrollBy({left:-h.x,behavior:i});break}else if(L&&k.y!==u.y){let P=b.scrollTop+f.y,R=S===j.Down&&P<=v.y||S===j.Up&&P>=x.y;if(R&&!f.x){b.scrollTo({top:P,behavior:i});return}R?h.y=b.scrollTop-P:h.y=S===j.Down?b.scrollTop-v.y:b.scrollTop-x.y,h.y&&b.scrollBy({top:-h.y,behavior:i});break}}this.handleMove(t,nn(tr(u,this.referenceCoordinates),h))}}}handleMove(t,a){let{onMove:n}=this.props;t.preventDefault(),n(a)}handleEnd(t){let{onEnd:a}=this.props;t.preventDefault(),this.detach(),a()}handleCancel(t){let{onCancel:a}=this.props;t.preventDefault(),this.detach(),a()}detach(){this.listeners.removeAll(),this.windowListeners.removeAll()}};nr.activators=[{eventName:"onKeyDown",handler:(e,t,a)=>{let{keyboardCodes:n=rf,onActivation:r}=t,{active:l}=a,{code:o}=e.nativeEvent;if(n.start.includes(o)){let i=l.activatorNode.current;return i&&e.target!==i?!1:(e.preventDefault(),r?.({event:e.nativeEvent}),!0)}return!1}}];function Tp(e){return!!(e&&"distance"in e)}function Ap(e){return!!(e&&"delay"in e)}var vl=class{constructor(t,a,n){var r;n===void 0&&(n=s1(t.event.target)),this.props=void 0,this.events=void 0,this.autoScrollEnabled=!0,this.document=void 0,this.activated=!1,this.initialCoordinates=void 0,this.timeoutId=null,this.listeners=void 0,this.documentListeners=void 0,this.windowListeners=void 0,this.props=t,this.events=a;let{event:l}=t,{target:o}=l;this.props=t,this.events=a,this.document=tn(o),this.documentListeners=new on(this.document),this.listeners=new on(n),this.windowListeners=new on(Me(o)),this.initialCoordinates=(r=hl(l))!=null?r:Dt,this.handleStart=this.handleStart.bind(this),this.handleMove=this.handleMove.bind(this),this.handleEnd=this.handleEnd.bind(this),this.handleCancel=this.handleCancel.bind(this),this.handleKeydown=this.handleKeydown.bind(this),this.removeTextSelection=this.removeTextSelection.bind(this),this.attach()}attach(){let{events:t,props:{options:{activationConstraint:a,bypassActivationConstraint:n}}}=this;if(this.listeners.add(t.move.name,this.handleMove,{passive:!1}),this.listeners.add(t.end.name,this.handleEnd),t.cancel&&this.listeners.add(t.cancel.name,this.handleCancel),this.windowListeners.add(pt.Resize,this.handleCancel),this.windowListeners.add(pt.DragStart,Up),this.windowListeners.add(pt.VisibilityChange,this.handleCancel),this.windowListeners.add(pt.ContextMenu,Up),this.documentListeners.add(pt.Keydown,this.handleKeydown),a){if(n!=null&&n({event:this.props.event,activeNode:this.props.activeNode,options:this.props.options}))return this.handleStart();if(Ap(a)){this.timeoutId=setTimeout(this.handleStart,a.delay),this.handlePending(a);return}if(Tp(a)){this.handlePending(a);return}}this.handleStart()}detach(){this.listeners.removeAll(),this.windowListeners.removeAll(),setTimeout(this.documentListeners.removeAll,50),this.timeoutId!==null&&(clearTimeout(this.timeoutId),this.timeoutId=null)}handlePending(t,a){let{active:n,onPending:r}=this.props;r(n,t,this.initialCoordinates,a)}handleStart(){let{initialCoordinates:t}=this,{onStart:a}=this.props;t&&(this.activated=!0,this.documentListeners.add(pt.Click,d1,{capture:!0}),this.removeTextSelection(),this.documentListeners.add(pt.SelectionChange,this.removeTextSelection),a(t))}handleMove(t){var a;let{activated:n,initialCoordinates:r,props:l}=this,{onMove:o,options:{activationConstraint:i}}=l;if(!r)return;let s=(a=hl(t))!=null?a:Dt,d=tr(r,s);if(!n&&i){if(Tp(i)){if(i.tolerance!=null&&sc(d,i.tolerance))return this.handleCancel();if(sc(d,i.distance))return this.handleStart()}if(Ap(i)&&sc(d,i.tolerance))return this.handleCancel();this.handlePending(i,d);return}t.cancelable&&t.preventDefault(),o(s)}handleEnd(){let{onAbort:t,onEnd:a}=this.props;this.detach(),this.activated||t(this.props.active),a()}handleCancel(){let{onAbort:t,onCancel:a}=this.props;this.detach(),this.activated||t(this.props.active),a()}handleKeydown(t){t.code===j.Esc&&this.handleCancel()}removeTextSelection(){var t;(t=this.document.getSelection())==null||t.removeAllRanges()}},u1={cancel:{name:"pointercancel"},move:{name:"pointermove"},end:{name:"pointerup"}},dn=class extends vl{constructor(t){let{event:a}=t,n=tn(a.target);super(t,u1,n)}};dn.activators=[{eventName:"onPointerDown",handler:(e,t)=>{let{nativeEvent:a}=e,{onActivation:n}=t;return!a.isPrimary||a.button!==0?!1:(n?.({event:a}),!0)}}];var m1={move:{name:"mousemove"},end:{name:"mouseup"}},uc;(function(e){e[e.RightClick=2]="RightClick"})(uc||(uc={}));var mc=class extends vl{constructor(t){super(t,m1,tn(t.event.target))}};mc.activators=[{eventName:"onMouseDown",handler:(e,t)=>{let{nativeEvent:a}=e,{onActivation:n}=t;return a.button===uc.RightClick?!1:(n?.({event:a}),!0)}}];var dc={cancel:{name:"touchcancel"},move:{name:"touchmove"},end:{name:"touchend"}},rr=class extends vl{constructor(t){super(t,dc)}static setup(){return window.addEventListener(dc.move.name,t,{capture:!1,passive:!1}),function(){window.removeEventListener(dc.move.name,t)};function t(){}}};rr.activators=[{eventName:"onTouchStart",handler:(e,t)=>{let{nativeEvent:a}=e,{onActivation:n}=t,{touches:r}=a;return r.length>1?!1:(n?.({event:a}),!0)}}];var yl;(function(e){e[e.Pointer=0]="Pointer",e[e.DraggableRect=1]="DraggableRect"})(yl||(yl={}));var oi;(function(e){e[e.TreeOrder=0]="TreeOrder",e[e.ReversedTreeOrder=1]="ReversedTreeOrder"})(oi||(oi={}));function g1(e){let{acceleration:t,activator:a=yl.Pointer,canScroll:n,draggingRect:r,enabled:l,interval:o=5,order:i=oi.TreeOrder,pointerCoordinates:s,scrollableAncestors:d,scrollableAncestorRects:m,delta:u,threshold:f}=e,h=f1({delta:u,disabled:!l}),[_,b]=Dp(),S=(0,w.useRef)({x:0,y:0}),g=(0,w.useRef)({x:0,y:0}),c=(0,w.useMemo)(()=>{switch(a){case yl.Pointer:return s?{top:s.y,bottom:s.y,left:s.x,right:s.x}:null;case yl.DraggableRect:return r}},[a,r,s]),p=(0,w.useRef)(null),y=(0,w.useCallback)(()=>{let x=p.current;if(!x)return;let C=S.current.x*g.current.x,k=S.current.y*g.current.y;x.scrollBy(C,k)},[]),v=(0,w.useMemo)(()=>i===oi.TreeOrder?[...d].reverse():d,[i,d]);(0,w.useEffect)(()=>{if(!l||!d.length||!c){b();return}for(let x of v){if(n?.(x)===!1)continue;let C=d.indexOf(x),k=m[C];if(!k)continue;let{direction:E,speed:L}=n1(x,k,c,t,f);for(let P of["x","y"])h[P][E[P]]||(L[P]=0,E[P]=0);if(L.x>0||L.y>0){b(),p.current=x,_(y,o),S.current=L,g.current=E;return}}S.current={x:0,y:0},g.current={x:0,y:0},b()},[t,y,n,b,l,o,JSON.stringify(c),JSON.stringify(h),_,d,v,m,JSON.stringify(f)])}var p1={x:{[be.Backward]:!1,[be.Forward]:!1},y:{[be.Backward]:!1,[be.Forward]:!1}};function f1(e){let{delta:t,disabled:a}=e,n=fl(t);return er(r=>{if(a||!n||!r)return p1;let l={x:Math.sign(t.x-n.x),y:Math.sign(t.y-n.y)};return{x:{[be.Backward]:r.x[be.Backward]||l.x===-1,[be.Forward]:r.x[be.Forward]||l.x===1},y:{[be.Backward]:r.y[be.Backward]||l.y===-1,[be.Forward]:r.y[be.Forward]||l.y===1}}},[a,t,n])}function h1(e,t){let a=t!=null?e.get(t):void 0,n=a?a.node.current:null;return er(r=>{var l;return t==null?null:(l=n??r)!=null?l:null},[n,t])}function y1(e,t){return(0,w.useMemo)(()=>e.reduce((a,n)=>{let{sensor:r}=n,l=r.activators.map(o=>({eventName:o.eventName,handler:t(o.handler,n)}));return[...a,...l]},[]),[e,t])}var _l;(function(e){e[e.Always=0]="Always",e[e.BeforeDragging=1]="BeforeDragging",e[e.WhileDragging=2]="WhileDragging"})(_l||(_l={}));var gc;(function(e){e.Optimized="optimized"})(gc||(gc={}));var jp=new Map;function b1(e,t){let{dragging:a,dependencies:n,config:r}=t,[l,o]=(0,w.useState)(null),{frequency:i,measure:s,strategy:d}=r,m=(0,w.useRef)(e),u=S(),f=Jn(u),h=(0,w.useCallback)(function(g){g===void 0&&(g=[]),!f.current&&o(c=>c===null?g:c.concat(g.filter(p=>!c.includes(p))))},[f]),_=(0,w.useRef)(null),b=er(g=>{if(u&&!a)return jp;if(!g||g===jp||m.current!==e||l!=null){let c=new Map;for(let p of e){if(!p)continue;if(l&&l.length>0&&!l.includes(p.id)&&p.rect.current){c.set(p.id,p.rect.current);continue}let y=p.node.current,v=y?new bl(s(y),y):null;p.rect.current=v,v&&c.set(p.id,v)}return c}return g},[e,l,a,u,s]);return(0,w.useEffect)(()=>{m.current=e},[e]),(0,w.useEffect)(()=>{u||h()},[a,u]),(0,w.useEffect)(()=>{l&&l.length>0&&o(null)},[JSON.stringify(l)]),(0,w.useEffect)(()=>{u||typeof i!="number"||_.current!==null||(_.current=setTimeout(()=>{h(),_.current=null},i))},[i,u,h,...n]),{droppableRects:b,measureDroppableContainers:h,measuringScheduled:l!=null};function S(){switch(d){case _l.Always:return!1;case _l.BeforeDragging:return a;default:return!a}}}function fc(e,t){return er(a=>e?a||(typeof t=="function"?t(e):e):null,[t,e])}function v1(e,t){return fc(e,t)}function _1(e){let{callback:t,disabled:a}=e,n=gl(t),r=(0,w.useMemo)(()=>{if(a||typeof window>"u"||typeof window.MutationObserver>"u")return;let{MutationObserver:l}=window;return new l(n)},[n,a]);return(0,w.useEffect)(()=>()=>r?.disconnect(),[r]),r}function di(e){let{callback:t,disabled:a}=e,n=gl(t),r=(0,w.useMemo)(()=>{if(a||typeof window>"u"||typeof window.ResizeObserver>"u")return;let{ResizeObserver:l}=window;return new l(n)},[a]);return(0,w.useEffect)(()=>()=>r?.disconnect(),[r]),r}function w1(e){return new bl(cn(e),e)}function Op(e,t,a){t===void 0&&(t=w1);let[n,r]=(0,w.useState)(null);function l(){r(s=>{if(!e)return null;if(e.isConnected===!1){var d;return(d=s??a)!=null?d:null}let m=t(e);return JSON.stringify(s)===JSON.stringify(m)?s:m})}let o=_1({callback(s){if(e)for(let d of s){let{type:m,target:u}=d;if(m==="childList"&&u instanceof HTMLElement&&u.contains(e)){l();break}}}}),i=di({callback:l});return rt(()=>{l(),e?(i?.observe(e),o?.observe(document.body,{childList:!0,subtree:!0})):(i?.disconnect(),o?.disconnect())},[e]),n}function k1(e){let t=fc(e);return Qp(e,t)}var Bp=[];function x1(e){let t=(0,w.useRef)(e),a=er(n=>e?n&&n!==Bp&&e&&t.current&&e.parentNode===t.current.parentNode?n:si(e):Bp,[e]);return(0,w.useEffect)(()=>{t.current=e},[e]),a}function C1(e){let[t,a]=(0,w.useState)(null),n=(0,w.useRef)(e),r=(0,w.useCallback)(l=>{let o=ic(l.target);o&&a(i=>i?(i.set(o,cc(o)),new Map(i)):null)},[]);return(0,w.useEffect)(()=>{let l=n.current;if(e!==l){o(l);let i=e.map(s=>{let d=ic(s);return d?(d.addEventListener("scroll",r,{passive:!0}),[d,cc(d)]):null}).filter(s=>s!=null);a(i.length?new Map(i):null),n.current=e}return()=>{o(e),o(l)};function o(i){i.forEach(s=>{let d=ic(s);d?.removeEventListener("scroll",r)})}},[r,e]),(0,w.useMemo)(()=>e.length?t?Array.from(t.values()).reduce((l,o)=>nn(l,o),Dt):af(e):Dt,[e,t])}function Gp(e,t){t===void 0&&(t=[]);let a=(0,w.useRef)(null);return(0,w.useEffect)(()=>{a.current=null},t),(0,w.useEffect)(()=>{let n=e!==Dt;n&&!a.current&&(a.current=e),!n&&a.current&&(a.current=null)},[e]),a.current?tr(e,a.current):Dt}function S1(e){(0,w.useEffect)(()=>{if(!ml)return;let t=e.map(a=>{let{sensor:n}=a;return n.setup==null?void 0:n.setup()});return()=>{for(let a of t)a?.()}},e.map(t=>{let{sensor:a}=t;return a}))}function I1(e,t){return(0,w.useMemo)(()=>e.reduce((a,n)=>{let{eventName:r,handler:l}=n;return a[r]=o=>{l(o,t)},a},{}),[e,t])}function lf(e){return(0,w.useMemo)(()=>e?Jb(e):null,[e])}var Fp=[];function L1(e,t){t===void 0&&(t=cn);let[a]=e,n=lf(a?Me(a):null),[r,l]=(0,w.useState)(Fp);function o(){l(()=>e.length?e.map(s=>ef(s)?n:new bl(t(s),s)):Fp)}let i=di({callback:o});return rt(()=>{i?.disconnect(),o(),e.forEach(s=>i?.observe(s))},[e]),r}function of(e){if(!e)return null;if(e.children.length>1)return e;let t=e.children[0];return Xn(t)?t:e}function D1(e){let{measure:t}=e,[a,n]=(0,w.useState)(null),r=(0,w.useCallback)(d=>{for(let{target:m}of d)if(Xn(m)){n(u=>{let f=t(m);return u?{...u,width:f.width,height:f.height}:f});break}},[t]),l=di({callback:r}),o=(0,w.useCallback)(d=>{let m=of(d);l?.disconnect(),m&&l?.observe(m),n(m?t(m):null)},[t,l]),[i,s]=pl(o);return(0,w.useMemo)(()=>({nodeRef:i,rect:a,setRef:s}),[a,i,s])}var E1=[{sensor:dn,options:{}},{sensor:nr,options:{}}],P1={current:{}},ri={draggable:{measure:Mp},droppable:{measure:Mp,strategy:_l.WhileDragging,frequency:gc.Optimized},dragOverlay:{measure:cn}},sn=class extends Map{get(t){var a;return t!=null&&(a=super.get(t))!=null?a:void 0}toArray(){return Array.from(this.values())}getEnabled(){return this.toArray().filter(t=>{let{disabled:a}=t;return!a})}getNodeFor(t){var a,n;return(a=(n=this.get(t))==null?void 0:n.node.current)!=null?a:void 0}},N1={activatorEvent:null,active:null,activeNode:null,activeNodeRect:null,collisions:null,containerNodeRect:null,draggableNodes:new Map,droppableRects:new Map,droppableContainers:new sn,over:null,dragOverlay:{nodeRef:{current:null},rect:null,setRef:li},scrollableAncestors:[],scrollableAncestorRects:[],measuringConfiguration:ri,measureDroppableContainers:li,windowRect:null,measuringScheduled:!1},sf={activatorEvent:null,activators:[],active:null,activeNodeRect:null,ariaDescribedById:{draggable:""},dispatch:li,draggableNodes:new Map,over:null,measureDroppableContainers:li},wl=(0,w.createContext)(sf),df=(0,w.createContext)(N1);function R1(){return{draggable:{active:null,initialCoordinates:{x:0,y:0},nodes:new Map,translate:{x:0,y:0}},droppable:{containers:new sn}}}function z1(e,t){switch(t.type){case fe.DragStart:return{...e,draggable:{...e.draggable,initialCoordinates:t.initialCoordinates,active:t.active}};case fe.DragMove:return e.draggable.active==null?e:{...e,draggable:{...e.draggable,translate:{x:t.coordinates.x-e.draggable.initialCoordinates.x,y:t.coordinates.y-e.draggable.initialCoordinates.y}}};case fe.DragEnd:case fe.DragCancel:return{...e,draggable:{...e.draggable,active:null,initialCoordinates:{x:0,y:0},translate:{x:0,y:0}}};case fe.RegisterDroppable:{let{element:a}=t,{id:n}=a,r=new sn(e.droppable.containers);return r.set(n,a),{...e,droppable:{...e.droppable,containers:r}}}case fe.SetDroppableDisabled:{let{id:a,key:n,disabled:r}=t,l=e.droppable.containers.get(a);if(!l||n!==l.key)return e;let o=new sn(e.droppable.containers);return o.set(a,{...l,disabled:r}),{...e,droppable:{...e.droppable,containers:o}}}case fe.UnregisterDroppable:{let{id:a,key:n}=t,r=e.droppable.containers.get(a);if(!r||n!==r.key)return e;let l=new sn(e.droppable.containers);return l.delete(a),{...e,droppable:{...e.droppable,containers:l}}}default:return e}}function M1(e){let{disabled:t}=e,{active:a,activatorEvent:n,draggableNodes:r}=(0,w.useContext)(wl),l=fl(n),o=fl(a?.id);return(0,w.useEffect)(()=>{if(!t&&!n&&l&&o!=null){if(!ar(l)||document.activeElement===l.target)return;let i=r.get(o);if(!i)return;let{activatorNode:s,node:d}=i;if(!s.current&&!d.current)return;requestAnimationFrame(()=>{for(let m of[s.current,d.current]){if(!m)continue;let u=Pp(m);if(u){u.focus();break}}})}},[n,t,r,o,l]),null}function cf(e,t){let{transform:a,...n}=t;return e!=null&&e.length?e.reduce((r,l)=>l({transform:r,...n}),a):a}function U1(e){return(0,w.useMemo)(()=>({draggable:{...ri.draggable,...e?.draggable},droppable:{...ri.droppable,...e?.droppable},dragOverlay:{...ri.dragOverlay,...e?.dragOverlay}}),[e?.draggable,e?.droppable,e?.dragOverlay])}function T1(e){let{activeNode:t,measure:a,initialRect:n,config:r=!0}=e,l=(0,w.useRef)(!1),{x:o,y:i}=typeof r=="boolean"?{x:r,y:r}:r;rt(()=>{if(!o&&!i||!t){l.current=!1;return}if(l.current||!n)return;let d=t?.node.current;if(!d||d.isConnected===!1)return;let m=a(d),u=Qp(m,n);if(o||(u.x=0),i||(u.y=0),l.current=!0,Math.abs(u.x)>0||Math.abs(u.y)>0){let f=Yp(d);f&&f.scrollBy({top:u.y,left:u.x})}},[t,o,i,n,a])}var ci=(0,w.createContext)({...Dt,scaleX:1,scaleY:1}),Ua;(function(e){e[e.Uninitialized=0]="Uninitialized",e[e.Initializing=1]="Initializing",e[e.Initialized=2]="Initialized"})(Ua||(Ua={}));var uf=(0,w.memo)(function(t){var a,n,r,l;let{id:o,accessibility:i,autoScroll:s=!0,children:d,sensors:m=E1,collisionDetection:u=$b,measuring:f,modifiers:h,..._}=t,b=(0,w.useReducer)(z1,void 0,R1),[S,g]=b,[c,p]=Tb(),[y,v]=(0,w.useState)(Ua.Uninitialized),x=y===Ua.Initialized,{draggable:{active:C,nodes:k,translate:E},droppable:{containers:L}}=S,P=C!=null?k.get(C):null,R=(0,w.useRef)({initial:null,translated:null}),B=(0,w.useMemo)(()=>{var De;return C!=null?{id:C,data:(De=P?.data)!=null?De:P1,rect:R}:null},[C,P]),Le=(0,w.useRef)(null),[we,ia]=(0,w.useState)(null),[se,qt]=(0,w.useState)(null),Ae=Jn(_,Object.values(_)),F=an("DndDescribedBy",o),bt=(0,w.useMemo)(()=>L.getEnabled(),[L]),me=U1(f),{droppableRects:vt,measureDroppableContainers:K,measuringScheduled:W}=b1(bt,{dragging:x,dependencies:[E.x,E.y],config:me.droppable}),ke=h1(k,C),Pl=(0,w.useMemo)(()=>se?hl(se):null,[se]),sa=dy(),Vt=v1(ke,me.draggable.measure);T1({activeNode:C!=null?k.get(C):null,config:sa.layoutShiftCompensation,initialRect:Vt,measure:me.draggable.measure});let G=Op(ke,me.draggable.measure,Vt),fr=Op(ke?ke.parentElement:null),Nt=(0,w.useRef)({activatorEvent:null,active:null,activeNode:ke,collisionRect:null,collisions:null,droppableRects:vt,draggableNodes:k,draggingNode:null,draggingNodeRect:null,droppableContainers:L,over:null,scrollableAncestors:[],scrollAdjustedTranslate:null}),hn=L.getNodeFor((a=Nt.current.over)==null?void 0:a.id),Wt=D1({measure:me.dragOverlay.measure}),yn=(n=Wt.nodeRef.current)!=null?n:ke,bn=x?(r=Wt.rect)!=null?r:G:null,jc=!!(Wt.nodeRef.current&&Wt.rect),Oc=k1(jc?null:G),Ti=lf(yn?Me(yn):null),da=x1(x?hn??ke:null),Nl=L1(da),Rl=cf(h,{transform:{x:E.x-Oc.x,y:E.y-Oc.y,scaleX:1,scaleY:1},activatorEvent:se,active:B,activeNodeRect:G,containerNodeRect:fr,draggingNodeRect:bn,over:Nt.current.over,overlayNodeRect:Wt.rect,scrollableAncestors:da,scrollableAncestorRects:Nl,windowRect:Ti}),Bc=Pl?nn(Pl,E):null,Gc=C1(da),ay=Gp(Gc),ny=Gp(Gc,[G]),vn=nn(Rl,ay),_n=bn?Kb(bn,Rl):null,hr=B&&_n?u({active:B,collisionRect:_n,droppableRects:vt,droppableContainers:bt,pointerCoordinates:Bc}):null,Fc=Hp(hr,"id"),[ca,qc]=(0,w.useState)(null),ry=jc?Rl:nn(Rl,ny),ly=Zb(ry,(l=ca?.rect)!=null?l:null,G),Ai=(0,w.useRef)(null),Vc=(0,w.useCallback)((De,Ze)=>{let{sensor:Qe,options:ua}=Ze;if(Le.current==null)return;let ot=k.get(Le.current);if(!ot)return;let Ke=De.nativeEvent,Rt=new Qe({active:Le.current,activeNode:ot,event:Ke,options:ua,context:Nt,onAbort(xe){if(!k.get(xe))return;let{onDragAbort:zt}=Ae.current,$t={id:xe};zt?.($t),c({type:"onDragAbort",event:$t})},onPending(xe,ma,zt,$t){if(!k.get(xe))return;let{onDragPending:br}=Ae.current,ga={id:xe,constraint:ma,initialCoordinates:zt,offset:$t};br?.(ga),c({type:"onDragPending",event:ga})},onStart(xe){let ma=Le.current;if(ma==null)return;let zt=k.get(ma);if(!zt)return;let{onDragStart:$t}=Ae.current,yr={activatorEvent:Ke,active:{id:ma,data:zt.data,rect:R}};(0,ln.unstable_batchedUpdates)(()=>{$t?.(yr),v(Ua.Initializing),g({type:fe.DragStart,initialCoordinates:xe,active:ma}),c({type:"onDragStart",event:yr}),ia(Ai.current),qt(Ke)})},onMove(xe){g({type:fe.DragMove,coordinates:xe})},onEnd:wn(fe.DragEnd),onCancel:wn(fe.DragCancel)});Ai.current=Rt;function wn(xe){return async function(){let{active:zt,collisions:$t,over:yr,scrollAdjustedTranslate:br}=Nt.current,ga=null;if(zt&&br){let{cancelDrop:vr}=Ae.current;ga={activatorEvent:Ke,active:zt,collisions:$t,delta:br,over:yr},xe===fe.DragEnd&&typeof vr=="function"&&await Promise.resolve(vr(ga))&&(xe=fe.DragCancel)}Le.current=null,(0,ln.unstable_batchedUpdates)(()=>{g({type:xe}),v(Ua.Uninitialized),qc(null),ia(null),qt(null),Ai.current=null;let vr=xe===fe.DragEnd?"onDragEnd":"onDragCancel";if(ga){let ji=Ae.current[vr];ji?.(ga),c({type:vr,event:ga})}})}}},[k]),oy=(0,w.useCallback)((De,Ze)=>(Qe,ua)=>{let ot=Qe.nativeEvent,Ke=k.get(ua);if(Le.current!==null||!Ke||ot.dndKit||ot.defaultPrevented)return;let Rt={active:Ke};De(Qe,Ze.options,Rt)===!0&&(ot.dndKit={capturedBy:Ze.sensor},Le.current=ua,Vc(Qe,Ze))},[k,Vc]),Wc=y1(m,oy);S1(m),rt(()=>{G&&y===Ua.Initializing&&v(Ua.Initialized)},[G,y]),(0,w.useEffect)(()=>{let{onDragMove:De}=Ae.current,{active:Ze,activatorEvent:Qe,collisions:ua,over:ot}=Nt.current;if(!Ze||!Qe)return;let Ke={active:Ze,activatorEvent:Qe,collisions:ua,delta:{x:vn.x,y:vn.y},over:ot};(0,ln.unstable_batchedUpdates)(()=>{De?.(Ke),c({type:"onDragMove",event:Ke})})},[vn.x,vn.y]),(0,w.useEffect)(()=>{let{active:De,activatorEvent:Ze,collisions:Qe,droppableContainers:ua,scrollAdjustedTranslate:ot}=Nt.current;if(!De||Le.current==null||!Ze||!ot)return;let{onDragOver:Ke}=Ae.current,Rt=ua.get(Fc),wn=Rt&&Rt.rect.current?{id:Rt.id,rect:Rt.rect.current,data:Rt.data,disabled:Rt.disabled}:null,xe={active:De,activatorEvent:Ze,collisions:Qe,delta:{x:ot.x,y:ot.y},over:wn};(0,ln.unstable_batchedUpdates)(()=>{qc(wn),Ke?.(xe),c({type:"onDragOver",event:xe})})},[Fc]),rt(()=>{Nt.current={activatorEvent:se,active:B,activeNode:ke,collisionRect:_n,collisions:hr,droppableRects:vt,draggableNodes:k,draggingNode:yn,draggingNodeRect:bn,droppableContainers:L,over:ca,scrollableAncestors:da,scrollAdjustedTranslate:vn},R.current={initial:bn,translated:_n}},[B,ke,hr,_n,k,yn,bn,vt,L,ca,da,vn]),g1({...sa,delta:E,draggingRect:_n,pointerCoordinates:Bc,scrollableAncestors:da,scrollableAncestorRects:Nl});let iy=(0,w.useMemo)(()=>({active:B,activeNode:ke,activeNodeRect:G,activatorEvent:se,collisions:hr,containerNodeRect:fr,dragOverlay:Wt,draggableNodes:k,droppableContainers:L,droppableRects:vt,over:ca,measureDroppableContainers:K,scrollableAncestors:da,scrollableAncestorRects:Nl,measuringConfiguration:me,measuringScheduled:W,windowRect:Ti}),[B,ke,G,se,hr,fr,Wt,k,L,vt,ca,K,da,Nl,me,W,Ti]),sy=(0,w.useMemo)(()=>({activatorEvent:se,activators:Wc,active:B,activeNodeRect:G,ariaDescribedById:{draggable:F},dispatch:g,draggableNodes:k,over:ca,measureDroppableContainers:K}),[se,Wc,B,G,g,F,k,ca,K]);return w.default.createElement(Wp.Provider,{value:p},w.default.createElement(wl.Provider,{value:sy},w.default.createElement(df.Provider,{value:iy},w.default.createElement(ci.Provider,{value:ly},d)),w.default.createElement(M1,{disabled:i?.restoreFocus===!1})),w.default.createElement(Ob,{...i,hiddenTextDescribedById:F}));function dy(){let De=we?.autoScrollEnabled===!1,Ze=typeof s=="object"?s.enabled===!1:s===!1,Qe=x&&!De&&!Ze;return typeof s=="object"?{...s,enabled:Qe}:{enabled:Qe}}}),A1=(0,w.createContext)(null),qp="button",j1="Draggable";function mf(e){let{id:t,data:a,disabled:n=!1,attributes:r}=e,l=an(j1),{activators:o,activatorEvent:i,active:s,activeNodeRect:d,ariaDescribedById:m,draggableNodes:u,over:f}=(0,w.useContext)(wl),{role:h=qp,roleDescription:_="draggable",tabIndex:b=0}=r??{},S=s?.id===t,g=(0,w.useContext)(S?ci:A1),[c,p]=pl(),[y,v]=pl(),x=I1(o,t),C=Jn(a);rt(()=>(u.set(t,{id:t,key:l,node:c,activatorNode:y,data:C}),()=>{let E=u.get(t);E&&E.key===l&&u.delete(t)}),[u,t]);let k=(0,w.useMemo)(()=>({role:h,tabIndex:b,"aria-disabled":n,"aria-pressed":S&&h===qp?!0:void 0,"aria-roledescription":_,"aria-describedby":m.draggable}),[n,h,b,S,_,m.draggable]);return{active:s,activatorEvent:i,activeNodeRect:d,attributes:k,isDragging:S,listeners:n?void 0:x,node:c,over:f,setNodeRef:p,setActivatorNodeRef:v,transform:g}}function un(){return(0,w.useContext)(df)}var O1="Droppable",B1={timeout:25};function kl(e){let{data:t,disabled:a=!1,id:n,resizeObserverConfig:r}=e,l=an(O1),{active:o,dispatch:i,over:s,measureDroppableContainers:d}=(0,w.useContext)(wl),m=(0,w.useRef)({disabled:a}),u=(0,w.useRef)(!1),f=(0,w.useRef)(null),h=(0,w.useRef)(null),{disabled:_,updateMeasurementsFor:b,timeout:S}={...B1,...r},g=Jn(b??n),c=(0,w.useCallback)(()=>{if(!u.current){u.current=!0;return}h.current!=null&&clearTimeout(h.current),h.current=setTimeout(()=>{d(Array.isArray(g.current)?g.current:[g.current]),h.current=null},S)},[S]),p=di({callback:c,disabled:_||!o}),y=(0,w.useCallback)((k,E)=>{p&&(E&&(p.unobserve(E),u.current=!1),k&&p.observe(k))},[p]),[v,x]=pl(y),C=Jn(t);return(0,w.useEffect)(()=>{!p||!v.current||(p.disconnect(),u.current=!1,p.observe(v.current))},[v,p]),(0,w.useEffect)(()=>(i({type:fe.RegisterDroppable,element:{id:n,key:l,disabled:a,node:v,rect:f,data:C}}),()=>i({type:fe.UnregisterDroppable,key:l,id:n})),[n]),(0,w.useEffect)(()=>{a!==m.current.disabled&&(i({type:fe.SetDroppableDisabled,id:n,key:l,disabled:a}),m.current.disabled=a)},[n,l,a,i]),{active:o,rect:f,isOver:s?.id===n,node:v,over:s,setNodeRef:x}}function G1(e){let{animation:t,children:a}=e,[n,r]=(0,w.useState)(null),[l,o]=(0,w.useState)(null),i=fl(a);return!a&&!n&&i&&r(i),rt(()=>{if(!l)return;let s=n?.key,d=n?.props.id;if(s==null||d==null){r(null);return}Promise.resolve(t(d,l)).then(()=>{r(null)})},[t,n,l]),w.default.createElement(w.default.Fragment,null,a,n?(0,w.cloneElement)(n,{ref:o}):null)}var F1={x:0,y:0,scaleX:1,scaleY:1};function q1(e){let{children:t}=e;return w.default.createElement(wl.Provider,{value:sf},w.default.createElement(ci.Provider,{value:F1},t))}var V1={position:"fixed",touchAction:"none"},W1=e=>ar(e)?"transform 250ms ease":void 0,$1=(0,w.forwardRef)((e,t)=>{let{as:a,activatorEvent:n,adjustScale:r,children:l,className:o,rect:i,style:s,transform:d,transition:m=W1}=e;if(!i)return null;let u=r?d:{...d,scaleX:1,scaleY:1},f={...V1,width:i.width,height:i.height,top:i.top,left:i.left,transform:nt.Transform.toString(u),transformOrigin:r&&n?Gb(n,i):void 0,transition:typeof m=="function"?m(n):m,...s};return w.default.createElement(a,{className:o,style:f,ref:t},l)}),H1=e=>t=>{let{active:a,dragOverlay:n}=t,r={},{styles:l,className:o}=e;if(l!=null&&l.active)for(let[i,s]of Object.entries(l.active))s!==void 0&&(r[i]=a.node.style.getPropertyValue(i),a.node.style.setProperty(i,s));if(l!=null&&l.dragOverlay)for(let[i,s]of Object.entries(l.dragOverlay))s!==void 0&&n.node.style.setProperty(i,s);return o!=null&&o.active&&a.node.classList.add(o.active),o!=null&&o.dragOverlay&&n.node.classList.add(o.dragOverlay),function(){for(let[s,d]of Object.entries(r))a.node.style.setProperty(s,d);o!=null&&o.active&&a.node.classList.remove(o.active)}},Z1=e=>{let{transform:{initial:t,final:a}}=e;return[{transform:nt.Transform.toString(t)},{transform:nt.Transform.toString(a)}]},Q1={duration:250,easing:"ease",keyframes:Z1,sideEffects:H1({styles:{active:{opacity:"0"}}})};function K1(e){let{config:t,draggableNodes:a,droppableContainers:n,measuringConfiguration:r}=e;return gl((l,o)=>{if(t===null)return;let i=a.get(l);if(!i)return;let s=i.node.current;if(!s)return;let d=of(o);if(!d)return;let{transform:m}=Me(o).getComputedStyle(o),u=Kp(m);if(!u)return;let f=typeof t=="function"?t:Y1(t);return nf(s,r.draggable.measure),f({active:{id:l,data:i.data,node:s,rect:r.draggable.measure(s)},draggableNodes:a,dragOverlay:{node:o,rect:r.dragOverlay.measure(d)},droppableContainers:n,measuringConfiguration:r,transform:u})})}function Y1(e){let{duration:t,easing:a,sideEffects:n,keyframes:r}={...Q1,...e};return l=>{let{active:o,dragOverlay:i,transform:s,...d}=l;if(!t)return;let m={x:i.rect.left-o.rect.left,y:i.rect.top-o.rect.top},u={scaleX:s.scaleX!==1?o.rect.width*s.scaleX/i.rect.width:1,scaleY:s.scaleY!==1?o.rect.height*s.scaleY/i.rect.height:1},f={x:s.x-m.x,y:s.y-m.y,...u},h=r({...d,active:o,dragOverlay:i,transform:{initial:s,final:f}}),[_]=h,b=h[h.length-1];if(JSON.stringify(_)===JSON.stringify(b))return;let S=n?.({active:o,dragOverlay:i,...d}),g=i.node.animate(h,{duration:t,easing:a,fill:"forwards"});return new Promise(c=>{g.onfinish=()=>{S?.(),c()}})}}var Vp=0;function X1(e){return(0,w.useMemo)(()=>{if(e!=null)return Vp++,Vp},[e])}var gf=w.default.memo(e=>{let{adjustScale:t=!1,children:a,dropAnimation:n,style:r,transition:l,modifiers:o,wrapperElement:i="div",className:s,zIndex:d=999}=e,{activatorEvent:m,active:u,activeNodeRect:f,containerNodeRect:h,draggableNodes:_,droppableContainers:b,dragOverlay:S,over:g,measuringConfiguration:c,scrollableAncestors:p,scrollableAncestorRects:y,windowRect:v}=un(),x=(0,w.useContext)(ci),C=X1(u?.id),k=cf(o,{activatorEvent:m,active:u,activeNodeRect:f,containerNodeRect:h,draggingNodeRect:S.rect,over:g,overlayNodeRect:S.rect,scrollableAncestors:p,scrollableAncestorRects:y,transform:x,windowRect:v}),E=fc(f),L=K1({config:n,draggableNodes:_,droppableContainers:b,measuringConfiguration:c}),P=E?S.setRef:void 0;return w.default.createElement(q1,null,w.default.createElement(G1,{animation:L},u&&C?w.default.createElement($1,{key:C,id:u.id,ref:P,as:i,activatorEvent:m,adjustScale:t,className:s,transition:l,rect:E,style:{zIndex:d,...r},transform:k},a):null))});var pf=e=>{let t=Zp(e);if(t.length<2)return t;let a=r=>{let l=e.droppableRects.get(r);return l?l.width*l.height:1/0},n=r=>e.droppableRects.get(r)?.top??-1/0;return[...t].sort((r,l)=>{let o=a(r.id),i=a(l.id);return Math.abs(o-i)>Math.max(o,i)*.01?o-i:n(l.id)-n(r.id)})};var ff=N($(),1);function hf(){let{active:e,measureDroppableContainers:t}=un(),a=e!=null;return(0,ff.useEffect)(()=>{if(!a)return;let n=0,r=()=>{n||(n=requestAnimationFrame(()=>{n=0,t([])}))};return window.addEventListener("scroll",r,{capture:!0,passive:!0}),()=>{window.removeEventListener("scroll",r,{capture:!0}),n&&cancelAnimationFrame(n)}},[a,t]),null}var J1={delay:250,tolerance:8},ev={distance:4},tv="button, input, select, textarea, a",[yf]=dn.activators,[bf]=rr.activators,hc=class extends dn{static activators=[{eventName:yf.eventName,handler:(...t)=>{let[a]=t;return a.nativeEvent.pointerType==="touch"?!1:yf.handler(...t)}}]},yc=class extends rr{static activators=[{eventName:bf.eventName,handler:(...t)=>{let a=t[0].nativeEvent.target;return a instanceof Element&&a.closest(tv)?!1:bf.handler(...t)}}]};function vf(){return $p(ii(hc,{activationConstraint:ev}),ii(yc,{activationConstraint:J1}),ii(nr))}var oe=N($());function gi(e,t,a){let n=e.slice();return n.splice(a<0?n.length+a:a,0,n.splice(t,1)[0]),n}function av(e,t){return e.reduce((a,n,r)=>{let l=t.get(n);return l&&(a[r]=l),a},Array(e.length))}function ui(e){return e!==null&&e>=0}function nv(e,t){if(e===t)return!0;if(e.length!==t.length)return!1;for(let a=0;a<e.length;a++)if(e[a]!==t[a])return!1;return!0}function rv(e){return typeof e=="boolean"?{draggable:e,droppable:e}:e}var xl=e=>{let{rects:t,activeIndex:a,overIndex:n,index:r}=e,l=gi(t,n,a),o=t[r],i=l[r];return!i||!o?null:{x:i.left-o.left,y:i.top-o.top,scaleX:i.width/o.width,scaleY:i.height/o.height}};var mi={scaleX:1,scaleY:1},_f=e=>{var t;let{activeIndex:a,activeNodeRect:n,index:r,rects:l,overIndex:o}=e,i=(t=l[a])!=null?t:n;if(!i)return null;if(r===a){let d=l[o];return d?{x:0,y:a<o?d.top+d.height-(i.top+i.height):d.top-i.top,...mi}:null}let s=lv(l,r,a);return r>a&&r<=o?{x:0,y:-i.height-s,...mi}:r<a&&r>=o?{x:0,y:i.height+s,...mi}:{x:0,y:0,...mi}};function lv(e,t,a){let n=e[t],r=e[t-1],l=e[t+1];return n?a<t?r?n.top-(r.top+r.height):l?l.top-(n.top+n.height):0:l?l.top-(n.top+n.height):r?n.top-(r.top+r.height):0:0}var wf="Sortable",kf=oe.default.createContext({activeIndex:-1,containerId:wf,disableTransforms:!1,items:[],overIndex:-1,useDragOverlay:!1,sortedRects:[],strategy:xl,disabled:{draggable:!1,droppable:!1}});function xf(e){let{children:t,id:a,items:n,strategy:r=xl,disabled:l=!1}=e,{active:o,dragOverlay:i,droppableRects:s,over:d,measureDroppableContainers:m}=un(),u=an(wf,a),f=i.rect!==null,h=(0,oe.useMemo)(()=>n.map(x=>typeof x=="object"&&"id"in x?x.id:x),[n]),_=o!=null,b=o?h.indexOf(o.id):-1,S=d?h.indexOf(d.id):-1,g=(0,oe.useRef)(h),c=!nv(h,g.current),p=S!==-1&&b===-1||c,y=rv(l);rt(()=>{c&&_&&m(h)},[c,h,_,m]),(0,oe.useEffect)(()=>{g.current=h},[h]);let v=(0,oe.useMemo)(()=>({activeIndex:b,containerId:u,disabled:y,disableTransforms:p,items:h,overIndex:S,useDragOverlay:f,sortedRects:av(h,s),strategy:r}),[b,u,y.draggable,y.droppable,p,h,S,s,f,r]);return oe.default.createElement(kf.Provider,{value:v},t)}var ov=e=>{let{id:t,items:a,activeIndex:n,overIndex:r}=e;return gi(a,n,r).indexOf(t)},iv=e=>{let{containerId:t,isSorting:a,wasDragging:n,index:r,items:l,newIndex:o,previousItems:i,previousContainerId:s,transition:d}=e;return!d||!n||i!==l&&r===o?!1:a?!0:o!==r&&t===s},sv={duration:200,easing:"ease"},Cf="transform",dv=nt.Transition.toString({property:Cf,duration:0,easing:"linear"}),cv={roleDescription:"sortable"};function uv(e){let{disabled:t,index:a,node:n,rect:r}=e,[l,o]=(0,oe.useState)(null),i=(0,oe.useRef)(a);return rt(()=>{if(!t&&a!==i.current&&n.current){let s=r.current;if(s){let d=cn(n.current,{ignoreTransform:!0}),m={x:s.left-d.left,y:s.top-d.top,scaleX:s.width/d.width,scaleY:s.height/d.height};(m.x||m.y)&&o(m)}}a!==i.current&&(i.current=a)},[t,a,n,r]),(0,oe.useEffect)(()=>{l&&o(null)},[l]),l}function pi(e){let{animateLayoutChanges:t=iv,attributes:a,disabled:n,data:r,getNewIndex:l=ov,id:o,strategy:i,resizeObserverConfig:s,transition:d=sv}=e,{items:m,containerId:u,activeIndex:f,disabled:h,disableTransforms:_,sortedRects:b,overIndex:S,useDragOverlay:g,strategy:c}=(0,oe.useContext)(kf),p=mv(n,h),y=m.indexOf(o),v=(0,oe.useMemo)(()=>({sortable:{containerId:u,index:y,items:m},...r}),[u,r,y,m]),x=(0,oe.useMemo)(()=>m.slice(m.indexOf(o)),[m,o]),{rect:C,node:k,isOver:E,setNodeRef:L}=kl({id:o,data:v,disabled:p.droppable,resizeObserverConfig:{updateMeasurementsFor:x,...s}}),{active:P,activatorEvent:R,activeNodeRect:B,attributes:Le,setNodeRef:we,listeners:ia,isDragging:se,over:qt,setActivatorNodeRef:Ae,transform:F}=mf({id:o,data:v,attributes:{...cv,...a},disabled:p.draggable}),bt=Lp(L,we),me=!!P,vt=me&&!_&&ui(f)&&ui(S),K=!g&&se,W=K&&vt?F:null,Pl=vt?W??(i??c)({rects:b,activeNodeRect:B,activeIndex:f,overIndex:S,index:y}):null,sa=ui(f)&&ui(S)?l({id:o,items:m,activeIndex:f,overIndex:S}):y,Vt=P?.id,G=(0,oe.useRef)({activeId:Vt,items:m,newIndex:sa,containerId:u}),fr=m!==G.current.items,Nt=t({active:P,containerId:u,isDragging:se,isSorting:me,id:o,index:y,items:m,newIndex:G.current.newIndex,previousItems:G.current.items,previousContainerId:G.current.containerId,transition:d,wasDragging:G.current.activeId!=null}),hn=uv({disabled:!Nt,index:y,node:k,rect:C});return(0,oe.useEffect)(()=>{me&&G.current.newIndex!==sa&&(G.current.newIndex=sa),u!==G.current.containerId&&(G.current.containerId=u),m!==G.current.items&&(G.current.items=m)},[me,sa,u,m]),(0,oe.useEffect)(()=>{if(Vt===G.current.activeId)return;if(Vt&&!G.current.activeId){G.current.activeId=Vt;return}let yn=setTimeout(()=>{G.current.activeId=Vt},50);return()=>clearTimeout(yn)},[Vt]),{active:P,activeIndex:f,attributes:Le,data:v,rect:C,index:y,newIndex:sa,items:m,isOver:E,isSorting:me,isDragging:se,listeners:ia,node:k,overIndex:S,over:qt,setNodeRef:bt,setActivatorNodeRef:Ae,setDroppableNodeRef:L,setDraggableNodeRef:we,transform:hn??Pl,transition:Wt()};function Wt(){if(hn||fr&&G.current.newIndex===y)return dv;if(!(K&&!ar(R)||!d)&&(me||Nt))return nt.Transition.toString({...d,property:Cf})}}function mv(e,t){var a,n;return typeof e=="boolean"?{draggable:e,droppable:!1}:{draggable:(a=e?.draggable)!=null?a:t.draggable,droppable:(n=e?.droppable)!=null?n:t.droppable}}var w4=[j.Down,j.Right,j.Up,j.Left];var mn=["comandante","comandanteParceiro","mainDeck","sideboard","maybeboard"];function lr(e){return e==="comandante"||e==="comandanteParceiro"}function Ta(e){return new Set(["Plains","Island","Swamp","Mountain","Forest","Wastes"]).has(e.trim())}function Ue(e,t){return t==="pt"?e.pageNamePt??e.name:e.name}var or=["Creature","Planeswalker","Instant","Sorcery","Artifact","Enchantment","Battle","Land","Other"],gv=["W","U","B","R","G"],pv={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green"},Lf={Creature:"Criatura",Planeswalker:"Planeswalker",Instant:"M\xE1gica Instant\xE2nea",Sorcery:"Feiti\xE7o",Artifact:"Artefato",Enchantment:"Encantamento",Battle:"Batalha",Land:"Terreno",Other:"Outro"},hi={Creature:"Criaturas",Planeswalker:"Planeswalkers",Instant:"M\xE1gicas Instant\xE2neas",Sorcery:"Feiti\xE7os",Artifact:"Artefatos",Enchantment:"Encantamentos",Battle:"Batalhas",Land:"Terrenos",Other:"Outros"},yi={Colorless:"Incolor",White:"Branco",Blue:"Azul",Black:"Preto",Red:"Vermelho",Green:"Verde",Multicolor:"Multicolor"};function gn(e){if(!e)return"Other";for(let t of or)if(e.includes(t))return t;return"Other"}function Sf(e){if(!e||e.length===0)return"0-colorless";if(e.length>1)return"9-multi";let t=gv.indexOf(e[0]);return`1-${t===-1?9:t}`}function bi(e){return!e||e.length===0?"Colorless":e.length>1?"Multicolor":pv[e[0]]??"Colorless"}function Df(e){return gn(e.enrichment?.typeLine)}function ra(e,t){return t==="color"?bi(e.enrichment?.colorIdentity):t==="cmc"?e.enrichment?.cmc!==void 0?String(e.enrichment.cmc):"?":Df(e)}function If(e){return e.enrichment?.cmc??0}function fv(e,t){return Sf(e.enrichment?.colorIdentity).localeCompare(Sf(t.enrichment?.colorIdentity))}function Ef(e,t,a){let n=a==="pt"?"pt-BR":void 0;return Ue(e,a).localeCompare(Ue(t,a),n)}function hv(e,t){return e.pageLowestPrice===void 0&&t.pageLowestPrice===void 0?0:e.pageLowestPrice===void 0?1:t.pageLowestPrice===void 0?-1:t.pageLowestPrice-e.pageLowestPrice}function yv(e,t){switch(e){case"name":return(a,n)=>Ef(a,n,t);case"color":return fv;case"price":return hv;case"cmc":return(a,n)=>If(a)-If(n)}}function bc(e,t,a,n,r){let l=d=>d.customOrder?.axis===t&&d.customOrder?.groupKey===a,o=e.filter(l).sort((d,m)=>d.customOrder.rank-m.customOrder.rank),i=yv(n,r),s=e.filter(d=>!l(d)).sort((d,m)=>i(d,m)||Ef(d,m,"en"));return[...o,...s]}function bv(e,t,a){let n=new Map;for(let l of e){let o=Df(l),i=n.get(o)??[];i.push(l),n.set(o,i)}let r=[];for(let l of or){let o=n.get(l);!o||o.length===0||r.push({type:l,cards:bc(o,"type",l,t,a)})}return r}var vv=["Colorless","White","Blue","Black","Red","Green","Multicolor"];function _v(e,t,a){let n=new Map;for(let l of e){let o=bi(l.enrichment?.colorIdentity),i=n.get(o)??[];i.push(l),n.set(o,i)}let r=[];for(let l of vv){let o=n.get(l);!o||o.length===0||r.push({type:l,cards:bc(o,"color",l,t,a)})}return r}var fi="unknown";function wv(e,t,a){let n=new Map;for(let i of e){let s=i.enrichment?.cmc??fi,d=n.get(s)??[];d.push(i),n.set(s,d)}let r=[...n.keys()].filter(i=>typeof i=="number").sort((i,s)=>i-s),l=n.has(fi)?[...r,fi]:r,o=[];for(let i of l){let s=n.get(i);if(!s||s.length===0)continue;let d=i===fi?"?":String(i);o.push({type:d,cards:bc(s,"cmc",d,t,a)})}return o}function Cl(e,t="type",a="cmc",n="en"){return t==="color"?_v(e,a,n):t==="cmc"?wv(e,a,n):bv(e,a,n)}function vc(e){let t={comandante:[],comandanteParceiro:[],mainDeck:[],sideboard:[],maybeboard:[]};for(let a of e)t[a.zone].push(a);return t}var kv=new Set(mn);function xv(e){return typeof e=="string"&&kv.has(e)}function Cv(e){let t=e.over?.id;return xv(t)?t:void 0}function Pf(e,t,a,n,r,l=!1){let o=e.active.id,i=Cv(e);if(i)return{kind:"move",cardId:o,toZone:i};let s=e.over?.id;if(s===void 0)return{kind:"noop"};let d=t.find(c=>c.id===o),m=t.find(c=>c.id===s);if(!d||!m||d.id===m.id)return{kind:"noop"};if(d.zone!==m.zone){let c=Sv(d,m,t,a,n,r,l);return{kind:"move",cardId:o,toZone:m.zone,...c&&{place:c}}}let u=ra(d,a),f=ra(m,a);if(u!==f)return{kind:"noop"};let h=t.filter(c=>c.zone===d.zone),_=Cl(h,a,n,r).find(c=>c.type===u);if(!_)return{kind:"noop"};let b=_.cards.map(c=>c.id),S=b.indexOf(d.id),g=b.indexOf(m.id);return S===-1||g===-1?{kind:"noop"}:{kind:"reorder",groupingAxis:a,groupKey:u,orderedCardIds:gi(b,S,g)}}function Nf(e,t,a,n=!1){if(!e||!t||e.id===t.id)return{kind:"none"};if(e.zone!==t.zone)return!Rf(t.zone)&&ra(e,a)===ra(t,a)?{kind:"move",toZone:t.zone,gap:{cardId:t.id,after:n}}:{kind:"move",toZone:t.zone};let r=ra(t,a);return ra(e,a)!==r?{kind:"blocked",zone:t.zone,groupKey:r}:{kind:"none"}}function Rf(e){return e==="comandante"||e==="comandanteParceiro"}function Sv(e,t,a,n,r,l,o){if(Rf(t.zone))return;let i=ra(t,n);if(ra(e,n)!==i)return;let s=Cl(a.filter(u=>u.zone===t.zone),n,r,l).find(u=>u.type===i);if(!s)return;let d=s.cards.map(u=>u.id),m=d.indexOf(t.id);if(m!==-1)return d.splice(m+(o?1:0),0,e.id),{groupingAxis:n,groupKey:i,orderedCardIds:d}}function Sl(e,t,a){return!e||!t?!1:a?e.left+e.width/2>t.left+t.width/2:e.top+e.height/2>t.top+t.height/2}var Iv=500,Lv=new Set(["mainDeck","comandanteParceiro","sideboard"]);function _c(e){return Lv.has(e.zone)&&!Ta(e.name)}function zf(e,t=Iv){let a=0,n=[];for(let l of e)if(_c(l)){if(l.pageLowestPrice===void 0){n.push(l);continue}a+=l.pageLowestPrice*l.quantity}let r=a>t;return{cap:t,total:a,isOverCap:r,overAmount:r?a-t:0,isComplete:n.length===0,cardsMissingPrice:n}}var Dv=new Set(["comandante","comandanteParceiro","mainDeck","sideboard"]);function Mf(e){let t=0,a=[];for(let n of e)if(Dv.has(n.zone)){if(n.pageLowestPrice===void 0){a.push(n);continue}t+=n.pageLowestPrice*n.quantity}return{total:t,isComplete:a.length===0,cardsMissingPrice:a}}var Ev=new Set(["mainDeck","comandanteParceiro"]);function Pv(e){return Ev.has(e.zone)}function Uf(e,t=99){let a=0;for(let r of e)Pv(r)&&(a+=r.quantity);let n=a>t;return{cap:t,total:a,isOverCap:n,overAmount:n?a-t:0}}var Nv=new Set(["comandante","comandanteParceiro","mainDeck"]);function Tf(e){let t=0;for(let a of e)Nv.has(a.zone)&&(t+=a.quantity);return t}var Af={asOf:"2026-07-27",source:"https://www.duelcommander.org/banlist/",bannedAsCompanion:["Lutri, the Spellchaser"],bannedAsCommander:["Ajani, Nacatl Pariah // Ajani, Nacatl Avenger","Arahbo, Roar of the World","Derevi, Empyrial Tactician","Dihada, Binder of Wills","Edgar Markov","Edric, Spymaster of Trest","Eris, Roar of the Storm","Ezio Auditore da Firenze","Geist of Saint Traft","Hogaak, Arisen Necropolis","Inalla, Archmage Ritualist","Krark, the Thumbless","Lumra, Bellow of the Woods","Minsc & Boo, Timeless Heroes","Old Stickfingers","Oloro, Ageless Ascetic","Omnath, Locus of Creation","Prime Speaker Vannifar","Raffine, Scheming Seer","Rograkh, Son of Rohgahh","Shorikai, Genesis Engine","Spider-Man 2099","Tamiyo, Inquisitive Student","The Fantasticar","Urza, Lord High Artificer","Vial Smasher the Fierce","Yuriko, the Tiger's Shadow"],bannedInDeck:["Ancestral Recall","Ancient Tomb","Back to Basics","Balance","Bazaar of Baghdad","Black Lotus","Blood Moon","Capture of Jingzhou","Cavern of Souls","Channel","Chrome Mox","Comet, Stellar Pup","Dark Ritual","Deadly Rollick","Deflecting Swat","Dig Through Time","Emrakul, the Aeons Torn","Entomb","Fastbond","Field of the Dead","Fierce Guardianship","Flawless Maneuver","Food Chain","Force of Will","Gaea's Cradle","Genesis Storm","Gifts Ungiven","Grim Monolith","Hermit Druid","Humility","Imperial Seal","Invert Polarity","Jeweled Lotus","Karakas","Library of Alexandria","Lion's Eye Diamond","Lotus Petal","Maddening Hex","Mana Crypt","Mana Drain","Mana Vault","Mishra's Workshop","Mox Amber","Mox Diamond","Mox Emerald","Mox Jet","Mox Opal","Mox Pearl","Mox Ruby","Mox Sapphire","Mystical Tutor","Nadu, Winged Wisdom","Natural Order","Oath of Druids","Price of Progress","Protean Hulk","Ragavan, Nimble Pilferer","Rain of Filth","Reanimate","Scapeshift","Sensei's Divining Top","Serra's Sanctum","Sol Ring","Strip Mine","Temporal Manipulation","Thassa's Oracle","The One Ring","The Tabernacle at Pendrell Vale","Time Vault","Time Walk","Time Warp","Timetwister","Tinker","Tolarian Academy","Treasure Cruise","Underworld Breach","Uro, Titan of Nature's Wrath","Vampiric Tutor","Wasteland","White Plume Adventurer"],bannedForOffensiveContent:["Cleanse","Crusade","Imprison","Invoke Prejudice","Jihad","Pradesh Gypsies","Stone-Throwing Devils"]};var zv=new RegExp("[\u0300-\u036F]","g");function wc(e){let a=e.normalize("NFD").replace(zv,"").replace(/\s+/g," ").trim();return(a.split(/\s*\/\/\s*/)[0]??a).trim()}var ir=Af;function kc(e){return new Set(e.map(t=>wc(t).toLowerCase()))}var Mv=kc(ir.bannedAsCompanion),Uv=kc(ir.bannedAsCommander),Tv=kc([...ir.bannedInDeck,...ir.bannedForOffensiveContent]),jf=ir.asOf,j4=ir.source;function Of(e){let t=wc(e).toLowerCase();return Mv.has(t)?"banned-as-companion":Tv.has(t)?"banned-in-deck":Uv.has(t)?"banned-as-commander":"unrestricted"}var Av=new Set(["comandante","comandanteParceiro"]),jv=new Set(["legal","restricted"]);function Ov(e,t){let a=e.enrichment,n=a.legalities?.[t];return n===void 0?t==="commander"?!a.legalInCommander:!1:!jv.has(n)}function Bv(e,t){let a=new Set,n=!1;for(let r of e){if(r.enrichmentStatus==="pending"||r.enrichmentStatus==="unavailable"){n=!0;continue}r.enrichment&&Ov(r,t)&&a.add(r.id)}return{status:n?"unknown":"ok",illegalCardIds:a}}function Gv(e){let t=new Set;for(let a of e){let n=Of(a.name),r=Av.has(a.zone);(n==="banned-in-deck"||n==="banned-as-companion"||n==="banned-as-commander"&&r)&&t.add(a.id)}return{status:"ok",illegalCardIds:t}}function Bf(e,t){switch(t.legality.kind){case"scryfall":return Bv(e,t.legality.key);case"duel500-banlist":return Gv(e);case"none":return{status:"unchecked",illegalCardIds:new Set}}}function Gf(e,t){return{...t.budgetCap!==void 0?{budget:zf(e,t.budgetCap)}:{value:Mf(e)},...t.cardCountCap!==void 0?{cardCount:Uf(e,t.cardCountCap)}:{deckCards:Tf(e)},legality:Bf(e,t)}}var eh=N($(),1);var Yf=N($(),1);var Il=N($(),1),$4=(0,Il.createContext)(!0);var Fv=new Set,qv=(0,Il.createContext)(Fv);function vi(e){return(0,Il.useContext)(qv).has(e)}function sr(e){let t=e.pageImageUrl??e.enrichment?.imageUrl,a=!t&&(e.enrichmentStatus==="unavailable"||e.enrichmentStatus==="not-found");return{imageUrl:t,unresolved:a}}var cr=N($(),1),dr=N(z(),1),Kv="https://www.ligamagic.com.br/arquivos/img/mtg/symb",xc=(0,cr.createContext)(Kv);function pn({symbols:e,symbolGroups:t}){let a=(0,cr.useContext)(xc),n=t??(e?[e]:[]);return n.length===0?null:(0,dr.jsx)("span",{className:"lmde-mana-cost",children:n.map((r,l)=>(0,dr.jsxs)(cr.Fragment,{children:[l>0&&(0,dr.jsx)("span",{className:"lmde-mana-cost__divider",children:"//"}),r.map((o,i)=>(0,dr.jsx)("img",{className:"lmde-mana-cost__icon",src:`${a}/${encodeURIComponent(o)}.svg`,alt:o},`${o}-${i}`))]},l))})}var Cc=N($(),1),Sc=N(z(),1);function Yv(e){return e===void 0?"\u2014":`R$${e.toFixed(2).replace(".",",")}`}function wi({card:e,name:t,overBudget:a,className:n,as:r="span",title:l,onPriceChange:o}){let[i,s]=(0,Cc.useState)(!1),[d,m]=(0,Cc.useState)(""),u=e.pageLowestPrice===void 0,f=`${n}${u?" lmde-card__price--unknown":""}${a?" lmde-card__price--over-budget":""}`;function h(){o&&(m(e.pageLowestPrice!==void 0?String(e.pageLowestPrice):""),s(!0))}function _(){let g=Number.parseFloat(d.replace(",","."));!Number.isNaN(g)&&g>=0&&o?.(e.id,g),s(!1)}function b(g){g.key==="Enter"?_():g.key==="Escape"&&s(!1)}return i?(0,Sc.jsx)("input",{type:"number",min:0,step:"0.01",className:"lmde-price-input",value:d,autoFocus:!0,onClick:g=>g.stopPropagation(),onPointerDown:g=>g.stopPropagation(),onChange:g=>m(g.target.value),onBlur:_,onKeyDown:b,"aria-label":`editar pre\xE7o de ${t}`}):(0,Sc.jsx)(r,{className:f,title:l,onClick:g=>{g.stopPropagation(),h()},onPointerDown:g=>g.stopPropagation(),children:Yv(e.pageLowestPrice)})}var ur=N($(),1),Ic=N(z(),1),ki=1,xi=99;function Ci({card:e,name:t,onQuantityChange:a}){let[n,r]=(0,ur.useState)(String(e.quantity));(0,ur.useEffect)(()=>r(String(e.quantity)),[e.quantity]);let l=(0,ur.useRef)(!1);function o(){if(l.current){l.current=!1,r(String(e.quantity));return}let s=Number.parseInt(n,10);if(Number.isNaN(s)){r(String(e.quantity));return}let d=Math.min(xi,Math.max(ki,s));r(String(d)),d!==e.quantity&&a?.(e.id,d)}function i(s){s.stopPropagation()}return a?(0,Ic.jsx)("input",{type:"text",inputMode:"numeric",className:"lmde-qty",value:n,size:2,maxLength:2,title:`Quantidade entre ${ki} e ${xi}`,"aria-label":`quantidade de ${t}`,onPointerDown:i,onClick:i,onChange:s=>r(s.target.value.replace(/\D/g,"")),onBlur:o,onKeyDown:s=>{s.stopPropagation(),s.key==="Enter"?s.currentTarget.blur():s.key==="Escape"&&(l.current=!0,s.currentTarget.blur())}}):(0,Ic.jsx)("span",{className:"lmde-qty lmde-qty--static","aria-label":`quantidade de ${t}`,children:e.quantity})}var Et=N($(),1);function Wf(e){return`https://www.ligamagic.com.br/?view=cards/card&card=${encodeURIComponent(e.name).replace(/%20/g,"+")}`}function $f(e){return`https://scryfall.com/search?q=${encodeURIComponent(`!"${e.name}"`)}`}function Xv(e){navigator.clipboard?.writeText(e)}function Jv(e){window.open(e,"_blank","noopener,noreferrer")}function Hf(e,t){let{nameLanguage:a="en",onMove:n,onRemove:r,onQuantityChange:l,copyText:o=Xv,openPage:i=Jv}=t,s=Ue(e,a);return{quantity:l!==void 0&&!lr(e.zone)?[{label:"Aumentar quantidade",run:()=>l(e.id,e.quantity+1),disabled:e.quantity>=xi},{label:"Diminuir quantidade",run:()=>l(e.id,e.quantity-1),disabled:e.quantity<=ki}]:[],move:mn.filter(m=>m!==e.zone).map(m=>({label:`Mover para ${He[m]}`,run:()=>n(e.id,m)})),links:[{label:"Copiar nome",run:()=>o(s)},{label:"Ver na LigaMagic",run:()=>i(Wf(e))},{label:"Ver no Scryfall",run:()=>i($f(e))}],remove:[{label:"Excluir",run:()=>r(e.id),danger:!0}]}}var Bt=N(z(),1),Si=8;function Ii({name:e,className:t,onOpen:a}){return(0,Bt.jsx)("button",{type:"button",className:t,"aria-label":`A\xE7\xF5es para ${e}`,"aria-haspopup":"menu",title:"A\xE7\xF5es da carta",onPointerDown:n=>n.stopPropagation(),onClick:n=>{n.stopPropagation();let r=n.currentTarget.getBoundingClientRect();a(r.left,r.bottom+4)},children:"\u22EE"})}var e_="button, input, select, textarea, a, label";function Li(e){let t=e.target;if(!(t instanceof Element))return!1;let a=t.closest(e_);return a===null||!e.currentTarget.contains(a)}function Di(e){if(e.clientX!==0||e.clientY!==0)return{x:e.clientX,y:e.clientY};let t=e.currentTarget.getBoundingClientRect();return{x:t.left+16,y:t.top+t.height/2}}function Zf({card:e,x:t,y:a,nameLanguage:n="en",onMove:r,onRemove:l,onQuantityChange:o,copyText:i,openPage:s,onClose:d}){let m=(0,Et.useRef)(null),[u,f]=(0,Et.useState)({left:t,top:a});(0,Et.useLayoutEffect)(()=>{let c=m.current;if(!c)return;let p=c.getBoundingClientRect(),y=window.innerWidth-p.width-Si,v=window.innerHeight-p.height-Si;f({left:Math.max(Si,Math.min(t,y)),top:Math.max(Si,Math.min(a,v))})},[t,a]),(0,Et.useEffect)(()=>{m.current?.querySelector("[role='menuitem']:not(:disabled)")?.focus()},[]),(0,Et.useEffect)(()=>{function c(p){let y=m.current;y&&p.composedPath().includes(y)||d()}return window.addEventListener("pointerdown",c,!0),window.addEventListener("scroll",d,!0),window.addEventListener("resize",d),window.addEventListener("blur",d),()=>{window.removeEventListener("pointerdown",c,!0),window.removeEventListener("scroll",d,!0),window.removeEventListener("resize",d),window.removeEventListener("blur",d)}},[d]);function h(c){let p=Array.from(m.current?.querySelectorAll("[role='menuitem']:not(:disabled)")??[]),y=p.indexOf(c.target);c.key==="Escape"||c.key==="Tab"?(c.preventDefault(),d()):c.key==="ArrowDown"?(c.preventDefault(),p[(y+1)%p.length]?.focus()):c.key==="ArrowUp"?(c.preventDefault(),p[(y-1+p.length)%p.length]?.focus()):c.key==="Home"?(c.preventDefault(),p[0]?.focus()):c.key==="End"&&(c.preventDefault(),p[p.length-1]?.focus())}let _=Ue(e,n),b=Hf(e,{nameLanguage:n,onMove:r,onRemove:l,onQuantityChange:o,copyText:i,openPage:s}),S=[b.quantity,b.move,b.links,b.remove].filter(c=>c.length>0);function g(c){c.run(),d()}return(0,Bt.jsxs)("div",{ref:m,className:"lmde-context-menu",role:"menu","aria-label":`A\xE7\xF5es para ${_}`,style:{left:u.left,top:u.top},onKeyDown:h,onContextMenu:c=>c.preventDefault(),children:[(0,Bt.jsx)("div",{className:"lmde-context-menu__title","aria-hidden":"true",children:_}),S.map((c,p)=>(0,Bt.jsxs)(Et.Fragment,{children:[p>0&&(0,Bt.jsx)(a_,{}),c.map(y=>(0,Bt.jsx)(t_,{danger:y.danger,disabled:y.disabled,onClick:()=>g(y),children:y.label},y.label))]},p))]})}function t_({children:e,onClick:t,disabled:a,danger:n}){return(0,Bt.jsx)("button",{type:"button",role:"menuitem",className:`lmde-context-menu__item${n?" lmde-context-menu__item--danger":""}`,disabled:a,onClick:t,children:e})}function a_(){return(0,Bt.jsx)("div",{className:"lmde-context-menu__separator",role:"separator"})}var ie=N(z(),1),Qf="O LigaMagic n\xE3o reconheceu esta linha";function Kf({card:e,illegal:t,overBudget:a,nameLanguage:n="en",onQuantityChange:r,onRemove:l,onPriceChange:o,onOpenMenu:i}){let s=Ue(e,n),d=Ta(e.name),m=vi(e.id);return(0,ie.jsxs)(ie.Fragment,{children:[(0,ie.jsx)(Ci,{card:e,name:s,onQuantityChange:lr(e.zone)?void 0:r}),t&&(0,ie.jsx)("span",{className:"lmde-card__badge lmde-card__badge--illegal",title:"Ilegal neste formato"}),m&&(0,ie.jsx)("span",{className:"lmde-card__flag",role:"img",title:Qf,"aria-label":Qf,children:"!"}),(0,ie.jsx)("span",{className:"lmde-card__name",title:s,children:s}),e.enrichment?.faceManaCosts?(0,ie.jsx)(pn,{symbolGroups:e.enrichment.faceManaCosts}):(0,ie.jsx)(pn,{symbols:e.pageManaCostSymbols??e.enrichment?.manaCost}),!d&&(0,ie.jsx)(wi,{card:e,name:s,overBudget:a,className:"lmde-card__price",title:a?"Conta para o deck estar acima do limite de or\xE7amento":void 0,onPriceChange:o}),i&&(0,ie.jsx)(Ii,{name:s,className:"lmde-card__menu",onOpen:i})]})}function n_({card:e,x:t,y:a,nameLanguage:n="en"}){let{imageUrl:r,unresolved:l}=sr(e),o=Ue(e,n);return(0,ie.jsx)("div",{className:"lmde-hover-preview",style:{left:t,top:a},children:r?(0,ie.jsx)("img",{src:r,alt:o,className:"lmde-tile__img"}):(0,ie.jsx)("div",{className:`lmde-tile__placeholder${l?" lmde-tile__placeholder--unresolved":""}`,children:o})})}function Ei({card:e,illegal:t,overBudget:a,nameLanguage:n="en",onQuantityChange:r,onRemove:l,onPriceChange:o,className:i,onContextMenu:s,onTap:d,onHover:m,dragOverlay:u}){let[f,h]=(0,Yf.useState)(null);if(u)return(0,ie.jsx)("div",{className:`lmde-card${i?` ${i}`:""}`,children:(0,ie.jsx)(Kf,{card:e,illegal:t,overBudget:a,nameLanguage:n})});let{attributes:_,listeners:b,setNodeRef:S,isDragging:g,transform:c,transition:p}=pi({id:e.id,data:{card:e}}),y={transform:nt.Transform.toString(c),transition:p};return(0,ie.jsxs)("div",{ref:S,className:`lmde-card${g?" lmde-card--dragging":""}${i?` ${i}`:""}`,style:y,...b,..._,onClick:d?v=>Li(v)&&d(e):void 0,onContextMenu:s?v=>{v.preventDefault();let{x,y:C}=Di(v);s(e,x,C)}:void 0,onPointerEnter:v=>m?m(e):h({x:v.clientX,y:v.clientY}),onPointerMove:m?void 0:v=>h({x:v.clientX,y:v.clientY}),onPointerLeave:m?void 0:()=>h(null),children:[(0,ie.jsx)(Kf,{card:e,illegal:t,overBudget:a,nameLanguage:n,onQuantityChange:r,onRemove:l,onPriceChange:o,onOpenMenu:s?(v,x)=>s(e,v,x):void 0}),f&&!g&&(0,ie.jsx)(n_,{card:e,x:f.x,y:f.y,nameLanguage:n})]})}var ce=N(z(),1),Xf="O LigaMagic n\xE3o reconheceu esta linha";function Jf({card:e,variant:t,illegal:a,overBudget:n,nameLanguage:r="en",onQuantityChange:l,onRemove:o,onPriceChange:i,onOpenMenu:s}){let{imageUrl:d,unresolved:m}=sr(e),u=Ue(e,r),f=Ta(e.name),h=vi(e.id);return(0,ce.jsxs)(ce.Fragment,{children:[(0,ce.jsxs)("div",{className:"lmde-tile__art",children:[d?(0,ce.jsx)("img",{src:d,alt:u,className:"lmde-tile__img"}):(0,ce.jsx)("div",{className:`lmde-tile__placeholder${m?" lmde-tile__placeholder--unresolved":""}`,children:u}),t==="compact"&&e.quantity>1&&(0,ce.jsxs)("span",{className:"lmde-tile__qty-badge","aria-label":`${e.quantity} c\xF3pias`,children:[e.quantity,"x"]}),a&&(0,ce.jsx)("span",{className:"lmde-card__badge lmde-card__badge--illegal",title:"Ilegal neste formato"}),h&&(0,ce.jsx)("span",{className:"lmde-card__flag",role:"img",title:Xf,"aria-label":Xf,children:"!"}),s&&(0,ce.jsx)(Ii,{name:u,className:"lmde-tile__menu",onOpen:s})]}),t==="stack"&&(0,ce.jsx)("span",{className:`lmde-tile__qty-badge lmde-tile__qty-badge--side${e.quantity===1?" lmde-tile__qty-badge--single":""}`,"aria-label":`${e.quantity} ${e.quantity===1?"c\xF3pia":"c\xF3pias"}`,children:e.quantity}),t==="full"&&(0,ce.jsxs)("div",{className:"lmde-tile__footer",children:[(0,ce.jsx)(Ci,{card:e,name:u,onQuantityChange:lr(e.zone)?void 0:l}),!f&&(0,ce.jsx)(wi,{card:e,name:u,overBudget:n,className:"lmde-tile__price",as:"div",onPriceChange:i})]})]})}function Pi({card:e,variant:t="full",illegal:a,overBudget:n,nameLanguage:r="en",onQuantityChange:l,onRemove:o,onPriceChange:i,className:s,onContextMenu:d,onTap:m,dragOverlay:u,onHover:f,pinned:h,onPin:_}){let b=`${t!=="full"?` lmde-tile--${t}`:""}${a&&t!=="full"?" lmde-tile--illegal":""}`;if(u)return(0,ce.jsx)("div",{className:`lmde-tile${b}${s?` ${s}`:""}`,children:(0,ce.jsx)(Jf,{card:e,variant:t,illegal:a,overBudget:n,nameLanguage:r})});let{attributes:S,listeners:g,setNodeRef:c,isDragging:p,transform:y,transition:v}=pi({id:e.id,data:{card:e}}),x={transform:nt.Transform.toString(y),transition:v};return(0,ce.jsx)("div",{ref:c,className:`lmde-tile${b}${h?" lmde-tile--pinned":""}${p?" lmde-tile--dragging":""}${s?` ${s}`:""}`,style:x,onPointerEnter:f?()=>f(e):void 0,...g,...S,onClick:m||_?C=>{Li(C)&&(m?.(e),_?.(e))}:void 0,onContextMenu:d?C=>{C.preventDefault();let{x:k,y:E}=Di(C);d(e,k,E)}:void 0,children:(0,ce.jsx)(Jf,{card:e,variant:t,illegal:a,overBudget:n,nameLanguage:r,onQuantityChange:l,onRemove:o,onPriceChange:i,onOpenMenu:d?(C,k)=>d(e,C,k):void 0})})}var T=N(z(),1);function r_(e,t){return e==="type"?hi[t]??t:e==="color"?yi[t]??t:t}function l_({collapsed:e}){return(0,T.jsx)("svg",{width:"12",height:"12",viewBox:"0 0 10 10","aria-hidden":"true",className:`lmde-zone__chevron-icon${e?" lmde-zone__chevron-icon--collapsed":""}`,children:(0,T.jsx)("path",{d:"M1 3 L5 7 L9 3",stroke:"currentColor",strokeWidth:"1.5",fill:"none",strokeLinecap:"round",strokeLinejoin:"round"})})}function Lc(e){return e==="visual"||e==="compact"}function Dc(e){return e==="stacks"?"stack":e==="compact"?"compact":"full"}var o_=()=>null,i_={list:_f,visual:xl,stacks:o_,compact:xl},s_={list:"lmde-group__cards",visual:"lmde-tile-grid",stacks:"lmde-stack",compact:"lmde-tile-grid lmde-tile-grid--compact"},d_={list:"lmde-zone__dropzone--columns",visual:"lmde-zone__dropzone--visual",stacks:"lmde-zone__dropzone--stacks",compact:"lmde-zone__dropzone--visual"},He={comandante:"Comandante",comandanteParceiro:"Comandante Parceiro",mainDeck:"Main Deck",sideboard:"Sideboard",maybeboard:"Maybeboard"};function th({label:e,cards:t,blocked:a,gap:n,...r}){let l=r.viewMode!=="list",o=r.viewMode==="stacks";return(0,T.jsxs)(T.Fragment,{children:[(0,T.jsxs)("div",{className:"lmde-group__label",children:[e,(0,T.jsxs)("span",{className:"lmde-group__count",children:["(",t.reduce((i,s)=>i+s.quantity,0),")"]}),a&&(0,T.jsx)("span",{className:"lmde-group__hint",role:"status",children:"n\xE3o muda de grupo"})]}),(0,T.jsx)(xf,{items:t.map(i=>i.id),strategy:i_[r.viewMode],children:(0,T.jsx)("div",{className:s_[r.viewMode],children:t.map(i=>{let s={card:i,illegal:r.illegalCardIds?.has(i.id),overBudget:!!r.isDeckOverBudget&&_c(i),nameLanguage:r.nameLanguage,onQuantityChange:r.onQuantityChange,onRemove:r.onRemoveCard,onPriceChange:r.onPriceChange,onContextMenu:r.onCardContextMenu,onTap:r.onCardTap,onHover:r.onCardHover},d=n?.cardId===i.id?`lmde-insert-mark lmde-insert-mark--${n.after?"after":"before"}`:void 0;return l?(0,T.jsx)(Pi,{...s,variant:Dc(r.viewMode),pinned:o&&r.pinnedCardId===i.id,onPin:o?r.onCardPin:void 0,className:d},i.id):(0,T.jsx)(Ei,{...s,className:d},i.id)})})})]})}function c_({group:e,feedback:t,...a}){let{setNodeRef:n,isOver:r}=kl({id:e.zone}),l=r||t.kind==="move"&&t.toZone===e.zone;return(0,T.jsxs)("div",{ref:n,className:`lmde-group lmde-group--lead${l?" lmde-group--active":""}`,"data-zone":e.zone,children:[(0,T.jsx)(th,{...a,label:He[e.zone],cards:e.cards}),e.cards.length===0&&(0,T.jsxs)("p",{className:"lmde-group__empty",children:['Arraste uma carta para c\xE1 ou use "Mover para ',He[e.zone],'".']}),e.error&&(0,T.jsx)("div",{className:"lmde-zone__error",children:e.error})]})}function ah({zone:e,cards:t,error:a,illegalCardIds:n,isDeckOverBudget:r,viewMode:l="list",groupingAxis:o="type",sortAxis:i="cmc",nameLanguage:s="en",sortNameLanguage:d="en",onQuantityChange:m,onRemoveCard:u,onPriceChange:f,onCardContextMenu:h,onCardTap:_,onCardHover:b,pinnedCardId:S,onCardPin:g,leadGroups:c=[],collapsed:p=!1,onToggleCollapse:y}){let{setNodeRef:v,isOver:x}=kl({id:e}),{active:C,over:k}=un(),E=Lc(l),[,L]=(0,eh.useState)(!1),P=F=>L(Sl(F.active.rect.current.translated,F.over?.rect,E));pc({onDragMove:P,onDragOver:P});let R=Nf(C?.data.current?.card,k?.data.current?.card,o,Sl(C?.rect?.current?.translated,k?.rect,E)),B=R.kind==="move"&&R.toZone===e?R.gap:void 0,Le=x||R.kind==="move"&&R.toZone===e,we=Cl(t,o,i,d),ia=t.reduce((F,bt)=>F+bt.quantity,0),se={illegalCardIds:n,isDeckOverBudget:r,viewMode:l,nameLanguage:s,onQuantityChange:m,onRemoveCard:u,onPriceChange:f,onCardContextMenu:h,onCardTap:_,onCardHover:b,pinnedCardId:S,onCardPin:g},qt=c.filter(F=>F.cards.length>0||F.showWhenEmpty),Ae=(0,T.jsxs)("span",{className:"lmde-zone__title",children:[He[e],(0,T.jsxs)("span",{className:"lmde-zone__count",children:["(",ia,")"]})]});return(0,T.jsxs)("section",{ref:p?v:void 0,className:`lmde-zone${p?" lmde-zone--collapsed":""}${p&&Le?" lmde-zone--drop-active":""}`,"data-zone":e,children:[y?(0,T.jsxs)("button",{type:"button",className:"lmde-zone__header lmde-zone__header--toggle","aria-expanded":!p,"aria-label":p?`expandir ${He[e]}`:`recolher ${He[e]}`,title:p?`Expandir ${He[e]}`:`Recolher ${He[e]}`,onClick:y,children:[Ae,(0,T.jsx)("span",{className:"lmde-zone__toggle","aria-hidden":"true",children:(0,T.jsx)("span",{className:"lmde-zone__chevron",children:(0,T.jsx)(l_,{collapsed:p})})})]}):(0,T.jsx)("div",{className:"lmde-zone__header",children:Ae}),a&&(0,T.jsx)("div",{className:"lmde-zone__error",children:a}),!p&&(0,T.jsxs)("div",{ref:v,className:`lmde-zone__dropzone${Le?" lmde-zone__dropzone--active":""} ${d_[l]}`,children:[we.length===0&&qt.length===0&&(0,T.jsxs)("p",{className:"lmde-zone__empty",children:["Nenhuma carta nesta zona.",(0,T.jsx)("span",{className:"lmde-zone__empty-hint",children:"Arraste cartas para c\xE1 ou adicione pela busca."})]}),qt.map(F=>(0,T.jsx)(c_,{group:F,feedback:R,...se},F.zone)),we.map(F=>{let bt=R.kind==="blocked"&&R.zone===e&&R.groupKey===F.type;return(0,T.jsx)("div",{className:`lmde-group${bt?" lmde-group--blocked":""}`,children:(0,T.jsx)(th,{...se,label:r_(o,F.type),cards:F.cards,blocked:bt,gap:B&&F.cards.some(me=>me.id===B.cardId)?B:void 0})},F.type)})]})]})}var Dl=N($(),1);var Ll=7,mr={name:"",colors:[],cmc:[],types:[],priceMin:"",priceMax:""};function Ni(e){let t=e.replace(/R\$/i,"").trim().replace(",",".");if(!t)return;let a=Number(t);return Number.isFinite(a)&&a>=0?a:void 0}function u_(e,t){let a=t.trim().toLowerCase();return a?e.name.toLowerCase().includes(a)||(e.pageNamePt?.toLowerCase().includes(a)??!1):!0}function Ec(e){return[e.name.trim()!=="",e.colors.length>0,e.cmc.length>0,e.types.length>0,Ni(e.priceMin)!==void 0||Ni(e.priceMax)!==void 0].filter(Boolean).length}function nh(e){return Ec(e)>0}function m_(e,t){if(t.length===0)return!0;let a=e.enrichment?.colorIdentity;return a?a.length===0?t.includes("C"):a.some(n=>t.includes(n)):!1}function g_(e,t){if(t.length===0)return!0;let a=e.enrichment?.cmc;if(a===void 0)return!1;let n=Math.min(Math.floor(a),Ll);return t.includes(n)}function p_(e,t){if(t.length===0)return!0;let a=e.enrichment?.typeLine;return a?t.some(n=>n==="Other"?gn(a)==="Other":a.includes(n)):!1}function f_(e,t,a){let n=Ni(t),r=Ni(a);if(n===void 0&&r===void 0)return!0;let l=e.pageLowestPrice;return l===void 0?!1:(n===void 0||l>=n)&&(r===void 0||l<=r)}function rh(e,t){return u_(e,t.name)&&m_(e,t.colors)&&g_(e,t.cmc)&&p_(e,t.types)&&f_(e,t.priceMin,t.priceMax)}var gr=N(z(),1);function lh({card:e,nameLanguage:t="en"}){if(!e)return(0,gr.jsx)("figure",{className:"lmde-preview","aria-label":"Pr\xE9-visualiza\xE7\xE3o da carta",children:(0,gr.jsx)("div",{className:"lmde-preview__placeholder",children:"Passe o mouse sobre uma carta para v\xEA-la aqui."})});let{imageUrl:a,unresolved:n}=sr(e),r=Ue(e,t);return(0,gr.jsx)("figure",{className:"lmde-preview","aria-label":"Pr\xE9-visualiza\xE7\xE3o da carta","data-card-id":e.id,children:a?(0,gr.jsx)("img",{src:a,alt:r,className:"lmde-preview__img"}):(0,gr.jsx)("div",{className:`lmde-preview__placeholder${n?" lmde-preview__placeholder--unresolved":""}`,children:r})})}var h_={Colorless:"var(--lmde-mana-c)",White:"var(--lmde-mana-w)",Blue:"var(--lmde-mana-u)",Black:"var(--lmde-mana-b)",Red:"var(--lmde-mana-r)",Green:"var(--lmde-mana-g)",Multicolor:"var(--lmde-mana-gold)"},y_="var(--lmde-line)";function oh(e){return h_[e]??y_}function Pc(e){return e.filter(t=>t.zone==="mainDeck")}function ih(e){let t=new Map;for(let a of Pc(e)){let n=a.enrichment?.cmc;n!==void 0&&gn(a.enrichment?.typeLine)!=="Land"&&t.set(n,(t.get(n)??0)+a.quantity)}return[...t.entries()].sort(([a],[n])=>a-n).map(([a,n])=>({label:String(a),count:n}))}var Ri="Land",b_="Terrenos";function sh(e){let t=new Map;for(let n of Pc(e)){if(!n.enrichment)continue;let r=gn(n.enrichment.typeLine)==="Land"?Ri:bi(n.enrichment.colorIdentity);t.set(r,(t.get(r)??0)+n.quantity)}return["Colorless","White","Blue","Black","Red","Green","Multicolor",Ri].filter(n=>t.has(n)).map(n=>({label:n===Ri?b_:yi[n]??n,count:t.get(n),color:n===Ri?"var(--lmde-mana-land)":oh(n)}))}function dh(e){let t=new Map;for(let a of Pc(e)){if(!a.enrichment)continue;let n=gn(a.enrichment.typeLine);t.set(n,(t.get(n)??0)+a.quantity)}return or.filter(a=>t.has(a)).map(a=>({label:Lf[a],count:t.get(a)}))}var Pt=N(z(),1);function zi({title:e,buckets:t}){let a=Math.max(1,...t.map(n=>n.count));return(0,Pt.jsxs)("div",{className:"lmde-chart",children:[(0,Pt.jsx)("div",{className:"lmde-chart__title",children:e}),t.length===0?(0,Pt.jsx)("p",{className:"lmde-chart__empty",children:"Ainda sem cartas no Main Deck"}):(0,Pt.jsx)("div",{className:"lmde-chart__rows",role:"table","aria-label":e,children:t.map(n=>(0,Pt.jsxs)("div",{className:"lmde-chart__row",role:"row",children:[(0,Pt.jsx)("span",{className:"lmde-chart__label",role:"cell",children:n.label}),(0,Pt.jsx)("div",{className:"lmde-chart__track",role:"cell",children:(0,Pt.jsx)("div",{className:"lmde-chart__bar",style:{width:`${n.count/a*100}%`,backgroundColor:n.color}})}),(0,Pt.jsx)("span",{className:"lmde-chart__count",role:"cell",children:n.count})]},n.label))})]})}var pr=N(z(),1);function ch({cards:e}){return(0,pr.jsxs)("section",{className:"lmde-charts","aria-label":"Gr\xE1ficos do Main Deck",children:[(0,pr.jsx)(zi,{title:"Curva de Mana",buckets:ih(e)}),(0,pr.jsx)(zi,{title:"Cor",buckets:sh(e)}),(0,pr.jsx)(zi,{title:"Tipo",buckets:dh(e)})]})}var Aa=N(z(),1);function uh({cards:e,zoneError:t,illegalCardIds:a,isDeckOverBudget:n,viewMode:r,groupingAxis:l,sortAxis:o,sortNameLanguage:i,nameLanguage:s,filter:d=mr,collapsedZones:m,onToggleCollapse:u,hasCommander:f=!1,onQuantityChange:h,onRemoveCard:_,onPriceChange:b,onCardContextMenu:S,onCardTap:g}){let[c,p]=(0,Dl.useState)(),[y,v]=(0,Dl.useState)();(0,Dl.useEffect)(()=>{if(y===void 0)return;let P=B=>{B.composedPath().some(we=>we instanceof Element&&(we.classList.contains("lmde-tile--pinned")||we.getAttribute("role")==="menu"))||v(void 0)},R=B=>{B.key==="Escape"&&v(void 0)};return document.addEventListener("pointerdown",P,!0),document.addEventListener("keydown",R),()=>{document.removeEventListener("pointerdown",P,!0),document.removeEventListener("keydown",R)}},[y]);let x=vc(e),C=vc(e.filter(P=>rh(P,d))),k=e.find(P=>P.id===c)??x.comandante[0]??x.comandanteParceiro[0]??x.mainDeck[0],E=P=>t?.zone===P?t.message:void 0;function L(P,R){return(0,Aa.jsx)(ah,{zone:P,cards:C[P],error:E(P),illegalCardIds:a,isDeckOverBudget:n,viewMode:r,groupingAxis:l,sortAxis:o,sortNameLanguage:i,nameLanguage:s,onQuantityChange:h,onRemoveCard:_,onPriceChange:b,onCardContextMenu:S,onCardTap:g,onCardHover:B=>p(B.id),pinnedCardId:r==="stacks"?y:void 0,onCardPin:B=>{v(B.id),p(B.id)},collapsed:m.has(P),onToggleCollapse:()=>u(P),...R})}return(0,Aa.jsxs)("div",{className:"lmde-tab__main-row",children:[(0,Aa.jsxs)("aside",{className:"lmde-tab__side",children:[(0,Aa.jsx)(lh,{card:k,nameLanguage:s}),(0,Aa.jsx)(ch,{cards:e})]}),(0,Aa.jsxs)("div",{className:"lmde-tab__deck-list",children:[L("mainDeck",{leadGroups:[{zone:"comandante",cards:C.comandante,error:E("comandante"),showWhenEmpty:f&&!nh(d)},{zone:"comandanteParceiro",cards:C.comandanteParceiro,error:E("comandanteParceiro")}]}),L("sideboard",{}),L("maybeboard",{})]})]})}var Gt=N($(),1);var A=N(z(),1),v_=[{color:"W",label:"Branco"},{color:"U",label:"Azul"},{color:"B",label:"Preto"},{color:"R",label:"Vermelho"},{color:"G",label:"Verde"},{color:"C",label:"Incolor"}],__=Array.from({length:Ll+1},(e,t)=>t);function w_(){return(0,A.jsx)("svg",{width:"14",height:"14",viewBox:"0 0 14 14","aria-hidden":"true",children:(0,A.jsx)("path",{d:"M1 2h12L8.5 7.5V12l-3 1.2V7.5z",fill:"currentColor"})})}function Nc(e,t){return e.includes(t)?e.filter(a=>a!==t):[...e,t]}function mh({filter:e,onFilterChange:t}){let[a,n]=(0,Gt.useState)(!1),r=(0,Gt.useRef)(null),l=(0,Gt.useRef)(null),o=(0,Gt.useRef)(null),i=(0,Gt.useId)(),s=Ec(e),d=u=>t({...e,...u});(0,Gt.useEffect)(()=>{if(!a)return;o.current?.focus();function u(f){let h=r.current;h&&f.composedPath().includes(h)||n(!1)}return window.addEventListener("pointerdown",u,!0),()=>window.removeEventListener("pointerdown",u,!0)},[a]);function m(u){u.key==="Escape"&&(u.preventDefault(),n(!1),l.current?.focus())}return(0,A.jsxs)("div",{className:"lmde-filter",ref:r,onKeyDown:a?m:void 0,children:[(0,A.jsxs)("button",{ref:l,type:"button",className:`lmde-filter__button${s>0?" lmde-filter__button--active":""}`,"aria-expanded":a,"aria-controls":a?i:void 0,"aria-label":s>0?`Filtros (${s} em uso)`:"Filtros",onClick:()=>n(u=>!u),children:[(0,A.jsx)(w_,{}),"Filtros",s>0&&(0,A.jsx)("span",{className:"lmde-filter__count","aria-hidden":"true",children:s})]}),a&&(0,A.jsxs)("div",{className:"lmde-filter__panel",id:i,role:"dialog","aria-label":"Filtrar cartas do deck",children:[(0,A.jsxs)("label",{className:"lmde-filter__section",children:[(0,A.jsx)("span",{className:"lmde-filter__heading",children:"Nome"}),(0,A.jsx)("input",{ref:o,type:"search",className:"lmde-filter__text",placeholder:"Parte do nome, em ingl\xEAs ou portugu\xEAs","aria-label":"Filtrar cartas do deck por nome",value:e.name,onChange:u=>d({name:u.target.value})})]}),(0,A.jsxs)("fieldset",{className:"lmde-filter__section",children:[(0,A.jsx)("legend",{className:"lmde-filter__heading",children:"Cor"}),(0,A.jsx)("div",{className:"lmde-filter__chips",children:v_.map(({color:u,label:f})=>(0,A.jsx)("button",{type:"button",className:"lmde-filter__chip lmde-filter__chip--mana","aria-pressed":e.colors.includes(u),"aria-label":f,title:f,onClick:()=>d({colors:Nc(e.colors,u)}),children:(0,A.jsx)(pn,{symbols:[u]})},u))})]}),(0,A.jsxs)("fieldset",{className:"lmde-filter__section",children:[(0,A.jsx)("legend",{className:"lmde-filter__heading",children:"Custo de mana"}),(0,A.jsx)("div",{className:"lmde-filter__chips",children:__.map(u=>(0,A.jsx)("button",{type:"button",className:"lmde-filter__chip","aria-pressed":e.cmc.includes(u),"aria-label":u===Ll?`Custo ${u} ou mais`:`Custo ${u}`,onClick:()=>d({cmc:Nc(e.cmc,u)}),children:u===Ll?`${u}+`:u},u))})]}),(0,A.jsxs)("fieldset",{className:"lmde-filter__section",children:[(0,A.jsx)("legend",{className:"lmde-filter__heading",children:"Tipo"}),(0,A.jsx)("div",{className:"lmde-filter__chips",children:or.map(u=>(0,A.jsx)("button",{type:"button",className:"lmde-filter__chip","aria-pressed":e.types.includes(u),onClick:()=>d({types:Nc(e.types,u)}),children:hi[u]},u))})]}),(0,A.jsxs)("fieldset",{className:"lmde-filter__section",children:[(0,A.jsx)("legend",{className:"lmde-filter__heading",children:"Valor (R$)"}),(0,A.jsxs)("div",{className:"lmde-filter__range",children:[(0,A.jsx)("input",{type:"text",inputMode:"decimal",className:"lmde-filter__text",placeholder:"m\xEDn.","aria-label":"Valor m\xEDnimo, em reais",value:e.priceMin,onChange:u=>d({priceMin:u.target.value})}),(0,A.jsx)("span",{"aria-hidden":"true",children:"at\xE9"}),(0,A.jsx)("input",{type:"text",inputMode:"decimal",className:"lmde-filter__text",placeholder:"m\xE1x.","aria-label":"Valor m\xE1ximo, em reais",value:e.priceMax,onChange:u=>d({priceMax:u.target.value})})]})]}),(0,A.jsx)("div",{className:"lmde-filter__footer",children:(0,A.jsx)("button",{type:"button",className:"lmde-filter__clear",disabled:s===0,onClick:()=>t(mr),children:"Limpar filtros"})})]})]})}var ve=N(z(),1),k_={type:"Tipo",color:"Cor",cmc:"Custo de Mana"},x_={cmc:"Custo de Mana",name:"Nome",color:"Cor",price:"Valor (R$)"},C_={list:"Texto",stacks:"Pilhas",visual:"Grade",compact:"Grade Compacta"};function gh(e){return(0,ve.jsxs)("div",{className:"lmde-toolbar",children:[(0,ve.jsx)(mh,{filter:e.filter,onFilterChange:e.onFilterChange}),(0,ve.jsxs)("label",{className:"lmde-tab__grouping",children:[(0,ve.jsx)("span",{className:"lmde-tab__grouping-text",children:"Visualiza\xE7\xE3o"}),(0,ve.jsx)("select",{value:e.viewMode,onChange:t=>e.onViewModeChange(t.target.value),children:Object.entries(C_).map(([t,a])=>(0,ve.jsx)("option",{value:t,children:a},t))})]}),(0,ve.jsxs)("label",{className:"lmde-tab__grouping",children:[(0,ve.jsx)("span",{className:"lmde-tab__grouping-text",children:"Agrupar por"}),(0,ve.jsx)("select",{value:e.groupingAxis,onChange:t=>e.onGroupingAxisChange(t.target.value),children:Object.entries(k_).map(([t,a])=>(0,ve.jsx)("option",{value:t,children:a},t))})]}),(0,ve.jsxs)("label",{className:"lmde-tab__grouping",children:[(0,ve.jsx)("span",{className:"lmde-tab__grouping-text",children:"Ordenar por"}),(0,ve.jsx)("select",{value:e.sortAxis,onChange:t=>e.onSortAxisChange(t.target.value),children:Object.entries(x_).map(([t,a])=>(0,ve.jsx)("option",{value:t,children:a},t))})]}),e.showResync&&(0,ve.jsx)("button",{type:"button",className:"lmde-tab__resync-sort",title:"Redefine a ordena\xE7\xE3o para o eixo ativo, descartando a ordem manual","aria-label":"Redefinir ordena\xE7\xE3o para o eixo ativo",onClick:e.onResync,children:"\u21BB"}),e.search&&(0,ve.jsx)("div",{className:"lmde-toolbar__end",children:e.search})]})}var la=N($(),1);var ft=N(z(),1);function S_(e){if(e.status==="unchecked")return{state:"unchecked",short:"N\xE3o verificada",full:"Legalidade n\xE3o verificada neste formato"};if(e.status==="unknown")return{state:"unknown",short:"Indispon\xEDvel",full:"N\xE3o foi poss\xEDvel verificar a legalidade \u2014 o Scryfall est\xE1 inacess\xEDvel"};let t=e.illegalCardIds.size;if(t===0)return{state:"ok",short:"Legal",full:"Nenhuma carta ilegal"};let a=t===1?"carta ilegal":"cartas ilegais";return{state:"illegal",short:`${t} ${t===1?"ilegal":"ilegais"}`,full:`${t} ${a}`}}function ph({legality:e,format:t,cards:a,nameLanguage:n}){let[r,l]=(0,la.useState)(!1),o=(0,la.useRef)(null),i=(0,la.useRef)(null),s=(0,la.useId)(),d=S_(e),m=t.legality.kind==="duel500-banlist"&&(d.state==="ok"||d.state==="illegal"),u=a.filter(h=>e.illegalCardIds.has(h.id));(0,la.useEffect)(()=>{if(!r)return;function h(_){let b=o.current;b&&_.composedPath().includes(b)||l(!1)}return window.addEventListener("pointerdown",h,!0),()=>window.removeEventListener("pointerdown",h,!0)},[r]);function f(h){h.key==="Escape"&&(h.preventDefault(),l(!1),i.current?.focus())}return(0,ft.jsxs)("div",{className:"lmde-legality",ref:o,onKeyDown:r?f:void 0,children:[(0,ft.jsxs)("button",{ref:i,type:"button",className:`lmde-legality__chip lmde-legality--${d.state}`,"aria-expanded":r,"aria-controls":r?s:void 0,"aria-label":`Legalidade: ${d.full}`,title:d.full,onClick:()=>l(h=>!h),children:[(0,ft.jsx)("span",{className:"lmde-legality__dot","aria-hidden":"true"}),(0,ft.jsx)("span",{className:"lmde-legality__short",children:d.short})]}),r&&(0,ft.jsxs)("div",{className:"lmde-legality__panel",id:s,role:"dialog","aria-label":"Legalidade do deck",children:[(0,ft.jsx)("span",{className:"lmde-legality__verdict",children:d.full}),u.length>0&&(0,ft.jsx)("ul",{className:"lmde-legality__cards",children:u.map(h=>(0,ft.jsx)("li",{children:Ue(h,n)},h.id))}),(0,ft.jsxs)("span",{className:"lmde-legality__format",children:["Formato: ",t.label]}),m&&(0,ft.jsxs)("span",{className:"lmde-legality__as-of",children:["Lista de banidos do Duel atualizada em ",jf]})]})]})}var yh=N($(),1),oa=N(z(),1);function ja(e){return`R$${e.toFixed(2).replace(".",",")}`}function I_(e,t){return`${Math.round(e/t*100)}%`}function fh(e){if(e!==0)return`${e} ${e===1?"carta sem pre\xE7o":"cartas sem pre\xE7o"}`}function hh({amount:e,state:t,details:a,label:n,className:r}){let l=(0,yh.useId)(),o=a.filter(i=>!!i);return(0,oa.jsxs)("div",{className:`lmde-total lmde-total--${t} ${r}`,tabIndex:0,"aria-label":n,"aria-describedby":l,children:[(0,oa.jsx)("span",{className:"lmde-total__amount",children:e}),(0,oa.jsx)("span",{className:"lmde-total__tip",role:"tooltip",id:l,children:o.map(i=>(0,oa.jsx)("span",{className:"lmde-total__tip-line",children:i},i))})]})}function bh({budget:e,value:t}){return(0,oa.jsxs)("div",{className:"lmde-totals",children:[e&&(0,oa.jsx)(hh,{className:"lmde-total--value",amount:ja(e.total),state:e.isOverCap?"over":"ok",label:`Valor total: ${ja(e.total)} de ${ja(e.cap)}`,details:[`${I_(e.total,e.cap)} do limite de ${ja(e.cap)}`,e.isOverCap?`${ja(e.overAmount)} acima do limite`:`${ja(e.cap-e.total)} restantes`,fh(e.cardsMissingPrice.length)]}),t&&(0,oa.jsx)(hh,{className:"lmde-total--value",amount:ja(t.total),state:"neutral",label:`Valor total: ${ja(t.total)}`,details:["Valor total do deck","Este formato n\xE3o tem limite de valor",fh(t.cardsMissingPrice.length)]})]})}var Mi=N($(),1),Te=N(z(),1),L_=3e3;function D_(){return(0,Te.jsxs)("svg",{width:"18",height:"18",viewBox:"0 0 18 18","aria-hidden":"true",focusable:"false",children:[(0,Te.jsx)("path",{d:"M3 2h9.5L16 5.5V15a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinejoin:"round"}),(0,Te.jsx)("path",{d:"M5.5 2v4h6V2",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinejoin:"round"}),(0,Te.jsx)("rect",{x:"5",y:"10",width:"8",height:"6",rx:"0.5",fill:"currentColor"})]})}function E_(){return(0,Te.jsx)("svg",{width:"18",height:"18",viewBox:"0 0 18 18","aria-hidden":"true",focusable:"false",children:(0,Te.jsx)("path",{d:"M3.5 9.5 7.5 13.5 14.5 5",fill:"none",stroke:"currentColor",strokeWidth:"2.2",strokeLinecap:"round",strokeLinejoin:"round"})})}function vh({saving:e,savedMessage:t,title:a,onSave:n}){let r=t!==void 0,[l,o]=(0,Mi.useState)(r);(0,Mi.useEffect)(()=>{if(!r){o(!1);return}o(!0);let d=setTimeout(()=>o(!1),L_);return()=>clearTimeout(d)},[r]);let i=e?"saving":l?"saved":"idle",s=i==="saving"?"Salvando\u2026":i==="saved"?"Salvo":"Salvar";return(0,Te.jsxs)(Te.Fragment,{children:[(0,Te.jsx)("button",{type:"button",className:`lmde-tab__save lmde-tab__save--${i}`,disabled:e,"aria-label":s,title:i==="idle"?a:s,onClick:n,children:i==="saving"?(0,Te.jsx)("span",{className:"lmde-tab__save-spinner","aria-hidden":"true"}):i==="saved"?(0,Te.jsx)(E_,{}):(0,Te.jsx)(D_,{})}),(0,Te.jsx)("span",{className:"lmde-visually-hidden",role:"status",children:i==="saved"?t:""})]})}var ht=N($(),1);var _e=N($(),1);var kh="https://www.clubedaliga.com.br/api/cardsearch",P_=new Set([403,429,503]),N_=/captcha|cf-chl|challenge-platform|verify you are human|verifique que você é humano/i,R_=/^marketplace:cards:tcg1:(\d+)_\d+$/;function fn(e){return e.trim().toLowerCase()}function z_(e){let t=new URLSearchParams({tcg:"1",maxQuantity:"8",maintype:"1",query:fn(e)});return`${kh}?${t.toString()}`}async function xh(e,{signal:t,fetchImpl:a=fetch}={}){let n;try{n=await a(z_(e),{method:"GET",credentials:"omit",signal:t})}catch(l){if(wh(l))throw l;return{kind:"error"}}if(P_.has(n.status))return{kind:"challenge"};if(!n.ok)return{kind:"error"};if(n.redirected&&!n.url.startsWith(kh))return{kind:"challenge"};let r;try{r=await n.text()}catch(l){if(wh(l))throw l;return{kind:"error"}}return M_(r)}function M_(e){let t;try{t=JSON.parse(e)}catch{return N_.test(e)?{kind:"challenge"}:{kind:"unrecognized"}}if(!Ch(t)||!Array.isArray(t.data))return{kind:"unrecognized"};let a=[];for(let n of t.data){let r=A_(n);r&&a.push(r)}return{kind:"ok",results:a}}var U_={amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "};function T_(e){return e.includes("&")?typeof DOMParser<"u"?new DOMParser().parseFromString(`<!doctype html><body>${e.replace(/</g,"&lt;")}`,"text/html").body.textContent??e:e.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(t,a)=>{if(a[0]==="#"){let n=a[1]==="x"||a[1]==="X"?Number.parseInt(a.slice(2),16):Number(a.slice(1));return Number.isFinite(n)?String.fromCodePoint(n):t}return U_[a.toLowerCase()]??t}):e}function _h(e){return typeof e=="string"?T_(e).trim():""}function A_(e){if(!Ch(e)||e.optionFormat!==1||typeof e.__key!="string")return;let t=R_.exec(e.__key),a=_h(e.sNomeIdiomaPrincipal);if(!t||!a)return;let n=_h(e.sNomeIdiomaSecundario);if(!(/\(Art Card/i.test(n)||/\(Art Card/i.test(a)))return{cardId:Number(t[1]),namePrimary:a,...n&&n!==a?{nameSecondary:n}:{}}}function Ch(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function wh(e){return typeof e=="object"&&e!==null&&e.name==="AbortError"}function Sh(){let e="open",t=new Set,a=n=>{if(n!==e){e=n;for(let r of t)r(e)}};return{state:()=>e,isBlocked:()=>e==="blocked",block:()=>a("blocked"),release:()=>{e==="blocked"&&a("released")},resume:()=>(e==="released"&&a("open"),e==="open"),subscribe(n){return t.add(n),()=>t.delete(n)}}}var Rc=3,j_=250;function Ih(e=xh,t){let[a,n]=(0,_e.useState)(""),[r,l]=(0,_e.useState)({status:"idle"}),o=(0,_e.useRef)(new Map),i=(0,_e.useRef)(void 0),s=(0,_e.useRef)(void 0),[d]=(0,_e.useState)(Sh),m=t??d,u=(0,_e.useRef)(m);u.current=m;let f=(0,_e.useRef)(e);f.current=e;let h=(0,_e.useCallback)(()=>{s.current!==void 0&&clearTimeout(s.current),s.current=void 0,i.current?.abort(),i.current=void 0},[]);(0,_e.useEffect)(()=>h,[h]),(0,_e.useEffect)(()=>m.subscribe(g=>{g==="blocked"&&(h(),l({status:"blocked"}))}),[m,h]);let _=(0,_e.useCallback)(async g=>{i.current?.abort();let c=new AbortController;i.current=c,l({status:"loading"});let p;try{p=await f.current(g,{signal:c.signal})}catch{if(c.signal.aborted)return;p={kind:"error"}}if(i.current===c)switch(i.current=void 0,p.kind){case"ok":o.current.set(g,p.results),l({status:"results",results:p.results});break;case"challenge":case"error":l({status:"blocked"}),u.current.block();break;case"unrecognized":l({status:"unavailable"});break}},[]),b=(0,_e.useCallback)(g=>{if(n(g),!u.current.resume())return;h();let c=fn(g);if(c.length<Rc){l({status:"idle"});return}let p=o.current.get(c);if(p){l({status:"results",results:p});return}s.current=setTimeout(()=>{s.current=void 0,_(c)},j_)},[h,_]),S=(0,_e.useCallback)(()=>u.current.release(),[]);return{query:a,state:r,setQuery:b,releaseBlock:S}}var Q=N(z(),1);function Lh(e){return(e.nameSecondary??e.namePrimary).replace(/\s*\([^)]*\)\s*$/,"").trim()}function O_(e){if(e?.status!=="ok")return;let t=e.card;return t.faceManaCosts??(t.manaCost?[t.manaCost]:void 0)}var zc=(e,t)=>e!==void 0&&t!==void 0&&e.trim().toLowerCase()===t.trim().toLowerCase();function B_(e,t){let a=e.nameSecondary??e.namePrimary,n=t.filter(r=>zc(r.name,a)||zc(r.name,e.namePrimary)||zc(r.pageNamePt,e.namePrimary));return mn.map(r=>({zone:r,quantity:n.filter(l=>l.zone===r).reduce((l,o)=>l+o.quantity,0)})).filter(r=>r.quantity>0)}var G_={added:(e,t)=>`${e} adicionada em ${He[t]}.`,duplicate:e=>`${e} j\xE1 est\xE1 no deck.`,rejected:(e,t)=>`${He[t]} j\xE1 est\xE1 ocupado.`};function Dh({onShowOriginal:e,onAdd:t,gate:a,search:n,deckCards:r=[],lookupCards:l}){let{query:o,state:i,setQuery:s,releaseBlock:d}=Ih(n,a),m=(0,ht.useId)(),[u,f]=(0,ht.useState)({}),[h,_]=(0,ht.useState)(),[b,S]=(0,ht.useState)(!0),g=(0,ht.useRef)(null),c=i.status==="blocked"||fn(o).length>=Rc,p=b&&c,[y,v]=(0,ht.useState)({}),x=i.status==="results"?i.results:void 0;(0,ht.useEffect)(()=>{if(!l||!x||x.length===0)return;let k=[...new Set(x.map(Lh))].filter(L=>!(L in y));if(k.length===0)return;let E=!0;return l(k).then(L=>{E&&v(P=>({...P,...L}))}).catch(()=>{}),()=>{E=!1}},[x,l]),(0,ht.useEffect)(()=>{if(!p)return;function k(E){let L=g.current;L&&E.composedPath().includes(L)||S(!1)}return window.addEventListener("pointerdown",k,!0),()=>window.removeEventListener("pointerdown",k,!0)},[p]);function C(k){if(!t)return;let E=u[k.cardId]??"mainDeck",L=t(k,E);_({kind:L,text:G_[L](k.nameSecondary??k.namePrimary,E)})}return(0,Q.jsxs)("div",{className:"lmde-search",role:"search",ref:g,children:[(0,Q.jsx)("input",{type:"search",className:"lmde-search__input","aria-label":"Procure e adicione cartas ao deck",placeholder:"Procure e adicione cartas ao deck",autoComplete:"off",spellCheck:!1,value:o,"aria-controls":p?m:void 0,"aria-expanded":c?p:void 0,onFocus:()=>S(!0),onPointerDown:()=>S(!0),onChange:k=>{S(!0),_(void 0),s(k.target.value)}}),p&&(0,Q.jsxs)("div",{className:"lmde-search__panel",id:m,"aria-live":"polite",children:[i.status==="loading"&&(0,Q.jsx)("p",{className:"lmde-search__message",children:"Buscando\u2026"}),i.status==="unavailable"&&(0,Q.jsx)("p",{className:"lmde-search__message lmde-search__message--warning",children:"busca indispon\xEDvel"}),i.status==="blocked"&&(0,Q.jsxs)("div",{className:"lmde-search__message lmde-search__message--warning",children:[(0,Q.jsx)("p",{children:"O LigaMagic interrompeu a busca ou pediu uma verifica\xE7\xE3o. Resolva na p\xE1gina original e digite de novo para voltar a buscar."}),(0,Q.jsx)("button",{type:"button",className:"lmde-search__show-original",onClick:()=>{d(),e()},children:"Ver p\xE1gina original"})]}),i.status==="results"&&i.results.length===0&&(0,Q.jsx)("p",{className:"lmde-search__message",children:"nenhuma carta encontrada"}),i.status==="results"&&i.results.length>0&&(0,Q.jsx)("ul",{className:"lmde-search__results","aria-label":"Resultados da busca",children:i.results.map(k=>{let E=k.nameSecondary??k.namePrimary,L=B_(k,r),P=O_(y[Lh(k)]);return(0,Q.jsxs)("li",{className:"lmde-search__result",children:[(0,Q.jsxs)("span",{className:"lmde-search__names",children:[(0,Q.jsxs)("span",{className:"lmde-search__title",children:[(0,Q.jsx)("span",{className:"lmde-search__name",children:k.namePrimary}),P&&(0,Q.jsx)(pn,{symbolGroups:P})]}),k.nameSecondary&&(0,Q.jsx)("span",{className:"lmde-search__name-secondary",children:k.nameSecondary}),L.length>0&&(0,Q.jsx)("span",{className:"lmde-search__presence",children:L.map(R=>(0,Q.jsxs)("span",{className:"lmde-search__in-deck",children:[R.quantity,"\xD7 no ",He[R.zone]]},R.zone))})]}),t&&(0,Q.jsxs)("span",{className:"lmde-search__add",children:[(0,Q.jsx)("select",{className:"lmde-search__zone","aria-label":`Zona para ${E}`,value:u[k.cardId]??"mainDeck",onChange:R=>f(B=>({...B,[k.cardId]:R.target.value})),children:mn.map(R=>(0,Q.jsx)("option",{value:R,children:He[R]},R))}),(0,Q.jsx)("button",{type:"button",className:"lmde-search__add-button","aria-label":`Adicionar ${E}`,onClick:()=>C(k),children:"Adicionar"})]})]},k.cardId)})}),h&&(0,Q.jsx)("p",{className:`lmde-search__feedback lmde-search__feedback--${h.kind}`,role:"status",children:h.text})]})]})}var Ft=N($(),1);var Mc=new Set(["comandante","comandanteParceiro"]),F_={comandante:"Comandante",comandanteParceiro:"Comandante Parceiro"};function Ph(e){return`${F_[e]} j\xE1 tem um comandante. Apenas um comandante parceiro pode ser adicionado, e somente no slot Comandante Parceiro.`}var Eh=(e,t)=>e.trim().toLowerCase()===t.trim().toLowerCase();function Nh(e,t,a,n=!0){if(Ta(t.name)||!n&&!Mc.has(a)){let r=e.find(l=>l.zone===a&&Eh(l.name,t.name));if(r)return{kind:"added",cards:e.map(l=>l.id===r.id?{...l,quantity:l.quantity+1}:l),cardId:r.id}}else if(n&&e.some(r=>Eh(r.name,t.name)))return{kind:"duplicate",cards:e,message:`${t.name} j\xE1 est\xE1 no deck.`};return Mc.has(a)&&e.some(r=>r.zone===a)?{kind:"rejected",cards:e,message:Ph(a)}:{kind:"added",cards:[...e,{...t,zone:a,quantity:1}],cardId:t.id}}function Rh(e,t,a){let n=e.find(r=>r.id===t);return n?n.zone===a?{cards:e}:Mc.has(a)&&e.find(l=>l.zone===a&&l.id!==t)?{cards:e,error:Ph(a)}:{cards:e.map(r=>r.id===t?{...r,zone:a}:r)}:{cards:e,error:"Carta n\xE3o encontrada."}}function zh(e,t,a){let n=Math.max(0,Math.floor(a));return e.map(r=>r.id===t?{...r,quantity:n}:r)}function Mh(e,t,a){return a!==void 0&&(Number.isNaN(a)||a<0)?e:e.map(n=>{if(n.id!==t)return n;let{manualPrice:r,...l}=n;return a===void 0?{...l,pageLowestPrice:void 0}:{...l,pageLowestPrice:a,manualPrice:!0}})}function Uh(e,t){return e.filter(a=>a.id!==t)}function Th(e,t,a,n){let r=new Map(n.map((l,o)=>[l,o]));return e.map(l=>{let o=r.get(l.id);return o===void 0?l:{...l,customOrder:{axis:t,groupKey:a,rank:o}}})}function Ah(e){return e.map(t=>{if(t.customOrder===void 0)return t;let{customOrder:a,...n}=t;return n})}var ue=e=>({kind:"scryfall",key:e}),El={kind:"none"};function lt(e,t,a,n,r){return{ligamagicId:e,label:t,legality:a,singleton:!0,cardCountCap:n,...r?{budgetCap:r}:{}}}function ae(e,t,a=El,n=!1){return{ligamagicId:e,label:t,legality:a,singleton:n}}var jh=[ae("1","Standard",ue("standard")),ae("3","Modern",ue("modern")),ae("4","Legacy",ue("legacy")),ae("5","Vintage",ue("vintage")),lt("6","Brawl",ue("standardbrawl"),59),ae("7","Block"),ae("8","Canadian Highlander",El,!0),lt("9","Commander",ue("commander"),99),lt("10","Duel Commander",ue("duel"),99),ae("11","Extended"),ae("12","Frontier"),ae("13","Highlander",El,!0),ae("14","Limited"),ae("15","Pauper",ue("pauper")),ae("16","Peasant"),ae("17","Silverblack"),ae("18","THG"),lt("19","Tiny Leaders",El,49),ae("20","Premodern",ue("premodern")),ae("21","Pioneer",ue("pioneer")),ae("22","Livre (Sem formato definido)"),ae("23","Historic",ue("historic")),ae("24","Conquest"),lt("25","Brawl Historic",ue("brawl"),99),lt("26","Leviathan Commander",ue("commander"),99),ae("27","Alchemy",ue("alchemy")),ae("28","Explorer"),lt("29","Oathbreaker",ue("oathbreaker"),59),lt("30","Commander 250",ue("commander"),99,250),lt("31","Duel Commander 500",{kind:"duel500-banlist"},99,500),ae("32","Atemporal",ue("timeless")),ae("33","Sacola 50"),lt("34","Commander 300",ue("commander"),99,300),lt("35","Commander 500",ue("commander"),99,500),lt("36","Competitive Brawl",El,99),lt("37","Commander 10",ue("commander"),99,10)],Uc=new Map(jh.map(e=>[e.ligamagicId,e])),q_=e=>e.trim().toLowerCase().replace(/\s+/g," "),Oh=new Map(jh.map(e=>[q_(e.label),e]));Oh.set("commander 500 duel",Uc.get("31"));Oh.set("livre",Uc.get("22"));var Bh=Uc.get("35");var Gh=[{name:"Plains",typeLine:"Basic Land \u2014 Plains",colorIdentity:["W"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"09ac862f-0a51-44dd-b86f-9412b8218b13",imageUrl:"https://cards.scryfall.io/normal/front/0/9/09ac862f-0a51-44dd-b86f-9412b8218b13.jpg?1791578423"},{name:"Mountain",typeLine:"Basic Land \u2014 Mountain",colorIdentity:["R"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"85177bd7-6c50-48da-b692-ae5fe7bd357c",imageUrl:"https://cards.scryfall.io/normal/front/8/5/85177bd7-6c50-48da-b692-ae5fe7bd357c.jpg?1791578439"},{name:"Wastes",typeLine:"Basic Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"baf8f4f2-9f25-4cd2-8d78-1041e134aeac",imageUrl:"https://cards.scryfall.io/normal/front/b/a/baf8f4f2-9f25-4cd2-8d78-1041e134aeac.jpg?1783906001"},{name:"Exotic Orchard",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"0a4a51a3-fb8b-4611-8f94-fbcab547423c",imageUrl:"https://cards.scryfall.io/normal/front/0/a/0a4a51a3-fb8b-4611-8f94-fbcab547423c.jpg?1793021293"},{name:"Reliquary Tower",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"13caa07e-3b72-4ee2-92c6-f119d02341f9",imageUrl:"https://cards.scryfall.io/normal/front/1/3/13caa07e-3b72-4ee2-92c6-f119d02341f9.jpg?1793112056"},{name:"Terramorphic Expanse",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"58ebd718-982d-4370-b4af-ef49b978d97d",imageUrl:"https://cards.scryfall.io/normal/front/5/8/58ebd718-982d-4370-b4af-ef49b978d97d.jpg?1793021389"},{name:"Myriad Landscape",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"a0e2098f-1d94-491a-a7e9-a45a9f69e3a8",imageUrl:"https://cards.scryfall.io/normal/front/a/0/a0e2098f-1d94-491a-a7e9-a45a9f69e3a8.jpg?1783906009"},{name:"Ash Barrens",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"e8510205-4baa-4f1c-bf64-5d931e2ddf48",imageUrl:"https://cards.scryfall.io/normal/front/e/8/e8510205-4baa-4f1c-bf64-5d931e2ddf48.jpg?1783904155"},{name:"Bojuka Bog",typeLine:"Land",colorIdentity:["B"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"55b5b094-9d2d-4d96-b90c-78fecdae725a",imageUrl:"https://cards.scryfall.io/normal/front/5/5/55b5b094-9d2d-4d96-b90c-78fecdae725a.jpg?1783903734"},{name:"Thriving Grove",typeLine:"Land",colorIdentity:["G"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"eef65ebc-12d6-4438-a908-2a0c28329124",imageUrl:"https://cards.scryfall.io/normal/front/e/e/eef65ebc-12d6-4438-a908-2a0c28329124.jpg?1783903090"},{name:"Opulent Palace",typeLine:"Land",colorIdentity:["B","G","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"f0001153-dbcb-44e5-99be-2c186c9b10b0",imageUrl:"https://cards.scryfall.io/normal/front/f/0/f0001153-dbcb-44e5-99be-2c186c9b10b0.jpg?1783904523"},{name:"Jungle Hollow",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"ea13440b-3f7b-4182-9541-27c1fa3121e5",imageUrl:"https://cards.scryfall.io/normal/front/e/a/ea13440b-3f7b-4182-9541-27c1fa3121e5.jpg?1783907280"},{name:"Dismal Backwater",typeLine:"Land",colorIdentity:["B","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"082b52c9-c46e-44d3-b723-546ba528e07b",imageUrl:"https://cards.scryfall.io/normal/front/0/8/082b52c9-c46e-44d3-b723-546ba528e07b.jpg?1783907280"},{name:"Simic Growth Chamber",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"212d97c5-c144-483b-b42e-00623477e928",imageUrl:"https://cards.scryfall.io/normal/front/2/1/212d97c5-c144-483b-b42e-00623477e928.jpg?1783909568"},{name:"Golgari Rot Farm",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"42486edd-24b7-4299-84fa-50559917b2a8",imageUrl:"https://cards.scryfall.io/normal/front/4/2/42486edd-24b7-4299-84fa-50559917b2a8.jpg?1783904527"},{name:"Dimir Aqueduct",typeLine:"Land",colorIdentity:["B","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"84bf9d60-64b8-4209-acfe-e07eefc6bf1f",imageUrl:"https://cards.scryfall.io/normal/front/8/4/84bf9d60-64b8-4209-acfe-e07eefc6bf1f.jpg?1783909578"},{name:"Temple of Malady",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"1ca36218-db87-4e44-8606-2a516504ed20",imageUrl:"https://cards.scryfall.io/normal/front/1/c/1ca36218-db87-4e44-8606-2a516504ed20.jpg?1783903717"},{name:"Temple of Deceit",typeLine:"Land",colorIdentity:["B","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"e18748ce-e52e-4cd1-89d4-cd2578a0d574",imageUrl:"https://cards.scryfall.io/normal/front/e/1/e18748ce-e52e-4cd1-89d4-cd2578a0d574.jpg?1783908897"},{name:"Sunken Hollow",typeLine:"Land \u2014 Island Swamp",colorIdentity:["B","U"],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"af0eb74d-c203-42ea-a24f-c70429b3e4c3",imageUrl:"https://cards.scryfall.io/normal/front/a/f/af0eb74d-c203-42ea-a24f-c70429b3e4c3.jpg?1793021388"},{name:"Command Beacon",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"e537cbf9-1e27-48bf-bb52-97daf3e5b41d",imageUrl:"https://cards.scryfall.io/normal/front/e/5/e537cbf9-1e27-48bf-bb52-97daf3e5b41d.jpg?1793111989"},{name:"Mind Stone",typeLine:"Artifact",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"091600ae-6578-4353-8e0f-d170f555bcd0",imageUrl:"https://cards.scryfall.io/normal/front/0/9/091600ae-6578-4353-8e0f-d170f555bcd0.jpg?1793965409",manaCost:["2"]},{name:"Fellwar Stone",typeLine:"Artifact",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"3ef87948-0ad9-4757-a692-2262c8e24367",imageUrl:"https://cards.scryfall.io/normal/front/3/e/3ef87948-0ad9-4757-a692-2262c8e24367.jpg?1785759354",manaCost:["2"]},{name:"Thought Vessel",typeLine:"Artifact",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"df44b703-e025-480d-9c7b-55873407bdf4",imageUrl:"https://cards.scryfall.io/normal/front/d/f/df44b703-e025-480d-9c7b-55873407bdf4.jpg?1793111967",manaCost:["2"]},{name:"Wayfarer's Bauble",typeLine:"Artifact",colorIdentity:[],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"7ccf086d-6ea2-4222-a7c1-325c22587ed6",imageUrl:"https://cards.scryfall.io/normal/front/7/c/7ccf086d-6ea2-4222-a7c1-325c22587ed6.jpg?1793021232",manaCost:["1"]},{name:"Commander's Sphere",typeLine:"Artifact",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"a145fe99-1cca-45c6-aa7e-ec5d8a7bcd13",imageUrl:"https://cards.scryfall.io/normal/front/a/1/a145fe99-1cca-45c6-aa7e-ec5d8a7bcd13.jpg?1793021131",manaCost:["3"]},{name:"Simic Signet",typeLine:"Artifact",colorIdentity:["G","U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"bf222c78-f12e-4857-93da-fade99c740b8",imageUrl:"https://cards.scryfall.io/normal/front/b/f/bf222c78-f12e-4857-93da-fade99c740b8.jpg?1783909583",manaCost:["2"]},{name:"Golgari Signet",typeLine:"Artifact",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"95103b4c-d0c0-40fa-9ddd-c7416455ca0c",imageUrl:"https://cards.scryfall.io/normal/front/9/5/95103b4c-d0c0-40fa-9ddd-c7416455ca0c.jpg?1783909585",manaCost:["2"]},{name:"Dimir Signet",typeLine:"Artifact",colorIdentity:["B","U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"0862060d-3198-4eeb-af8c-efeb27f42a99",imageUrl:"https://cards.scryfall.io/normal/front/0/8/0862060d-3198-4eeb-af8c-efeb27f42a99.jpg?1789599833",manaCost:["2"]},{name:"Skullclamp",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"banned",legacy:"banned",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"banned"},scryfallId:"e1da8b79-249b-439a-a0ad-c8784bd716df",imageUrl:"https://cards.scryfall.io/normal/front/e/1/e1da8b79-249b-439a-a0ad-c8784bd716df.jpg?1793021175",manaCost:["1"]},{name:"Solemn Simulacrum",typeLine:"Artifact Creature \u2014 Golem",colorIdentity:[],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"not_legal"},scryfallId:"daafd816-f7c1-4630-9e5c-a1e5db570a35",imageUrl:"https://cards.scryfall.io/normal/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.jpg?1783903212",manaCost:["4"]},{name:"Burnished Hart",typeLine:"Artifact Creature \u2014 Elk",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"65ebbff0-fbe6-4310-a33f-e00bb2534979",imageUrl:"https://cards.scryfall.io/normal/front/6/5/65ebbff0-fbe6-4310-a33f-e00bb2534979.jpg?1783909049",manaCost:["3"]},{name:"Darksteel Ingot",typeLine:"Artifact",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"f279fcf1-e4f5-4873-9d73-8d62e0343b81",imageUrl:"https://cards.scryfall.io/normal/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.jpg?1783911890",manaCost:["3"]},{name:"Whispersilk Cloak",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"a3f31ac4-09ca-4712-a311-50d28824bfad",imageUrl:"https://cards.scryfall.io/normal/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",manaCost:["3"]},{name:"Mithril Coat",typeLine:"Legendary Artifact \u2014 Equipment",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"0fd1fc09-a09d-45e6-8a07-3a8a83b4e6ec",imageUrl:"https://cards.scryfall.io/normal/front/0/f/0fd1fc09-a09d-45e6-8a07-3a8a83b4e6ec.jpg?1783916237",manaCost:["3"]},{name:"Birds of Paradise",typeLine:"Creature \u2014 Bird",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"492c2f9a-51e7-4e0f-9899-23bf43ea988b",imageUrl:"https://cards.scryfall.io/normal/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",manaCost:["G"]},{name:"Craterhoof Behemoth",typeLine:"Creature \u2014 Beast",colorIdentity:["G"],cmc:8,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"276f5cee-a501-4658-bd4d-7a044bf1ccbc",imageUrl:"https://cards.scryfall.io/normal/front/2/7/276f5cee-a501-4658-bd4d-7a044bf1ccbc.jpg?1783907345",manaCost:["5","G","G","G"]},{name:"Cultivate",typeLine:"Sorcery",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba",imageUrl:"https://cards.scryfall.io/normal/front/a/7/a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba.jpg?1793281380",manaCost:["2","G"]},{name:"Kodama's Reach",typeLine:"Sorcery \u2014 Arcane",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"90c423cc-1264-4067-9c50-e7c88c68ef2d",imageUrl:"https://cards.scryfall.io/normal/front/9/0/90c423cc-1264-4067-9c50-e7c88c68ef2d.jpg?1783904544",manaCost:["2","G"]},{name:"Rampant Growth",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"099c081d-06ae-4ca5-ab3b-f70d01509258",imageUrl:"https://cards.scryfall.io/normal/front/0/9/099c081d-06ae-4ca5-ab3b-f70d01509258.jpg?1793281421",manaCost:["1","G"]},{name:"Farseek",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"dde15e36-ad2d-4438-9b51-78a04bc80779",imageUrl:"https://cards.scryfall.io/normal/front/d/d/dde15e36-ad2d-4438-9b51-78a04bc80779.jpg?1793281387",manaCost:["1","G"]},{name:"Nature's Lore",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"6a55cafa-cb5c-482c-b3c9-1b1f4f0c698d",imageUrl:"https://cards.scryfall.io/normal/front/6/a/6a55cafa-cb5c-482c-b3c9-1b1f4f0c698d.jpg?1793281413",manaCost:["1","G"]},{name:"Three Visits",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"99bf792f-963e-4509-8d3c-7db129c6a77f",imageUrl:"https://cards.scryfall.io/normal/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227",manaCost:["1","G"]},{name:"Harmonize",typeLine:"Sorcery",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"not_legal"},scryfallId:"4e9c9e24-7f41-402c-b346-e553cee90c58",imageUrl:"https://cards.scryfall.io/normal/front/4/e/4e9c9e24-7f41-402c-b346-e553cee90c58.jpg?1793281397",manaCost:["2","G","G"]},{name:"Eternal Witness",typeLine:"Creature \u2014 Human Shaman",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"39704000-65d3-4d39-849e-a3b617376bbc",imageUrl:"https://cards.scryfall.io/normal/front/3/9/39704000-65d3-4d39-849e-a3b617376bbc.jpg?1783915632",manaCost:["1","G","G"]},{name:"Elvish Visionary",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"6d2f4a37-453f-4a2c-bfba-2d1227394c90",imageUrl:"https://cards.scryfall.io/normal/front/6/d/6d2f4a37-453f-4a2c-bfba-2d1227394c90.jpg?1785497604",manaCost:["1","G"]},{name:"Wood Elves",typeLine:"Creature \u2014 Elf Scout",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"2476e42b-b209-4207-8ed9-cb668f89b218",imageUrl:"https://cards.scryfall.io/normal/front/2/4/2476e42b-b209-4207-8ed9-cb668f89b218.jpg?1783902784",manaCost:["2","G"]},{name:"Sakura-Tribe Elder",typeLine:"Creature \u2014 Snake Shaman",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"7a8b1c49-8594-426d-b585-41140235bb0e",imageUrl:"https://cards.scryfall.io/normal/front/7/a/7a8b1c49-8594-426d-b585-41140235bb0e.jpg?1783903761",manaCost:["1","G"]},{name:"Beast Whisperer",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"daf4bcd2-3ae4-4803-9ea1-3bcc3de5ca59",imageUrl:"https://cards.scryfall.io/normal/front/d/a/daf4bcd2-3ae4-4803-9ea1-3bcc3de5ca59.jpg?1783912531",manaCost:["2","G","G"]},{name:"Guardian Project",typeLine:"Enchantment",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"5e45740f-a38a-4c73-9f81-0741aa98767b",imageUrl:"https://cards.scryfall.io/normal/front/5/e/5e45740f-a38a-4c73-9f81-0741aa98767b.jpg?1793281390",manaCost:["3","G"]},{name:"Return of the Wildspeaker",typeLine:"Instant",colorIdentity:["G"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"2fa1dac5-51ba-403e-b48b-d2c0d23a8146",imageUrl:"https://cards.scryfall.io/normal/front/2/f/2fa1dac5-51ba-403e-b48b-d2c0d23a8146.jpg?1783904544",manaCost:["4","G"]},{name:"Heroic Intervention",typeLine:"Instant",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"2ed6abbe-3ec0-48a9-94ad-e62660a63de0",imageUrl:"https://cards.scryfall.io/normal/front/2/e/2ed6abbe-3ec0-48a9-94ad-e62660a63de0.jpg?1793281401",manaCost:["1","G"]},{name:"Krosan Grip",typeLine:"Instant",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"d3571dee-7b90-4c0c-abc7-59b515ffa129",imageUrl:"https://cards.scryfall.io/normal/front/d/3/d3571dee-7b90-4c0c-abc7-59b515ffa129.jpg?1783927533",manaCost:["2","G"]},{name:"Nature's Claim",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"d24b6640-ef2f-4c92-beb3-afdf78f9c2d5",imageUrl:"https://cards.scryfall.io/normal/front/d/2/d24b6640-ef2f-4c92-beb3-afdf78f9c2d5.jpg?1783935517",manaCost:["G"]},{name:"Regrowth",typeLine:"Sorcery",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"d771fc5d-b9a1-4637-8241-3f54616b64af",imageUrl:"https://cards.scryfall.io/normal/front/d/7/d771fc5d-b9a1-4637-8241-3f54616b64af.jpg?1783933093",manaCost:["1","G"]},{name:"Sylvan Library",typeLine:"Enchantment",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"6ada256f-2e55-4c1f-b4d3-d7b10b498956",imageUrl:"https://cards.scryfall.io/normal/front/6/a/6ada256f-2e55-4c1f-b4d3-d7b10b498956.jpg?1783918436",manaCost:["1","G"]},{name:"Elvish Champion",typeLine:"Creature \u2014 Elf",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"ad42a3fd-21ae-49cf-b11d-3700835f2f96",imageUrl:"https://cards.scryfall.io/normal/front/a/d/ad42a3fd-21ae-49cf-b11d-3700835f2f96.jpg?1783943003",manaCost:["1","G","G"]},{name:"Elvish Warmaster",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"58da074a-a776-4e3f-be04-9e7f18320ae1",imageUrl:"https://cards.scryfall.io/normal/front/5/8/58da074a-a776-4e3f-be04-9e7f18320ae1.jpg?1783928215",manaCost:["1","G"]},{name:"Heritage Druid",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"57948c65-4324-42bc-97ae-7cc700eb3817",imageUrl:"https://cards.scryfall.io/normal/front/5/7/57948c65-4324-42bc-97ae-7cc700eb3817.jpg?1783937566",manaCost:["G"]},{name:"Nettle Sentinel",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"3f290ed2-d1a8-4a90-a3a7-8240652dc109",imageUrl:"https://cards.scryfall.io/normal/front/3/f/3f290ed2-d1a8-4a90-a3a7-8240652dc109.jpg?1783935125",manaCost:["G"]},{name:"Wellwisher",typeLine:"Creature \u2014 Elf",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"19dbbecb-b4d0-49d2-b36e-58279e051c5c",imageUrl:"https://cards.scryfall.io/normal/front/1/9/19dbbecb-b4d0-49d2-b36e-58279e051c5c.jpg?1783936238",manaCost:["1","G"]},{name:"Elvish Piper",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"1a8e47b9-6735-4e46-b3fd-ac69edc39745",imageUrl:"https://cards.scryfall.io/normal/front/1/a/1a8e47b9-6735-4e46-b3fd-ac69edc39745.jpg?1783935132",manaCost:["3","G"]},{name:"Joraga Treespeaker",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"leveler",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"1132218d-56cd-441e-9006-df3c50344491",imageUrl:"https://cards.scryfall.io/normal/front/1/1/1132218d-56cd-441e-9006-df3c50344491.jpg?1783941963",manaCost:["G"]},{name:"Llanowar Tribe",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"407c1b95-dc0c-4154-a441-fe25537df45c",imageUrl:"https://cards.scryfall.io/normal/front/4/0/407c1b95-dc0c-4154-a441-fe25537df45c.jpg?1783928313",manaCost:["G","G","G"]},{name:"Ezuri's Predation",typeLine:"Sorcery",colorIdentity:["G"],cmc:8,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"9a6cd6f6-ae6e-4a77-95ca-64c6882357d5",imageUrl:"https://cards.scryfall.io/normal/front/9/a/9a6cd6f6-ae6e-4a77-95ca-64c6882357d5.jpg?1783909607",manaCost:["5","G","G","G"]},{name:"Pathbreaker Ibex",typeLine:"Creature \u2014 Goat",colorIdentity:["G"],cmc:6,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"4608ea44-e1b2-42de-a0a2-e6d6d24d89d0",imageUrl:"https://cards.scryfall.io/normal/front/4/6/4608ea44-e1b2-42de-a0a2-e6d6d24d89d0.jpg?1783936252",manaCost:["4","G","G"]},{name:"Overrun",typeLine:"Sorcery",colorIdentity:["G"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"1d8e9cbb-8bf4-4a48-a58e-79deb3abdf7f",imageUrl:"https://cards.scryfall.io/normal/front/1/d/1d8e9cbb-8bf4-4a48-a58e-79deb3abdf7f.jpg?1783909056",manaCost:["2","G","G","G"]},{name:"Tamiyo's Safekeeping",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"fd4b7ee2-de65-4288-872d-486065a4f226",imageUrl:"https://cards.scryfall.io/normal/front/f/d/fd4b7ee2-de65-4288-872d-486065a4f226.jpg?1783923839",manaCost:["G"]},{name:"Brainstorm",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"restricted",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"banned",predh:"legal",tlr:"legal"},scryfallId:"1ede3080-8c47-48a0-b757-92c3fa91fac0",imageUrl:"https://cards.scryfall.io/normal/front/1/e/1ede3080-8c47-48a0-b757-92c3fa91fac0.jpg?1793281332",manaCost:["U"]},{name:"Ponder",typeLine:"Sorcery",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"banned",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"0cb673af-dae0-478c-a5d3-b697338f6c0e",imageUrl:"https://cards.scryfall.io/normal/front/0/c/0cb673af-dae0-478c-a5d3-b697338f6c0e.jpg?1793281344",manaCost:["U"]},{name:"Preordain",typeLine:"Sorcery",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"dd29a0e5-c1de-4e8a-8866-715e9f9cde1f",imageUrl:"https://cards.scryfall.io/normal/front/d/d/dd29a0e5-c1de-4e8a-8866-715e9f9cde1f.jpg?1783907099",manaCost:["U"]},{name:"Opt",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"bbc99a51-1501-4525-a3cc-f48249b64bed",imageUrl:"https://cards.scryfall.io/normal/front/b/b/bbc99a51-1501-4525-a3cc-f48249b64bed.jpg?1783907102",manaCost:["U"]},{name:"Rhystic Study",typeLine:"Enchantment",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"banned",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"9f37c5b6-a59c-45cd-9a99-e9357fe9ea1b",imageUrl:"https://cards.scryfall.io/normal/front/9/f/9f37c5b6-a59c-45cd-9a99-e9357fe9ea1b.jpg?1783919146",manaCost:["2","U"]},{name:"Mystic Remora",typeLine:"Enchantment",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"banned",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"40140991-cffa-4b52-9a25-37e9a8aa9ddd",imageUrl:"https://cards.scryfall.io/normal/front/4/0/40140991-cffa-4b52-9a25-37e9a8aa9ddd.jpg?1783918491",manaCost:["U"]},{name:"Swan Song",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"83d0b761-d694-4232-9f40-5bd8c82a05f1",imageUrl:"https://cards.scryfall.io/normal/front/8/3/83d0b761-d694-4232-9f40-5bd8c82a05f1.jpg?1783906053",manaCost:["U"]},{name:"Pongify",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"299aa687-97a4-4fdd-8e73-2069e20fae43",imageUrl:"https://cards.scryfall.io/normal/front/2/9/299aa687-97a4-4fdd-8e73-2069e20fae43.jpg?1793111884",manaCost:["U"]},{name:"Rapid Hybridization",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"ccda5bda-5afd-4548-bd48-12c780bfa68b",imageUrl:"https://cards.scryfall.io/normal/front/c/c/ccda5bda-5afd-4548-bd48-12c780bfa68b.jpg?1783903791",manaCost:["U"]},{name:"Cyclonic Rift",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"dfb7c4b9-f2f4-4d4e-baf2-86551c8150fe",imageUrl:"https://cards.scryfall.io/normal/front/d/f/dfb7c4b9-f2f4-4d4e-baf2-86551c8150fe.jpg?1783913339",manaCost:["1","U"]},{name:"Mulldrifter",typeLine:"Creature \u2014 Elemental",colorIdentity:["U"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"not_legal"},scryfallId:"3de308cc-14ac-407e-99e7-568572ecd0e7",imageUrl:"https://cards.scryfall.io/normal/front/3/d/3de308cc-14ac-407e-99e7-568572ecd0e7.jpg?1783904564",manaCost:["4","U"]},{name:"Talrand, Sky Summoner",typeLine:"Legendary Creature \u2014 Merfolk Wizard",colorIdentity:["U"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"1be3ed47-072e-481a-b3d9-dc232ac4b24f",imageUrl:"https://cards.scryfall.io/normal/front/1/b/1be3ed47-072e-481a-b3d9-dc232ac4b24f.jpg?1783911937",manaCost:["2","U","U"]},{name:"Reconnaissance Mission",typeLine:"Enchantment",colorIdentity:["U"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"9fdd83d4-b473-498f-b45e-174f025e1259",imageUrl:"https://cards.scryfall.io/normal/front/9/f/9fdd83d4-b473-498f-b45e-174f025e1259.jpg?1783903238",manaCost:["2","U","U"]},{name:"Fierce Guardianship",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"banned",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"banned",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"banned"},scryfallId:"f7f3dd95-bd14-4e0f-a388-444f9cf1b0dc",imageUrl:"https://cards.scryfall.io/normal/front/f/7/f7f3dd95-bd14-4e0f-a388-444f9cf1b0dc.jpg?1783915698",manaCost:["2","U"]},{name:"Memory Lapse",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"30202613-d05f-4f47-af97-d0b75ccac293",imageUrl:"https://cards.scryfall.io/normal/front/3/0/30202613-d05f-4f47-af97-d0b75ccac293.jpg?1783937610",manaCost:["1","U"]},{name:"Impulse",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"3ec50625-5e14-4fd0-9a96-86f195342695",imageUrl:"https://cards.scryfall.io/normal/front/3/e/3ec50625-5e14-4fd0-9a96-86f195342695.jpg?1783918491",manaCost:["1","U"]},{name:"Demonic Tutor",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"restricted",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"banned",pauper:"not_legal",vintage:"restricted",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"banned",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"banned"},scryfallId:"a24b4cb6-cebb-428b-8654-74347a6a8d63",imageUrl:"https://cards.scryfall.io/normal/front/a/2/a24b4cb6-cebb-428b-8654-74347a6a8d63.jpg?1783915679",manaCost:["1","B"]},{name:"Vampiric Tutor",typeLine:"Instant",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"restricted",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"banned",pauper:"not_legal",vintage:"restricted",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"banned",oldschool:"not_legal",premodern:"banned",predh:"legal",tlr:"banned"},scryfallId:"34a0203f-9cce-43a4-9cb7-8ce6647895cd",imageUrl:"https://cards.scryfall.io/normal/front/3/4/34a0203f-9cce-43a4-9cb7-8ce6647895cd.jpg?1796038383",manaCost:["B"]},{name:"Phyrexian Arena",typeLine:"Enchantment",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"0784b6f0-9ebf-43d2-ba0f-a6bc93ba0c48",imageUrl:"https://cards.scryfall.io/normal/front/0/7/0784b6f0-9ebf-43d2-ba0f-a6bc93ba0c48.jpg?1783909072",manaCost:["1","B","B"]},{name:"Night's Whisper",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"8c8f954b-0da2-412c-ad7a-86225bb330ea",imageUrl:"https://cards.scryfall.io/normal/front/8/c/8c8f954b-0da2-412c-ad7a-86225bb330ea.jpg?1793197480",manaCost:["1","B"]},{name:"Sign in Blood",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"b89d9372-8682-4a61-a003-8bccfbb6cbb4",imageUrl:"https://cards.scryfall.io/normal/front/b/8/b89d9372-8682-4a61-a003-8bccfbb6cbb4.jpg?1783909613",manaCost:["B","B"]},{name:"Read the Bones",typeLine:"Sorcery",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"f411a143-2580-4358-b46e-d390cdba965f",imageUrl:"https://cards.scryfall.io/normal/front/f/4/f411a143-2580-4358-b46e-d390cdba965f.jpg?1783908713",manaCost:["2","B"]},{name:"Toxic Deluge",typeLine:"Sorcery",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"1df2c2a6-94a9-4365-9bd5-dd5f2854c562",imageUrl:"https://cards.scryfall.io/normal/front/1/d/1df2c2a6-94a9-4365-9bd5-dd5f2854c562.jpg?1793023039",manaCost:["2","B"]},{name:"Feed the Swarm",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"2246c098-1071-4cc3-a60a-802406e2827b",imageUrl:"https://cards.scryfall.io/normal/front/2/2/2246c098-1071-4cc3-a60a-802406e2827b.jpg?1783904770",manaCost:["1","B"]},{name:"Deadly Rollick",typeLine:"Instant",colorIdentity:["B"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"banned",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"banned",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"0e13f735-54fa-42b6-aea4-ced33811d7d4",imageUrl:"https://cards.scryfall.io/normal/front/0/e/0e13f735-54fa-42b6-aea4-ced33811d7d4.jpg?1783915679",manaCost:["3","B"]},{name:"Viscera Seer",typeLine:"Creature \u2014 Vampire Wizard",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"f511830b-1c1f-4d30-aa5d-4314726d142e",imageUrl:"https://cards.scryfall.io/normal/front/f/5/f511830b-1c1f-4d30-aa5d-4314726d142e.jpg?1783903780",manaCost:["B"]},{name:"Village Rites",typeLine:"Instant",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"42ed35e9-51cd-468a-86a9-9412553cf50d",imageUrl:"https://cards.scryfall.io/normal/front/4/2/42ed35e9-51cd-468a-86a9-9412553cf50d.jpg?1783908135",manaCost:["B"]},{name:"Grave Pact",typeLine:"Enchantment",colorIdentity:["B"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"f5a4970b-2ba6-4c91-a301-369369cdf360",imageUrl:"https://cards.scryfall.io/normal/front/f/5/f5a4970b-2ba6-4c91-a301-369369cdf360.jpg?1783915673",manaCost:["1","B","B","B"]},{name:"Animate Dead",typeLine:"Enchantment \u2014 Aura",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"cc0c2bab-4392-4e7b-9d14-2901f4ffbae8",imageUrl:"https://cards.scryfall.io/normal/front/c/c/cc0c2bab-4392-4e7b-9d14-2901f4ffbae8.jpg?1783903787",manaCost:["1","B"]},{name:"Reanimate",typeLine:"Sorcery",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"banned",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"banned",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"368b6903-5fc4-43e7-bd44-46b8107c8bb4",imageUrl:"https://cards.scryfall.io/normal/front/3/6/368b6903-5fc4-43e7-bd44-46b8107c8bb4.jpg?1783909614",manaCost:["B"]},{name:"Gray Merchant of Asphodel",typeLine:"Creature \u2014 Zombie",colorIdentity:["B"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"00d001d0-fd29-4b7c-9d0e-9131b995f910",imageUrl:"https://cards.scryfall.io/normal/front/0/0/00d001d0-fd29-4b7c-9d0e-9131b995f910.jpg?1783909617",manaCost:["3","B","B"]},{name:"Bloodline Pretender",typeLine:"Artifact Creature \u2014 Shapeshifter",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"73f2d0bb-f6d6-4073-8959-31643f3b2bb6",imageUrl:"https://cards.scryfall.io/normal/front/7/3/73f2d0bb-f6d6-4073-8959-31643f3b2bb6.jpg?1783917119",manaCost:["3"]},{name:"Swords to Plowshares",typeLine:"Instant",colorIdentity:["W"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"4645eebf-c9fc-4ee7-b646-61dc1205b4b0",imageUrl:"https://cards.scryfall.io/normal/front/4/6/4645eebf-c9fc-4ee7-b646-61dc1205b4b0.jpg?1793111861",manaCost:["W"]},{name:"Path to Exile",typeLine:"Instant",colorIdentity:["W"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"cba7cf86-a9e7-4022-bb46-d9b0f136f3ca",imageUrl:"https://cards.scryfall.io/normal/front/c/b/cba7cf86-a9e7-4022-bb46-d9b0f136f3ca.jpg?1793197463",manaCost:["W"]},{name:"Wrath of God",typeLine:"Sorcery",colorIdentity:["W"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"1eac116d-bc78-4585-8b97-2775c3d0bdb4",imageUrl:"https://cards.scryfall.io/normal/front/1/e/1eac116d-bc78-4585-8b97-2775c3d0bdb4.jpg?1793281330",manaCost:["2","W","W"]},{name:"Smothering Tithe",typeLine:"Enchantment",colorIdentity:["W"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"861b5889-0183-4bee-afeb-a4b2aa700a8e",imageUrl:"https://cards.scryfall.io/normal/front/8/6/861b5889-0183-4bee-afeb-a4b2aa700a8e.jpg?1783915712",manaCost:["3","W"]},{name:"Esper Sentinel",typeLine:"Artifact Creature \u2014 Human Soldier",colorIdentity:["W"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"f3537373-ef54-4578-9d05-6216420ee349",imageUrl:"https://cards.scryfall.io/normal/front/f/3/f3537373-ef54-4578-9d05-6216420ee349.jpg?1783926893",manaCost:["W"]},{name:"Generous Gift",typeLine:"Instant",colorIdentity:["W"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"c3f9b454-97e9-4c77-b37a-e974221ae385",imageUrl:"https://cards.scryfall.io/normal/front/c/3/c3f9b454-97e9-4c77-b37a-e974221ae385.jpg?1783903247",manaCost:["2","W"]},{name:"Enlightened Tutor",typeLine:"Instant",colorIdentity:["W"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"1c9675fb-1a89-420f-aea8-50e0642f549c",imageUrl:"https://cards.scryfall.io/normal/front/1/c/1c9675fb-1a89-420f-aea8-50e0642f549c.jpg?1783918516",manaCost:["W"]},{name:"Teferi's Protection",typeLine:"Instant",colorIdentity:["W"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"483fa1cb-1e35-44f2-a143-98c0f107f5ca",imageUrl:"https://cards.scryfall.io/normal/front/4/8/483fa1cb-1e35-44f2-a143-98c0f107f5ca.jpg?1783921926",manaCost:["2","W"]},{name:"Lightning Bolt",typeLine:"Instant",colorIdentity:["R"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"banned",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"legal"},scryfallId:"7673784e-db4b-43a1-8d55-1bb9fc1e284f",imageUrl:"https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008",manaCost:["R"]},{name:"Chaos Warp",typeLine:"Instant",colorIdentity:["R"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"fb8d8106-b9bd-405c-886e-72fc301c65e1",imageUrl:"https://cards.scryfall.io/normal/front/f/b/fb8d8106-b9bd-405c-886e-72fc301c65e1.jpg?1787743253",manaCost:["2","R"]},{name:"Blasphemous Act",typeLine:"Sorcery",colorIdentity:["R"],cmc:9,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"7d4b1d44-126e-4987-9a9f-f0f9627a09cb",imageUrl:"https://cards.scryfall.io/normal/front/7/d/7d4b1d44-126e-4987-9a9f-f0f9627a09cb.jpg?1783903234",manaCost:["8","R"]},{name:"Jeska's Will",typeLine:"Sorcery",colorIdentity:["R"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"99e0c371-1024-4432-9fd9-3bc29c8d38e4",imageUrl:"https://cards.scryfall.io/normal/front/9/9/99e0c371-1024-4432-9fd9-3bc29c8d38e4.jpg?1783912996",manaCost:["2","R"]},{name:"Dockside Extortionist",typeLine:"Creature \u2014 Goblin Pirate",colorIdentity:["R"],cmc:2,layout:"normal",legalInCommander:!1,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"banned",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"9e2e3efb-75cb-430f-b9f4-cb58f3aeb91b",imageUrl:"https://cards.scryfall.io/normal/front/9/e/9e2e3efb-75cb-430f-b9f4-cb58f3aeb91b.jpg?1783921889",manaCost:["1","R"]},{name:"Faithless Looting",typeLine:"Sorcery",colorIdentity:["R"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"fc019ffa-4461-4f3d-ab8d-e4d20e77ca0c",imageUrl:"https://cards.scryfall.io/normal/front/f/c/fc019ffa-4461-4f3d-ab8d-e4d20e77ca0c.jpg?1783903774",manaCost:["R"]},{name:"Growth Spiral",typeLine:"Instant",colorIdentity:["G","U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"4e518ba7-371d-4996-bebb-9f618e02db63",imageUrl:"https://cards.scryfall.io/normal/front/4/e/4e518ba7-371d-4996-bebb-9f618e02db63.jpg?1793281444",manaCost:["G","U"]},{name:"Mystic Snake",typeLine:"Creature \u2014 Snake",colorIdentity:["G","U"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"legal",predh:"legal",tlr:"not_legal"},scryfallId:"2d4bacd1-b602-4bcc-9aea-1229949a7d20",imageUrl:"https://cards.scryfall.io/normal/front/2/d/2d4bacd1-b602-4bcc-9aea-1229949a7d20.jpg?1783935114",manaCost:["1","G","U","U"]},{name:"Kruphix, God of Horizons",typeLine:"Legendary Enchantment Creature \u2014 God",colorIdentity:["G","U"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"27427233-da58-45af-ade8-e0727929efaa",imageUrl:"https://cards.scryfall.io/normal/front/2/7/27427233-da58-45af-ade8-e0727929efaa.jpg?1783939404",manaCost:["3","G","U"]},{name:"Tatyova, Benthic Druid",typeLine:"Legendary Creature \u2014 Merfolk Druid",colorIdentity:["G","U"],cmc:5,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"eabc978a-0666-472d-bdc6-d4b29d29eca4",imageUrl:"https://cards.scryfall.io/normal/front/e/a/eabc978a-0666-472d-bdc6-d4b29d29eca4.jpg?1783909051",manaCost:["3","G","U"]},{name:"Pest Infestation",typeLine:"Sorcery",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"c9b8626d-d3d8-4460-9adf-112f48f173f6",imageUrl:"https://cards.scryfall.io/normal/front/c/9/c9b8626d-d3d8-4460-9adf-112f48f173f6.jpg?1783903762",manaCost:["X","X","G"]},{name:"Deathrite Shaman",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["B","G"],cmc:1,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"banned",legacy:"banned",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"cfdb1c47-14be-491f-88b3-bed03489dbc5",imageUrl:"https://cards.scryfall.io/normal/front/c/f/cfdb1c47-14be-491f-88b3-bed03489dbc5.jpg?1783913292",manaCost:["BG"]},{name:"Grim Flayer",typeLine:"Creature \u2014 Human Warrior",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"b29e5af4-feb6-485a-a631-bfc42fa1b13a",imageUrl:"https://cards.scryfall.io/normal/front/b/2/b29e5af4-feb6-485a-a631-bfc42fa1b13a.jpg?1783909593",manaCost:["B","G"]},{name:"Meren of Clan Nel Toth",typeLine:"Legendary Creature \u2014 Human Shaman",colorIdentity:["B","G"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"508b1442-bf2c-4ad6-9bcf-bd894e081ab6",imageUrl:"https://cards.scryfall.io/normal/front/5/0/508b1442-bf2c-4ad6-9bcf-bd894e081ab6.jpg?1783907026",manaCost:["2","B","G"]},{name:"Glissa, the Traitor",typeLine:"Legendary Creature \u2014 Phyrexian Zombie Elf",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"legal",tlr:"legal"},scryfallId:"755e0fbf-4f00-4b05-a535-27e78e96d6b6",imageUrl:"https://cards.scryfall.io/normal/front/7/5/755e0fbf-4f00-4b05-a535-27e78e96d6b6.jpg?1783941371",manaCost:["B","G","G"]},{name:"Baleful Strix",typeLine:"Artifact Creature \u2014 Bird",colorIdentity:["B","U"],cmc:2,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"not_legal",modern:"not_legal",legacy:"legal",pauper:"legal",vintage:"legal",penny:"not_legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"be8439e6-f779-49f0-806a-b04995697a6a",imageUrl:"https://cards.scryfall.io/normal/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.jpg?1783911902",manaCost:["U","B"]},{name:"Notion Thief",typeLine:"Creature \u2014 Human Rogue",colorIdentity:["B","U"],cmc:4,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"f675f509-4343-4568-96dd-265626cb6c2b",imageUrl:"https://cards.scryfall.io/normal/front/f/6/f675f509-4343-4568-96dd-265626cb6c2b.jpg?1783929456",manaCost:["2","U","B"]},{name:"Tasigur, the Golden Fang",typeLine:"Legendary Creature \u2014 Human Shaman",colorIdentity:["B","G","U"],cmc:6,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"175ad810-3cdd-43c7-99a9-8a2e8ad6dbae",imageUrl:"https://cards.scryfall.io/normal/front/1/7/175ad810-3cdd-43c7-99a9-8a2e8ad6dbae.jpg?1783907079",manaCost:["5","B"]},{name:"Muldrotha, the Gravetide",typeLine:"Legendary Creature \u2014 Elemental Avatar",colorIdentity:["B","G","U"],cmc:6,layout:"normal",legalInCommander:!0,legalities:{standard:"legal",future:"legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"legal",brawl:"legal",competitivebrawl:"legal",alchemy:"legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"not_legal"},scryfallId:"705b4d97-2f50-47f7-9053-d748f4337553",imageUrl:"https://cards.scryfall.io/normal/front/7/0/705b4d97-2f50-47f7-9053-d748f4337553.jpg?1783904538",manaCost:["3","B","G","U"]},{name:"Sultai Charm",typeLine:"Instant",colorIdentity:["B","G","U"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"legal",timeless:"legal",gladiator:"legal",pioneer:"legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"legal",competitivebrawl:"legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"72af6c1f-33a0-4e02-95b7-74ecaa6a6d87",imageUrl:"https://cards.scryfall.io/normal/front/7/2/72af6c1f-33a0-4e02-95b7-74ecaa6a6d87.jpg?1783921405",manaCost:["B","G","U"]},{name:"Kaya's Guile",typeLine:"Instant",colorIdentity:["B","W"],cmc:3,layout:"normal",legalInCommander:!0,legalities:{standard:"not_legal",future:"not_legal",historic:"not_legal",timeless:"not_legal",gladiator:"not_legal",pioneer:"not_legal",modern:"legal",legacy:"legal",pauper:"not_legal",vintage:"legal",penny:"legal",commander:"legal",oathbreaker:"legal",standardbrawl:"not_legal",brawl:"not_legal",competitivebrawl:"not_legal",alchemy:"not_legal",paupercommander:"not_legal",duel:"legal",oldschool:"not_legal",premodern:"not_legal",predh:"not_legal",tlr:"legal"},scryfallId:"179bd74b-c458-49d6-90ac-6075454e43dd",imageUrl:"https://cards.scryfall.io/normal/front/1/7/179bd74b-c458-49d6-90ac-6075454e43dd.jpg?1783933081",manaCost:["1","W","B"]}];var Fh="symbols";function Ui(e){return`cards/${e.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.jpg`}var qh=Gh.map(e=>({...e,imageUrl:Ui(e.name)})),W_=8,$_=150,Vh=async e=>{await new Promise(a=>setTimeout(a,$_));let t=fn(e);return{kind:"ok",results:qh.filter(a=>a.name.toLowerCase().includes(t)).slice(0,W_).map((a,n)=>({cardId:n+1,namePrimary:a.name}))}};function Tc(e){let t=qh.find(a=>a.name===e);return t?{status:"ok",card:t}:{status:"not-found"}}async function Wh(e){return Object.fromEntries(e.map(t=>[t,Tc(t)]))}var $h=[{id:"demo-card-1",name:"Thranduil, the Elvenking",quantity:1,zone:"comandante",pageLowestPrice:0,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a5e6ce576a18-nahbe-14lpz-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageManaCostSymbols:["2","B","G","U"],pageNamePt:"Thranduil, the Elvenking",enrichment:{name:"Thranduil, the Elvenking",typeLine:"Legendary Creature \u2014 Elf Noble",colorIdentity:["B","G","U"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"fe2fe8fa-3b99-44c1-bab9-922e5c864952",imageUrl:"https://cards.scryfall.io/normal/front/f/e/fe2fe8fa-3b99-44c1-bab9-922e5c864952.jpg?1784377043"},enrichmentStatus:"ok"},{id:"demo-card-2",name:"Dawnhand Dissident",quantity:1,zone:"mainDeck",pageLowestPrice:2.35,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/695c3178a824f-n5dg4-34lc6-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["B"],pageNamePt:"Dawnhand Dissident",enrichment:{name:"Dawnhand Dissident",typeLine:"Creature \u2014 Elf Warlock",colorIdentity:["B"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"6ac1f765-f348-4813-88dc-26376e0f3f33",imageUrl:"https://cards.scryfall.io/normal/front/6/a/6ac1f765-f348-4813-88dc-26376e0f3f33.jpg?1783904467"},enrichmentStatus:"ok"},{id:"demo-card-3",name:"Fyndhorn Elves",quantity:1,zone:"mainDeck",pageLowestPrice:12.72,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db19d576c5-pa1v2-m1asz-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["G"],pageNamePt:"Elfos de Fyndhorn",enrichment:{name:"Fyndhorn Elves",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"450744cf-7eba-491b-97b0-ca80c6368bbb",imageUrl:"https://cards.scryfall.io/normal/front/4/5/450744cf-7eba-491b-97b0-ca80c6368bbb.jpg?1783928794"},enrichmentStatus:"ok"},{id:"demo-card-4",name:"Llanowar Elves",quantity:1,zone:"mainDeck",pageLowestPrice:.96,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480610/672176b3c7234-84n3j-mgl3x-e37e6557e459e605f8d4672dda00b16d.jpg",pageManaCostSymbols:["G"],pageNamePt:"Elfos de Llanowar",enrichment:{name:"Llanowar Elves",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"6a0b230b-d391-4998-a3f7-7b158a0ec2cd",imageUrl:"https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057"},enrichmentStatus:"ok"},{id:"demo-card-5",name:"Elvish Mystic",quantity:1,zone:"mainDeck",pageLowestPrice:1.83,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd91dc56523-83j79-rz270-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["G"],pageNamePt:"M\xEDstico \xC9lfico",enrichment:{name:"Elvish Mystic",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"08b9a296-3b76-4f8f-9d71-7c9af92bb3b4",imageUrl:"https://cards.scryfall.io/normal/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413"},enrichmentStatus:"ok"},{id:"demo-card-6",name:"Quirion Ranger",quantity:1,zone:"mainDeck",pageLowestPrice:6.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db2488f455-d0zf6-umfa2-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["G"],pageNamePt:"Patrulheiro Quirion",enrichment:{name:"Quirion Ranger",typeLine:"Creature \u2014 Elf Ranger",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"320fdf89-e158-41c5-b0bf-fee9dec36a75",imageUrl:"https://cards.scryfall.io/normal/front/3/2/320fdf89-e158-41c5-b0bf-fee9dec36a75.jpg?1783926781"},enrichmentStatus:"ok"},{id:"demo-card-7",name:"Devoted Druid",quantity:1,zone:"mainDeck",pageLowestPrice:5.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480887/695d68bbac398-9cnpj-a0etr-325f23ee93bb1a428747f64e96c26bd0.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Druida Devotado",enrichment:{name:"Devoted Druid",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"22589a81-3ea8-4e78-98c9-c015e7539cf9",imageUrl:"https://cards.scryfall.io/normal/front/2/2/22589a81-3ea8-4e78-98c9-c015e7539cf9.jpg?1783904550"},enrichmentStatus:"ok"},{id:"demo-card-8",name:"Incubation Druid",quantity:1,zone:"mainDeck",pageLowestPrice:3.38,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480715/6823d23566f82-63k1j-tmajh-c330b688aa6ead9ce06d5c2d17830024.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Druida da Incuba\xE7\xE3o",enrichment:{name:"Incubation Druid",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"b3d8c95e-09b9-46d6-80e9-95adb2c2ea9d",imageUrl:"https://cards.scryfall.io/normal/front/b/3/b3d8c95e-09b9-46d6-80e9-95adb2c2ea9d.jpg?1783917139"},enrichmentStatus:"ok"},{id:"demo-card-9",name:"Iron-Shield Elf",quantity:1,zone:"mainDeck",pageLowestPrice:.14,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/695c317e2fabd-d5821-xyzr0-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["1","B"],pageNamePt:"Iron-Shield Elf",enrichment:{name:"Iron-Shield Elf",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"9e0140b2-0185-4adb-b365-2611ce89a0e2",imageUrl:"https://cards.scryfall.io/normal/front/9/e/9e0140b2-0185-4adb-b365-2611ce89a0e2.jpg?1783904461"},enrichmentStatus:"ok"},{id:"demo-card-10",name:"Muse Seeker",quantity:1,zone:"mainDeck",pageLowestPrice:.14,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480933/69d3f32a50749-v0ear-b7k3v-a15acc587a78ceec248d261d66bfbcfc.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Muse Seeker",enrichment:{name:"Muse Seeker",typeLine:"Creature \u2014 Elf Wizard",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"71cb4a6b-b500-4b28-bcdb-ec4188242f39",imageUrl:"https://cards.scryfall.io/normal/front/7/1/71cb4a6b-b500-4b28-bcdb-ec4188242f39.jpg?1783903688"},enrichmentStatus:"ok"},{id:"demo-card-11",name:"Priest of Titania",quantity:1,zone:"mainDeck",pageLowestPrice:4.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/66312e3d6622b-kmot7-16n0h-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Sacerdote de Tit\xE2nia",enrichment:{name:"Priest of Titania",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"eb11921b-1b28-483f-a707-4de21a6daa31",imageUrl:"https://cards.scryfall.io/normal/front/e/b/eb11921b-1b28-483f-a707-4de21a6daa31.jpg?1783911212"},enrichmentStatus:"ok"},{id:"demo-card-12",name:"Woodland Weavemaster",quantity:1,zone:"mainDeck",pageLowestPrice:.28,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6910417af8f-283uy-i6q58-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Woodland Weavemaster",enrichment:{name:"Woodland Weavemaster",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"fe2b4bcf-56de-44d3-83af-aeb27f82c25e",imageUrl:"https://cards.scryfall.io/normal/front/f/e/fe2b4bcf-56de-44d3-83af-aeb27f82c25e.jpg?1785237990"},enrichmentStatus:"ok"},{id:"demo-card-13",name:"Elvish Harbinger",quantity:1,zone:"mainDeck",pageLowestPrice:8.45,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db167564a9-tkw4f-5px6g-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Anunciadora \xC9lfica",enrichment:{name:"Elvish Harbinger",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"78db70ff-f68c-474a-9785-12a71be4f699",imageUrl:"https://cards.scryfall.io/normal/front/7/8/78db70ff-f68c-474a-9785-12a71be4f699.jpg?1783938774"},enrichmentStatus:"ok"},{id:"demo-card-14",name:"Elvish Archdruid",quantity:1,zone:"mainDeck",pageLowestPrice:3.2,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480610/6721757b8e260-zeb93-wyxj2-e37e6557e459e605f8d4672dda00b16d.jpg",pageManaCostSymbols:["1","G","G"],pageNamePt:"Arqueodruida Elfo",enrichment:{name:"Elvish Archdruid",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"006ff5a3-355b-4a7d-b402-bb3c8d32a585",imageUrl:"https://cards.scryfall.io/normal/front/0/0/006ff5a3-355b-4a7d-b402-bb3c8d32a585.jpg?1785497593"},enrichmentStatus:"ok"},{id:"demo-card-15",name:"Timberwatch Elf",quantity:1,zone:"mainDeck",pageLowestPrice:11.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479837/600ff139e7086-r75oz-qlb4o-2041509598600ff139e70e5.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Elfo Vigia dos Pinheiros",enrichment:{name:"Timberwatch Elf",typeLine:"Creature \u2014 Elf",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"38807f17-1cf2-4736-ad10-df6c8b1a9f55",imageUrl:"https://cards.scryfall.io/normal/front/3/8/38807f17-1cf2-4736-ad10-df6c8b1a9f55.jpg?1783928309"},enrichmentStatus:"ok"},{id:"demo-card-16",name:"Ezuri, Renegade Leader",quantity:1,zone:"mainDeck",pageLowestPrice:29.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/179141/5f42440dc788f-xocme8-50v8tr-a3c65c2974270fd093ee8a9bf8ae7d0b.jpg",pageManaCostSymbols:["1","G","G"],pageNamePt:"Ezuri, L\xEDder Renegado",enrichment:{name:"Ezuri, Renegade Leader",typeLine:"Legendary Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"8a448dbf-08a1-4145-a4b2-0265cc9f2e53",imageUrl:"https://cards.scryfall.io/normal/front/8/a/8a448dbf-08a1-4145-a4b2-0265cc9f2e53.jpg?1783935094"},enrichmentStatus:"ok"},{id:"demo-card-17",name:"Glissa Sunslayer",quantity:1,zone:"mainDeck",pageLowestPrice:5.74,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480887/695d68dbcdef8-pwxiz-xae2c-325f23ee93bb1a428747f64e96c26bd0.jpg",pageManaCostSymbols:["1","B","G"],pageNamePt:"Glissa, Matadora do Sol",enrichment:{name:"Glissa Sunslayer",typeLine:"Legendary Creature \u2014 Phyrexian Zombie Elf",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"682b1b62-338a-49d1-9d4e-2d8ee2e6fc76",imageUrl:"https://cards.scryfall.io/normal/front/6/8/682b1b62-338a-49d1-9d4e-2d8ee2e6fc76.jpg?1783904544"},enrichmentStatus:"ok"},{id:"demo-card-18",name:"Marwyn, the Nurturer",quantity:1,zone:"mainDeck",pageLowestPrice:22.19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480610/672176d57b0e4-w7jr0-6ylq1-e37e6557e459e605f8d4672dda00b16d.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Marwyn, a Nutriz",enrichment:{name:"Marwyn, the Nurturer",typeLine:"Legendary Creature \u2014 Elf Druid",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"aad61d99-5c8e-47b7-ab1a-e70905f59205",imageUrl:"https://cards.scryfall.io/normal/front/a/a/aad61d99-5c8e-47b7-ab1a-e70905f59205.jpg?1783928311"},enrichmentStatus:"ok"},{id:"demo-card-19",name:"Imperious Perfect",quantity:1,zone:"mainDeck",pageLowestPrice:1.02,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480138/637d14286ecf8-dj1ca-g2mfk-876114171637d14286ed45.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Perfeita Imperiosa",enrichment:{name:"Imperious Perfect",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"83b4a09f-ea53-42b4-a41a-4299192a6fd3",imageUrl:"https://cards.scryfall.io/normal/front/8/3/83b4a09f-ea53-42b4-a41a-4299192a6fd3.jpg?1783908890"},enrichmentStatus:"ok"},{id:"demo-card-20",name:"Reclamation Sage",quantity:1,zone:"mainDeck",pageLowestPrice:.2,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480601/672545fc08375-5l0gb-sfnym-f470ea843f79786b646179a35f39cf66.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"S\xE1bio da Reivindica\xE7\xE3o",enrichment:{name:"Reclamation Sage",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"1918ea65-ab7f-4d40-97fd-a656c892a2a1",imageUrl:"https://cards.scryfall.io/normal/front/1/9/1918ea65-ab7f-4d40-97fd-a656c892a2a1.jpg?1783909055"},enrichmentStatus:"ok"},{id:"demo-card-21",name:"Greenhilt Trainee",quantity:1,zone:"mainDeck",pageLowestPrice:.08,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/176/626c500404cb0-wxy8r-xjk69-62069934626c500404cfa.jpg",pageManaCostSymbols:["3","G"],pageNamePt:"Aprendiz de Punho Verde",enrichment:{name:"Greenhilt Trainee",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"370f8ef5-c809-43cc-903a-077fad33cd30",imageUrl:"https://cards.scryfall.io/normal/front/3/7/370f8ef5-c809-43cc-903a-077fad33cd30.jpg?1783941301"},enrichmentStatus:"ok"},{id:"demo-card-22",name:"Jarad, Golgari Lich Lord",quantity:1,zone:"mainDeck",pageLowestPrice:2.51,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480679/67ddcc3d4d988-vq1kh-dof0e-e0248501cd708d1a01014ef6b176798c.jpg",pageManaCostSymbols:["B","B","G","G"],pageNamePt:"Jarad, Senhor Lich dos Golgari",enrichment:{name:"Jarad, Golgari Lich Lord",typeLine:"Legendary Creature \u2014 Zombie Elf",colorIdentity:["B","G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"6870b355-e53d-4fa2-887b-0f0445bcd9c5",imageUrl:"https://cards.scryfall.io/normal/front/6/8/6870b355-e53d-4fa2-887b-0f0445bcd9c5.jpg?1783907026"},enrichmentStatus:"ok"},{id:"demo-card-23",name:"Lathril, Blade of the Elves",quantity:1,zone:"mainDeck",pageLowestPrice:6,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480601/672545c2ef3bb-a8jns-iu4rq-f470ea843f79786b646179a35f39cf66.jpg",pageManaCostSymbols:["2","B","G"],pageNamePt:"Lathril, Espada dos Elfos",enrichment:{name:"Lathril, Blade of the Elves",typeLine:"Legendary Creature \u2014 Elf Noble",colorIdentity:["B","G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"8d4e5480-a287-4a25-b855-a26dae555b1c",imageUrl:"https://cards.scryfall.io/normal/front/8/d/8d4e5480-a287-4a25-b855-a26dae555b1c.jpg?1783909053"},enrichmentStatus:"ok"},{id:"demo-card-24",name:"Immaculate Magistrate",quantity:1,zone:"mainDeck",pageLowestPrice:2.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479823/5f9aded88f53c-awem6-uf89w-5669286755f9aded88f583.jpg",pageManaCostSymbols:["3","G"],pageNamePt:"Magistrado Imaculado",enrichment:{name:"Immaculate Magistrate",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"d9208db8-1ba5-4f9c-90a4-03e377ae6f86",imageUrl:"https://cards.scryfall.io/normal/front/d/9/d9208db8-1ba5-4f9c-90a4-03e377ae6f86.jpg?1783928793"},enrichmentStatus:"ok"},{id:"demo-card-25",name:"Shadowheart, Dark Justiciar",quantity:1,zone:"mainDeck",pageLowestPrice:1.4,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479911/6287b7f6f048f-qz01e-jz6pw-18795836056287b7f6f04e1.jpg",pageManaCostSymbols:["3","B"],pageNamePt:"Sombralma, Justiciar Sombria",enrichment:{name:"Shadowheart, Dark Justiciar",typeLine:"Legendary Creature \u2014 Human Elf Cleric",colorIdentity:["B"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"13a0913d-776b-4ef8-adef-8861349df2b5",imageUrl:"https://cards.scryfall.io/normal/front/1/3/13a0913d-776b-4ef8-adef-8861349df2b5.jpg?1783922752"},enrichmentStatus:"ok"},{id:"demo-card-26",name:"Yeva, Nature's Herald",quantity:1,zone:"mainDeck",pageLowestPrice:3.8,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480402/6578ede2d4034-5lgtr-5wd30-9acbf35a50f4c1ad14351c9f25b1e71c.jpg",pageManaCostSymbols:["2","G","G"],pageNamePt:"Yeva, Arauto da Natureza",enrichment:{name:"Yeva, Nature's Herald",typeLine:"Legendary Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"67ff9ba3-cd2b-4970-b4da-22104b10a4a4",imageUrl:"https://cards.scryfall.io/normal/front/6/7/67ff9ba3-cd2b-4970-b4da-22104b10a4a4.jpg?1783913297"},enrichmentStatus:"ok"},{id:"demo-card-27",name:"Underrealm Lich",quantity:1,zone:"mainDeck",pageLowestPrice:12.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480400/65b043858c8e4-vj8a3-go1q7-bfea4236c6d6078eec442ec802605fc9.jpg",pageManaCostSymbols:["3","B","G"],pageNamePt:"Lich do Reino Subterr\xE2neo",enrichment:{name:"Underrealm Lich",typeLine:"Creature \u2014 Zombie Elf Shaman",colorIdentity:["B","G"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"30c94b1b-35be-4c98-b279-80d95b28201e",imageUrl:"https://cards.scryfall.io/normal/front/3/0/30c94b1b-35be-4c98-b279-80d95b28201e.jpg?1783912513"},enrichmentStatus:"ok"},{id:"demo-card-28",name:"Maralen, Fae Ascendant",quantity:1,zone:"mainDeck",pageLowestPrice:1.49,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/696007ac0366e-69j2v-s063z-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["2","B","G","U"],pageNamePt:"Maralen, Fae Ascendant",enrichment:{name:"Maralen, Fae Ascendant",typeLine:"Legendary Creature \u2014 Elf Faerie Noble",colorIdentity:["B","G","U"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"c50f5408-5b5c-41dc-807e-136233403a09",imageUrl:"https://cards.scryfall.io/normal/front/c/5/c50f5408-5b5c-41dc-807e-136233403a09.jpg?1783904406"},enrichmentStatus:"ok"},{id:"demo-card-29",name:"Selfless Safewright",quantity:1,zone:"mainDeck",pageLowestPrice:.75,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480890/695d7295dcea9-rvxkh-yi75r-a11868f4201cd17b201353021e7db78f.jpg",pageManaCostSymbols:["3","G","G"],pageNamePt:"Selfless Safewright",enrichment:{name:"Selfless Safewright",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"ac95b1c3-9eb2-4f80-bb32-72b36817d622",imageUrl:"https://cards.scryfall.io/normal/front/a/c/ac95b1c3-9eb2-4f80-bb32-72b36817d622.jpg?1783904421"},enrichmentStatus:"ok"},{id:"demo-card-30",name:"Disciple of Freyalise",quantity:1,zone:"mainDeck",pageLowestPrice:10.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/664e55891239a-s6ueb-fpbyx-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["3","G","G","G"],pageNamePt:"Disc\xEDpula de Freyalise",enrichment:{name:"Disciple of Freyalise // Garden of Freyalise",typeLine:"Creature \u2014 Elf Druid // Land",colorIdentity:["G"],cmc:6,layout:"modal_dfc",legalInCommander:!0,scryfallId:"a8e9ea5a-5e10-4b77-baef-0352ff035483",imageUrl:"https://cards.scryfall.io/normal/front/a/8/a8e9ea5a-5e10-4b77-baef-0352ff035483.jpg?1783911228"},enrichmentStatus:"ok"},{id:"demo-card-31",name:"Thranduil, Sindarin Liege // Silvan Rally",quantity:1,zone:"mainDeck",pageLowestPrice:.66,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6bc1b255414-57fxh-jhilr-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageManaCostSymbols:["2","GU","GU","1","GU","GU"],pageNamePt:"Thranduil, Sindarin Liege // Silvan Rally",enrichment:{name:"Thranduil, Sindarin Liege // Silvan Rally",typeLine:"Legendary Creature \u2014 Elf Noble // Sorcery \u2014 Adventure",colorIdentity:["G","U"],cmc:4,layout:"adventure",legalInCommander:!0,scryfallId:"481870ee-d1f7-421b-86e1-570ea933bbbc",imageUrl:"https://cards.scryfall.io/normal/front/4/8/481870ee-d1f7-421b-86e1-570ea933bbbc.jpg?1785412747"},enrichmentStatus:"ok"},{id:"demo-card-32",name:"Tyvar, Jubilant Brawler",quantity:1,zone:"mainDeck",pageLowestPrice:12.2,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480158/63d3ad9f1ff41-vsiet-datmu-95760902263d3ad9f1ff8c.jpg",pageManaCostSymbols:["1","B","G"],pageNamePt:"Tyvar, Lutador Jubiloso",enrichment:{name:"Tyvar, Jubilant Brawler",typeLine:"Legendary Planeswalker \u2014 Tyvar",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"66605fe1-9a20-4c95-b53e-1249cedb978b",imageUrl:"https://cards.scryfall.io/normal/front/6/6/66605fe1-9a20-4c95-b53e-1249cedb978b.jpg?1783917995"},enrichmentStatus:"ok"},{id:"demo-card-33",name:"Louisoix's Sacrifice",quantity:1,zone:"mainDeck",pageLowestPrice:1.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480676/683601d96fff3-7lkvi-3mvya-4367d22280db62c2ddd45a0a84121d3e.jpg",pageManaCostSymbols:["U"],pageNamePt:"Louisoix's Sacrifice",enrichment:{name:"Louisoix's Sacrifice",typeLine:"Instant",colorIdentity:["U"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"4a6976f2-0bd5-449a-8fcf-f5a732ce22c1",imageUrl:"https://cards.scryfall.io/normal/front/4/a/4a6976f2-0bd5-449a-8fcf-f5a732ce22c1.jpg?1783906634"},enrichmentStatus:"ok"},{id:"demo-card-34",name:"Revitalizing Repast",quantity:1,zone:"mainDeck",pageLowestPrice:1.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/664f9468cadea-r9h3z-t42cp-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["BG"],pageNamePt:"Refei\xE7\xE3o Revitalizante",enrichment:{name:"Revitalizing Repast // Old-Growth Grove",typeLine:"Instant // Land",colorIdentity:["B","G"],cmc:1,layout:"modal_dfc",legalInCommander:!0,scryfallId:"03522b6b-31ec-4126-8885-5dbb2248688b",imageUrl:"https://cards.scryfall.io/normal/front/0/3/03522b6b-31ec-4126-8885-5dbb2248688b.jpg?1783911227"},enrichmentStatus:"ok"},{id:"demo-card-35",name:"Reclaim",quantity:1,zone:"mainDeck",pageLowestPrice:.09,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/44411/6307ce500bd0b-o8c2g-i0x5w-9060405716307ce500bd52.jpg",pageManaCostSymbols:["G"],pageNamePt:"Restituir",enrichment:{name:"Reclaim",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"88f3c600-66f1-4a5e-ba4f-61e9f7f7a1d9",imageUrl:"https://cards.scryfall.io/normal/front/8/8/88f3c600-66f1-4a5e-ba4f-61e9f7f7a1d9.jpg?1783938318"},enrichmentStatus:"ok"},{id:"demo-card-36",name:"Golgari Charm",quantity:1,zone:"mainDeck",pageLowestPrice:.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db323c213d-kmw70-hpi54-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["B","G"],pageNamePt:"Amuleto Golgari",enrichment:{name:"Golgari Charm",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"9d467e61-bbec-4cea-bd5d-f10555910c9d",imageUrl:"https://cards.scryfall.io/normal/front/9/d/9d467e61-bbec-4cea-bd5d-f10555910c9d.jpg?1783933777"},enrichmentStatus:"ok"},{id:"demo-card-37",name:"Arcane Denial",quantity:1,zone:"mainDeck",pageLowestPrice:9.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b115af25b3-rl2h5-cqist-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Contradi\xE7\xE3o Arcana",enrichment:{name:"Arcane Denial",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"5eb843ef-b223-40d0-a461-54b16d188d0e",imageUrl:"https://cards.scryfall.io/normal/front/5/e/5eb843ef-b223-40d0-a461-54b16d188d0e.jpg?1783903242"},enrichmentStatus:"ok"},{id:"demo-card-38",name:"Counterspell",quantity:1,zone:"mainDeck",pageLowestPrice:8.81,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480575/66df474525acc-6ejt7-ag1t9-ca65a4a3e1f73cfbe1a6ad85493969f1.jpg",pageManaCostSymbols:["U","U"],pageNamePt:"Contram\xE1gica",enrichment:{name:"Counterspell",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"4f616706-ec97-4923-bb1e-11a69fbaa1f8",imageUrl:"https://cards.scryfall.io/normal/front/4/f/4f616706-ec97-4923-bb1e-11a69fbaa1f8.jpg?1783909630"},enrichmentStatus:"ok"},{id:"demo-card-39",name:"Abrupt Decay",quantity:1,zone:"mainDeck",pageLowestPrice:6.49,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480450/660c491e03d24-q04s9-h7xc8-eb39f987dd81dad7a11eb7db0dd02d75.jpg",pageManaCostSymbols:["B","G"],pageNamePt:"Degenera\xE7\xE3o Abrupta",enrichment:{name:"Abrupt Decay",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"a8e328c6-3a84-49cf-a1a3-1d1e5373d274",imageUrl:"https://cards.scryfall.io/normal/front/a/8/a8e328c6-3a84-49cf-a1a3-1d1e5373d274.jpg?1783936626"},enrichmentStatus:"ok"},{id:"demo-card-40",name:"Exsanguinate",quantity:1,zone:"mainDeck",pageLowestPrice:3.44,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480715/6823d1f67b855-974zb-2oxwc-c330b688aa6ead9ce06d5c2d17830024.jpg",pageManaCostSymbols:["X","B","B"],pageNamePt:"Dessangrar",enrichment:{name:"Exsanguinate",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"f11d7311-4066-4a5d-ba28-9857fa707a0b",imageUrl:"https://cards.scryfall.io/normal/front/f/1/f11d7311-4066-4a5d-ba28-9857fa707a0b.jpg?1783909073"},enrichmentStatus:"ok"},{id:"demo-card-41",name:"Mana Leak",quantity:1,zone:"mainDeck",pageLowestPrice:.49,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479945/62b5d71e7bc14-stxrd-r2w9s-198835229162b5d71e7bc5b.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Fuga de Mana",enrichment:{name:"Mana Leak",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"179236d9-6fe2-4db6-bdfb-f851e8d531a2",imageUrl:"https://cards.scryfall.io/normal/front/1/7/179236d9-6fe2-4db6-bdfb-f851e8d531a2.jpg?1783921915"},enrichmentStatus:"ok"},{id:"demo-card-42",name:"Midnight Tilling",quantity:1,zone:"mainDeck",pageLowestPrice:.1,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/695eabd973a33-6rsg3-te8vf-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Midnight Tilling",enrichment:{name:"Midnight Tilling",typeLine:"Instant",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"c5112bbf-752c-41e7-9c61-4c81e6a77463",imageUrl:"https://cards.scryfall.io/normal/front/c/5/c5112bbf-752c-41e7-9c61-4c81e6a77463.jpg?1783904434"},enrichmentStatus:"ok"},{id:"demo-card-43",name:"Negate",quantity:1,zone:"mainDeck",pageLowestPrice:.05,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480900/69962818158ac-trmja-qbvey-80df8cb6bc679d01878360ae57f00e66.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Negar",enrichment:{name:"Negate",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"52d58fe4-6070-4022-9cd7-c35a11b44525",imageUrl:"https://cards.scryfall.io/normal/front/5/2/52d58fe4-6070-4022-9cd7-c35a11b44525.jpg?1783904112"},enrichmentStatus:"ok"},{id:"demo-card-44",name:"Lose Focus",quantity:1,zone:"mainDeck",pageLowestPrice:1.74,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479849/60b68ab209ecd-lcr49-j0mzw-210258255160b68ab209f24.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Perder o Foco",enrichment:{name:"Lose Focus",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"985bdb0c-ce6c-4506-8163-76f3b2fdf5fb",imageUrl:"https://cards.scryfall.io/normal/front/9/8/985bdb0c-ce6c-4506-8163-76f3b2fdf5fb.jpg?1783926877"},enrichmentStatus:"ok"},{id:"demo-card-45",name:"Tear Asunder",quantity:1,zone:"mainDeck",pageLowestPrice:2.03,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480784/686ec36d82091-dhybx-va6le-785a38bd45ce1afce3437167387b001b.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Rasgar em Dois",enrichment:{name:"Tear Asunder",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"e408c673-4a1f-45db-827a-75c501e1b3d6",imageUrl:"https://cards.scryfall.io/normal/front/e/4/e408c673-4a1f-45db-827a-75c501e1b3d6.jpg?1783906030"},enrichmentStatus:"ok"},{id:"demo-card-46",name:"Grisly Salvage",quantity:1,zone:"mainDeck",pageLowestPrice:.17,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480679/67ddcc26a8e66-fknqr-gwvd4-e0248501cd708d1a01014ef6b176798c.jpg",pageManaCostSymbols:["B","G"],pageNamePt:"Salvamento Macabro",enrichment:{name:"Grisly Salvage",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"12a90f7a-28df-4017-b221-0e9234ff74a7",imageUrl:"https://cards.scryfall.io/normal/front/1/2/12a90f7a-28df-4017-b221-0e9234ff74a7.jpg?1783907026"},enrichmentStatus:"ok"},{id:"demo-card-47",name:"Spider-Sense",quantity:1,zone:"mainDeck",pageLowestPrice:5.85,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480791/68b895ff98723-g7pvb-y8crs-3d26f9e7d29eaf5309e20e3f9fb4ce8d.jpg",pageManaCostSymbols:["1","U"],pageNamePt:"Spider-Sense",enrichment:{name:"Spider-Sense",typeLine:"Instant",colorIdentity:["U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"4499a25b-f4a5-4f2c-9ebd-bc68c7840b39",imageUrl:"https://cards.scryfall.io/normal/front/4/4/4499a25b-f4a5-4f2c-9ebd-bc68c7840b39.jpg?1783905348"},enrichmentStatus:"ok"},{id:"demo-card-48",name:"Assassin's Trophy",quantity:1,zone:"mainDeck",pageLowestPrice:3.75,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd9209b4d71-awurs-urlp8-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["B","G"],pageNamePt:"Trof\xE9u do Assassino",enrichment:{name:"Assassin's Trophy",typeLine:"Instant",colorIdentity:["B","G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"aaf258fc-3ba4-4b83-bdbf-10a07e0b6c03",imageUrl:"https://cards.scryfall.io/normal/front/a/a/aaf258fc-3ba4-4b83-bdbf-10a07e0b6c03.jpg?1783903757"},enrichmentStatus:"ok"},{id:"demo-card-49",name:"Dihada's Ploy",quantity:1,zone:"mainDeck",pageLowestPrice:.17,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479849/60b79e105afdd-tj2x0-98eo0-35850437960b79e105b036.jpg",pageManaCostSymbols:["1","U","B"],pageNamePt:"Ardil de Dihada",enrichment:{name:"Dihada's Ploy",typeLine:"Instant",colorIdentity:["B","U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"9091e8dc-b546-4b74-9dc9-aef55f60d13a",imageUrl:"https://cards.scryfall.io/normal/front/9/0/9091e8dc-b546-4b74-9dc9-aef55f60d13a.jpg?1783926818"},enrichmentStatus:"ok"},{id:"demo-card-50",name:"Frantic Search",quantity:1,zone:"mainDeck",pageLowestPrice:8,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480850/690bc549c5d2b-a6gsn-ajns2-fe263100baf80c78de94db91c0de5646.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Busca Fren\xE9tica",enrichment:{name:"Frantic Search",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"d8c5e52d-57ae-464b-8860-7dd39ebfef64",imageUrl:"https://cards.scryfall.io/normal/front/d/8/d8c5e52d-57ae-464b-8860-7dd39ebfef64.jpg?1783904806"},enrichmentStatus:"ok"},{id:"demo-card-51",name:"Confusticate and Bebother",quantity:1,zone:"mainDeck",pageLowestPrice:.25,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6ce655afc1b-ckrh0-y3841-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Confusticate and Bebother",enrichment:{name:"Confusticate and Bebother",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"9de48690-e5ae-495a-addf-305f1db7ec21",imageUrl:"https://cards.scryfall.io/normal/front/9/d/9de48690-e5ae-495a-addf-305f1db7ec21.jpg?1785496428"},enrichmentStatus:"ok"},{id:"demo-card-52",name:"Unwind",quantity:1,zone:"mainDeck",pageLowestPrice:3,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/425127/5f42441739526-o9vz0f-qd1vfm-32bb90e8976aab5298d5da10fe66f21d.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Desenrolar",enrichment:{name:"Unwind",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"97da6607-9131-4f8b-8af3-63439a59b78b",imageUrl:"https://cards.scryfall.io/normal/front/9/7/97da6607-9131-4f8b-8af3-63439a59b78b.jpg?1783935018"},enrichmentStatus:"ok"},{id:"demo-card-53",name:"Dina's Guidance",quantity:1,zone:"mainDeck",pageLowestPrice:5.59,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480933/69d9428ee68d6-zdky5-thf8z-a15acc587a78ceec248d261d66bfbcfc.jpg",pageManaCostSymbols:["1","B","G"],pageNamePt:"Dina's Guidance",enrichment:{name:"Dina's Guidance",typeLine:"Instant",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"775c1e50-08a4-413f-ab0f-f1c2a79cfe94",imageUrl:"https://cards.scryfall.io/normal/front/7/7/775c1e50-08a4-413f-ab0f-f1c2a79cfe94.jpg?1783903646"},enrichmentStatus:"ok"},{id:"demo-card-54",name:"Buried Alive",quantity:1,zone:"mainDeck",pageLowestPrice:5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670dacc66011e-e3y9j-mwlj2-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["2","B"],pageNamePt:"Enterrado Vivo",enrichment:{name:"Buried Alive",typeLine:"Sorcery",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"76878b19-2916-4f3f-bee5-20846bc9e2db",imageUrl:"https://cards.scryfall.io/normal/front/7/6/76878b19-2916-4f3f-bee5-20846bc9e2db.jpg?1783911216"},enrichmentStatus:"ok"},{id:"demo-card-55",name:"Eldritch Evolution",quantity:1,zone:"mainDeck",pageLowestPrice:13.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480623/67802efc09f3a-jg2x9-2w3xr-09935ff09e9040d2364f5de8eec7de52.jpg",pageManaCostSymbols:["1","G","G"],pageNamePt:"Evolu\xE7\xE3o Arcana",enrichment:{name:"Eldritch Evolution",typeLine:"Sorcery",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"606caf13-c0d3-4a61-9a1a-32f13b6448ab",imageUrl:"https://cards.scryfall.io/normal/front/6/0/606caf13-c0d3-4a61-9a1a-32f13b6448ab.jpg?1783908101"},enrichmentStatus:"ok"},{id:"demo-card-56",name:"Beast Within",quantity:1,zone:"mainDeck",pageLowestPrice:5.24,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b5128bc0b4-0c49l-8x2y7-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Fera Interior",enrichment:{name:"Beast Within",typeLine:"Instant",colorIdentity:["G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"400b43aa-c1d2-4435-b863-061f43889422",imageUrl:"https://cards.scryfall.io/normal/front/4/0/400b43aa-c1d2-4435-b863-061f43889422.jpg?1783903232"},enrichmentStatus:"ok"},{id:"demo-card-57",name:"Putrefy",quantity:1,zone:"mainDeck",pageLowestPrice:.14,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480887/695d68eb51314-l06ko-rcapj-325f23ee93bb1a428747f64e96c26bd0.jpg",pageManaCostSymbols:["1","B","G"],pageNamePt:"Putrificar",enrichment:{name:"Putrefy",typeLine:"Instant",colorIdentity:["B","G"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"ad6ed9f1-2014-49e2-91c6-2b55c8d60cdc",imageUrl:"https://cards.scryfall.io/normal/front/a/d/ad6ed9f1-2014-49e2-91c6-2b55c8d60cdc.jpg?1783904538"},enrichmentStatus:"ok"},{id:"demo-card-58",name:"Thirst for Discovery",quantity:1,zone:"mainDeck",pageLowestPrice:.39,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479876/6182cfc54c821-estij-s1h82-20362979276182cfc54c865.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Sede de Descoberta",enrichment:{name:"Thirst for Discovery",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"1ea179e9-9c0d-46c1-9ee8-60be68e1f79c",imageUrl:"https://cards.scryfall.io/normal/front/1/e/1ea179e9-9c0d-46c1-9ee8-60be68e1f79c.jpg?1783924880"},enrichmentStatus:"ok"},{id:"demo-card-59",name:"Windfall",quantity:1,zone:"mainDeck",pageLowestPrice:19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670dac7cc5a3a-rbmz6-zxb2r-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Sorte Inesperada",enrichment:{name:"Windfall",typeLine:"Sorcery",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"9ce7113b-08f7-4584-b65f-a7b5caa90c2f",imageUrl:"https://cards.scryfall.io/normal/front/9/c/9ce7113b-08f7-4584-b65f-a7b5caa90c2f.jpg?1783911933"},enrichmentStatus:"ok"},{id:"demo-card-60",name:"Thirst for Identity",quantity:1,zone:"mainDeck",pageLowestPrice:.13,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480880/696142e0663fe-4xvnb-crev4-9aab99d294da9fe38973a31997f5d726.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Thirst for Identity",enrichment:{name:"Thirst for Identity",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"c3949f8c-d1c5-45c2-80ed-a57f4f9af86e",imageUrl:"https://cards.scryfall.io/normal/front/c/3/c3949f8c-d1c5-45c2-80ed-a57f4f9af86e.jpg?1783904479"},enrichmentStatus:"ok"},{id:"demo-card-61",name:"Fact or Fiction",quantity:1,zone:"mainDeck",pageLowestPrice:.35,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480300/64e7a240d6b2b-jzy5w-e6z3g-185354827564e7a240d6b6a.jpg",pageManaCostSymbols:["3","U"],pageNamePt:"Fato ou Fic\xE7\xE3o",enrichment:{name:"Fact or Fiction",typeLine:"Instant",colorIdentity:["U"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"04588d2f-9e90-4f83-b85e-67e4bc222a62",imageUrl:"https://cards.scryfall.io/normal/front/0/4/04588d2f-9e90-4f83-b85e-67e4bc222a62.jpg?1783915701"},enrichmentStatus:"ok"},{id:"demo-card-62",name:"Jarad's Orders",quantity:1,zone:"mainDeck",pageLowestPrice:1.28,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/326/62714f6edb704-50djm-yns81-145543165562714f6edb74b.jpg",pageManaCostSymbols:["2","B","G"],pageNamePt:"Ordens de Jarad",enrichment:{name:"Jarad's Orders",typeLine:"Sorcery",colorIdentity:["B","G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"c59171ce-7dc6-4dd9-a124-3c2c3028d93d",imageUrl:"https://cards.scryfall.io/normal/front/c/5/c59171ce-7dc6-4dd9-a124-3c2c3028d93d.jpg?1783940337"},enrichmentStatus:"ok"},{id:"demo-card-63",name:"Diabolic Tutor",quantity:1,zone:"mainDeck",pageLowestPrice:2.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670dad026d2e6-nxh97-dplxg-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["2","B","B"],pageNamePt:"Tutor Diab\xF3lico",enrichment:{name:"Diabolic Tutor",typeLine:"Sorcery",colorIdentity:["B"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"d650dd8c-edd8-44e4-ae95-aaaf84557a72",imageUrl:"https://cards.scryfall.io/normal/front/d/6/d650dd8c-edd8-44e4-ae95-aaaf84557a72.jpg?1783936288"},enrichmentStatus:"ok"},{id:"demo-card-64",name:"Harmonized Crescendo",quantity:1,zone:"mainDeck",pageLowestPrice:1,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480890/695d729101702-1mxdo-4rlqb-a11868f4201cd17b201353021e7db78f.jpg",pageManaCostSymbols:["4","U","U"],pageNamePt:"Harmonized Crescendo",enrichment:{name:"Harmonized Crescendo",typeLine:"Instant",colorIdentity:["U"],cmc:6,layout:"normal",legalInCommander:!0,scryfallId:"2715e0c0-9913-4bea-9a42-ad1164f6130a",imageUrl:"https://cards.scryfall.io/normal/front/2/7/2715e0c0-9913-4bea-9a42-ad1164f6130a.jpg?1783904488"},enrichmentStatus:"ok"},{id:"demo-card-65",name:"Kindred Dominance",quantity:1,zone:"mainDeck",pageLowestPrice:19.35,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b1168ee48e-295zn-wvrj7-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["5","B","B"],pageNamePt:"Domin\xE2ncia da Estirpe",enrichment:{name:"Kindred Dominance",typeLine:"Sorcery",colorIdentity:["B"],cmc:7,layout:"normal",legalInCommander:!0,scryfallId:"f6cd7c08-f5d4-4bdc-a254-809d900b0fc3",imageUrl:"https://cards.scryfall.io/normal/front/f/6/f6cd7c08-f5d4-4bdc-a254-809d900b0fc3.jpg?1783903243"},enrichmentStatus:"ok"},{id:"demo-card-66",name:"Dig Through Time",quantity:1,zone:"mainDeck",pageLowestPrice:.25,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd914f13066-l309u-s5bk7-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["6","U","U"],pageNamePt:"Revirar o Tempo",enrichment:{name:"Dig Through Time",typeLine:"Instant",colorIdentity:["U"],cmc:8,layout:"normal",legalInCommander:!0,scryfallId:"020939d6-72f0-4aa0-9ac2-d16cc896cd7f",imageUrl:"https://cards.scryfall.io/normal/front/0/2/020939d6-72f0-4aa0-9ac2-d16cc896cd7f.jpg?1783903792"},enrichmentStatus:"ok"},{id:"demo-card-67",name:"Sol Ring",quantity:1,zone:"mainDeck",pageLowestPrice:7.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd90e060f84-sencv-to1e9-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["1"],pageNamePt:"Anel Solar",enrichment:{name:"Sol Ring",typeLine:"Artifact",colorIdentity:[],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"91fdb56b-54d5-4272-8319-505ff987fe9b",imageUrl:"https://cards.scryfall.io/normal/front/9/1/91fdb56b-54d5-4272-8319-505ff987fe9b.jpg?1783903215"},enrichmentStatus:"ok"},{id:"demo-card-68",name:"Swiftfoot Boots",quantity:1,zone:"mainDeck",pageLowestPrice:11.19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b128467b04-qug4s-1u5do-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["2"],pageNamePt:"Botas P\xE9-ligeiro",enrichment:{name:"Swiftfoot Boots",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"03f7e9fc-8e59-45c1-90fc-1d04d929b292",imageUrl:"https://cards.scryfall.io/normal/front/0/3/03f7e9fc-8e59-45c1-90fc-1d04d929b292.jpg?1785759388"},enrichmentStatus:"ok"},{id:"demo-card-69",name:"Lightning Greaves",quantity:1,zone:"mainDeck",pageLowestPrice:24.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b1273828fb-g2zxj-6ln8s-3246d690edcb0d9a18099e37d07ede11.jpg",pageManaCostSymbols:["2"],pageNamePt:"Grevas Faiscantes",enrichment:{name:"Lightning Greaves",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"b61634ae-05be-4b56-8ebb-9d4ade902e42",imageUrl:"https://cards.scryfall.io/normal/front/b/6/b61634ae-05be-4b56-8ebb-9d4ade902e42.jpg?1783903217"},enrichmentStatus:"ok"},{id:"demo-card-70",name:"Arcane Signet",quantity:1,zone:"mainDeck",pageLowestPrice:4.15,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd90dea71cc-zfsq6-2lsrw-a0668d7705b0821fc377c97c7ece48e7.jpg",pageManaCostSymbols:["2"],pageNamePt:"Sinete Arcano",enrichment:{name:"Arcane Signet",typeLine:"Artifact",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"1cad1bd2-7c56-4ce0-99a6-b2a49c1288dd",imageUrl:"https://cards.scryfall.io/normal/front/1/c/1cad1bd2-7c56-4ce0-99a6-b2a49c1288dd.jpg?1783903222"},enrichmentStatus:"ok"},{id:"demo-card-71",name:"Umbral Mantle",quantity:1,zone:"mainDeck",pageLowestPrice:36.79,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/186/5f424339d123d-3o9md4-r6cyk9-eda80a3d5b344bc40f3bc04f65b7a357.jpg",pageManaCostSymbols:["3"],pageNamePt:"Manto Umbral",enrichment:{name:"Umbral Mantle",typeLine:"Artifact \u2014 Equipment",colorIdentity:[],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"10e35711-aec9-4024-a2a6-9efff8c71df2",imageUrl:"https://cards.scryfall.io/normal/front/1/0/10e35711-aec9-4024-a2a6-9efff8c71df2.jpg?1783942708"},enrichmentStatus:"ok"},{id:"demo-card-72",name:"Wirewood Lodge",quantity:1,zone:"mainDeck",pageLowestPrice:15,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/205/5f424345c959f-c06b39-6bl8fz-6faa8040da20ef399b63a72d0e4ab575.jpg",pageNamePt:"Cabana de Wirewood",enrichment:{name:"Wirewood Lodge",typeLine:"Land",colorIdentity:["G"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"15a92571-1409-40c3-84c3-da01d6f1b104",imageUrl:"https://cards.scryfall.io/normal/front/1/5/15a92571-1409-40c3-84c3-da01d6f1b104.jpg?1783938770"},enrichmentStatus:"ok"},{id:"demo-card-73",name:"Path of Ancestry",quantity:1,zone:"mainDeck",pageLowestPrice:.48,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b1362955f3-kbwmc-hl2wv-3246d690edcb0d9a18099e37d07ede11.jpg",pageNamePt:"Caminho da Ascend\xEAncia",enrichment:{name:"Path of Ancestry",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"b1aaa7b0-1cac-4a92-b880-7ef1ac00618f",imageUrl:"https://cards.scryfall.io/normal/front/b/1/b1aaa7b0-1cac-4a92-b880-7ef1ac00618f.jpg?1785759407"},enrichmentStatus:"ok"},{id:"demo-card-74",name:"Woodland Cemetery",quantity:1,zone:"mainDeck",pageLowestPrice:4.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92dece4c0-3wv0a-lfc7u-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Cemit\xE9rio da Floresta",enrichment:{name:"Woodland Cemetery",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"4d6f6c96-f813-4864-b4e1-b2a0aa8be1e8",imageUrl:"https://cards.scryfall.io/normal/front/4/d/4d6f6c96-f813-4864-b4e1-b2a0aa8be1e8.jpg?1783903713"},enrichmentStatus:"ok"},{id:"demo-card-75",name:"Yavimaya Coast",quantity:1,zone:"mainDeck",pageLowestPrice:3.75,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92e070809-6jy71-rz7kp-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Costa de Yavimaya",enrichment:{name:"Yavimaya Coast",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"f4c1500b-1f4c-4d33-810c-25e3bb0a4666",imageUrl:"https://cards.scryfall.io/normal/front/f/4/f4c1500b-1f4c-4d33-810c-25e3bb0a4666.jpg?1783903712"},enrichmentStatus:"ok"},{id:"demo-card-76",name:"Elven Passage",quantity:1,zone:"mainDeck",pageLowestPrice:8.45,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6a4db14f602-olw7t-sv758-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageNamePt:"Elven Passage",enrichment:{name:"Elven Passage",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"dd1fd2ab-2565-4798-a832-fc849df82f74",imageUrl:"https://cards.scryfall.io/normal/front/d/d/dd1fd2ab-2565-4798-a832-fc849df82f74.jpg?1785323319"},enrichmentStatus:"ok"},{id:"demo-card-77",name:"Elvenking's Halls",quantity:1,zone:"mainDeck",pageLowestPrice:.14,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/481001/6a6a4db2ceca0-es14d-peqbd-a7a80b8c68ca115ea7949ab4d3538c7a.jpg",pageNamePt:"Elvenking's Halls",enrichment:{name:"Elvenking's Halls",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"cd477096-41b1-4907-9cb3-852cb22c9ba2",imageUrl:"https://cards.scryfall.io/normal/front/c/d/cd477096-41b1-4907-9cb3-852cb22c9ba2.jpg?1785323590"},enrichmentStatus:"ok"},{id:"demo-card-78",name:"Forest",quantity:6,zone:"mainDeck",pageLowestPrice:0,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479772/5f4244313d7fe-tbduo7-zfwcpv-cee631121c2ec9232f3a2f028ad5c89b.jpg",pageNamePt:"Floresta",enrichment:{name:"Forest",typeLine:"Basic Land \u2014 Forest",colorIdentity:["G"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"dce15387-4114-4b3e-91aa-5b42b45c44ac",imageUrl:"https://cards.scryfall.io/normal/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675"},enrichmentStatus:"ok"},{id:"demo-card-79",name:"Island",quantity:5,zone:"mainDeck",pageLowestPrice:0,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479772/5f424431e5c5b-5xrhej-hu0a89-5b69b9cb83065d403869739ae7f0995e.jpg",pageNamePt:"Ilha",enrichment:{name:"Island",typeLine:"Basic Land \u2014 Island",colorIdentity:["U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"f3cc07cd-cc79-4745-b0b7-eade60175cc3",imageUrl:"https://cards.scryfall.io/normal/front/f/3/f3cc07cd-cc79-4745-b0b7-eade60175cc3.jpg?1785981645"},enrichmentStatus:"ok"},{id:"demo-card-80",name:"Tangled Islet",quantity:1,zone:"mainDeck",pageLowestPrice:.75,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92c999a0a-ur17g-01gcz-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Ilhota Emaranhada",enrichment:{name:"Tangled Islet",typeLine:"Land \u2014 Forest Island",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"bb1920f1-aab3-4066-8be9-029102886d03",imageUrl:"https://cards.scryfall.io/normal/front/b/b/bb1920f1-aab3-4066-8be9-029102886d03.jpg?1783903717"},enrichmentStatus:"ok"},{id:"demo-card-81",name:"Vineglimmer Snarl",quantity:1,zone:"mainDeck",pageLowestPrice:1.54,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92d82bc0a-g40zm-0ugkh-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Liame da Luminovinha",enrichment:{name:"Vineglimmer Snarl",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"445bd162-b523-45f4-83d0-ffc702fc1fac",imageUrl:"https://cards.scryfall.io/normal/front/4/4/445bd162-b523-45f4-83d0-ffc702fc1fac.jpg?1783903715"},enrichmentStatus:"ok"},{id:"demo-card-82",name:"Swamp",quantity:4,zone:"mainDeck",pageLowestPrice:0,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479772/5f424436a658a-0okjn9-47a69p-b337e84de8752b27eda3a12363109e80.jpg",pageNamePt:"P\xE2ntano",enrichment:{name:"Swamp",typeLine:"Basic Land \u2014 Swamp",colorIdentity:["B"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"b7387103-1df1-4fd0-9e91-1544509792c7",imageUrl:"https://cards.scryfall.io/normal/front/b/7/b7387103-1df1-4fd0-9e91-1544509792c7.jpg?1785981659"},enrichmentStatus:"ok"},{id:"demo-card-83",name:"Rogue's Passage",quantity:1,zone:"mainDeck",pageLowestPrice:1.5,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92b762dc2-jq4au-7jl3p-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Passagem do Ladino",enrichment:{name:"Rogue's Passage",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"4493b62b-f354-47ff-9dcf-cc6e29de77c6",imageUrl:"https://cards.scryfall.io/normal/front/4/4/4493b62b-f354-47ff-9dcf-cc6e29de77c6.jpg?1785497634"},enrichmentStatus:"ok"},{id:"demo-card-84",name:"Hinterland Harbor",quantity:1,zone:"mainDeck",pageLowestPrice:3.25,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b135c63659-7h1ny-xhcqa-3246d690edcb0d9a18099e37d07ede11.jpg",pageNamePt:"Porto do Interior",enrichment:{name:"Hinterland Harbor",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"892451a1-5527-4857-84f8-62028d147489",imageUrl:"https://cards.scryfall.io/normal/front/8/9/892451a1-5527-4857-84f8-62028d147489.jpg?1783903199"},enrichmentStatus:"ok"},{id:"demo-card-85",name:"Llanowar Wastes",quantity:1,zone:"mainDeck",pageLowestPrice:6.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd929bbb94b-a4dil-ofsw3-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Regi\xF5es Agrestes de Llanowar",enrichment:{name:"Llanowar Wastes",typeLine:"Land",colorIdentity:["B","G"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"266316d3-3bbc-4283-aab8-69629855909f",imageUrl:"https://cards.scryfall.io/normal/front/2/6/266316d3-3bbc-4283-aab8-69629855909f.jpg?1783903726"},enrichmentStatus:"ok"},{id:"demo-card-86",name:"Temple of Mystery",quantity:1,zone:"mainDeck",pageLowestPrice:.47,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd92ce8451f-x25ms-6qwf5-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Templo do Mist\xE9rio",enrichment:{name:"Temple of Mystery",typeLine:"Land",colorIdentity:["G","U"],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"258077cf-edef-40fe-ab46-03c965ebe990",imageUrl:"https://cards.scryfall.io/normal/front/2/5/258077cf-edef-40fe-ab46-03c965ebe990.jpg?1783903715"},enrichmentStatus:"ok"},{id:"demo-card-87",name:"Evolving Wilds",quantity:1,zone:"mainDeck",pageLowestPrice:.06,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480968/6a2b134dd0286-9az3v-w5ybi-3246d690edcb0d9a18099e37d07ede11.jpg",pageNamePt:"Terras em Desenvolvimento",enrichment:{name:"Evolving Wilds",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"c0318a48-30e4-4ef7-be3d-5e561c5ce428",imageUrl:"https://cards.scryfall.io/normal/front/c/0/c0318a48-30e4-4ef7-be3d-5e561c5ce428.jpg?1783903203"},enrichmentStatus:"ok"},{id:"demo-card-88",name:"Command Tower",quantity:1,zone:"mainDeck",pageLowestPrice:1.57,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480943/69cd90e1ecee6-mqrtn-i3tse-a0668d7705b0821fc377c97c7ece48e7.jpg",pageNamePt:"Torre de Comando",enrichment:{name:"Command Tower",typeLine:"Land",colorIdentity:[],cmc:0,layout:"normal",legalInCommander:!0,scryfallId:"0548fb60-c843-4f8f-a029-6f10efc63a41",imageUrl:"https://cards.scryfall.io/normal/front/0/5/0548fb60-c843-4f8f-a029-6f10efc63a41.jpg?1783903206"},enrichmentStatus:"ok"},{id:"demo-card-89",name:"Analyze the Pollen",quantity:1,zone:"maybeboard",pageLowestPrice:2.52,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480392/65a6ec043713c-l2pxs-gwyih-c30f2eb234aa0038a1a2f2d3f9ea5c9c.jpg",pageManaCostSymbols:["G"],pageNamePt:"Analisar o P\xF3len",enrichment:{name:"Analyze the Pollen",typeLine:"Sorcery",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"5563967f-09fd-4ccf-8892-4dd0c2544c98",imageUrl:"https://cards.scryfall.io/normal/front/5/5/5563967f-09fd-4ccf-8892-4dd0c2544c98.jpg?1783912872"},enrichmentStatus:"ok"},{id:"demo-card-90",name:"Elves of Deep Shadow",quantity:1,zone:"maybeboard",pageLowestPrice:19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/225/5f424367c7f30-lytngh-aeksl5-87f5dbd386107733b6e9c28afac2fd25.jpg",pageManaCostSymbols:["G"],pageNamePt:"Elfos das Sombras Profundas",enrichment:{name:"Elves of Deep Shadow",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["B","G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"6040ba5e-7042-4095-9000-89bcb8ce1ea6",imageUrl:"https://cards.scryfall.io/normal/front/6/0/6040ba5e-7042-4095-9000-89bcb8ce1ea6.jpg?1783940403"},enrichmentStatus:"ok"},{id:"demo-card-91",name:"Turn the Earth",quantity:1,zone:"maybeboard",pageLowestPrice:.3,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479864/61378f0a0d10b-v8o5g-7rsa5-14673340061378f0a0d14a.jpg",pageManaCostSymbols:["G"],pageNamePt:"Revirar a Terra",enrichment:{name:"Turn the Earth",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"34076a93-9e8f-45d4-a1d7-31f40210a5b6",imageUrl:"https://cards.scryfall.io/normal/front/3/4/34076a93-9e8f-45d4-a1d7-31f40210a5b6.jpg?1783925569"},enrichmentStatus:"ok"},{id:"demo-card-92",name:"Autumn's Veil",quantity:1,zone:"maybeboard",pageLowestPrice:2.7,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/230/5f42436b49df5-o2ftwz-8vg0li-82aa4b0af34c2313a562076992e50aa3.jpg",pageManaCostSymbols:["G"],pageNamePt:"V\xE9u do Outono",enrichment:{name:"Autumn's Veil",typeLine:"Instant",colorIdentity:["G"],cmc:1,layout:"normal",legalInCommander:!0,scryfallId:"b911fee0-c30b-4d68-a9e2-61c40ece68b0",imageUrl:"https://cards.scryfall.io/normal/front/b/9/b911fee0-c30b-4d68-a9e2-61c40ece68b0.jpg?1783941063"},enrichmentStatus:"ok"},{id:"demo-card-93",name:"Auroral Procession",quantity:1,zone:"maybeboard",pageLowestPrice:.4,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480677/67dc631e7718c-e3mgl-vid1f-a9023aa77338fee36e1df9aa24ccc360.jpg",pageManaCostSymbols:["G","U"],pageNamePt:"Auroral Procession",enrichment:{name:"Auroral Procession",typeLine:"Instant",colorIdentity:["G","U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"672f94ad-65d6-4c7d-925d-165ef264626f",imageUrl:"https://cards.scryfall.io/normal/front/6/7/672f94ad-65d6-4c7d-925d-165ef264626f.jpg?1783907327"},enrichmentStatus:"ok"},{id:"demo-card-94",name:"Urborg Elf",quantity:1,zone:"maybeboard",pageLowestPrice:.2,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/209/5f42435d76b8d-g7sy0w-gwry02-8613985ec49eb8f757ae6439e879bb2a.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Elfo de Urborg",enrichment:{name:"Urborg Elf",typeLine:"Creature \u2014 Elf Druid",colorIdentity:["B","G","U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"1d8521bf-d026-4d26-831e-a2f253307c93",imageUrl:"https://cards.scryfall.io/normal/front/1/d/1d8521bf-d026-4d26-831e-a2f253307c93.jpg?1783945338"},enrichmentStatus:"ok"},{id:"demo-card-95",name:"Marvin, Murderous Mimic",quantity:1,zone:"maybeboard",pageLowestPrice:18.95,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480556/66e0798cc0f0c-by5mx-wh481-09903de95ca8edf872f080cad8185917.jpg",pageManaCostSymbols:["2"],pageNamePt:"Marvin, Murderous Mimic",enrichment:{name:"Marvin, Murderous Mimic",typeLine:"Legendary Artifact Creature \u2014 Toy",colorIdentity:[],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"66898970-b99b-48f2-9240-68c301c95500",imageUrl:"https://cards.scryfall.io/normal/front/6/6/66898970-b99b-48f2-9240-68c301c95500.jpg?1783909431"},enrichmentStatus:"ok"},{id:"demo-card-96",name:"Lively Dirge",quantity:1,zone:"maybeboard",pageLowestPrice:16.71,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480447/6605ba84c92b4-x2dsq-ikoyx-8b7348065e7b65eeacb807363ff9592c.jpg",pageManaCostSymbols:["1","B"],pageNamePt:"N\xEAnia Animada",enrichment:{name:"Lively Dirge",typeLine:"Sorcery",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"0c35a0d3-12f7-46f3-a6b3-02a490d45ca0",imageUrl:"https://cards.scryfall.io/normal/front/0/c/0c35a0d3-12f7-46f3-a6b3-02a490d45ca0.jpg?1783911831"},enrichmentStatus:"ok"},{id:"demo-card-97",name:"Ripples of Undeath",quantity:1,zone:"maybeboard",pageLowestPrice:34.9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/66563cc94ae74-pj6na-swgxa-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["1","B"],pageNamePt:"Ondula\xE7\xF5es de Morte-Vida",enrichment:{name:"Ripples of Undeath",typeLine:"Enchantment",colorIdentity:["B"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"a201d1bc-e3fe-4f59-bd48-3683996ac308",imageUrl:"https://cards.scryfall.io/normal/front/a/2/a201d1bc-e3fe-4f59-bd48-3683996ac308.jpg?1783911276"},enrichmentStatus:"ok"},{id:"demo-card-98",name:"Likeness Looter",quantity:1,zone:"maybeboard",pageLowestPrice:9,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480293/64dfb3635755b-oi3ef-2x0i9-60163185064dfb363575a6.jpg",pageManaCostSymbols:["U","B"],pageNamePt:"Saqueador de Semblantes",enrichment:{name:"Likeness Looter",typeLine:"Creature \u2014 Faerie Shapeshifter",colorIdentity:["B","U"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"2957472a-825e-4904-b7e8-62bef1cb432d",imageUrl:"https://cards.scryfall.io/normal/front/2/9/2957472a-825e-4904-b7e8-62bef1cb432d.jpg?1783915070"},enrichmentStatus:"ok"},{id:"demo-card-99",name:"Fauna Shaman",quantity:1,zone:"maybeboard",pageLowestPrice:13.99,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480040/63656666720b6-6nsm9-bv5at-105385685163656666720fa.jpg",pageManaCostSymbols:["1","G"],pageNamePt:"Xam\xE3 da Fauna",enrichment:{name:"Fauna Shaman",typeLine:"Creature \u2014 Elf Shaman",colorIdentity:["G"],cmc:2,layout:"normal",legalInCommander:!0,scryfallId:"b8b906eb-3223-474c-9b74-eda2c280f9c5",imageUrl:"https://cards.scryfall.io/normal/front/b/8/b8b906eb-3223-474c-9b74-eda2c280f9c5.jpg?1783920047"},enrichmentStatus:"ok"},{id:"demo-card-100",name:"Bridgeworks Battle",quantity:1,zone:"maybeboard",pageLowestPrice:3.95,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480445/6650e0e290066-b7v4m-l21n5-e4c33be81cc6c4dec5a513d10daafc38.jpg",pageManaCostSymbols:["2","G"],pageNamePt:"Batalha na Ponte Suspensa",enrichment:{name:"Bridgeworks Battle // Tanglespan Bridgeworks",typeLine:"Sorcery // Land",colorIdentity:["G"],cmc:3,layout:"modal_dfc",legalInCommander:!0,scryfallId:"ebef3db0-2b58-4581-a79c-fbca9a059e63",imageUrl:"https://cards.scryfall.io/normal/front/e/b/ebef3db0-2b58-4581-a79c-fbca9a059e63.jpg?1783911228"},enrichmentStatus:"ok"},{id:"demo-card-101",name:"Confounding Riddle",quantity:1,zone:"maybeboard",pageLowestPrice:.15,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480326/653c004cb47c8-6mxya-91zwm-e3bebab5af4cf841773e957a08c286d6.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Charada Confusa",enrichment:{name:"Confounding Riddle",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"f2ae23db-c391-402c-9568-65447cada66e",imageUrl:"https://cards.scryfall.io/normal/front/f/2/f2ae23db-c391-402c-9568-65447cada66e.jpg?1783913798"},enrichmentStatus:"ok"},{id:"demo-card-102",name:"Thirst for Meaning",quantity:1,zone:"maybeboard",pageLowestPrice:.03,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480575/66e09c28c2f1b-6mvea-dojfr-ca65a4a3e1f73cfbe1a6ad85493969f1.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Sede de Significado",enrichment:{name:"Thirst for Meaning",typeLine:"Instant",colorIdentity:["U"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"b91bd773-b36b-4a7a-a9e4-3a07cff90646",imageUrl:"https://cards.scryfall.io/normal/front/b/9/b91bd773-b36b-4a7a-a9e4-3a07cff90646.jpg?1783909622"},enrichmentStatus:"ok"},{id:"demo-card-103",name:"Dark Tutelage",quantity:1,zone:"maybeboard",pageLowestPrice:.25,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/230/5f42436b35eee-ym4etd-5u6plq-8613985ec49eb8f757ae6439e879bb2a.jpg",pageManaCostSymbols:["2","B"],pageNamePt:"Tutela Sombria",enrichment:{name:"Dark Tutelage",typeLine:"Enchantment",colorIdentity:["B"],cmc:3,layout:"normal",legalInCommander:!0,scryfallId:"9ec3dd9f-3969-4fd7-97f7-e9868eb19a64",imageUrl:"https://cards.scryfall.io/normal/front/9/e/9ec3dd9f-3969-4fd7-97f7-e9868eb19a64.jpg?1783941817"},enrichmentStatus:"ok"},{id:"demo-card-104",name:"Silundi Vision",quantity:1,zone:"maybeboard",pageLowestPrice:4,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479816/5f5657febce7f-l9whf-janc5-17443137605f5657febcec8.jpg",pageManaCostSymbols:["2","U"],pageNamePt:"Vis\xE3o de Silundi",enrichment:{name:"Silundi Vision // Silundi Isle",typeLine:"Instant // Land",colorIdentity:["U"],cmc:3,layout:"modal_dfc",legalInCommander:!0,scryfallId:"11568cdf-6148-494c-8b98-f5ca5797d775",imageUrl:"https://cards.scryfall.io/normal/front/1/1/11568cdf-6148-494c-8b98-f5ca5797d775.jpg?1783929393"},enrichmentStatus:"ok"},{id:"demo-card-105",name:"Oakhame Adversary",quantity:1,zone:"maybeboard",pageLowestPrice:.19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480548/670db21d9eefa-fq71c-r8ct3-d354ddc7eec8720fd172c1ff7867d826.jpg",pageManaCostSymbols:["3","G"],pageNamePt:"Advers\xE1rio de Carvalh\xE2ndia",enrichment:{name:"Oakhame Adversary",typeLine:"Creature \u2014 Elf Warrior",colorIdentity:["G"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"9fb4e77f-e189-4ad3-9fca-8da04289e396",imageUrl:"https://cards.scryfall.io/normal/front/9/f/9fb4e77f-e189-4ad3-9fca-8da04289e396.jpg?1783932606"},enrichmentStatus:"ok"},{id:"demo-card-106",name:"Gifts Ungiven",quantity:1,zone:"maybeboard",pageLowestPrice:20,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/479945/62b1dfdcd6b95-4y1vu-q24yo-213157069562b1dfdcd6bde.jpg",pageManaCostSymbols:["3","U"],pageNamePt:"D\xE1diva Retirada",enrichment:{name:"Gifts Ungiven",typeLine:"Instant",colorIdentity:["U"],cmc:4,layout:"normal",legalInCommander:!0,scryfallId:"cc950b6c-0346-4939-b36b-9f10a75f7a32",imageUrl:"https://cards.scryfall.io/normal/front/c/c/cc950b6c-0346-4939-b36b-9f10a75f7a32.jpg?1783921916"},enrichmentStatus:"ok"},{id:"demo-card-107",name:"Final Parting",quantity:1,zone:"maybeboard",pageLowestPrice:5.19,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480263/64bac362d6605-5ugzv-gurhi-134797155264bac362d664f.jpg",pageManaCostSymbols:["3","B","B"],pageNamePt:"Despedida Final",enrichment:{name:"Final Parting",typeLine:"Sorcery",colorIdentity:["B"],cmc:5,layout:"normal",legalInCommander:!0,scryfallId:"94f24b7c-4952-4abc-aaba-22a529012468",imageUrl:"https://cards.scryfall.io/normal/front/9/4/94f24b7c-4952-4abc-aaba-22a529012468.jpg?1783915675"},enrichmentStatus:"ok"},{id:"demo-card-108",name:"Izoni, Thousand-Eyed",quantity:1,zone:"maybeboard",pageLowestPrice:.48,pageImageUrl:"https://repositorio.sbrauble.com/arquivos/in/magic/480483/665a046b70729-iyz5a-ldofe-2d207dccf740160b346964cd929616a2.jpg",pageManaCostSymbols:["2","B","B","G","G"],pageNamePt:"Izoni dos Mil Olhos",enrichment:{name:"Izoni, Thousand-Eyed",typeLine:"Legendary Creature \u2014 Elf Shaman",colorIdentity:["B","G"],cmc:6,layout:"normal",legalInCommander:!0,scryfallId:"75955b0e-12d6-40ba-aab5-b7b7e2bde121",imageUrl:"https://cards.scryfall.io/normal/front/7/5/75955b0e-12d6-40ba-aab5-b7b7e2bde121.jpg?1783934132"},enrichmentStatus:"ok"}];function Hh(){return $h.map(e=>{let t=Ui(e.name);return{...e,pageImageUrl:t,enrichment:e.enrichment&&{...e.enrichment,imageUrl:t}}})}var Z_=600;function Zh(){let[e,t]=(0,Ft.useState)(()=>Hh()),a=Bh,[n,r]=(0,Ft.useState)(),[l,o]=(0,Ft.useState)(!1),[i,s]=(0,Ft.useState)(),d=(0,Ft.useRef)(0),m=(0,Ft.useRef)();(0,Ft.useEffect)(()=>()=>clearTimeout(m.current),[]);function u(){s(void 0)}function f(y,v){let x=Rh(e,y,v);if(x.error){r({zone:v,message:x.error});return}r(void 0),u(),t(x.cards)}function h(y,v){u(),t(x=>zh(x,y,v))}function _(y,v){u(),t(x=>Mh(x,y,v))}function b(y){u(),t(v=>Uh(v,y))}function S(y,v,x){u(),t(C=>Th(C,y,v,x))}function g(){u(),t(y=>Ah(y))}function c(y,v){d.current+=1;let x={id:`added-${Date.now()}-${d.current}`,name:y.nameSecondary??y.namePrimary,quantity:1,zone:"mainDeck",pageLowestPrice:void 0,pageImageUrl:void 0,pageManaCostSymbols:void 0,pageNamePt:void 0,enrichment:void 0,enrichmentStatus:"not-found"},C=Tc(x.name);C.status==="ok"&&(x.enrichment=C.card,x.enrichmentStatus="ok",x.pageManaCostSymbols=C.card.manaCost);let k=Nh(e,x,v,a.singleton);return k.kind!=="added"?(r({zone:v,message:k.message}),k.kind):(u(),r(void 0),t(k.cards),k.kind)}function p(){s(void 0),o(!0),m.current=setTimeout(()=>{o(!1),s("Deck salvo (simula\xE7\xE3o)")},Z_)}return{cards:e,pageStatus:"ok",format:a,zoneError:n,saving:l,saveNotice:i,moveCard:f,setQuantity:h,setPrice:_,removeCard:b,reorderWithinGroup:S,clearCustomOrder:g,addCard:c,save:p}}var Qh=N($(),1);function Q_(e){return e==="comandante"||e==="comandanteParceiro"?"mainDeck":e}var K_=["sideboard","maybeboard"];function Kh(){let[e,t]=(0,Qh.useState)(()=>new Set(K_));function a(r){t(l=>{let o=new Set(l);return o.has(r)?o.delete(r):o.add(r),o})}function n(r){let l=Q_(r);t(o=>{if(!o.has(l))return o;let i=new Set(o);return i.delete(l),i})}return{collapsedZones:e,toggleZoneCollapsed:a,expandZoneOf:n}}var X=N(z(),1);function Yh(){let{cards:e,format:t,zoneError:a,moveCard:n,setQuantity:r,setPrice:l,removeCard:o,reorderWithinGroup:i,clearCustomOrder:s,addCard:d,saving:m,saveNotice:u,save:f}=Zh(),h="en",[_,b]=(0,yt.useState)("list"),[S,g]=(0,yt.useState)("type"),[c,p]=(0,yt.useState)("cmc"),[y,v]=(0,yt.useState)(mr),[x,C]=(0,yt.useState)(),{collapsedZones:k,toggleZoneCollapsed:E,expandZoneOf:L}=Kh(),[P,R]=(0,yt.useState)(),B=(0,yt.useCallback)(()=>R(void 0),[]),Le=vf(),we=(0,yt.useRef)(!1),ia=(0,yt.useCallback)((K,W,ke)=>{we.current||R({card:K,x:W,y:ke})},[]),se=Gf(e,t),{budget:qt,legality:Ae}=se,F=e.some(K=>K.customOrder!==void 0);function bt(K){we.current=!0,C(K.active.data.current?.card)}function me(K,W){n(K,W),L(W)}function vt(K){we.current=!1,C(void 0);let W=Pf(K,e,S,c,h,Sl(K.active.rect?.current?.translated,K.over?.rect,Lc(_)));W.kind==="move"?(me(W.cardId,W.toZone),W.place&&i(W.place.groupingAxis,W.place.groupKey,W.place.orderedCardIds)):W.kind==="reorder"&&i(W.groupingAxis,W.groupKey,W.orderedCardIds)}return(0,X.jsxs)("div",{className:"lmde-tab",children:[(0,X.jsxs)("header",{className:"lmde-tab__header",children:[(0,X.jsx)("h1",{className:"lmde-tab__wordmark",children:"Deckbuilder Enhancer"}),(0,X.jsx)("span",{className:"lmde-demo__badge",children:"Live Demo"})]}),(0,X.jsxs)("div",{className:"lmde-deckbar",children:[(0,X.jsxs)("div",{className:"lmde-deckbar__title",children:[(0,X.jsx)("span",{className:"lmde-deckbar__name",children:"Deck de demonstra\xE7\xE3o"}),(0,X.jsx)("span",{className:"lmde-deckbar__format",children:t.label})]}),(0,X.jsxs)("div",{className:"lmde-deckbar__checks",children:[(0,X.jsx)(bh,{budget:se.budget,value:se.value}),(0,X.jsx)(ph,{legality:Ae,format:t,cards:e,nameLanguage:h})]}),(0,X.jsx)(vh,{saving:m,savedMessage:u,title:"Simula salvar este deck (a demonstra\xE7\xE3o n\xE3o grava nada)",onSave:f})]}),(0,X.jsxs)("div",{className:"lmde-tab__body",children:[(0,X.jsx)(gh,{filter:y,onFilterChange:v,viewMode:_,onViewModeChange:b,groupingAxis:S,onGroupingAxisChange:g,sortAxis:c,onSortAxisChange:K=>{K!==c&&F&&s(),p(K)},showResync:F,onResync:()=>{F&&s()},search:(0,X.jsx)(Dh,{onShowOriginal:()=>{},onAdd:(K,W)=>{let ke=d(K,W);return ke==="added"&&L(W),ke},search:Vh,deckCards:e,lookupCards:Wh})}),(0,X.jsxs)(uf,{sensors:Le,collisionDetection:pf,onDragStart:bt,onDragEnd:vt,onDragCancel:()=>{we.current=!1,C(void 0)},children:[(0,X.jsx)(uh,{cards:e,zoneError:a,illegalCardIds:Ae.illegalCardIds,isDeckOverBudget:qt?.isOverCap??!1,viewMode:_,groupingAxis:S,sortAxis:c,sortNameLanguage:h,nameLanguage:h,filter:y,collapsedZones:k,hasCommander:t.cardCountCap!==void 0,onToggleCollapse:E,onQuantityChange:r,onRemoveCard:o,onPriceChange:l,onCardContextMenu:ia}),(0,X.jsx)(hf,{}),(0,X.jsx)(gf,{dropAnimation:null,children:x&&(_!=="list"?(0,X.jsx)(Pi,{card:x,nameLanguage:h,variant:Dc(_),dragOverlay:!0,className:"lmde-drag-overlay"}):(0,X.jsx)(Ei,{card:x,nameLanguage:h,dragOverlay:!0,className:"lmde-drag-overlay"}))})]})]}),P&&(0,X.jsx)(Zf,{card:P.card,x:P.x,y:P.y,nameLanguage:h,onMove:me,onRemove:o,onQuantityChange:r,onClose:B})]})}var Xh=`/*\r
+  Design system for the Commander 500 deckbuilder.\r
+\r
+  Concept: native to LigaMagic, branded LigaMagic Deckbuilder Enhancer (ligamagic-visual-identity).\r
+  The deckbuilder renders on LigaMagic's own deck page and hands off to its\r
+  editor to save, so it speaks the site's visual language: a white canvas,\r
+  light gray surfaces and hairlines, near-black text, LigaMagic's orange as\r
+  the primary accent, its green for positive status and its red for errors,\r
+  in Open Sans. Only values are matched (colors, the font family name,\r
+  radii, sizes); no LigaMagic stylesheet, logo or icon is used, and the\r
+  header carries LigaMagic Deckbuilder Enhancer's own name and mark.\r
+\r
+  Two signature elements carry over from the earlier "Night Ledger"\r
+  identity: the ledger tape (budget, count and legality, now fused into the\r
+  deck bar with the deck's name and the view controls) and a colored left-edge rail on every card carrying its\r
+  color identity. Mana colors are now their own hues, decoupled from the\r
+  status colors, so a red or green rail never reads as a warning.\r
+\r
+  Contrast floor (tested by src/ui/contrast.test.ts): text 4.5:1 against\r
+  every surface it sits on; large text and non-text marks 3:1. LigaMagic's\r
+  exact orange (#ff5a00) is 3.13:1 against white, so it is used for the\r
+  header bar, large text and non-text accents, and a darker shade of the\r
+  same hue (--lmde-primary-strong) for small text and small-label buttons.\r
+*/\r
+\r
+:host,\r
+:root,\r
+* {\r
+  box-sizing: border-box;\r
+}\r
+\r
+:host,\r
+:root {\r
+  --lmde-text: #212529;\r
+  /* LigaMagic's #6c757d, darkened slightly so it holds 4.5:1 on --lmde-bg-raised. */\r
+  --lmde-text-soft: #5f666d;\r
+  --lmde-bg: #ffffff;\r
+  --lmde-bg-raised: #f7f7f7;\r
+  --lmde-bg-hover: #f0f0f0;\r
+  --lmde-line: #dee2e6;\r
+  /* Input and secondary-button borders, as on LigaMagic's own forms. */\r
+  --lmde-line-strong: #ced4da;\r
+  /* First-load placeholders (DeckSkeleton) and the shine that sweeps them. */\r
+  --lmde-skeleton: #eceef0;\r
+  --lmde-skeleton-shine: #f8f9fa;\r
+\r
+  /* LigaMagic orange. --lmde-primary is the exact site color (header bar,\r
+     focus rings, active indicators); --lmde-primary-strong and its hover\r
+     carry small white labels at >=4.5:1. */\r
+  --lmde-primary: #ff5a00;\r
+  --lmde-primary-strong: #c74600;\r
+  --lmde-primary-hover: #b84100;\r
+  --lmde-focus-ring: 0 0 0 0.2rem rgba(255, 90, 0, 0.35);\r
+\r
+  /* Status: LigaMagic's green and red. Text uses the darker green; the\r
+     brighter green (LigaMagic's #22b14c, nudged darker to reach 3:1 on white) is for non-text fills such as gauge arcs and dots. Red is\r
+     Bootstrap's darker danger shade so it holds 4.5:1 on --lmde-bg-raised. */\r
+  --lmde-status-good: #137430;\r
+  --lmde-status-good-fill: #1a9641;\r
+  --lmde-status-bad: #c82333;\r
+  --lmde-status-warn: #b07800;\r
+  --lmde-status-good-soft: rgba(34, 177, 76, 0.12);\r
+  --lmde-status-bad-soft: rgba(220, 53, 69, 0.1);\r
+\r
+  /*\r
+    Mana-identity colors for rails and the "Cor" chart, tuned for a white\r
+    canvas and validated with the dataviz skill's palette validator in chart\r
+    order (C, W, U, B, R, G, multicolor, lands): every hue >=3:1 against\r
+    white, adjacent pairs >=15 \u0394E for normal vision and >=8 under color-\r
+    vision deficiencies. Colorless is a deliberate gray (it means "no\r
+    color"); the chart's text labels carry its identity.\r
+  */\r
+  --lmde-mana-c: #6c707a;\r
+  --lmde-mana-w: #b2843a;\r
+  --lmde-mana-u: #3383d8;\r
+  --lmde-mana-b: #66417e;\r
+  --lmde-mana-r: #c33b27;\r
+  --lmde-mana-g: #16907f;\r
+  --lmde-mana-gold: #9c8400;\r
+  /* Terrenos (deck-analytics's dedicated land bucket). */\r
+  --lmde-mana-land: #924a18;\r
+\r
+  /* Card prices: near-black like LigaMagic's own price columns, so the\r
+     orange stays reserved for actions and the over-budget red stands out. */\r
+  --lmde-price: #212529;\r
+\r
+  --lmde-radius: 0.25rem;\r
+  --lmde-radius-card: 8px;\r
+  --lmde-shadow-menu: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);\r
+\r
+  /* LigaMagic's typeface. The page already loads it; @font-face rules from\r
+     the document apply inside the shadow tree, so the extension never\r
+     fetches it. The system stack is the fallback. */\r
+  --lmde-font-body: "Open Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;\r
+\r
+  /* Approximate rendered height of the sticky deck bar (.lmde-deckbar),\r
+     used to offset the sticky side column so it clears the bar. */\r
+  --lmde-bar-height: 64px;\r
+  /* One height for every control in the deck bar and toolbar: search,\r
+     filter, selects, toggles and "Salvar". */\r
+  --lmde-control-height: 32px;\r
+\r
+  color-scheme: light;\r
+}\r
+\r
+/* ---------- Card rows (deck-organizer / card-visual-view, List mode) ---------- */\r
+\r
+.lmde-card {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 8px;\r
+  padding: 6px 8px;\r
+  border-radius: 0;\r
+  background: var(--lmde-bg);\r
+  margin-bottom: 0;\r
+  cursor: grab;\r
+  border: none;\r
+  border-bottom: 1px solid var(--lmde-bg-hover);\r
+  font-size: 14px;\r
+  /* Without these, a pointer-down-and-move on the row starts the browser's\r
+     native text/drag selection instead of dnd-kit's drag gesture. A finger\r
+     still scrolls the page from on top of a card (touch-action), and lifts\r
+     it only after a long press (ui/dnd-sensors.ts), without the browser's\r
+     own long-press callout. */\r
+  user-select: none;\r
+  -webkit-user-select: none;\r
+  -webkit-touch-callout: none;\r
+  touch-action: manipulation;\r
+}\r
+\r
+.lmde-card:hover {\r
+  background: var(--lmde-bg-raised);\r
+}\r
+\r
+/*\r
+  Fully hidden rather than faded (zone-header-and-reorder-preview): the\r
+  floating DragOverlay ghost is now the only visible representation of a\r
+  card being carried, so the original doesn't linger as a second copy while\r
+  its neighbors shift to open a gap at its current hover position. Kept in\r
+  the layout (not display: none) so those neighbors' shift is measured\r
+  against a stable set of item sizes.\r
+*/\r
+.lmde-card--dragging {\r
+  opacity: 0;\r
+  pointer-events: none;\r
+}\r
+\r
+/*\r
+  The DragOverlay clone (deck-organizer's drag visual feedback): a\r
+  semi-transparent card that follows the pointer, reading as "lifted" off\r
+  the list via a slight scale-up and shadow, distinct from the dimmed\r
+  in-place original (.lmde-card--dragging) it floats above.\r
+*/\r
+.lmde-drag-overlay {\r
+  opacity: 0.85;\r
+  cursor: grabbing;\r
+  box-shadow: var(--lmde-shadow-menu);\r
+  border: 1px solid var(--lmde-line);\r
+  transform: scale(1.03);\r
+}\r
+\r
+/*\r
+  The card's quantity, left of its name (Moxfield-style): plain text until\r
+  the row is hovered or the field focused, when it shows as a box to type in.\r
+*/\r
+.lmde-qty {\r
+  box-sizing: border-box;\r
+  width: 2.4em;\r
+  height: 24px;\r
+  flex-shrink: 0;\r
+  padding: 0 4px;\r
+  border: 1px solid transparent;\r
+  border-radius: var(--lmde-radius);\r
+  background: transparent;\r
+  color: var(--lmde-text);\r
+  font-family: var(--lmde-font-body);\r
+  font-size: 14px;\r
+  font-variant-numeric: tabular-nums;\r
+  text-align: right;\r
+  cursor: text;\r
+  transition: border-color 0.1s ease, background 0.1s ease;\r
+}\r
+\r
+.lmde-qty--static {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  justify-content: flex-end;\r
+  cursor: inherit;\r
+}\r
+\r
+.lmde-card:hover .lmde-qty:not(.lmde-qty--static),\r
+.lmde-tile:hover .lmde-qty:not(.lmde-qty--static),\r
+.lmde-qty:hover:not(.lmde-qty--static) {\r
+  border-color: var(--lmde-line-strong);\r
+  background: var(--lmde-bg);\r
+}\r
+\r
+.lmde-tab .lmde-qty:focus-visible,\r
+.lmde-tab .lmde-qty:focus {\r
+  outline: none;\r
+  border-color: var(--lmde-primary);\r
+  background: var(--lmde-bg);\r
+  box-shadow: var(--lmde-focus-ring);\r
+}\r
+\r
+.lmde-card__name {\r
+  flex: 1;\r
+  min-width: 0;\r
+  overflow: hidden;\r
+  text-overflow: ellipsis;\r
+  white-space: nowrap;\r
+  font-size: 14px;\r
+}\r
+\r
+.lmde-mana-cost {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  gap: 2px;\r
+  flex-shrink: 0;\r
+}\r
+\r
+.lmde-mana-cost__icon {\r
+  width: 14px;\r
+  height: 14px;\r
+  border-radius: 50%;\r
+}\r
+\r
+/* Separates per-face cost groups (double-faced/split/adventure cards) \u2014 the\r
+   same "//" LigaMagic's and Scryfall's own names for these cards already use. */\r
+.lmde-mana-cost__divider {\r
+  font-family: var(--lmde-font-body);\r
+  font-variant-numeric: tabular-nums;\r
+  font-size: 11px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-card__price {\r
+  font-family: var(--lmde-font-body);\r
+  font-variant-numeric: tabular-nums;\r
+  font-size: 13px;\r
+  color: var(--lmde-price);\r
+  cursor: pointer;\r
+  flex-shrink: 0;\r
+}\r
+\r
+.lmde-price-input {\r
+  font-family: var(--lmde-font-body);\r
+  font-variant-numeric: tabular-nums;\r
+  font-size: 13px;\r
+  width: 4.6em;\r
+  padding: 2px 4px;\r
+  text-align: right;\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-bg);\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+  cursor: text;\r
+  flex-shrink: 0;\r
+}\r
+\r
+/*\r
+  Every number input in the deck view (quantity stepper, price editor) uses\r
+  its own +/- buttons or typing, not the browser's native spin arrows \u2014 those\r
+  arrows also silently ate into each field's fixed width, which is why a\r
+  basic land's 2-digit-or-more quantity used to clip.\r
+*/\r
+input[type="number"]::-webkit-outer-spin-button,\r
+input[type="number"]::-webkit-inner-spin-button {\r
+  -webkit-appearance: none;\r
+  margin: 0;\r
+}\r
+\r
+input[type="number"] {\r
+  -moz-appearance: textfield;\r
+  appearance: textfield;\r
+}\r
+\r
+.lmde-card__price--unknown {\r
+  color: var(--lmde-status-bad);\r
+  font-style: italic;\r
+}\r
+\r
+.lmde-card__price--over-budget {\r
+  color: var(--lmde-status-bad);\r
+  font-weight: 600;\r
+  text-decoration: underline;\r
+  text-decoration-style: dotted;\r
+  text-underline-offset: 2px;\r
+}\r
+\r
+.lmde-card__badge {\r
+  width: 6px;\r
+  height: 6px;\r
+  border-radius: 50%;\r
+  flex-shrink: 0;\r
+}\r
+\r
+.lmde-card__badge--illegal {\r
+  background: var(--lmde-status-bad);\r
+}\r
+\r
+/*\r
+  Card menu button "\u22EE" (deck-organizer): always visible on every row and\r
+  tile, at the row's right end; it opens the same menu as a right-click. It\r
+  stops pointerdown itself, so pressing it never starts a drag.\r
+*/\r
+.lmde-card__menu {\r
+  flex-shrink: 0;\r
+  width: 20px;\r
+  height: 20px;\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  border: none;\r
+  border-radius: 50%;\r
+  background: transparent;\r
+  color: var(--lmde-text-soft);\r
+  font-size: 16px;\r
+  font-weight: 700;\r
+  line-height: 1;\r
+  cursor: pointer;\r
+  transition: background 0.1s ease, color 0.1s ease;\r
+}\r
+\r
+.lmde-card__menu:hover,\r
+.lmde-card__menu:focus-visible {\r
+  background: var(--lmde-bg-hover);\r
+  color: var(--lmde-text);\r
+}\r
+\r
+/*\r
+  List-mode artwork hover preview (card-visual-view): a floating artwork\r
+  card near the pointer, offset right and vertically centered on it so it\r
+  never sits directly under the cursor. Reuses the tile art's own\r
+  img/placeholder classes for a consistent look with Visual view.\r
+*/\r
+.lmde-hover-preview {\r
+  position: fixed;\r
+  width: 312px;\r
+  height: 445px;\r
+  transform: translate(16px, -50%);\r
+  border-radius: 8px;\r
+  overflow: hidden;\r
+  border: 1px solid var(--lmde-line);\r
+  background: var(--lmde-bg);\r
+  box-shadow: var(--lmde-shadow-menu);\r
+  pointer-events: none;\r
+  z-index: 2000;\r
+}\r
+\r
+/* ---------- Visual view (card-visual-view) ---------- */\r
+\r
+.lmde-tile {\r
+  display: flex;\r
+  flex-direction: column;\r
+  width: 210px;\r
+  border-radius: 8px;\r
+  cursor: grab;\r
+  /* See .lmde-card: scrolls under a finger, lifts on a long press. */\r
+  user-select: none;\r
+  -webkit-user-select: none;\r
+  -webkit-touch-callout: none;\r
+  touch-action: manipulation;\r
+}\r
+\r
+/* See .lmde-card--dragging's comment \u2014 same reasoning, List/Visual parity. */\r
+.lmde-tile--dragging {\r
+  opacity: 0;\r
+  pointer-events: none;\r
+}\r
+\r
+.lmde-tile__art {\r
+  position: relative;\r
+  width: 210px;\r
+  height: 294px;\r
+  border-radius: var(--lmde-radius-card);\r
+  overflow: hidden;\r
+  border: 1px solid var(--lmde-line);\r
+  background: var(--lmde-bg-raised);\r
+}\r
+\r
+.lmde-tile__img {\r
+  width: 100%;\r
+  height: 100%;\r
+  object-fit: cover;\r
+  display: block;\r
+}\r
+\r
+.lmde-tile__placeholder {\r
+  width: 100%;\r
+  height: 100%;\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  text-align: center;\r
+  padding: 10px;\r
+  font-size: 14px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-tile__placeholder--unresolved {\r
+  font-style: italic;\r
+  color: var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-tile__menu {\r
+  position: absolute;\r
+  top: 6px;\r
+  right: 6px;\r
+  width: 18px;\r
+  height: 18px;\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  border: none;\r
+  border-radius: 50%;\r
+  background: rgba(255, 255, 255, 0.92);\r
+  color: var(--lmde-text);\r
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r
+  font-size: 16px;\r
+  font-weight: 700;\r
+  line-height: 1;\r
+  cursor: pointer;\r
+  transition: background 0.1s ease, color 0.1s ease;\r
+}\r
+\r
+.lmde-tile__menu:hover,\r
+.lmde-tile__menu:focus-visible {\r
+  background: #ffffff;\r
+}\r
+\r
+.lmde-tile__footer {\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: space-between;\r
+  gap: 6px;\r
+  padding: 2px 2px 0;\r
+}\r
+\r
+.lmde-tile__price {\r
+  font-family: var(--lmde-font-body);\r
+  font-variant-numeric: tabular-nums;\r
+  font-size: 13px;\r
+  color: var(--lmde-price);\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-tile-grid {\r
+  display: flex;\r
+  flex-wrap: wrap;\r
+  gap: 10px;\r
+  padding: 4px 2px;\r
+}\r
+\r
+/* ---------- Stacks and compact grid (Moxfield's views) ---------- */\r
+\r
+/*\r
+  The artwork of a stacked or compact card: a card's proportions (63:88)\r
+  at the view's width, with no quantity or price footer below it.\r
+*/\r
+.lmde-tile--compact {\r
+  --lmde-tile-w: 126px;\r
+}\r
+\r
+.lmde-tile--stack {\r
+  --lmde-tile-w: 170px;\r
+}\r
+\r
+.lmde-tile--stack,\r
+.lmde-tile--compact {\r
+  width: var(--lmde-tile-w);\r
+}\r
+\r
+.lmde-tile--stack .lmde-tile__art,\r
+.lmde-tile--compact .lmde-tile__art {\r
+  width: var(--lmde-tile-w);\r
+  height: calc(var(--lmde-tile-w) * 88 / 63);\r
+}\r
+\r
+.lmde-tile-grid--compact {\r
+  gap: 6px;\r
+}\r
+\r
+/* Their quantity, on the artwork's top-left corner (the menu is top-right). */\r
+.lmde-tile__qty-badge {\r
+  position: absolute;\r
+  top: 5px;\r
+  left: 5px;\r
+  z-index: 1;\r
+  padding: 1px 6px;\r
+  border-radius: 999px;\r
+  background: rgba(33, 37, 41, 0.85);\r
+  color: #ffffff;\r
+  font-size: 12px;\r
+  font-weight: 700;\r
+  line-height: 18px;\r
+  font-variant-numeric: tabular-nums;\r
+  pointer-events: none;\r
+}\r
+\r
+/* Illegal in the deck's format: a red frame (there is no row to mark). */\r
+.lmde-tile--illegal .lmde-tile__art {\r
+  border: 2px solid var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-tile--stack .lmde-card__badge--illegal,\r
+.lmde-tile--compact .lmde-card__badge--illegal {\r
+  display: none;\r
+}\r
+\r
+/*\r
+  Stacks: each group is a column whose cards overlap, so only each card's\r
+  name bar shows, and the last card shows whole. The pointer on a card\r
+  frames it, and the side column's preview shows it.\r
+*/\r
+.lmde-zone__dropzone--stacks {\r
+  display: flex;\r
+  flex-wrap: wrap;\r
+  align-items: flex-start;\r
+  gap: 16px 14px;\r
+}\r
+\r
+.lmde-zone__dropzone--stacks .lmde-group {\r
+  width: 170px;\r
+}\r
+\r
+.lmde-zone__dropzone--stacks .lmde-group__label {\r
+  white-space: nowrap;\r
+  overflow: hidden;\r
+  text-overflow: ellipsis;\r
+}\r
+\r
+.lmde-stack {\r
+  /* The part of each card left in view: its name bar. */\r
+  --lmde-stack-strip: 30px;\r
+  display: flex;\r
+  flex-direction: column;\r
+  padding: 4px 0;\r
+}\r
+\r
+.lmde-stack > .lmde-tile + .lmde-tile {\r
+  margin-top: calc(var(--lmde-stack-strip) - var(--lmde-tile-w) * 88 / 63);\r
+}\r
+\r
+.lmde-stack > .lmde-tile:hover .lmde-tile__art {\r
+  box-shadow: 0 0 0 2px var(--lmde-primary);\r
+}\r
+\r
+/*\r
+  A click on a stacked card brings it to the front, whole; a press anywhere\r
+  else sends it back (DeckColumns). The pointer on a card only frames it and\r
+  shows it in the side column's preview.\r
+*/\r
+.lmde-stack > .lmde-tile {\r
+  position: relative;\r
+}\r
+\r
+.lmde-stack > .lmde-tile--pinned {\r
+  z-index: 2;\r
+}\r
+\r
+.lmde-stack > .lmde-tile--pinned .lmde-tile__art {\r
+  box-shadow: 0 0 0 2px var(--lmde-primary);\r
+}\r
+\r
+/* The quantity, on the name bar's left edge, half outside the card. A\r
+   single copy's shows only on the card under the pointer or in front. */\r
+.lmde-tile__qty-badge--side {\r
+  top: 5px;\r
+  left: -7px;\r
+  min-width: 20px;\r
+  padding: 1px 5px;\r
+  border-radius: 5px;\r
+  background: #212529;\r
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);\r
+  text-align: center;\r
+  box-sizing: border-box;\r
+}\r
+\r
+.lmde-tile--stack .lmde-tile__qty-badge--single {\r
+  display: none;\r
+}\r
+\r
+.lmde-tile--stack:hover .lmde-tile__qty-badge--single,\r
+.lmde-tile--stack.lmde-tile--pinned .lmde-tile__qty-badge--single {\r
+  display: block;\r
+}\r
+\r
+/* A card's "\u22EE" would cover the mana cost on its name bar: with a mouse it\r
+   shows on the card under the pointer or in front (or focused); a touch\r
+   screen keeps it. */\r
+@media (hover: hover) {\r
+  .lmde-tile--stack .lmde-tile__menu {\r
+    opacity: 0;\r
+  }\r
+\r
+  .lmde-tile--stack:hover .lmde-tile__menu,\r
+  .lmde-tile--stack.lmde-tile--pinned .lmde-tile__menu,\r
+  .lmde-tile--stack .lmde-tile__menu:focus-visible {\r
+    opacity: 1;\r
+  }\r
+}\r
+\r
+/* ---------- Zones (deck-organizer) ---------- */\r
+\r
+.lmde-zone {\r
+  border-bottom: 1px solid var(--lmde-line);\r
+}\r
+\r
+/*\r
+  Three fixed regions (zone-header-and-reorder-preview), the same in every\r
+  zone regardless of which controls it has: title+count on the left, the\r
+  name filter centered (empty track for zones without one), and the\r
+  collapse toggle anchored to the right \u2014 via explicit grid-column\r
+  assignment on each region below, not DOM order, so a zone with no filter\r
+  still puts the toggle in exactly the same corner as one that has it.\r
+*/\r
+.lmde-zone__header {\r
+  display: grid;\r
+  grid-template-columns: 1fr auto 1fr;\r
+  align-items: center;\r
+  gap: 6px;\r
+  padding: 10px 14px 8px;\r
+  margin-bottom: 4px;\r
+  border-bottom: 1px solid var(--lmde-line);\r
+  font-family: var(--lmde-font-body);\r
+  font-size: 16px;\r
+  font-weight: 700;\r
+  color: var(--lmde-text);\r
+}\r
+\r
+.lmde-zone__title {\r
+  grid-column: 1;\r
+  grid-row: 1;\r
+  display: flex;\r
+  align-items: baseline;\r
+  gap: 6px;\r
+  min-width: 0;\r
+}\r
+\r
+.lmde-zone__count {\r
+  font-family: var(--lmde-font-body);\r
+  font-variant-numeric: tabular-nums;\r
+  font-size: 12px;\r
+  color: var(--lmde-text-soft);\r
+  font-weight: 400;\r
+}\r
+\r
+/*\r
+  The whole header is the collapse toggle (a <button>): it reads as one\r
+  control, with a faint hover tint, a pointer, and on the right a chevron\r
+  in a ring that turns orange on hover.\r
+*/\r
+.lmde-zone__header--toggle {\r
+  width: 100%;\r
+  margin: 0 0 4px;\r
+  border: none;\r
+  border-bottom: 1px solid var(--lmde-line);\r
+  background: transparent;\r
+  text-align: left;\r
+  cursor: pointer;\r
+  transition: background 0.15s ease;\r
+}\r
+\r
+.lmde-zone__header--toggle:hover {\r
+  background: var(--lmde-bg-raised);\r
+}\r
+\r
+.lmde-tab .lmde-zone__header--toggle:focus-visible {\r
+  outline: none;\r
+  box-shadow: inset var(--lmde-focus-ring);\r
+}\r
+\r
+.lmde-zone__toggle {\r
+  grid-column: 3;\r
+  grid-row: 1;\r
+  justify-self: end;\r
+  display: inline-flex;\r
+  align-items: center;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-zone__chevron {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  width: 26px;\r
+  height: 26px;\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: 50%;\r
+  background: var(--lmde-bg);\r
+  transition:\r
+    border-color 0.15s ease,\r
+    color 0.15s ease;\r
+}\r
+\r
+.lmde-zone__chevron-icon {\r
+  transition: transform 0.2s ease;\r
+}\r
+\r
+.lmde-zone__chevron-icon--collapsed {\r
+  transform: rotate(-90deg);\r
+}\r
+\r
+.lmde-zone__header--toggle:hover .lmde-zone__toggle,\r
+.lmde-zone__header--toggle:focus-visible .lmde-zone__toggle {\r
+  color: var(--lmde-primary-strong);\r
+}\r
+\r
+.lmde-zone__header--toggle:hover .lmde-zone__chevron,\r
+.lmde-zone__header--toggle:focus-visible .lmde-zone__chevron {\r
+  border-color: var(--lmde-primary-strong);\r
+}\r
+\r
+/* Collapsed: just the header, without the rule that separates it from cards. */\r
+.lmde-zone--collapsed .lmde-zone__header--toggle,\r
+.lmde-zone--collapsed > .lmde-zone__header {\r
+  margin-bottom: 0;\r
+  border-bottom-color: transparent;\r
+}\r
+\r
+/* A card dragged over a collapsed zone: the whole card lights up, as a drop there moves the card in. */\r
+.lmde-zone--drop-active .lmde-zone__header--toggle {\r
+  background: rgba(255, 90, 0, 0.08);\r
+}\r
+\r
+.lmde-tab__deck-list .lmde-zone--drop-active {\r
+  border-color: var(--lmde-primary);\r
+}\r
+\r
+.lmde-zone__dropzone {\r
+  min-height: 28px;\r
+  padding: 0 8px 8px;\r
+  border-radius: var(--lmde-radius);\r
+  transition: background 0.15s ease;\r
+}\r
+\r
+.lmde-zone__dropzone--active {\r
+  background: rgba(255, 90, 0, 0.08);\r
+}\r
+\r
+/* Shown inside an open zone that holds no cards. */\r
+.lmde-zone__empty {\r
+  column-span: all;\r
+  margin: 4px 0 0;\r
+  padding: 16px 12px;\r
+  border: 1px dashed var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+  color: var(--lmde-text-soft);\r
+  font-size: 13px;\r
+  text-align: center;\r
+}\r
+\r
+.lmde-zone__empty-hint {\r
+  display: block;\r
+  margin-top: 2px;\r
+  font-size: 12px;\r
+  opacity: 0.8;\r
+}\r
+\r
+/*\r
+  List view (Moxfield-style): the groups flow through as many ~300px\r
+  columns as the card is wide, balanced, so the whole width is used. A\r
+  long group continues into the next column rather than leaving the rest\r
+  of the card empty; a group title never ends a column, and a row is never\r
+  split.\r
+*/\r
+.lmde-zone__dropzone--columns {\r
+  column-width: 300px;\r
+  column-gap: 24px;\r
+  column-fill: balance;\r
+}\r
+\r
+.lmde-zone__dropzone--columns .lmde-group {\r
+  margin-bottom: 12px;\r
+}\r
+\r
+.lmde-zone__dropzone--columns .lmde-group__label {\r
+  break-after: avoid-column;\r
+  break-inside: avoid-column;\r
+}\r
+\r
+.lmde-zone__dropzone--columns .lmde-card {\r
+  break-inside: avoid-column;\r
+}\r
+\r
+/* Comandante or Comandante Parceiro as a group inside Main Deck: its own drop target. */\r
+.lmde-group--lead {\r
+  border-radius: var(--lmde-radius);\r
+  transition: background 0.15s ease;\r
+}\r
+\r
+/* An empty Comandante slot in a commander format. */\r
+.lmde-group__empty {\r
+  margin: 4px 0 8px;\r
+  padding: 10px 12px;\r
+  border: 1px dashed var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+  color: var(--lmde-text-soft);\r
+  font-size: 13px;\r
+  text-align: center;\r
+}\r
+\r
+.lmde-group--active {\r
+  background: rgba(255, 90, 0, 0.08);\r
+}\r
+\r
+/* Mid-drag, the pointer is on a card of another group in the dragged card's\r
+   own zone: a drop there changes nothing (a card's group comes from the\r
+   card), so the group is greyed with a note beside its title. */\r
+.lmde-group--blocked {\r
+  background: var(--lmde-bg-raised);\r
+  outline: 1px dashed var(--lmde-line-strong);\r
+  outline-offset: -1px;\r
+}\r
+\r
+.lmde-group--blocked .lmde-group__cards,\r
+.lmde-group--blocked .lmde-tile-grid {\r
+  opacity: 0.55;\r
+}\r
+\r
+/* The slot a card from another zone opens in its own group there, where\r
+   the drop will put it: the same empty space a reorder within a group\r
+   leaves, one row (or one tile) tall. */\r
+/*\r
+  Where a card dragged in from another zone will land: an orange line on the\r
+  edge of the card under the pointer (above or below a row, left or right\r
+  of a tile). Drawn over the card, without moving anything, so the card\r
+  stays under the pointer.\r
+*/\r
+.lmde-insert-mark {\r
+  position: relative;\r
+}\r
+\r
+.lmde-insert-mark::before {\r
+  content: "";\r
+  position: absolute;\r
+  z-index: 2;\r
+  border-radius: 2px;\r
+  background: var(--lmde-primary);\r
+  pointer-events: none;\r
+}\r
+\r
+.lmde-card.lmde-insert-mark::before {\r
+  left: 0;\r
+  right: 0;\r
+  height: 3px;\r
+}\r
+\r
+.lmde-card.lmde-insert-mark--before::before {\r
+  top: -2px;\r
+}\r
+\r
+.lmde-card.lmde-insert-mark--after::before {\r
+  bottom: -2px;\r
+}\r
+\r
+.lmde-tile.lmde-insert-mark::before {\r
+  top: 0;\r
+  bottom: 0;\r
+  width: 3px;\r
+}\r
+\r
+.lmde-tile.lmde-insert-mark--before::before {\r
+  left: -6px;\r
+}\r
+\r
+.lmde-tile.lmde-insert-mark--after::before {\r
+  right: -6px;\r
+}\r
+\r
+/* In a stack, a line across the column: above the card's name bar, or\r
+   where the next card's name bar starts (under the last card, below it). */\r
+.lmde-stack > .lmde-tile.lmde-insert-mark::before {\r
+  left: 0;\r
+  right: 0;\r
+  width: auto;\r
+  height: 3px;\r
+  bottom: auto;\r
+}\r
+\r
+.lmde-stack > .lmde-tile.lmde-insert-mark--before::before {\r
+  top: -3px;\r
+}\r
+\r
+.lmde-stack > .lmde-tile.lmde-insert-mark--after::before {\r
+  top: calc(var(--lmde-stack-strip) - 1px);\r
+}\r
+\r
+.lmde-stack > .lmde-tile:last-child.lmde-insert-mark--after::before {\r
+  top: auto;\r
+  bottom: -4px;\r
+}\r
+\r
+.lmde-group__hint {\r
+  margin-left: 8px;\r
+  font-size: 12px;\r
+  font-weight: 400;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-zone__dropzone--visual .lmde-group {\r
+  margin-bottom: 8px;\r
+}\r
+\r
+.lmde-zone__error {\r
+  margin: 0 14px 8px;\r
+  padding: 6px 8px;\r
+  border-radius: var(--lmde-radius);\r
+  background: var(--lmde-status-bad-soft);\r
+  color: var(--lmde-status-bad);\r
+  font-size: 12px;\r
+}\r
+\r
+/* A group's title, with a rule below it as on Moxfield. */\r
+.lmde-group__label {\r
+  display: flex;\r
+  align-items: baseline;\r
+  gap: 6px;\r
+  font-size: 14px;\r
+  font-weight: 700;\r
+  color: var(--lmde-text);\r
+  padding: 8px 8px 4px;\r
+  border-bottom: 1px solid var(--lmde-line-strong);\r
+}\r
+\r
+.lmde-group__count {\r
+  font-family: var(--lmde-font-body);\r
+  font-variant-numeric: tabular-nums;\r
+  font-size: 11px;\r
+  font-weight: 400;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+/* ---------- Charts (deck-analytics) ---------- */\r
+\r
+/* The three charts share one compact card (DeckCharts), so the side\r
+   column fits in the viewport. A standalone chart keeps its own card. */\r
+.lmde-chart {\r
+  border: 1px solid var(--lmde-line);\r
+  border-radius: var(--lmde-radius-card);\r
+  background: var(--lmde-bg);\r
+  padding: 12px 14px;\r
+}\r
+\r
+.lmde-chart__title {\r
+  font-family: var(--lmde-font-body);\r
+  font-size: 16px;\r
+  font-weight: 700;\r
+  margin-bottom: 10px;\r
+  padding-bottom: 8px;\r
+  border-bottom: 1px solid var(--lmde-line);\r
+}\r
+\r
+.lmde-charts {\r
+  border: 1px solid var(--lmde-line);\r
+  border-radius: var(--lmde-radius-card);\r
+  background: var(--lmde-bg);\r
+  padding: 8px 12px;\r
+}\r
+\r
+.lmde-charts .lmde-chart {\r
+  border: none;\r
+  border-radius: 0;\r
+  padding: 0;\r
+}\r
+\r
+.lmde-charts .lmde-chart + .lmde-chart {\r
+  margin-top: 8px;\r
+}\r
+\r
+.lmde-charts .lmde-chart__title {\r
+  font-size: 12px;\r
+  margin-bottom: 4px;\r
+  padding-bottom: 2px;\r
+}\r
+\r
+.lmde-charts .lmde-chart__rows {\r
+  gap: 1px;\r
+}\r
+\r
+.lmde-charts .lmde-chart__label,\r
+.lmde-charts .lmde-chart__count {\r
+  font-size: 11px;\r
+  line-height: 15px;\r
+}\r
+\r
+.lmde-charts .lmde-chart__track {\r
+  height: 8px;\r
+}\r
+\r
+.lmde-chart__empty {\r
+  font-size: 13px;\r
+  color: var(--lmde-text-soft);\r
+  font-style: italic;\r
+  margin: 0;\r
+}\r
+\r
+.lmde-chart__rows {\r
+  display: flex;\r
+  flex-direction: column;\r
+  gap: 4px;\r
+}\r
+\r
+.lmde-chart__row {\r
+  display: grid;\r
+  grid-template-columns: 64px 1fr 24px;\r
+  align-items: center;\r
+  gap: 8px;\r
+}\r
+\r
+.lmde-chart__label {\r
+  font-size: 12px;\r
+  color: var(--lmde-text-soft);\r
+  overflow: hidden;\r
+  text-overflow: ellipsis;\r
+  white-space: nowrap;\r
+}\r
+\r
+.lmde-chart__track {\r
+  height: 10px;\r
+  border-radius: 5px;\r
+  background: var(--lmde-bg-hover);\r
+}\r
+\r
+.lmde-chart__bar {\r
+  height: 100%;\r
+  min-width: 4px;\r
+  border-radius: 5px;\r
+  /* Curva/Tipo buckets carry no color-identity meaning, so they fall back to\r
+     this neutral hue; Cor buckets set their own color inline (see BarChart). */\r
+  background: var(--lmde-text-soft);\r
+  transition: width 0.2s ease, background 0.2s ease;\r
+}\r
+\r
+.lmde-chart__count {\r
+  font-family: var(--lmde-font-body);\r
+  font-variant-numeric: tabular-nums;\r
+  font-size: 12px;\r
+  color: var(--lmde-text-soft);\r
+  text-align: right;\r
+}\r
+\r
+/* ==========================================================================\r
+   Full-tab view (deck-tab-view). The only surface this design system still\r
+   serves \u2014 the floating in-page overlay it originally also styled was\r
+   removed by a prior change (content-script.ts mounts no UI); there is no\r
+   compact/overlay variant to maintain here anymore.\r
+   ========================================================================== */\r
+\r
+.lmde-tab {\r
+  min-height: 100vh;\r
+  /* Room for "Ver p\xE1gina original" in the bottom-right corner, so the\r
+     deck's last rows aren't under it. */\r
+  padding-bottom: 72px;\r
+  font-family: var(--lmde-font-body);\r
+  font-size: 14px;\r
+  line-height: 1.5;\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-bg);\r
+}\r
+\r
+/* Controls never pick up a UA font; focus looks like LigaMagic's inputs. */\r
+.lmde-tab button,\r
+.lmde-tab input,\r
+.lmde-tab select {\r
+  font-family: var(--lmde-font-body);\r
+}\r
+\r
+.lmde-tab input:focus,\r
+.lmde-tab select:focus,\r
+.lmde-tab button:focus-visible {\r
+  outline: none;\r
+  border-color: var(--lmde-primary);\r
+  box-shadow: var(--lmde-focus-ring);\r
+}\r
+\r
+.lmde-tab__header {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 10px;\r
+  flex-wrap: wrap;\r
+  padding: 10px 24px;\r
+  background: var(--lmde-primary);\r
+  color: #ffffff;\r
+}\r
+\r
+/* On the orange bar the focus ring needs a white edge to show. */\r
+.lmde-tab__header input:focus,\r
+.lmde-tab__header select:focus,\r
+.lmde-tab__header button:focus-visible {\r
+  border-color: #ffffff;\r
+  box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.6);\r
+}\r
+\r
+/* The header's title (h1): white bold, large text (>=18.66px bold, so 3:1\r
+   on --lmde-primary is enough). */\r
+.lmde-tab__wordmark {\r
+  margin: 0;\r
+  font-size: 20px;\r
+  font-weight: 700;\r
+  color: #ffffff;\r
+  white-space: nowrap;\r
+}\r
+\r
+.lmde-tab__title {\r
+  font-family: var(--lmde-font-body);\r
+  font-size: 21px;\r
+  font-weight: 700;\r
+  margin: 0;\r
+  letter-spacing: -0.01em;\r
+}\r
+\r
+/* Standard sr-only clip pattern: stays in the accessibility tree (unlike\r
+   display: none / visibility: hidden, which would remove it) but renders\r
+   nothing visible. Used to keep an element's accessible name without\r
+   showing its text on screen. */\r
+.lmde-visually-hidden {\r
+  position: absolute;\r
+  width: 1px;\r
+  height: 1px;\r
+  padding: 0;\r
+  margin: -1px;\r
+  overflow: hidden;\r
+  clip: rect(0, 0, 0, 0);\r
+  white-space: nowrap;\r
+  border: 0;\r
+}\r
+\r
+/* The demo page's "Live Demo" badge (src/demo/DemoRoot.tsx). */\r
+.lmde-demo__badge {\r
+  margin-left: 4px;\r
+  font-size: 12px;\r
+  font-weight: 600;\r
+  color: var(--lmde-primary-strong);\r
+  background: var(--lmde-bg);\r
+  border-radius: var(--lmde-radius);\r
+  padding: 2px 8px;\r
+}\r
+\r
+/* The bottom-right corner (ligamagic-native-chrome): "Ver p\xE1gina original",\r
+   in the spot of the page's "Deckbuilder Enhancer" button\r
+   (content/open-button.ts), so the two read as one toggle; "Nova vers\xE3o"\r
+   before it. Fixed inside the host's own stacking context, so LigaMagic's\r
+   dialogs still open over it. */\r
+.lmde-corner {\r
+  position: fixed;\r
+  right: 20px;\r
+  bottom: 20px;\r
+  z-index: 30;\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 10px;\r
+  font-family: var(--lmde-font-body);\r
+}\r
+\r
+/* "Nova vers\xE3o 0.2.0" (UpdateNotice), before "Ver p\xE1gina original": only for\r
+   an install from GitHub, which doesn't update itself. A quiet outlined pill. */\r
+.lmde-update {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  border: 1px solid var(--lmde-primary-strong);\r
+  border-radius: 999px;\r
+  background: var(--lmde-bg);\r
+  white-space: nowrap;\r
+}\r
+\r
+.lmde-update__link {\r
+  padding: 7px 4px 7px 14px;\r
+  font-size: 13px;\r
+  font-weight: 600;\r
+  line-height: 1;\r
+  color: var(--lmde-primary-strong);\r
+  text-decoration: none;\r
+  border-radius: 999px 0 0 999px;\r
+}\r
+\r
+.lmde-update__link:hover {\r
+  text-decoration: underline;\r
+}\r
+\r
+.lmde-update__dismiss {\r
+  font: inherit;\r
+  font-size: 12px;\r
+  line-height: 1;\r
+  color: var(--lmde-text-soft);\r
+  background: none;\r
+  border: 0;\r
+  border-radius: 0 999px 999px 0;\r
+  padding: 7px 12px 7px 6px;\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-update__dismiss:hover {\r
+  color: var(--lmde-text);\r
+}\r
+\r
+.lmde-update__link:focus-visible,\r
+.lmde-update__dismiss:focus-visible {\r
+  outline: none;\r
+  box-shadow: var(--lmde-focus-ring);\r
+}\r
+\r
+/* "Ver p\xE1gina original" (ShowOriginalButton): a round "\u2715" that widens on\r
+   hover or focus to show its label. White on --lmde-primary-strong (4.88:1). */\r
+.lmde-floating-action {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  height: 40px;\r
+  padding: 0;\r
+  font: inherit;\r
+  font-size: 14px;\r
+  font-weight: 600;\r
+  line-height: 1;\r
+  color: #ffffff;\r
+  background: var(--lmde-primary-strong);\r
+  border: 1px solid var(--lmde-primary-strong);\r
+  border-radius: 999px;\r
+  cursor: pointer;\r
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);\r
+  transition: background 0.15s ease;\r
+}\r
+\r
+.lmde-floating-action__label {\r
+  max-width: 0;\r
+  overflow: hidden;\r
+  white-space: nowrap;\r
+  transition: max-width 0.2s ease, padding 0.2s ease;\r
+}\r
+\r
+.lmde-floating-action__icon {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  width: 38px;\r
+  font-size: 16px;\r
+}\r
+\r
+.lmde-floating-action:hover,\r
+.lmde-floating-action:focus-visible {\r
+  background: var(--lmde-primary-hover);\r
+  border-color: var(--lmde-primary-hover);\r
+}\r
+\r
+.lmde-floating-action:hover .lmde-floating-action__label,\r
+.lmde-floating-action:focus-visible .lmde-floating-action__label {\r
+  max-width: 200px;\r
+  padding-left: 16px;\r
+}\r
+\r
+.lmde-floating-action:focus-visible {\r
+  outline: none;\r
+  box-shadow: var(--lmde-focus-ring), 0 2px 8px rgba(0, 0, 0, 0.25);\r
+}\r
+\r
+@media (prefers-reduced-motion: reduce) {\r
+  .lmde-floating-action__label {\r
+    transition: none;\r
+  }\r
+}\r
+\r
+/* Right-click menu on a card (CardContextMenu): move to another zone or\r
+   remove. Above the hover preview (z-index 2000). */\r
+.lmde-context-menu {\r
+  position: fixed;\r
+  z-index: 2100;\r
+  min-width: 200px;\r
+  max-width: 280px;\r
+  padding: 4px 0;\r
+  background: var(--lmde-bg);\r
+  border: 1px solid var(--lmde-line);\r
+  border-radius: var(--lmde-radius);\r
+  box-shadow: var(--lmde-shadow-menu);\r
+  font-size: 13px;\r
+}\r
+\r
+.lmde-context-menu__title {\r
+  padding: 6px 12px 4px;\r
+  font-size: 12px;\r
+  font-weight: 700;\r
+  color: var(--lmde-text-soft);\r
+  overflow: hidden;\r
+  text-overflow: ellipsis;\r
+  white-space: nowrap;\r
+}\r
+\r
+.lmde-context-menu__item {\r
+  display: block;\r
+  width: 100%;\r
+  font: inherit;\r
+  text-align: left;\r
+  color: var(--lmde-text);\r
+  background: none;\r
+  border: 0;\r
+  padding: 6px 12px;\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-context-menu__item:disabled {\r
+  color: var(--lmde-line-strong);\r
+  cursor: default;\r
+}\r
+\r
+.lmde-context-menu__item:hover:not(:disabled),\r
+.lmde-context-menu__item:focus-visible {\r
+  outline: none;\r
+  background: var(--lmde-bg-hover);\r
+}\r
+\r
+.lmde-context-menu__item--danger {\r
+  color: var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-context-menu__separator {\r
+  height: 1px;\r
+  margin: 4px 0;\r
+  background: var(--lmde-line);\r
+}\r
+\r
+/* ---------- Card sheet (CardSheet): small screens ---------- */\r
+\r
+/*\r
+  Where the side preview is hidden (max-width: 900px), a tap on a card opens\r
+  this sheet from the bottom of the screen: the card's image, its quantity\r
+  and the same actions as its right-click menu, as large touch targets.\r
+  Above the deck bar, the footer and the context menu.\r
+*/\r
+/* The modal <dialog> the sheet opens in (in the top layer): only a full-screen frame. */\r
+.lmde-sheet-layer {\r
+  position: fixed;\r
+  inset: 0;\r
+  z-index: 2200;\r
+  width: 100%;\r
+  height: 100%;\r
+  max-width: none;\r
+  max-height: none;\r
+  margin: 0;\r
+  padding: 0;\r
+  border: 0;\r
+  background: transparent;\r
+  color: inherit;\r
+  overflow: hidden;\r
+}\r
+\r
+.lmde-sheet-layer::backdrop {\r
+  background: transparent;\r
+}\r
+\r
+.lmde-sheet-backdrop {\r
+  position: fixed;\r
+  inset: 0;\r
+  z-index: 2200;\r
+  display: flex;\r
+  align-items: flex-end;\r
+  justify-content: center;\r
+  /* --lmde-sheet-shade fades the shade as the sheet is pulled down (use-swipe-to-close.ts). */\r
+  background: rgba(33, 37, 41, calc(0.45 * var(--lmde-sheet-shade, 1)));\r
+  overscroll-behavior: contain;\r
+  animation: lmde-fade-in 0.15s ease-out;\r
+  transition: background-color 0.18s ease-out;\r
+}\r
+\r
+.lmde-sheet {\r
+  display: flex;\r
+  flex-direction: column;\r
+  width: 100%;\r
+  max-width: 480px;\r
+  max-height: calc(100% - 24px);\r
+  background: var(--lmde-bg);\r
+  border-radius: 14px 14px 0 0;\r
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.18);\r
+  font-family: var(--lmde-font-body);\r
+  color: var(--lmde-text);\r
+  animation: lmde-sheet-in 0.2s ease-out;\r
+  /* Back up, or away, when a pull ends. */\r
+  transition: transform 0.18s ease-out;\r
+}\r
+\r
+/* While a finger pulls it down, the sheet follows it at once. */\r
+.lmde-sheet--pulling,\r
+.lmde-sheet-backdrop:has(.lmde-sheet--pulling) {\r
+  transition: none;\r
+}\r
+\r
+/* The grab handle: the sheet can be pulled down to close. */\r
+.lmde-sheet__handle {\r
+  flex: none;\r
+  width: 36px;\r
+  height: 4px;\r
+  margin: 8px auto 0;\r
+  border-radius: 2px;\r
+  background: var(--lmde-line-strong);\r
+}\r
+\r
+.lmde-sheet__header {\r
+  display: flex;\r
+  align-items: flex-start;\r
+  gap: 12px;\r
+  padding: 6px 12px 10px 16px;\r
+  border-bottom: 1px solid var(--lmde-line);\r
+}\r
+\r
+.lmde-sheet__heading {\r
+  flex: 1;\r
+  min-width: 0;\r
+}\r
+\r
+.lmde-sheet__title {\r
+  margin: 0;\r
+  font-size: 17px;\r
+  font-weight: 700;\r
+  line-height: 1.3;\r
+  overflow-wrap: anywhere;\r
+}\r
+\r
+.lmde-sheet__subtitle {\r
+  margin: 2px 0 0;\r
+  font-size: 13px;\r
+  color: var(--lmde-text-soft);\r
+  overflow-wrap: anywhere;\r
+}\r
+\r
+.lmde-sheet__close {\r
+  flex: none;\r
+  display: inline-flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  width: 36px;\r
+  height: 36px;\r
+  margin: -4px 0 0;\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: 50%;\r
+  background: var(--lmde-bg);\r
+  color: var(--lmde-text-soft);\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-sheet__close:hover {\r
+  color: var(--lmde-primary-strong);\r
+  border-color: var(--lmde-primary);\r
+}\r
+\r
+.lmde-sheet__body {\r
+  overflow-y: auto;\r
+  overscroll-behavior: contain;\r
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));\r
+}\r
+\r
+/* The card at a size its text can be read at, with its own corner radius. */\r
+.lmde-sheet__art {\r
+  width: min(72vw, 300px);\r
+  aspect-ratio: 488 / 680;\r
+  margin: 0 auto;\r
+  border-radius: 4.75% / 3.5%;\r
+  overflow: hidden;\r
+  background: var(--lmde-bg-raised);\r
+}\r
+\r
+.lmde-sheet__img {\r
+  display: block;\r
+  width: 100%;\r
+  height: 100%;\r
+  object-fit: cover;\r
+}\r
+\r
+.lmde-sheet__placeholder {\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  height: 100%;\r
+  padding: 16px;\r
+  border: 1px dashed var(--lmde-line-strong);\r
+  border-radius: inherit;\r
+  text-align: center;\r
+  font-size: 14px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-sheet__placeholder--unresolved {\r
+  font-style: italic;\r
+  color: var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-sheet__meta {\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  flex-wrap: wrap;\r
+  gap: 4px 10px;\r
+  margin-top: 10px;\r
+  font-size: 13px;\r
+  color: var(--lmde-text-soft);\r
+  text-align: center;\r
+}\r
+\r
+.lmde-sheet__quantity {\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: space-between;\r
+  gap: 12px;\r
+  margin-top: 16px;\r
+  padding: 8px 0;\r
+  border-top: 1px solid var(--lmde-line);\r
+  border-bottom: 1px solid var(--lmde-line);\r
+}\r
+\r
+.lmde-sheet__quantity-label {\r
+  font-size: 15px;\r
+  font-weight: 600;\r
+}\r
+\r
+.lmde-stepper {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  gap: 4px;\r
+}\r
+\r
+.lmde-stepper__button {\r
+  width: 40px;\r
+  height: 40px;\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+  background: var(--lmde-bg);\r
+  color: var(--lmde-text);\r
+  font: inherit;\r
+  font-size: 20px;\r
+  line-height: 1;\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-stepper__button:hover:not(:disabled) {\r
+  border-color: var(--lmde-primary);\r
+  color: var(--lmde-primary-strong);\r
+}\r
+\r
+.lmde-stepper__button:disabled {\r
+  color: var(--lmde-text-soft);\r
+  opacity: 0.45;\r
+  cursor: default;\r
+}\r
+\r
+.lmde-stepper__value {\r
+  min-width: 36px;\r
+  text-align: center;\r
+  font-size: 17px;\r
+  font-weight: 700;\r
+  font-variant-numeric: tabular-nums;\r
+}\r
+\r
+.lmde-sheet__actions {\r
+  list-style: none;\r
+  margin: 0;\r
+  padding: 6px 0;\r
+  border-bottom: 1px solid var(--lmde-line);\r
+}\r
+\r
+.lmde-sheet__actions:last-child {\r
+  border-bottom: 0;\r
+}\r
+\r
+.lmde-sheet__action {\r
+  display: block;\r
+  width: 100%;\r
+  min-height: 44px;\r
+  padding: 10px 4px;\r
+  border: 0;\r
+  background: none;\r
+  font: inherit;\r
+  font-size: 15px;\r
+  text-align: left;\r
+  color: var(--lmde-text);\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-sheet__action:hover:not(:disabled) {\r
+  background: var(--lmde-bg-hover);\r
+}\r
+\r
+.lmde-sheet__action--danger {\r
+  color: var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-tab .lmde-sheet__close:focus-visible,\r
+.lmde-tab .lmde-stepper__button:focus-visible,\r
+.lmde-tab .lmde-sheet__action:focus-visible {\r
+  outline: none;\r
+  box-shadow: var(--lmde-focus-ring);\r
+}\r
+\r
+@keyframes lmde-fade-in {\r
+  from {\r
+    opacity: 0;\r
+  }\r
+}\r
+\r
+@keyframes lmde-sheet-in {\r
+  from {\r
+    transform: translateY(24px);\r
+    opacity: 0;\r
+  }\r
+}\r
+\r
+@media (prefers-reduced-motion: reduce) {\r
+  .lmde-sheet-backdrop,\r
+  .lmde-sheet {\r
+    animation: none;\r
+    transition: none;\r
+  }\r
+}\r
+\r
+/* A tap on a card opens its sheet. */\r
+@media (max-width: 900px) {\r
+  .lmde-card,\r
+  .lmde-tile {\r
+    cursor: pointer;\r
+  }\r
+\r
+  /* The sheet has every action a stacked card's "\u22EE" would open, and the\r
+     "\u22EE" would cover the card's name bar. */\r
+  .lmde-tile--stack .lmde-tile__menu {\r
+    display: none;\r
+  }\r
+}\r
+\r
+/* "Salvar" (ligamagic-deck-save, SaveButton.tsx): a floppy-disk icon that\r
+   spins while saving and turns green with a check once saved. */\r
+.lmde-tab__save {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  box-sizing: border-box;\r
+  width: var(--lmde-control-height);\r
+  font: inherit;\r
+  padding: 0;\r
+  border-radius: var(--lmde-radius);\r
+  border: 1px solid rgba(255, 255, 255, 0.7);\r
+  background: var(--lmde-primary-strong);\r
+  color: #ffffff;\r
+  cursor: pointer;\r
+  white-space: nowrap;\r
+}\r
+\r
+.lmde-tab__save:hover:not(:disabled) {\r
+  background: var(--lmde-primary-hover);\r
+}\r
+\r
+.lmde-tab__save:focus-visible {\r
+  outline: none;\r
+  box-shadow: var(--lmde-focus-ring);\r
+}\r
+\r
+.lmde-deckbar .lmde-tab__save--saved,\r
+.lmde-deckbar .lmde-tab__save--saved:hover:not(:disabled) {\r
+  background: var(--lmde-status-good-fill);\r
+  border-color: var(--lmde-status-good-fill);\r
+}\r
+\r
+.lmde-tab__save-spinner {\r
+  width: 14px;\r
+  height: 14px;\r
+  border: 2px solid rgba(255, 255, 255, 0.45);\r
+  border-top-color: #ffffff;\r
+  border-radius: 50%;\r
+  animation: lmde-spin 0.8s linear infinite;\r
+}\r
+\r
+@keyframes lmde-spin {\r
+  to {\r
+    transform: rotate(360deg);\r
+  }\r
+}\r
+\r
+/* Disabled: a muted white chip rather than a faded orange one, so the\r
+   label keeps its contrast. */\r
+.lmde-tab__save:disabled {\r
+  cursor: default;\r
+  background: rgba(255, 255, 255, 0.85);\r
+  border-color: transparent;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+/* The deck bar (ligamagic-native-chrome): replaces the orange header inside\r
+   the extension, since LigaMagic's own orange header now sits right above\r
+   the deckbuilder. White, like LigaMagic's deck header: its "\u2630" menu, the\r
+   deck's name in bold and the saved format below it, then the controls.\r
+   The demo keeps the orange .lmde-tab__header, having no LigaMagic header. */\r
+.lmde-deckbar {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 16px;\r
+  /* One line at any width: the deck's name gives way (ellipsis). */\r
+  flex-wrap: nowrap;\r
+  padding: 10px 24px;\r
+  border-bottom: 1px solid var(--lmde-line);\r
+  background: var(--lmde-bg);\r
+  /* One bar for the deck and its numbers: it stays visible while the deck\r
+     list (routinely ~90-100 rows) scrolls past. Opaque, so nothing shows\r
+     through. */\r
+  position: sticky;\r
+  top: 0;\r
+  z-index: 10;\r
+}\r
+\r
+.lmde-deckbar > * {\r
+  flex-shrink: 0;\r
+}\r
+\r
+.lmde-deckbar__title {\r
+  display: flex;\r
+  flex-direction: column;\r
+  min-width: 0;\r
+  flex: 1 1 auto;\r
+}\r
+\r
+.lmde-deckbar__name {\r
+  font-size: 18px;\r
+  font-weight: 700;\r
+  line-height: 1.25;\r
+  color: var(--lmde-text);\r
+  overflow: hidden;\r
+  text-overflow: ellipsis;\r
+  white-space: nowrap;\r
+}\r
+\r
+.lmde-deckbar__format {\r
+  font-size: 12px;\r
+  font-weight: 600;\r
+  color: var(--lmde-text-soft);\r
+  overflow: hidden;\r
+  text-overflow: ellipsis;\r
+  white-space: nowrap;\r
+}\r
+\r
+/* On the white bar, fields get a border instead of sitting on orange. */\r
+.lmde-toolbar .lmde-search__input {\r
+  border: 1px solid var(--lmde-line-strong);\r
+}\r
+\r
+.lmde-deckbar .lmde-tab__save {\r
+  border-color: var(--lmde-primary-strong);\r
+}\r
+\r
+/* "Salvar" stays orange while it saves; the spinner says it is busy. */\r
+.lmde-deckbar .lmde-tab__save:disabled {\r
+  background: var(--lmde-primary-strong);\r
+  border-color: var(--lmde-primary-strong);\r
+  color: #ffffff;\r
+}\r
+\r
+/* LigaMagic's deck menu, mirrored (DeckMenu.tsx). */\r
+.lmde-deck-menu {\r
+  position: relative;\r
+  flex-shrink: 0;\r
+}\r
+\r
+.lmde-deck-menu__button {\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  width: 32px;\r
+  height: 32px;\r
+  padding: 0;\r
+  border: 1px solid transparent;\r
+  border-radius: var(--lmde-radius);\r
+  background: none;\r
+  color: var(--lmde-text-soft);\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-deck-menu__button:hover,\r
+.lmde-deck-menu__button[aria-expanded="true"] {\r
+  background: var(--lmde-bg-hover);\r
+  color: var(--lmde-text);\r
+}\r
+\r
+.lmde-deck-menu__list {\r
+  position: absolute;\r
+  top: calc(100% + 4px);\r
+  left: 0;\r
+  z-index: 30;\r
+  min-width: 240px;\r
+  padding: 0;\r
+  background: var(--lmde-bg-raised);\r
+  border: 1px solid var(--lmde-line);\r
+  border-radius: var(--lmde-radius);\r
+  box-shadow: var(--lmde-shadow-menu);\r
+}\r
+\r
+.lmde-deck-menu__item {\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: space-between;\r
+  width: 100%;\r
+  font: inherit;\r
+  font-size: 13px;\r
+  font-weight: 600;\r
+  text-align: left;\r
+  color: var(--lmde-text);\r
+  background: none;\r
+  border: 0;\r
+  border-bottom: 1px solid var(--lmde-line);\r
+  padding: 9px 14px;\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-deck-menu__item:hover,\r
+.lmde-deck-menu__item:focus-visible {\r
+  outline: none;\r
+  box-shadow: none;\r
+  background: var(--lmde-bg-hover);\r
+}\r
+\r
+.lmde-deck-menu__group:last-child > .lmde-deck-menu__item,\r
+.lmde-deck-menu__list > .lmde-deck-menu__item:last-child {\r
+  border-bottom: 0;\r
+}\r
+\r
+.lmde-deck-menu__sub {\r
+  background: var(--lmde-bg);\r
+  border-bottom: 1px solid var(--lmde-line);\r
+}\r
+\r
+.lmde-deck-menu__sub .lmde-deck-menu__item {\r
+  padding-left: 28px;\r
+  font-weight: 400;\r
+}\r
+\r
+.lmde-deck-menu__arrow {\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-deck-menu__empty {\r
+  padding: 9px 14px;\r
+  font-size: 13px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+/* Card search (card-search spec): only on decks the user can edit. The\r
+   results panel drops below the field, over the deck. */\r
+.lmde-search {\r
+  position: relative;\r
+  flex: 1 1 360px;\r
+  max-width: 560px;\r
+}\r
+\r
+.lmde-search__input {\r
+  box-sizing: border-box;\r
+  width: 100%;\r
+  font: inherit;\r
+  font-size: 14px;\r
+  padding: 8px 12px;\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-bg);\r
+  border: 1px solid transparent;\r
+  border-radius: var(--lmde-radius);\r
+}\r
+\r
+.lmde-search__panel {\r
+  position: absolute;\r
+  top: calc(100% + 4px);\r
+  left: 0;\r
+  right: 0;\r
+  z-index: 20;\r
+  max-height: 60vh;\r
+  overflow-y: auto;\r
+  background: var(--lmde-bg);\r
+  color: var(--lmde-text);\r
+  border: 1px solid var(--lmde-line);\r
+  border-radius: var(--lmde-radius);\r
+  box-shadow: var(--lmde-shadow-menu);\r
+}\r
+\r
+.lmde-search__results {\r
+  list-style: none;\r
+  margin: 0;\r
+  padding: 4px 0;\r
+}\r
+\r
+.lmde-search__result {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 8px;\r
+  padding: 6px 10px;\r
+  font-size: 13px;\r
+}\r
+\r
+.lmde-search__names {\r
+  display: flex;\r
+  flex-direction: column;\r
+  flex: 1;\r
+  min-width: 0;\r
+}\r
+\r
+/* The result's name with its mana cost beside it, as in the deck's rows. */\r
+.lmde-search__title {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 6px;\r
+  min-width: 0;\r
+}\r
+\r
+.lmde-search__add {\r
+  display: flex;\r
+  gap: 4px;\r
+  flex-shrink: 0;\r
+}\r
+\r
+.lmde-search__zone,\r
+.lmde-search__add-button {\r
+  font: inherit;\r
+  font-size: 12px;\r
+  padding: 2px 6px;\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-bg);\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+}\r
+\r
+/* Adding a card is the positive action here: LigaMagic's green. */\r
+.lmde-search__add-button {\r
+  cursor: pointer;\r
+  font-weight: 600;\r
+  color: #ffffff;\r
+  background: var(--lmde-status-good);\r
+  border-color: var(--lmde-status-good);\r
+}\r
+\r
+.lmde-search__add-button:hover {\r
+  background: #0f5f27;\r
+}\r
+\r
+.lmde-search__feedback {\r
+  margin: 0;\r
+  padding: 6px 10px;\r
+  font-size: 12px;\r
+  border-top: 1px solid var(--lmde-line);\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-search__feedback--duplicate,\r
+.lmde-search__feedback--rejected {\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-status-bad-soft);\r
+}\r
+\r
+.lmde-search__result + .lmde-search__result {\r
+  border-top: 1px solid var(--lmde-line);\r
+}\r
+\r
+.lmde-search__name-secondary {\r
+  font-size: 12px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+/* Where a result already is in the deck, and how many. */\r
+.lmde-search__presence {\r
+  display: flex;\r
+  flex-wrap: wrap;\r
+  gap: 4px;\r
+  margin-top: 2px;\r
+}\r
+\r
+.lmde-search__in-deck {\r
+  font-size: 11px;\r
+  font-weight: 600;\r
+  color: var(--lmde-status-good);\r
+  background: var(--lmde-status-good-soft);\r
+  border-radius: var(--lmde-radius);\r
+  padding: 0 6px;\r
+}\r
+\r
+.lmde-search__message {\r
+  margin: 0;\r
+  padding: 8px 10px;\r
+  font-size: 13px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-search__message p {\r
+  margin: 0 0 6px;\r
+}\r
+\r
+.lmde-search__message--warning {\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-status-bad-soft);\r
+}\r
+\r
+.lmde-search__show-original {\r
+  font: inherit;\r
+  font-size: 12px;\r
+  padding: 3px 8px;\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-bg);\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-tab__status {\r
+  padding: 40px 24px;\r
+  color: var(--lmde-text-soft);\r
+  font-size: 16px;\r
+}\r
+\r
+/* ---------- First load (DeckSkeleton) ---------- */\r
+\r
+/*\r
+  Until the cards have their Scryfall data, placeholders in the deck's own\r
+  shape stand in for it: the toolbar, the card preview, the charts and the\r
+  zones, with a soft shine sweeping across them.\r
+*/\r
+.lmde-skeleton {\r
+  display: block;\r
+  border-radius: 4px;\r
+  background: linear-gradient(\r
+    100deg,\r
+    var(--lmde-skeleton) 40%,\r
+    var(--lmde-skeleton-shine) 50%,\r
+    var(--lmde-skeleton) 60%\r
+  );\r
+  background-size: 300% 100%;\r
+  background-attachment: fixed;\r
+  animation: lmde-shine 1.6s ease-in-out infinite;\r
+}\r
+\r
+@keyframes lmde-shine {\r
+  from {\r
+    background-position: 100% 0;\r
+  }\r
+  to {\r
+    background-position: 0 0;\r
+  }\r
+}\r
+\r
+.lmde-skeleton__filter {\r
+  flex: 0 1 320px;\r
+  min-width: 200px;\r
+  height: var(--lmde-control-height);\r
+  border-radius: var(--lmde-radius);\r
+}\r
+\r
+.lmde-skeleton__controls {\r
+  display: flex;\r
+  flex-wrap: wrap;\r
+  gap: 10px;\r
+  margin-left: auto;\r
+}\r
+\r
+.lmde-skeleton__control {\r
+  width: 130px;\r
+  height: var(--lmde-control-height);\r
+  border-radius: var(--lmde-radius);\r
+}\r
+\r
+.lmde-skeleton__control--square {\r
+  width: var(--lmde-control-height);\r
+}\r
+\r
+/* The preview keeps the card's own corner radius (.lmde-preview). */\r
+.lmde-preview.lmde-skeleton {\r
+  border-radius: 4.75% / 3.5%;\r
+}\r
+\r
+.lmde-skeleton__chart + .lmde-skeleton__chart {\r
+  margin-top: 12px;\r
+}\r
+\r
+.lmde-skeleton__chart-title {\r
+  width: 96px;\r
+  height: 11px;\r
+  margin: 2px 0 8px;\r
+}\r
+\r
+.lmde-skeleton__chart-row {\r
+  display: grid;\r
+  grid-template-columns: 64px minmax(0, 1fr);\r
+  align-items: center;\r
+  gap: 12px;\r
+  height: 16px;\r
+}\r
+\r
+.lmde-skeleton__chart-label {\r
+  height: 8px;\r
+}\r
+\r
+.lmde-skeleton__chart-track {\r
+  height: 8px;\r
+}\r
+\r
+.lmde-skeleton__count {\r
+  width: 22px;\r
+  height: 11px;\r
+  align-self: center;\r
+}\r
+\r
+.lmde-skeleton__chevron {\r
+  grid-column: 3;\r
+  grid-row: 1;\r
+  justify-self: end;\r
+  width: 26px;\r
+  height: 26px;\r
+  border-radius: 50%;\r
+}\r
+\r
+.lmde-skeleton__group-title {\r
+  height: 13px;\r
+  margin: 2px 0;\r
+}\r
+\r
+/* A card row's shape (.lmde-card): quantity, name, mana cost and price. */\r
+.lmde-skeleton__row {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 12px;\r
+  height: 37px;\r
+  padding: 0 8px;\r
+  border-bottom: 1px solid var(--lmde-bg-hover);\r
+  break-inside: avoid-column;\r
+}\r
+\r
+.lmde-skeleton__qty {\r
+  flex: none;\r
+  width: 10px;\r
+  height: 12px;\r
+}\r
+\r
+.lmde-skeleton__name {\r
+  flex: 0 1 auto;\r
+  min-width: 40px;\r
+  max-width: 55%;\r
+  height: 12px;\r
+}\r
+\r
+.lmde-skeleton__pips {\r
+  display: flex;\r
+  gap: 3px;\r
+  margin-left: auto;\r
+}\r
+\r
+.lmde-skeleton__pip {\r
+  width: 14px;\r
+  height: 14px;\r
+  border-radius: 50%;\r
+}\r
+\r
+.lmde-skeleton__price {\r
+  flex: none;\r
+  width: 48px;\r
+  height: 12px;\r
+}\r
+\r
+/* "Carregando as cartas\u2026", where Main Deck's collapse toggle will be. */\r
+.lmde-skeleton__status {\r
+  grid-column: 3;\r
+  grid-row: 1;\r
+  justify-self: end;\r
+  display: inline-flex;\r
+  align-items: center;\r
+  gap: 8px;\r
+  font-size: 13px;\r
+  font-weight: 400;\r
+  color: var(--lmde-text-soft);\r
+  white-space: nowrap;\r
+}\r
+\r
+.lmde-spinner {\r
+  flex: none;\r
+  width: 24px;\r
+  height: 24px;\r
+  border: 3px solid var(--lmde-line);\r
+  border-top-color: var(--lmde-primary);\r
+  border-radius: 50%;\r
+  animation: lmde-spin 0.8s linear infinite;\r
+}\r
+\r
+.lmde-spinner--small {\r
+  width: 16px;\r
+  height: 16px;\r
+  border-width: 2px;\r
+}\r
+\r
+@keyframes lmde-spin {\r
+  to {\r
+    transform: rotate(360deg);\r
+  }\r
+}\r
+\r
+@media (prefers-reduced-motion: reduce) {\r
+  .lmde-skeleton {\r
+    animation: none;\r
+  }\r
+\r
+  .lmde-spinner {\r
+    animation-duration: 2.4s;\r
+  }\r
+}\r
+\r
+.lmde-tab__body,\r
+.lmde-tab__skeleton {\r
+  display: flex;\r
+  flex-direction: column;\r
+  gap: 12px;\r
+  padding: 12px 12px 16px;\r
+  max-width: 1680px;\r
+  margin: 0 auto;\r
+}\r
+\r
+/* The deck's checks, beside "Salvar": its value (DeckTotals) and legality. */\r
+.lmde-deckbar__checks {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 8px;\r
+}\r
+\r
+/* The deck's value (DeckTotals): green within the budget, red above it,\r
+   plain in a format with no budget. The share of the budget shows in a\r
+   tooltip on hover or focus. */\r
+.lmde-totals {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 8px;\r
+}\r
+\r
+.lmde-total {\r
+  position: relative;\r
+  display: inline-flex;\r
+  align-items: baseline;\r
+  gap: 4px;\r
+  box-sizing: border-box;\r
+  height: var(--lmde-control-height);\r
+  padding: 0 10px;\r
+  line-height: var(--lmde-control-height);\r
+  border-radius: var(--lmde-radius);\r
+  font-variant-numeric: tabular-nums;\r
+  white-space: nowrap;\r
+  cursor: default;\r
+}\r
+\r
+.lmde-total:focus-visible {\r
+  outline: none;\r
+  box-shadow: var(--lmde-focus-ring);\r
+}\r
+\r
+.lmde-total__amount {\r
+  font-size: 15px;\r
+  font-weight: 700;\r
+}\r
+\r
+.lmde-total--ok {\r
+  color: var(--lmde-status-good);\r
+  background: var(--lmde-status-good-soft);\r
+}\r
+\r
+.lmde-total--over {\r
+  color: var(--lmde-status-bad);\r
+  background: var(--lmde-status-bad-soft);\r
+}\r
+\r
+.lmde-total--neutral {\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-bg-raised);\r
+}\r
+\r
+.lmde-total__tip {\r
+  position: absolute;\r
+  top: calc(100% + 6px);\r
+  right: 0;\r
+  z-index: 30;\r
+  display: none;\r
+  flex-direction: column;\r
+  gap: 2px;\r
+  padding: 6px 10px;\r
+  border: 1px solid var(--lmde-line);\r
+  border-radius: var(--lmde-radius);\r
+  background: var(--lmde-bg);\r
+  box-shadow: var(--lmde-shadow-menu);\r
+  color: var(--lmde-text);\r
+  font-size: 12px;\r
+  font-weight: 400;\r
+  line-height: 1.4;\r
+  text-align: left;\r
+}\r
+\r
+.lmde-total:hover .lmde-total__tip,\r
+.lmde-total:focus .lmde-total__tip {\r
+  display: flex;\r
+}\r
+\r
+.lmde-total__tip-line:first-child {\r
+  font-weight: 700;\r
+}\r
+\r
+/* The deck's legality (LegalitySummary): a short chip whose details (the\r
+   full verdict and the illegal cards) open on a click. */\r
+.lmde-legality {\r
+  position: relative;\r
+}\r
+\r
+.lmde-legality__chip {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  gap: 6px;\r
+  box-sizing: border-box;\r
+  height: var(--lmde-control-height);\r
+  padding: 0 10px;\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+  background: var(--lmde-bg);\r
+  color: var(--lmde-text);\r
+  font: inherit;\r
+  font-size: 13px;\r
+  font-weight: 600;\r
+  white-space: nowrap;\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-legality__chip:hover {\r
+  background: var(--lmde-bg-raised);\r
+}\r
+\r
+.lmde-legality__chip:focus-visible {\r
+  outline: none;\r
+  box-shadow: var(--lmde-focus-ring);\r
+}\r
+\r
+.lmde-legality__dot {\r
+  width: 8px;\r
+  height: 8px;\r
+  border-radius: 50%;\r
+  background: var(--lmde-status-good-fill);\r
+  flex-shrink: 0;\r
+}\r
+\r
+.lmde-legality--illegal {\r
+  color: var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-legality--illegal .lmde-legality__dot {\r
+  background: var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-legality--unknown .lmde-legality__dot {\r
+  background: var(--lmde-status-warn);\r
+}\r
+\r
+/* A format with no legality data (all-ligamagic-formats): neutral, not "all legal". */\r
+.lmde-legality--unchecked {\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-legality--unchecked .lmde-legality__dot {\r
+  background: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-legality__panel {\r
+  position: absolute;\r
+  top: calc(100% + 6px);\r
+  right: 0;\r
+  z-index: 30;\r
+  box-sizing: border-box;\r
+  width: max-content;\r
+  min-width: 220px;\r
+  /* Anchored at the chip's right edge, left of "Salvar": kept clear of the screen's left edge. */\r
+  max-width: min(320px, calc(100vw - 80px));\r
+  max-height: 60vh;\r
+  overflow-y: auto;\r
+  display: flex;\r
+  flex-direction: column;\r
+  gap: 6px;\r
+  padding: 10px 12px;\r
+  border: 1px solid var(--lmde-line);\r
+  border-radius: var(--lmde-radius);\r
+  background: var(--lmde-bg);\r
+  box-shadow: var(--lmde-shadow-menu);\r
+  color: var(--lmde-text);\r
+  font-size: 13px;\r
+  line-height: 1.4;\r
+  text-align: left;\r
+}\r
+\r
+.lmde-legality__verdict {\r
+  font-weight: 700;\r
+}\r
+\r
+.lmde-legality__cards {\r
+  margin: 0;\r
+  padding-left: 18px;\r
+  color: var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-legality__format,\r
+.lmde-legality__as-of {\r
+  font-size: 12px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-tab__grouping {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 6px;\r
+  font-size: 13px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-tab__grouping select {\r
+  font-family: var(--lmde-font-body);\r
+  font-size: 13px;\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+  background: var(--lmde-bg);\r
+  color: var(--lmde-text);\r
+  padding: 4px 8px;\r
+}\r
+\r
+/* ---------- Toolbar: filter and view controls (scrolls away) ---------- */\r
+\r
+/* The row under the deck bar: "Filtros", view, grouping and sort on the\r
+   left; card search at the right end. Scrolls away with the page. */\r
+.lmde-toolbar {\r
+  display: flex;\r
+  flex-wrap: wrap;\r
+  align-items: center;\r
+  gap: 10px 20px;\r
+}\r
+\r
+.lmde-toolbar__end {\r
+  flex: 1 1 auto;\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: flex-end;\r
+  gap: 10px 12px;\r
+  margin-left: auto;\r
+  min-width: 0;\r
+}\r
+\r
+.lmde-toolbar__end .lmde-search {\r
+  flex: 0 1 340px;\r
+  min-width: 220px;\r
+}\r
+\r
+/* "Filtros" and its menu (FilterMenu.tsx). */\r
+.lmde-filter {\r
+  position: relative;\r
+}\r
+\r
+.lmde-filter__button {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  gap: 6px;\r
+  font: inherit;\r
+  font-size: 13px;\r
+  font-weight: 600;\r
+  padding: 0 12px;\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-bg);\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-filter__button:hover,\r
+.lmde-filter__button[aria-expanded="true"] {\r
+  background: var(--lmde-bg-hover);\r
+}\r
+\r
+.lmde-filter__button--active {\r
+  border-color: var(--lmde-primary-strong);\r
+  color: var(--lmde-primary-strong);\r
+}\r
+\r
+.lmde-filter__count {\r
+  min-width: 18px;\r
+  height: 18px;\r
+  padding: 0 5px;\r
+  box-sizing: border-box;\r
+  border-radius: 9px;\r
+  background: var(--lmde-primary-strong);\r
+  color: #ffffff;\r
+  font-size: 11px;\r
+  line-height: 18px;\r
+  text-align: center;\r
+}\r
+\r
+.lmde-filter__panel {\r
+  position: absolute;\r
+  top: calc(100% + 4px);\r
+  left: 0;\r
+  z-index: 30;\r
+  box-sizing: border-box;\r
+  width: 340px;\r
+  max-width: calc(100vw - 24px);\r
+  max-height: 70vh;\r
+  overflow-y: auto;\r
+  padding: 12px 14px;\r
+  display: flex;\r
+  flex-direction: column;\r
+  gap: 12px;\r
+  background: var(--lmde-bg);\r
+  border: 1px solid var(--lmde-line);\r
+  border-radius: var(--lmde-radius);\r
+  box-shadow: var(--lmde-shadow-menu);\r
+  color: var(--lmde-text);\r
+}\r
+\r
+.lmde-filter__section {\r
+  display: flex;\r
+  flex-direction: column;\r
+  gap: 6px;\r
+  margin: 0;\r
+  padding: 0;\r
+  border: 0;\r
+  min-width: 0;\r
+}\r
+\r
+.lmde-filter__heading {\r
+  padding: 0;\r
+  font-size: 12px;\r
+  font-weight: 700;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-filter__text {\r
+  box-sizing: border-box;\r
+  width: 100%;\r
+  height: var(--lmde-control-height);\r
+  font: inherit;\r
+  font-size: 13px;\r
+  padding: 0 10px;\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-bg);\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: var(--lmde-radius);\r
+}\r
+\r
+.lmde-filter__text::placeholder {\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-filter__chips {\r
+  display: flex;\r
+  flex-wrap: wrap;\r
+  gap: 6px;\r
+}\r
+\r
+.lmde-filter__chip {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  min-width: 30px;\r
+  height: 28px;\r
+  padding: 0 9px;\r
+  font: inherit;\r
+  font-size: 12px;\r
+  color: var(--lmde-text);\r
+  background: var(--lmde-bg);\r
+  border: 1px solid var(--lmde-line-strong);\r
+  border-radius: 14px;\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-filter__chip:hover {\r
+  background: var(--lmde-bg-hover);\r
+}\r
+\r
+.lmde-filter__chip[aria-pressed="true"] {\r
+  background: var(--lmde-primary-strong);\r
+  border-color: var(--lmde-primary-strong);\r
+  color: #ffffff;\r
+}\r
+\r
+.lmde-filter__chip--mana {\r
+  padding: 0 5px;\r
+}\r
+\r
+.lmde-filter__chip--mana[aria-pressed="true"] {\r
+  background: var(--lmde-bg);\r
+  box-shadow: 0 0 0 2px var(--lmde-primary-strong);\r
+}\r
+\r
+.lmde-filter__range {\r
+  display: flex;\r
+  align-items: center;\r
+  gap: 8px;\r
+  font-size: 12px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-filter__footer {\r
+  display: flex;\r
+  justify-content: flex-end;\r
+}\r
+\r
+.lmde-filter__clear {\r
+  font: inherit;\r
+  font-size: 13px;\r
+  font-weight: 600;\r
+  padding: 6px 12px;\r
+  color: var(--lmde-primary-strong);\r
+  background: none;\r
+  border: 1px solid transparent;\r
+  border-radius: var(--lmde-radius);\r
+  cursor: pointer;\r
+}\r
+\r
+.lmde-filter__clear:hover:not(:disabled) {\r
+  background: var(--lmde-bg-hover);\r
+}\r
+\r
+.lmde-filter__clear:disabled {\r
+  color: var(--lmde-text-soft);\r
+  cursor: default;\r
+}\r
+\r
+/* Deck bar and toolbar controls share one height, so the two text fields\r
+   don't stand taller than the buttons beside them. */\r
+.lmde-search__input,\r
+.lmde-deckbar .lmde-tab__save,\r
+.lmde-filter__button,\r
+.lmde-toolbar select,\r
+.lmde-toolbar .lmde-tab__resync-sort {\r
+  box-sizing: border-box;\r
+  height: var(--lmde-control-height);\r
+  padding-top: 0;\r
+  padding-bottom: 0;\r
+}\r
+\r
+.lmde-search__input {\r
+  font-size: 13px;\r
+}\r
+\r
+/* ---------- Main content row (Moxfield's deck view) ---------- */\r
+\r
+/*\r
+  A side column with the card under the pointer and the charts beneath it,\r
+  beside the deck list (Comandante and Comandante Parceiro on top, then Main Deck,\r
+  then Maybeboard). The side column is Moxfield's: 251px for the card image\r
+  plus a 21px gutter.\r
+*/\r
+.lmde-tab__main-row {\r
+  display: grid;\r
+  grid-template-columns: 251px minmax(0, 1fr);\r
+  gap: 21px;\r
+  align-items: start;\r
+}\r
+\r
+/* Narrow (a phone, a tablet upright, a narrow window): one column, the\r
+   deck list first and the charts below it. The card preview goes: with no\r
+   side column beside the list, it would sit a whole deck away from the card\r
+   it shows. The Visual view shows each card's art instead. */\r
+@media (max-width: 900px) {\r
+  .lmde-tab__main-row {\r
+    grid-template-columns: minmax(0, 1fr);\r
+  }\r
+\r
+  .lmde-tab__side {\r
+    order: 1;\r
+  }\r
+\r
+  .lmde-tab__side .lmde-preview {\r
+    display: none;\r
+  }\r
+}\r
+\r
+.lmde-tab__side {\r
+  display: flex;\r
+  flex-direction: column;\r
+  gap: 16px;\r
+}\r
+\r
+/* Sticky beside the long deck list, just under the sticky deck bar. The\r
+   preview and the compact charts card fit between the bar and the footer. */\r
+@media (min-width: 901px) {\r
+  .lmde-tab__side {\r
+    position: sticky;\r
+    top: calc(var(--lmde-bar-height) + 16px);\r
+  }\r
+}\r
+\r
+/* Moxfield's preview: 251\xD7350, a card's corner radius. */\r
+.lmde-preview {\r
+  margin: 0;\r
+  width: 251px;\r
+  height: 350px;\r
+  border-radius: 4.75% / 3.5%;\r
+  overflow: hidden;\r
+  background: var(--lmde-bg-raised);\r
+}\r
+\r
+.lmde-preview__img {\r
+  display: block;\r
+  width: 100%;\r
+  height: 100%;\r
+  object-fit: cover;\r
+}\r
+\r
+.lmde-preview__placeholder {\r
+  display: flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  height: 100%;\r
+  padding: 16px;\r
+  border: 1px dashed var(--lmde-line-strong);\r
+  border-radius: inherit;\r
+  text-align: center;\r
+  font-size: 14px;\r
+  color: var(--lmde-text-soft);\r
+}\r
+\r
+.lmde-preview__placeholder--unresolved {\r
+  font-style: italic;\r
+  color: var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-tab__analytics {\r
+  display: flex;\r
+  flex-direction: column;\r
+  gap: 12px;\r
+}\r
+\r
+.lmde-tab__deck-list {\r
+  display: flex;\r
+  flex-direction: column;\r
+  gap: 16px;\r
+  min-width: 0;\r
+}\r
+\r
+.lmde-tab__deck-list .lmde-zone {\r
+  border: 1px solid var(--lmde-line);\r
+  border-radius: var(--lmde-radius-card);\r
+  background: var(--lmde-bg);\r
+  overflow: hidden;\r
+}\r
+\r
+/*\r
+  Save error panel: under the deck\r
+  bar, LigaMagic's own message and the lines it flagged, with the fallback to\r
+  LigaMagic's editor page. The flagged cards get the "!" mark below.\r
+*/\r
+.lmde-save-error {\r
+  display: flex;\r
+  gap: 16px;\r
+  align-items: flex-start;\r
+  justify-content: space-between;\r
+  margin: 8px 12px 0;\r
+  padding: 10px 14px;\r
+  border: 1px solid var(--lmde-status-bad);\r
+  border-left-width: 4px;\r
+  border-radius: var(--lmde-radius);\r
+  background: var(--lmde-bg);\r
+  color: var(--lmde-text);\r
+  font-size: 13px;\r
+  line-height: 1.4;\r
+}\r
+\r
+.lmde-save-error__body {\r
+  display: flex;\r
+  flex-direction: column;\r
+  gap: 4px;\r
+  min-width: 0;\r
+}\r
+\r
+.lmde-save-error__title {\r
+  margin: 0;\r
+  font-size: 14px;\r
+  font-weight: 700;\r
+  color: var(--lmde-status-bad);\r
+}\r
+\r
+.lmde-save-error__message {\r
+  margin: 0;\r
+}\r
+\r
+.lmde-save-error__message strong,\r
+.lmde-save-error__line {\r
+  display: block;\r
+}\r
+\r
+.lmde-save-error__flagged ul {\r
+  margin: 2px 0 0;\r
+  padding-left: 18px;\r
+}\r
+\r
+.lmde-save-error__zone {\r
+  color: var(--lmde-text-soft);\r
+  font-weight: 600;\r
+}\r
+\r
+.lmde-save-error__hint {\r
+  margin: 2px 0 0;\r
+  color: var(--lmde-text-soft);\r
+  font-size: 12px;\r
+}\r
+\r
+.lmde-save-error__actions {\r
+  display: flex;\r
+  gap: 8px;\r
+  flex-shrink: 0;\r
+}\r
+\r
+.lmde-save-error__open,\r
+.lmde-save-error__close {\r
+  font: inherit;\r
+  font-size: 13px;\r
+  font-weight: 600;\r
+  padding: 5px 12px;\r
+  border-radius: var(--lmde-radius);\r
+  cursor: pointer;\r
+  white-space: nowrap;\r
+}\r
+\r
+.lmde-save-error__open {\r
+  border: 1px solid var(--lmde-primary-strong);\r
+  background: var(--lmde-bg);\r
+  color: var(--lmde-primary-strong);\r
+}\r
+\r
+.lmde-save-error__open:hover {\r
+  background: var(--lmde-bg-hover);\r
+}\r
+\r
+.lmde-save-error__close {\r
+  border: 1px solid var(--lmde-line-strong);\r
+  background: var(--lmde-bg);\r
+  color: var(--lmde-text);\r
+}\r
+\r
+.lmde-save-error__close:hover {\r
+  background: var(--lmde-bg-hover);\r
+}\r
+\r
+.lmde-card__flag {\r
+  display: inline-flex;\r
+  align-items: center;\r
+  justify-content: center;\r
+  flex-shrink: 0;\r
+  width: 16px;\r
+  height: 16px;\r
+  border-radius: 50%;\r
+  background: var(--lmde-status-bad);\r
+  color: #ffffff;\r
+  font-size: 11px;\r
+  font-weight: 700;\r
+  line-height: 1;\r
+}\r
+\r
+.lmde-tile__art .lmde-card__flag {\r
+  position: absolute;\r
+  left: 6px;\r
+  bottom: 6px;\r
+  box-shadow: 0 0 0 2px #ffffff;\r
+}\r
+\r
+/* ==========================================================================\r
+   Touch screens and phones (issue #20).\r
+   ========================================================================== */\r
+\r
+/*\r
+  No hover on a touch screen: the quantity always shows as a box to tap\r
+  into, and the card's "\u22EE" grows to a fingertip's size. Text fields get\r
+  16px text so iOS doesn't zoom the page when one takes focus.\r
+*/\r
+@media (hover: none) {\r
+  .lmde-qty:not(.lmde-qty--static) {\r
+    border-color: var(--lmde-line-strong);\r
+    background: var(--lmde-bg);\r
+  }\r
+\r
+  .lmde-card__menu {\r
+    width: 32px;\r
+    height: 32px;\r
+    margin: -6px -4px -6px 0;\r
+  }\r
+\r
+  .lmde-tile__menu {\r
+    width: 28px;\r
+    height: 28px;\r
+  }\r
+\r
+  .lmde-tab input,\r
+  .lmde-tab select,\r
+  .lmde-search__input,\r
+  .lmde-filter__text {\r
+    font-size: 16px;\r
+  }\r
+}\r
+\r
+/* Phones. */\r
+@media (max-width: 640px) {\r
+  :host,\r
+  :root {\r
+    --lmde-control-height: 36px;\r
+  }\r
+\r
+  /* Deck bar: still one line, tighter; the deck's name gives way. */\r
+  .lmde-deckbar,\r
+  .lmde-tab__header {\r
+    padding: 8px 12px;\r
+    gap: 8px;\r
+  }\r
+\r
+  .lmde-deckbar__name {\r
+    font-size: 16px;\r
+  }\r
+\r
+  .lmde-deckbar__checks {\r
+    gap: 6px;\r
+  }\r
+\r
+  .lmde-legality__chip {\r
+    padding: 0 8px;\r
+    font-size: 12px;\r
+  }\r
+\r
+  .lmde-toolbar__end {\r
+    flex: 1 1 100%;\r
+    margin-left: 0;\r
+  }\r
+\r
+  .lmde-toolbar__end .lmde-search {\r
+    flex: 1 1 auto;\r
+    min-width: 0;\r
+    max-width: none;\r
+  }\r
+\r
+  .lmde-total {\r
+    padding: 0 8px;\r
+  }\r
+\r
+  .lmde-total__amount {\r
+    font-size: 14px;\r
+  }\r
+\r
+  /* Search results: the zone and "Adicionar" go under the card's name. */\r
+  .lmde-search__panel {\r
+    max-height: 55vh;\r
+  }\r
+\r
+  .lmde-search__result {\r
+    flex-wrap: wrap;\r
+    padding: 8px 10px;\r
+  }\r
+\r
+  .lmde-search__add {\r
+    margin-left: auto;\r
+  }\r
+\r
+  .lmde-search__zone,\r
+  .lmde-search__add-button {\r
+    padding: 6px 10px;\r
+  }\r
+\r
+  .lmde-tab__body,\r
+  .lmde-tab__skeleton {\r
+    padding: 8px 8px 12px;\r
+    gap: 8px;\r
+  }\r
+\r
+  .lmde-toolbar {\r
+    gap: 8px 12px;\r
+  }\r
+\r
+  .lmde-skeleton__filter {\r
+    flex: 1 1 100%;\r
+    min-width: 0;\r
+  }\r
+\r
+  .lmde-skeleton__controls {\r
+    margin-left: 0;\r
+  }\r
+\r
+  /* "Visualiza\xE7\xE3o", "Agrupar por" and "Ordenar por" stay for screen\r
+     readers only, so the selects take less room. */\r
+  .lmde-tab__grouping-text {\r
+    position: absolute;\r
+    width: 1px;\r
+    height: 1px;\r
+    overflow: hidden;\r
+    clip: rect(0 0 0 0);\r
+    white-space: nowrap;\r
+  }\r
+\r
+  .lmde-toolbar {\r
+    gap: 8px;\r
+  }\r
+\r
+  /* Beside "Filtros", then wrapping to the next row. */\r
+  .lmde-toolbar .lmde-tab__grouping {\r
+    flex: 1 1 0;\r
+    min-width: 130px;\r
+  }\r
+\r
+  .lmde-toolbar .lmde-tab__grouping select {\r
+    width: 100%;\r
+    min-width: 0;\r
+  }\r
+\r
+  .lmde-zone__header {\r
+    padding: 8px 10px 6px;\r
+  }\r
+\r
+  .lmde-zone__dropzone {\r
+    padding: 0 4px 6px;\r
+  }\r
+\r
+  /* Rows a finger can hit. */\r
+  .lmde-card {\r
+    padding: 8px 6px;\r
+  }\r
+\r
+  /* Visual view: two or more tiles a row, each scaled to the width. */\r
+  .lmde-tile-grid {\r
+    display: grid;\r
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));\r
+    gap: 8px;\r
+  }\r
+\r
+  .lmde-tile {\r
+    width: auto;\r
+    min-width: 0;\r
+  }\r
+\r
+  .lmde-tile__art {\r
+    width: 100%;\r
+    height: auto;\r
+    aspect-ratio: 210 / 294;\r
+  }\r
+\r
+  /* Compact grid: smaller tiles, three or more a row. */\r
+  .lmde-tile-grid--compact {\r
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));\r
+    gap: 6px;\r
+  }\r
+\r
+  .lmde-tile--compact .lmde-tile__art {\r
+    width: 100%;\r
+    height: auto;\r
+    aspect-ratio: 63 / 88;\r
+  }\r
+\r
+  /* Stacks: two columns side by side. */\r
+  .lmde-tile--stack {\r
+    --lmde-tile-w: 150px;\r
+  }\r
+\r
+  .lmde-zone__dropzone--stacks {\r
+    gap: 14px 10px;\r
+  }\r
+\r
+  .lmde-zone__dropzone--stacks .lmde-group {\r
+    width: 150px;\r
+  }\r
+\r
+  .lmde-tile.lmde-insert-mark--before::before {\r
+    left: -5px;\r
+  }\r
+\r
+  .lmde-tile.lmde-insert-mark--after::before {\r
+    right: -5px;\r
+  }\r
+\r
+  .lmde-corner {\r
+    right: 12px;\r
+    bottom: max(12px, env(safe-area-inset-bottom));\r
+  }\r
+\r
+\r
+  /* Save error: the actions go under the message. */\r
+  .lmde-save-error {\r
+    flex-direction: column;\r
+    margin: 8px 8px 0;\r
+  }\r
+\r
+  .lmde-save-error__actions {\r
+    flex-wrap: wrap;\r
+  }\r
+}\r
 `;var Ac=N(z(),1),ty=document.createElement("style");ty.textContent=Xh;document.head.appendChild(ty);var Jh=document.getElementById("root");Jh&&(0,ey.createRoot)(Jh).render((0,Ac.jsx)(xc.Provider,{value:Fh,children:(0,Ac.jsx)(Yh,{})}));})();
 /*! Bundled license information:
 
