@@ -154,7 +154,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     expect(screen.getByRole("button", { name: "Filtros (1 em uso)" })).toBeTruthy();
   });
 
-  it("exposes the view-mode toggle as icon buttons with accessible names (task 7.2)", async () => {
+  it("picks the view from a selector naming each view (issue #28)", async () => {
     mockUseDeck.mockReturnValue({
       cards: [card("a", "Sol Ring", "mainDeck")],
       pageStatus: "ok",
@@ -166,23 +166,48 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
     render(<DeckbuilderRoot {...rootProps} />);
 
-    const listButton = screen.getByRole("button", { name: "Ver em lista" });
-    const visualButton = screen.getByRole("button", { name: "Ver em modo visual" });
-    expect(listButton.getAttribute("aria-pressed")).toBe("true");
-    expect(visualButton.getAttribute("aria-pressed")).toBe("false");
-    const stacksButton = screen.getByRole("button", { name: "Ver em pilhas" });
-    const compactButton = screen.getByRole("button", { name: "Ver em grade compacta" });
-    expect(stacksButton.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(stacksButton);
-    expect(stacksButton.getAttribute("aria-pressed")).toBe("true");
-    expect(listButton.getAttribute("aria-pressed")).toBe("false");
+    const select = screen.getByLabelText("Visualização") as HTMLSelectElement;
+    expect(select.value).toBe("list");
+    expect([...select.options].map((o) => o.textContent)).toEqual(["Texto", "Pilhas", "Grade", "Grade Compacta"]);
+    fireEvent.change(select, { target: { value: "stacks" } });
     expect(document.querySelector(".lmde-zone__dropzone--stacks")).not.toBeNull();
-    fireEvent.click(compactButton);
-    expect(compactButton.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.change(select, { target: { value: "compact" } });
     expect(document.querySelector(".lmde-tile-grid--compact")).not.toBeNull();
-    // No leftover "Lista"/"Visual" visible text now that these are icons.
-    expect(screen.queryByText("Lista")).toBeNull();
-    expect(screen.queryByText("Visual")).toBeNull();
+    fireEvent.change(select, { target: { value: "visual" } });
+    expect(document.querySelector(".lmde-tile__footer")).not.toBeNull();
+  });
+
+  it("Stacks view: a click brings a card to the front; a press elsewhere or Esc sends it back", async () => {
+    mockUseDeck.mockReturnValue({
+      cards: [card("a", "Sol Ring", "mainDeck"), card("b", "Mana Vault", "mainDeck")],
+      pageStatus: "ok",
+      zoneError: undefined,
+      moveCard: vi.fn(),
+      setQuantity: vi.fn(),
+    });
+
+    const { DeckbuilderRoot } = await import("./DeckbuilderRoot");
+    render(<DeckbuilderRoot {...rootProps} />);
+    fireEvent.change(screen.getByLabelText("Visualização"), { target: { value: "stacks" } });
+
+    const pinned = () => [...document.querySelectorAll(".lmde-tile--pinned .lmde-tile__img")].map((img) => img.getAttribute("alt"));
+    const tileOf = (name: string) => document.querySelector(`.lmde-tile__img[alt="${name}"]`)!.closest(".lmde-tile") as HTMLElement;
+
+    fireEvent.click(tileOf("Sol Ring"));
+    expect(pinned()).toEqual(["Sol Ring"]);
+    // A press on the card in front keeps it there.
+    fireEvent.pointerDown(tileOf("Sol Ring"));
+    expect(pinned()).toEqual(["Sol Ring"]);
+    // Another card takes its place.
+    fireEvent.pointerDown(tileOf("Mana Vault"));
+    fireEvent.click(tileOf("Mana Vault"));
+    expect(pinned()).toEqual(["Mana Vault"]);
+    // A press anywhere else sends it back.
+    fireEvent.pointerDown(document.body);
+    expect(pinned()).toEqual([]);
+    fireEvent.click(tileOf("Sol Ring"));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(pinned()).toEqual([]);
   });
 
   it("lays out a side column (preview, then charts) beside the deck list (Comandante, Comandante Parceiro, Main Deck, Maybeboard)", async () => {
@@ -769,7 +794,7 @@ describe("DeckbuilderRoot (task 3.1)", () => {
     const end = toolbar.querySelector(".lmde-toolbar__end")!;
     expect(end).toBe(toolbar.lastElementChild);
     expect(within(end as HTMLElement).getByLabelText("Procure e adicione cartas ao deck")).toBeTruthy();
-    expect(within(toolbar as HTMLElement).getByRole("group", { name: "Modo de visualização" })).toBeTruthy();
+    expect(within(toolbar as HTMLElement).getByLabelText("Visualização")).toBeTruthy();
     expect(toolbar.textContent).toContain("Agrupar por");
     expect(toolbar.textContent).toContain("Ordenar por");
     // Card names follow LigaMagic's own deck-menu language option: no toggle here.

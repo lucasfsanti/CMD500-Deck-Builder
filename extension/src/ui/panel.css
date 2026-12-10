@@ -546,14 +546,56 @@ input[type="number"] {
   box-shadow: 0 0 0 2px var(--lmde-primary);
 }
 
+/*
+  A click on a stacked card brings it to the front, whole; a press anywhere
+  else sends it back (DeckColumns). The pointer on a card only frames it and
+  shows it in the side column's preview.
+*/
+.lmde-stack > .lmde-tile {
+  position: relative;
+}
+
+.lmde-stack > .lmde-tile--pinned {
+  z-index: 2;
+}
+
+.lmde-stack > .lmde-tile--pinned .lmde-tile__art {
+  box-shadow: 0 0 0 2px var(--lmde-primary);
+}
+
+/* The quantity, on the name bar's left edge, half outside the card. A
+   single copy's shows only on the card under the pointer or in front. */
+.lmde-tile__qty-badge--side {
+  top: 5px;
+  left: -7px;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #212529;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.lmde-tile--stack .lmde-tile__qty-badge--single {
+  display: none;
+}
+
+.lmde-tile--stack:hover .lmde-tile__qty-badge--single,
+.lmde-tile--stack.lmde-tile--pinned .lmde-tile__qty-badge--single {
+  display: block;
+}
+
 /* A card's "⋮" would cover the mana cost on its name bar: with a mouse it
-   shows on the card under the pointer (or focused); a touch screen keeps it. */
+   shows on the card under the pointer or in front (or focused); a touch
+   screen keeps it. */
 @media (hover: hover) {
   .lmde-tile--stack .lmde-tile__menu {
     opacity: 0;
   }
 
   .lmde-tile--stack:hover .lmde-tile__menu,
+  .lmde-tile--stack.lmde-tile--pinned .lmde-tile__menu,
   .lmde-tile--stack .lmde-tile__menu:focus-visible {
     opacity: 1;
   }
@@ -2277,39 +2319,6 @@ input[type="number"] {
   flex-shrink: 0;
 }
 
-.lmde-tab__view-toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.lmde-tab__view-toggle-label {
-  font-size: 13px;
-  color: var(--lmde-text-soft);
-}
-
-.lmde-tab__view-toggle button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--lmde-line-strong);
-  border-radius: var(--lmde-radius);
-  background: var(--lmde-bg);
-  color: var(--lmde-text);
-  padding: 5px 7px;
-  cursor: pointer;
-}
-
-.lmde-tab__view-toggle button:hover {
-  background: var(--lmde-bg-hover);
-}
-
-.lmde-tab__view-toggle button[aria-pressed="true"] {
-  background: var(--lmde-primary-strong);
-  border-color: var(--lmde-primary-strong);
-  color: #ffffff;
-}
-
 .lmde-tab__grouping {
   display: flex;
   align-items: center;
@@ -2533,7 +2542,6 @@ input[type="number"] {
 .lmde-deckbar .lmde-tab__save,
 .lmde-filter__button,
 .lmde-toolbar select,
-.lmde-toolbar .lmde-tab__view-toggle button,
 .lmde-toolbar .lmde-tab__resync-sort {
   box-sizing: border-box;
   height: var(--lmde-control-height);
@@ -2543,13 +2551,6 @@ input[type="number"] {
 
 .lmde-search__input {
   font-size: 13px;
-}
-
-.lmde-toolbar .lmde-tab__view-toggle button {
-  width: var(--lmde-control-height);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* ---------- Main content row (Moxfield's deck view) ---------- */
@@ -2897,13 +2898,8 @@ input[type="number"] {
     margin-left: 0;
   }
 
-  .lmde-tab__view-toggle-label {
-    display: none;
-  }
-
-  /* "Agrupar por" and "Ordenar por" stay for screen readers only, so
-     "Filtros", the view toggle and both selects fit on one row and the
-     sticky bar stays short. */
+  /* "Visualização", "Agrupar por" and "Ordenar por" stay for screen
+     readers only, so the selects take less room. */
   .lmde-tab__grouping-text {
     position: absolute;
     width: 1px;
@@ -2917,7 +2913,7 @@ input[type="number"] {
     gap: 8px;
   }
 
-  /* Under "Filtros" and the view buttons when they fill the row. */
+  /* Beside "Filtros", then wrapping to the next row. */
   .lmde-toolbar .lmde-tab__grouping {
     flex: 1 1 0;
     min-width: 130px;

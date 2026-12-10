@@ -57,7 +57,7 @@ const byCmc = await groupLabels();
 report.check("Mana Cost axis groups by cost", byCmc.length >= 2, byCmc.join(" | "));
 
 // --- Artwork in Visual view ---
-await page.getByRole("button", { name: "Ver em modo visual" }).click();
+await page.getByLabel("Visualização").selectOption("visual");
 await page.waitForTimeout(1000);
 const imgCount = await page.locator(".lmde-tile__img").count();
 const placeholderCount = await page.locator(".lmde-tile__placeholder").count();
