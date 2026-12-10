@@ -200,20 +200,6 @@ export function useDeck(
   const [saving, setSaving] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | undefined>();
   const [saveError, setSaveError] = useState<SaveError | undefined>();
-  // LigaMagic's editor, loading in a hidden frame from the moment the deck
-  // opens, so "Salvar" only fills and sends its form.
-  const editorRef = useRef<PreloadedEditor | undefined>(undefined);
-  const preloadEditorRef = useRef(preloadEditor);
-  preloadEditorRef.current = preloadEditor;
-  useEffect(() => {
-    if (!canSave || !deckId || hiddenSave) return;
-    const editor = preloadEditorRef.current(editorUrl(origin, deckId));
-    editorRef.current = editor;
-    return () => {
-      editor.dispose();
-      if (editorRef.current === editor) editorRef.current = undefined;
-    };
-  }, [canSave, deckId, origin, hiddenSave]);
   // A save coming back to this page, read once.
   const returningSave = useRef<PendingSave | undefined | null>(null);
   if (returningSave.current === null) {
@@ -271,6 +257,22 @@ export function useDeck(
     const timer = setTimeout(() => setReady(true), firstEnrichmentTimeoutMs);
     return () => clearTimeout(timer);
   }, [ready, pageStatus, firstEnrichmentTimeoutMs]);
+
+  // LigaMagic's editor, loading in a hidden frame right after the deck has
+  // loaded (so it doesn't compete with the deck's own loading), so
+  // "Salvar" only fills and sends its form.
+  const editorRef = useRef<PreloadedEditor | undefined>(undefined);
+  const preloadEditorRef = useRef(preloadEditor);
+  preloadEditorRef.current = preloadEditor;
+  useEffect(() => {
+    if (!ready || !canSave || !deckId || hiddenSave) return;
+    const editor = preloadEditorRef.current(editorUrl(origin, deckId));
+    editorRef.current = editor;
+    return () => {
+      editor.dispose();
+      if (editorRef.current === editor) editorRef.current = undefined;
+    };
+  }, [ready, canSave, deckId, origin, hiddenSave]);
 
   const isDirty = useMemo(() => isDeckDirty(baseline, cards), [baseline, cards]);
 
