@@ -6,6 +6,9 @@ import { useEffect, useState } from "react";
  */
 export const COMPACT_LAYOUT_QUERY = "(max-width: 900px)";
 
+/** Phones (panel.css, `@media (max-width: 640px)`). */
+export const PHONE_LAYOUT_QUERY = "(max-width: 640px)";
+
 function matches(query: string): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(query).matches;
 }

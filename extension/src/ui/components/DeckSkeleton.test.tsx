@@ -51,21 +51,23 @@ describe("DeckSkeleton", () => {
     expect(groupRows).toEqual([1, 1, 1]);
   });
 
-  it("holds the toolbar's places: Filtros, Exibição and the named view selects, and search on a deck the user can edit", () => {
+  it("holds the toolbar's places: Filtros, Exibição and the view controls, and search on a deck the user can edit", () => {
     const { container, rerender } = render(<DeckSkeleton cards={[]} message="Lendo este deck…" />);
     const toolbar = () => container.querySelector(".lmde-toolbar")!;
     expect(toolbar().getAttribute("aria-hidden")).toBe("true");
     expect(toolbar().textContent).toContain("Filtros");
     expect(toolbar().textContent).toContain("Exibição");
-    expect([...toolbar().querySelectorAll(".lmde-tab__grouping-text")].map((el) => el.textContent)).toEqual([
-      "Visualização",
-      "Agrupar por",
-      "Ordenar por",
+    expect(toolbar().querySelector(".lmde-view-field__label")?.textContent).toBe("Visualização");
+    expect(toolbar().querySelectorAll(".lmde-segmented__option")).toHaveLength(4);
+    expect([...toolbar().querySelectorAll(".lmde-choice__button")].map((el) => el.textContent)).toEqual([
+      "Agrupar porTipo",
+      "Ordenar porCusto de Mana",
     ]);
-    // The placeholders can't be used: no select reachable by keyboard.
-    for (const select of toolbar().querySelectorAll("select")) {
-      expect(select.disabled).toBe(true);
-      expect(select.tabIndex).toBe(-1);
+    // Every piece sits in a shimmering box, and none can be used.
+    expect(toolbar().querySelectorAll(".lmde-toolbar__view .lmde-skeleton__ghost")).toHaveLength(4);
+    for (const button of toolbar().querySelectorAll<HTMLButtonElement>(".lmde-segmented__option, .lmde-choice__button")) {
+      expect(button.disabled).toBe(true);
+      expect(button.tabIndex).toBe(-1);
     }
     expect(toolbar().querySelector(".lmde-search")).toBeNull();
 

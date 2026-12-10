@@ -150,7 +150,7 @@ try {
   );
 
   // On a phone, view, grouping and sort sit in the "Exibição" menu beside
-  // "Filtros", each named, in place of the selects in the toolbar.
+  // "Filtros", each named, in place of the view controls in the toolbar.
   const toolbar = await page.evaluate((hostId) => {
     const root = document.getElementById(hostId).shadowRoot;
     const shown = (element) => Boolean(element && element.getClientRects().length);
@@ -162,9 +162,9 @@ try {
     };
   }, HOST_ID);
   report.check(
-    '"Exibição" in the toolbar, in place of the view, grouping and sort selects',
+    '"Exibição" in the toolbar, in place of the view, grouping and sort controls',
     toolbar.button && toolbar.inlineSelects === 0,
-    `${toolbar.width}px wide, ${toolbar.inlineSelects} select(s) in the row`,
+    `${toolbar.width}px wide, ${toolbar.inlineSelects} view control(s) in the row`,
   );
   const menu = await page.evaluate((hostId) => {
     const root = document.getElementById(hostId).shadowRoot;
@@ -173,8 +173,8 @@ try {
       requestAnimationFrame(() => {
         const panel = root.querySelector('.lmde-toolbar [role="dialog"]');
         resolve({
-          names: [...(panel?.querySelectorAll("label") ?? [])].map((label) => label.firstElementChild.textContent),
-          selects: panel?.querySelectorAll("select").length ?? 0,
+          names: [...(panel?.querySelectorAll(".lmde-filter__heading") ?? [])].map((heading) => heading.textContent),
+          controls: panel?.querySelectorAll('[role="radiogroup"], [role="listbox"]').length ?? 0,
           insideScreen: panel ? panel.getBoundingClientRect().right <= window.innerWidth : false,
         });
       }),
@@ -182,7 +182,7 @@ try {
   }, HOST_ID);
   report.check(
     '"Exibição" opens Visualização, Agrupar por and Ordenar por, within the screen',
-    menu.names.join("|") === "Visualização|Agrupar por|Ordenar por" && menu.selects === 3 && menu.insideScreen,
+    menu.names.join("|") === "Visualização|Agrupar por|Ordenar por" && menu.controls === 3 && menu.insideScreen,
     menu.names.join(", "),
   );
   await page.keyboard.press("Escape");

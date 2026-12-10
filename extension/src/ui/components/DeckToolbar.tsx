@@ -1,8 +1,9 @@
-import { useRef, type ReactNode, type RefObject } from "react";
+import { useRef, type ReactNode } from "react";
 import type { GroupingAxis, SortAxis } from "../../lib/organizer/group-sort";
 import type { DeckFilter } from "../../lib/organizer/deck-filter";
 import { FilterMenu } from "./FilterMenu";
 import type { ViewMode } from "./ZoneSection";
+import { ChoiceMenu, OptionList, SegmentedControl, type Choice } from "./ChoiceControls";
 import { usePopover } from "./use-popover";
 
 const GROUPING_AXIS_LABELS: Record<GroupingAxis, string> = {
@@ -18,23 +19,22 @@ const SORT_AXIS_LABELS: Record<SortAxis, string> = {
   price: "Valor (R$)",
 };
 
-/** The views, in the selector's order (Moxfield's views). */
-const VIEW_MODE_LABELS: Record<ViewMode, string> = {
-  list: "Texto",
-  stacks: "Pilhas",
-  visual: "Grade",
-  compact: "Grade Compacta",
-};
-
-/**
- * Each view select's name and options, in order: what the loading screen's
- * placeholders (DeckSkeleton) are sized from.
- */
-export const VIEW_FIELDS: readonly { name: string; options: readonly string[] }[] = [
-  { name: "Visualização", options: Object.values(VIEW_MODE_LABELS) },
-  { name: "Agrupar por", options: Object.values(GROUPING_AXIS_LABELS) },
-  { name: "Ordenar por", options: Object.values(SORT_AXIS_LABELS) },
+/** The views, in the control's order (Moxfield's views), each with its icon. */
+const VIEW_CHOICES: readonly Choice<ViewMode>[] = [
+  { value: "list", label: "Texto", icon: <ViewModeIcon mode="list" /> },
+  { value: "stacks", label: "Pilhas", icon: <ViewModeIcon mode="stacks" /> },
+  { value: "visual", label: "Grade", icon: <ViewModeIcon mode="visual" /> },
+  { value: "compact", label: "Grade Compacta", icon: <ViewModeIcon mode="compact" /> },
 ];
+
+const choices = <T extends string>(labels: Record<T, string>): Choice<T>[] =>
+  (Object.entries(labels) as [T, string][]).map(([value, label]) => ({ value, label }));
+const GROUPING_CHOICES = choices(GROUPING_AXIS_LABELS);
+const SORT_CHOICES = choices(SORT_AXIS_LABELS);
+
+/** "Ordenar por" while some cards were reordered by hand. */
+const MANUAL_ORDER_TEXT = "Ordem manual";
+const MANUAL_ORDER_NOTE = "Você reordenou cartas à mão. Escolha uma ordenação, a atual inclusive, para reordenar.";
 
 export interface DeckToolbarProps {
   filter: DeckFilter;
@@ -63,67 +63,125 @@ type ViewChoices = Pick<
   "viewMode" | "onViewModeChange" | "groupingAxis" | "onGroupingAxisChange" | "sortAxis" | "onSortAxisChange" | "customOrder"
 >;
 
-/** The sort select's value while the order is manual: not a sort, so picking any sort, the active one included, is a change. */
-const MANUAL_ORDER = "manual";
-
-interface ViewSelectsProps extends ViewChoices {
-  labelClassName: string;
-  textClassName: string;
-  firstSelectRef?: RefObject<HTMLSelectElement>;
+/** A view's icon: lines, offset stacks, a grid, a tighter grid. */
+export function ViewModeIcon({ mode }: { mode: ViewMode }) {
+  const props = { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": true, fill: "none", stroke: "currentColor", strokeWidth: 1.5 } as const;
+  switch (mode) {
+    case "list":
+      return (
+        <svg {...props} strokeLinecap="round">
+          <path d="M2 3.5h12M2 8h12M2 12.5h12" />
+        </svg>
+      );
+    case "stacks":
+      return (
+        <svg {...props} strokeLinejoin="round">
+          <rect x="1.75" y="1.75" width="5.5" height="12.5" rx="1" />
+          <rect x="8.75" y="1.75" width="5.5" height="12.5" rx="1" />
+          <path d="M1.75 5h5.5M1.75 8.25h5.5M8.75 5h5.5" />
+        </svg>
+      );
+    case "visual":
+      return (
+        <svg {...props} strokeLinejoin="round">
+          <rect x="1.75" y="1.75" width="5" height="5" rx="1" />
+          <rect x="9.25" y="1.75" width="5" height="5" rx="1" />
+          <rect x="1.75" y="9.25" width="5" height="5" rx="1" />
+          <rect x="9.25" y="9.25" width="5" height="5" rx="1" />
+        </svg>
+      );
+    case "compact":
+      return (
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          {[1.5, 6.5, 11.5].flatMap((y) => [1.5, 6.5, 11.5].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="3" height="3" rx="0.5" />))}
+        </svg>
+      );
+  }
 }
 
-/** "Visualização", "Agrupar por" and "Ordenar por", each a labeled select. */
-function ViewSelects(p: ViewSelectsProps) {
+export function GroupIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+      <rect x="1.75" y="1.75" width="10.5" height="4" rx="1" />
+      <rect x="1.75" y="8.25" width="10.5" height="4" rx="1" />
+    </svg>
+  );
+}
+
+export function SortIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 12V2M1.75 4.25L4 2l2.25 2.25M10 2v10M7.75 9.75L10 12l2.25-2.25" />
+    </svg>
+  );
+}
+
+/**
+ * "Visualização", "Agrupar por" and "Ordenar por" in the toolbar row: the
+ * views as a segmented control (icons, each named in its tooltip), grouping
+ * and sort as buttons that open a list. `ghost`: DeckSkeleton's placeholder,
+ * sized like the real controls, that nothing can focus or press.
+ */
+export function ViewControlsRow(p: ViewChoices & { ghost?: boolean }) {
+  // A placeholder keeps each piece's size inside a shimmering box.
+  const place = (key: string, node: ReactNode) =>
+    p.ghost ? (
+      <span key={key} className="lmde-skeleton lmde-skeleton__ghost">
+        {node}
+      </span>
+    ) : (
+      node
+    );
+  const fieldClass = p.ghost ? "lmde-toolbar__view" : undefined;
+  const menuClass = p.ghost ? undefined : "lmde-toolbar__view";
+  const views = (
+    <div className={`lmde-toolbar__view lmde-view-field`}>
+      {place(
+        "label",
+        <span className="lmde-view-field__label" aria-hidden="true">
+          Visualização
+        </span>,
+      )}
+      {place(
+        "control",
+        <SegmentedControl label="Visualização" choices={VIEW_CHOICES} value={p.viewMode} onChange={p.onViewModeChange} ghost={p.ghost} />,
+      )}
+    </div>
+  );
+  const grouping = (
+    <ChoiceMenu
+      className={menuClass}
+      label="Agrupar por"
+      icon={<GroupIcon />}
+      choices={GROUPING_CHOICES}
+      value={p.groupingAxis}
+      onPick={(axis) => {
+        if (axis !== p.groupingAxis) p.onGroupingAxisChange(axis);
+      }}
+      ghost={p.ghost}
+    />
+  );
+  const sort = (
+    <ChoiceMenu
+      className={menuClass}
+      label="Ordenar por"
+      icon={<SortIcon />}
+      choices={SORT_CHOICES}
+      value={p.sortAxis}
+      valueText={p.customOrder ? MANUAL_ORDER_TEXT : undefined}
+      note={p.customOrder ? MANUAL_ORDER_NOTE : undefined}
+      onPick={(axis) => {
+        // Picking the active sort again matters only to reapply it over a manual order.
+        if (axis !== p.sortAxis || p.customOrder) p.onSortAxisChange(axis);
+      }}
+      ghost={p.ghost}
+    />
+  );
   return (
     <>
-      <label className={p.labelClassName}>
-        <span className={p.textClassName}>Visualização</span>
-        <select
-          ref={p.firstSelectRef}
-          value={p.viewMode}
-          onChange={(e) => p.onViewModeChange(e.target.value as ViewMode)}
-        >
-          {Object.entries(VIEW_MODE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className={p.labelClassName}>
-        <span className={p.textClassName}>Agrupar por</span>
-        <select value={p.groupingAxis} onChange={(e) => p.onGroupingAxisChange(e.target.value as GroupingAxis)}>
-          {Object.entries(GROUPING_AXIS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className={p.labelClassName}>
-        <span className={p.textClassName}>Ordenar por</span>
-        {/* A native select fires no change when its current option is picked
-            again; with a manual order its value is MANUAL_ORDER instead, so
-            picking the active sort reapplies it, by mouse, touch or keyboard. */}
-        <select
-          value={p.customOrder ? MANUAL_ORDER : p.sortAxis}
-          title={p.customOrder ? `Ordem manual. Escolha uma ordenação (${SORT_AXIS_LABELS[p.sortAxis]} reaplica a atual) para descartá-la.` : undefined}
-          onChange={(e) => {
-            if (e.target.value !== MANUAL_ORDER) p.onSortAxisChange(e.target.value as SortAxis);
-          }}
-        >
-          {p.customOrder && (
-            <option value={MANUAL_ORDER} disabled hidden>
-              Ordem manual
-            </option>
-          )}
-          {Object.entries(SORT_AXIS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
+      {views}
+      {p.ghost ? <span className={fieldClass}>{place("grouping", grouping)}</span> : grouping}
+      {p.ghost ? <span className={fieldClass}>{place("sort", sort)}</span> : sort}
     </>
   );
 }
@@ -146,16 +204,14 @@ export function ViewIcon() {
 }
 
 /**
- * "Exibição": on phones, the view, grouping and sort selects move into a
- * menu beside "Filtros", each with its name above it, so the row keeps
- * little room and no select is left without a visible name. Wider screens
- * show the selects in the row instead (CSS picks one or the other).
+ * "Exibição": on phones, view, grouping and sort move into a menu beside
+ * "Filtros", each under its name: the views as a segmented control with
+ * their names, grouping and sort as lists. Wider screens show them in the
+ * row instead (CSS picks one or the other).
  */
 export function ViewMenu(p: ViewChoices) {
-  const firstSelectRef = useRef<HTMLSelectElement>(null);
-  const { open, setOpen, rootRef, buttonRef, panelId, onKeyDown } = usePopover(() =>
-    firstSelectRef.current?.focus(),
-  );
+  const checkedViewRef = useRef<HTMLButtonElement | null>(null);
+  const { open, setOpen, rootRef, buttonRef, panelId, onKeyDown } = usePopover(() => checkedViewRef.current?.focus());
 
   return (
     <div className="lmde-filter lmde-view-menu" ref={rootRef} onKeyDown={open ? onKeyDown : undefined}>
@@ -177,12 +233,46 @@ export function ViewMenu(p: ViewChoices) {
           role="dialog"
           aria-label="Visualização, agrupamento e ordenação"
         >
-          <ViewSelects
-            {...p}
-            labelClassName="lmde-filter__section"
-            textClassName="lmde-filter__heading"
-            firstSelectRef={firstSelectRef}
-          />
+          <div className="lmde-filter__section">
+            <span className="lmde-filter__heading" aria-hidden="true">
+              Visualização
+            </span>
+            <SegmentedControl
+              label="Visualização"
+              choices={VIEW_CHOICES}
+              value={p.viewMode}
+              onChange={p.onViewModeChange}
+              showText
+              checkedRef={checkedViewRef}
+            />
+          </div>
+          <div className="lmde-filter__section">
+            <span className="lmde-filter__heading" aria-hidden="true">
+              Agrupar por
+            </span>
+            <OptionList
+              label="Agrupar por"
+              choices={GROUPING_CHOICES}
+              value={p.groupingAxis}
+              onPick={(axis) => {
+                if (axis !== p.groupingAxis) p.onGroupingAxisChange(axis);
+              }}
+            />
+          </div>
+          <div className="lmde-filter__section">
+            <span className="lmde-filter__heading" aria-hidden="true">
+              Ordenar por
+            </span>
+            <OptionList
+              label="Ordenar por"
+              choices={SORT_CHOICES}
+              value={p.sortAxis}
+              note={p.customOrder ? MANUAL_ORDER_NOTE : undefined}
+              onPick={(axis) => {
+                if (axis !== p.sortAxis || p.customOrder) p.onSortAxisChange(axis);
+              }}
+            />
+          </div>
         </div>
       )}
     </div>
@@ -201,11 +291,7 @@ export function DeckToolbar(p: DeckToolbarProps) {
     <div className="lmde-toolbar">
       <FilterMenu filter={p.filter} onFilterChange={p.onFilterChange} />
       <ViewMenu {...p} />
-      <ViewSelects
-        {...p}
-        labelClassName="lmde-tab__grouping lmde-toolbar__view"
-        textClassName="lmde-tab__grouping-text"
-      />
+      <ViewControlsRow {...p} />
       {p.search && <div className="lmde-toolbar__end">{p.search}</div>}
     </div>
   );

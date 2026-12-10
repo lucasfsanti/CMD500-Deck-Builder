@@ -259,3 +259,27 @@ describe("CardSearch (card-search spec)", () => {
     expect(search).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("CardSearch field", () => {
+  it("has a magnifier icon, hidden from screen readers, and keeps its full name", () => {
+    const { container } = render(<CardSearch search={answering(anelSolar)} />);
+    const icon = container.querySelector(".lmde-search__field .lmde-search__icon");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.getByLabelText("Procure e adicione cartas ao deck").getAttribute("placeholder")).toBe("Procure e adicione cartas ao deck");
+  });
+
+  it("on a phone, where it shares the row with Filtros and Exibição, has a short placeholder", () => {
+    const matchMedia = vi.fn((query: string) => ({
+      matches: query === "(max-width: 640px)",
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    vi.stubGlobal("matchMedia", matchMedia);
+    try {
+      render(<CardSearch search={answering(anelSolar)} />);
+      expect(screen.getByLabelText("Procure e adicione cartas ao deck").getAttribute("placeholder")).toBe("Adicionar");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
